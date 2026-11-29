@@ -708,7 +708,7 @@ class Generator {
 				args.set(p.name, tmp);
 				continue;
 			}
-			const mapped = this.param(p);
+			const mapped = this.nullableParam(p, (shape.nullable ?? []).includes(p.name));
 			if (!mapped)
 				return this.defer(cls, oo, 'argument needs a class',
 					`argument ${p.name} of type ${clean(p.canonical)} needs marshalling`);
@@ -987,6 +987,29 @@ class Generator {
 		if (typeof value === 'number' && ts === 'number') return String(value);
 		if (typeof value === 'boolean' && ts === 'boolean') return String(value);
 		return undefined;
+	}
+
+	/**
+	 * One argument as #param maps it, which MEOS takes as NULL when the shape lists
+	 * it in `nullable` (MEOS's `@nullable`, as `maxt` of temporal_append_tinstant):
+	 * a pointer to a MEOS value or to a value struct is then also `null`, which
+	 * crosses as a null pointer, as an optional block of pixels does; a string the
+	 * flat layer already types `string | null` (#emittedSignatures).
+	 */
+	private nullableParam(p: WrapperParam, nullable: boolean):
+		{ ts: string; arg: string; setup?: string; teardown?: string } | undefined {
+		const mapped = this.param(p);
+		if (!mapped || !nullable || p.ts !== 'Ptr' || mapped.ts === 'Ptr') return mapped;
+		const v = p.tsName;
+		if (!mapped.setup)
+			return { ts: `${mapped.ts} | null`, arg: `(${v} === null ? 0 : ${mapped.arg})` };
+		const tmp = mapped.arg;
+		return {
+			ts: `${mapped.ts} | null`,
+			arg: tmp,
+			setup: mapped.setup.replace(` = `, ` = ${v} === null ? 0 : `),
+			teardown: `if (${tmp}) ${mapped.teardown}`,
+		};
 	}
 
 	/**

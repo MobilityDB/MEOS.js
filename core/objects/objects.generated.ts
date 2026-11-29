@@ -7571,10 +7571,10 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_set_lax */
-	setLax(path_elems: Text[], newjb: Jsonb, create: boolean, handle_null: string): this | null {
+	setLax(path_elems: Text[], newjb: Jsonb | null, create: boolean, handle_null: string): this | null {
 		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
 		try {
-			return wrapJsonbOrNull(F.jsonb_set_lax(this.ptr, _path_elems, path_elems.length, newjb.ptr, create, handle_null)) as this | null;
+			return wrapJsonbOrNull(F.jsonb_set_lax(this.ptr, _path_elems, path_elems.length, (newjb === null ? 0 : newjb.ptr), create, handle_null)) as this | null;
 		} finally {
 			_free(_path_elems);
 		}
@@ -7946,10 +7946,10 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_set_lax */
-	setLax(keys: Text[], newjb: Jsonb, create: boolean, null_handle: string): this | null {
+	setLax(keys: Text[], newjb: Jsonb | null, create: boolean, null_handle: string): this | null {
 		const _keys = _ptrArray(keys.map(x => x.ptr));
 		try {
-			return wrapSetOrNull(F.jsonbset_set_lax(this.ptr, _keys, keys.length, newjb.ptr, create, null_handle)) as this | null;
+			return wrapSetOrNull(F.jsonbset_set_lax(this.ptr, _keys, keys.length, (newjb === null ? 0 : newjb.ptr), create, null_handle)) as this | null;
 		} finally {
 			_free(_keys);
 		}
@@ -11346,8 +11346,8 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_map_algebra */
-	mapAlgebra(band: number, stat: string, pixeltype: string | null, extenttype: string | null, customextent: Raster, distancex: number = 0, distancey: number = 0): Raster | null {
-		return wrapRasterOrNull(F.raster_map_algebra(this.ptr, band, stat, pixeltype, extenttype, customextent.ptr, distancex, distancey)) as Raster | null;
+	mapAlgebra(band: number, stat: string, pixeltype: string | null, extenttype: string | null, customextent: Raster | null, distancex: number = 0, distancey: number = 0): Raster | null {
+		return wrapRasterOrNull(F.raster_map_algebra(this.ptr, band, stat, pixeltype, extenttype, (customextent === null ? 0 : customextent.ptr), distancex, distancey)) as Raster | null;
 	}
 
 	/** MEOS: raster_mem_size */
@@ -11471,8 +11471,8 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_slope */
-	slope(band: number, customextent: Raster, pixeltype: string, units: string, scale: number, interpolate_nodata: boolean): Raster | null {
-		return wrapRasterOrNull(F.raster_slope(this.ptr, band, customextent.ptr, pixeltype, units, scale, interpolate_nodata)) as Raster | null;
+	slope(band: number, customextent: Raster | null, pixeltype: string, units: string, scale: number, interpolate_nodata: boolean): Raster | null {
+		return wrapRasterOrNull(F.raster_slope(this.ptr, band, (customextent === null ? 0 : customextent.ptr), pixeltype, units, scale, interpolate_nodata)) as Raster | null;
 	}
 
 	/** MEOS: raster_srid */
@@ -11498,8 +11498,8 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_tpi */
-	tpi(band: number, customextent: Raster, pixeltype: string, interpolate_nodata: boolean): Raster | null {
-		return wrapRasterOrNull(F.raster_tpi(this.ptr, band, customextent.ptr, pixeltype, interpolate_nodata)) as Raster | null;
+	tpi(band: number, customextent: Raster | null, pixeltype: string, interpolate_nodata: boolean): Raster | null {
+		return wrapRasterOrNull(F.raster_tpi(this.ptr, band, (customextent === null ? 0 : customextent.ptr), pixeltype, interpolate_nodata)) as Raster | null;
 	}
 
 	/** MEOS: raster_transform */
@@ -11518,8 +11518,8 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_tri */
-	tri(band: number, customextent: Raster, pixeltype: string, interpolate_nodata: boolean): Raster | null {
-		return wrapRasterOrNull(F.raster_tri(this.ptr, band, customextent.ptr, pixeltype, interpolate_nodata)) as Raster | null;
+	tri(band: number, customextent: Raster | null, pixeltype: string, interpolate_nodata: boolean): Raster | null {
+		return wrapRasterOrNull(F.raster_tri(this.ptr, band, (customextent === null ? 0 : customextent.ptr), pixeltype, interpolate_nodata)) as Raster | null;
 	}
 
 	/** MEOS: raster_upper_left_x */
@@ -13374,8 +13374,8 @@ export class STBox extends Box {
 	}
 
 	/** MEOS: stbox_make */
-	static make(hasx: boolean, hasz: boolean, geodetic: boolean, srid: number, xmin: number, xmax: number, ymin: number, ymax: number, zmin: number, zmax: number, s: Span): STBox {
-		return wrapSTBox(F.stbox_make(hasx, hasz, geodetic, srid, xmin, xmax, ymin, ymax, zmin, zmax, s.ptr)) as STBox;
+	static make(hasx: boolean, hasz: boolean, geodetic: boolean, srid: number, xmin: number, xmax: number, ymin: number, ymax: number, zmin: number, zmax: number, s: Span | null): STBox {
+		return wrapSTBox(F.stbox_make(hasx, hasz, geodetic, srid, xmin, xmax, ymin, ymax, zmin, zmax, (s === null ? 0 : s.ptr))) as STBox;
 	}
 }
 
@@ -13456,12 +13456,12 @@ export class Temporal extends MeosObject {
 	}
 
 	/** MEOS: temporal_append_tinstant */
-	appendTinstant(inst: Temporal, interp: string, maxdist: number, maxt: Interval, expand: boolean): this {
-		const _maxt = _putInterval(maxt);
+	appendTinstant(inst: Temporal, interp: string, maxdist: number, maxt: Interval | null, expand: boolean): this {
+		const _maxt = maxt === null ? 0 : _putInterval(maxt);
 		try {
 			return wrapTemporal(F.temporal_append_tinstant(this.ptr, inst.ptr, F.interptype_from_string(interp), maxdist, _maxt, expand)) as this;
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 	}
 
@@ -13811,8 +13811,8 @@ export class Temporal extends MeosObject {
 	}
 
 	/** MEOS: temporal_merge */
-	merge(temp2: Temporal): this | null {
-		return wrapTemporalOrNull(F.temporal_merge(this.ptr, temp2.ptr)) as this | null;
+	merge(temp2: Temporal | null): this | null {
+		return wrapTemporalOrNull(F.temporal_merge(this.ptr, (temp2 === null ? 0 : temp2.ptr))) as this | null;
 	}
 
 	/** MEOS: temporal_merge_each_n_spans */
@@ -17239,8 +17239,8 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: tbox_make */
-	static make(s: Span, p: Span): TBox {
-		return wrapTBox(F.tbox_make(s.ptr, p.ptr)) as TBox;
+	static make(s: Span | null, p: Span | null): TBox {
+		return wrapTBox(F.tbox_make((s === null ? 0 : s.ptr), (p === null ? 0 : p.ptr))) as TBox;
 	}
 }
 
@@ -23603,10 +23603,10 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_set_lax */
-	setLax(keys: Text[], newjb: Jsonb, create: boolean, null_handle: string): this | null {
+	setLax(keys: Text[], newjb: Jsonb | null, create: boolean, null_handle: string): this | null {
 		const _keys = _ptrArray(keys.map(x => x.ptr));
 		try {
-			return wrapTemporalOrNull(F.tjsonb_set_lax(this.ptr, _keys, keys.length, newjb.ptr, create, null_handle)) as this | null;
+			return wrapTemporalOrNull(F.tjsonb_set_lax(this.ptr, _keys, keys.length, (newjb === null ? 0 : newjb.ptr), create, null_handle)) as this | null;
 		} finally {
 			_free(_keys);
 		}
@@ -25161,8 +25161,8 @@ export class TPCBox extends Box {
 	}
 
 	/** MEOS: tpcbox_make */
-	static make(hasx: boolean, hasz: boolean, geodetic: boolean, pcid: number, xmin: number, xmax: number, ymin: number, ymax: number, zmin: number, zmax: number, period: Span): TPCBox {
-		return wrapTPCBox(F.tpcbox_make(hasx, hasz, geodetic, pcid, xmin, xmax, ymin, ymax, zmin, zmax, period.ptr)) as TPCBox;
+	static make(hasx: boolean, hasz: boolean, geodetic: boolean, pcid: number, xmin: number, xmax: number, ymin: number, ymax: number, zmin: number, zmax: number, period: Span | null): TPCBox {
+		return wrapTPCBox(F.tpcbox_make(hasx, hasz, geodetic, pcid, xmin, xmax, ymin, ymax, zmin, zmax, (period === null ? 0 : period.ptr))) as TPCBox;
 	}
 }
 
@@ -25342,12 +25342,12 @@ export class TPCPatch extends TSpatial {
 	}
 
 	/** MEOS: tpcpatch_swath */
-	swath(maxt: Interval): Geo | null {
-		const _maxt = _putInterval(maxt);
+	swath(maxt: Interval | null): Geo | null {
+		const _maxt = maxt === null ? 0 : _putInterval(maxt);
 		try {
 			return wrapGeoOrNull(F.tpcpatch_swath(this.ptr, _maxt)) as Geo | null;
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 	}
 
@@ -28523,14 +28523,14 @@ export class TRGeometrySeqSet extends TRGeometry {
 	}
 
 	/** MEOS: trgeometryseqset_make_gaps */
-	static makeGaps(geom: Geo, instants: Temporal[], interp: string, maxt: Interval, maxdist: number): Temporal {
+	static makeGaps(geom: Geo, instants: Temporal[], interp: string, maxt: Interval | null, maxdist: number): Temporal {
 		const _instants = _ptrArray(instants.map(x => x.ptr));
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt === null ? 0 : _putInterval(maxt);
 		try {
 			return wrapTemporal(F.trgeometryseqset_make_gaps(geom.ptr, _instants, instants.length, F.interptype_from_string(interp), _maxt, maxdist)) as Temporal;
 		} finally {
 			_free(_instants);
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 	}
 }
@@ -29003,14 +29003,14 @@ export class TSequenceSet extends Temporal {
 	}
 
 	/** MEOS: tsequenceset_make_gaps */
-	static makeGaps(instants: Temporal[], interp: string, maxt: Interval, maxdist: number): Temporal {
+	static makeGaps(instants: Temporal[], interp: string, maxt: Interval | null, maxdist: number): Temporal {
 		const _instants = _ptrArray(instants.map(x => x.ptr));
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt === null ? 0 : _putInterval(maxt);
 		try {
 			return wrapTemporal(F.tsequenceset_make_gaps(_instants, instants.length, F.interptype_from_string(interp), _maxt, maxdist)) as Temporal;
 		} finally {
 			_free(_instants);
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 	}
 }
