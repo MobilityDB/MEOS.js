@@ -16214,6 +16214,11 @@ export class TBigInt extends TNumber {
  */
 export class TBigIntInst extends TBigInt {
 
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
+
 	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TBigIntInst */
 	static fromHexWKB(hexwkb: string): TBigIntInst {
 		return _ofClass(super.fromHexWKB(hexwkb), TBigIntInst);
@@ -16655,6 +16660,11 @@ export class TBool extends TAlpha {
  * A TBool of subtype TInstant.
  */
 export class TBoolInst extends TBool {
+
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
 
 	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TBoolInst */
 	static fromHexWKB(hexwkb: string): TBoolInst {
@@ -19035,6 +19045,11 @@ export class TCBuffer extends TSpatial {
  */
 export class TCBufferInst extends TCBuffer {
 
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
+
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBufferInst */
 	static fromEWKB(wkb: Uint8Array): TCBufferInst {
 		return _ofClass(super.fromEWKB(wkb), TCBufferInst);
@@ -20152,6 +20167,11 @@ export class TFloat extends TNumber {
  * A TFloat of subtype TInstant.
  */
 export class TFloatInst extends TFloat {
+
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
 
 	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TFloatInst */
 	static fromHexWKB(hexwkb: string): TFloatInst {
@@ -21588,6 +21608,11 @@ export class TGeogPoint extends TPoint {
  */
 export class TGeogPointInst extends TGeogPoint {
 
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
+
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeogPointInst */
 	static fromEWKB(wkb: Uint8Array): TGeogPointInst {
 		return _ofClass(super.fromEWKB(wkb), TGeogPointInst);
@@ -21906,6 +21931,11 @@ export class TGeography extends TGeo {
  * A TGeography of subtype TInstant.
  */
 export class TGeographyInst extends TGeography {
+
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeographyInst */
 	static fromEWKB(wkb: Uint8Array): TGeographyInst {
@@ -22411,6 +22441,11 @@ export class TGeomPoint extends TPoint {
  */
 export class TGeomPointInst extends TGeomPoint {
 
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
+
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeomPointInst */
 	static fromEWKB(wkb: Uint8Array): TGeomPointInst {
 		return _ofClass(super.fromEWKB(wkb), TGeomPointInst);
@@ -22886,6 +22921,11 @@ export class TGeometry extends TGeo {
  * A TGeometry of subtype TInstant.
  */
 export class TGeometryInst extends TGeometry {
+
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeometryInst */
 	static fromEWKB(wkb: Uint8Array): TGeometryInst {
@@ -23488,6 +23528,11 @@ export class TH3Index extends TCellIndex {
  * A TH3Index of subtype TInstant.
  */
 export class TH3IndexInst extends TH3Index {
+
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TH3IndexInst */
 	static fromEWKB(wkb: Uint8Array): TH3IndexInst {
@@ -24534,6 +24579,11 @@ export class TInt extends TNumber {
  */
 export class TIntInst extends TInt {
 
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
+
 	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TIntInst */
 	static fromHexWKB(hexwkb: string): TIntInst {
 		return _ofClass(super.fromHexWKB(hexwkb), TIntInst);
@@ -25163,6 +25213,11 @@ export class TJsonb extends TAlpha {
  * A TJsonb of subtype TInstant.
  */
 export class TJsonbInst extends TJsonb {
+
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
 
 	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TJsonbInst */
 	static fromHexWKB(hexwkb: string): TJsonbInst {
@@ -25883,6 +25938,11 @@ export class TNPoint extends TSpatial {
  * A TNPoint of subtype TInstant.
  */
 export class TNPointInst extends TNPoint {
+
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TNPointInst */
 	static fromEWKB(wkb: Uint8Array): TNPointInst {
@@ -27041,6 +27101,11 @@ export class TPCPatch extends TSpatial {
  */
 export class TPCPatchInst extends TPCPatch {
 
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
+
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPatchInst */
 	static fromEWKB(wkb: Uint8Array): TPCPatchInst {
 		return _ofClass(super.fromEWKB(wkb), TPCPatchInst);
@@ -27546,6 +27611,11 @@ export class TPCPoint extends TSpatial {
  * A TPCPoint of subtype TInstant.
  */
 export class TPCPointInst extends TPCPoint {
+
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPointInst */
 	static fromEWKB(wkb: Uint8Array): TPCPointInst {
@@ -28749,6 +28819,11 @@ export class TPoseChain extends TSpatial {
  */
 export class TPoseChainInst extends TPoseChain {
 
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
+
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseChainInst */
 	static fromEWKB(wkb: Uint8Array): TPoseChainInst {
 		return _ofClass(super.fromEWKB(wkb), TPoseChainInst);
@@ -28891,6 +28966,11 @@ export class TPoseChainSeqSet extends TPoseChain {
  * A TPose of subtype TInstant.
  */
 export class TPoseInst extends TPose {
+
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseInst */
 	static fromEWKB(wkb: Uint8Array): TPoseInst {
@@ -29440,6 +29520,11 @@ export class TQuadbin extends TCellIndex {
  * A TQuadbin of subtype TInstant.
  */
 export class TQuadbinInst extends TQuadbin {
+
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TQuadbinInst */
 	static fromEWKB(wkb: Uint8Array): TQuadbinInst {
@@ -30546,6 +30631,11 @@ export class TRGeometry extends TSpatial {
  */
 export class TRGeometryInst extends TRGeometry {
 
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
+
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TRGeometryInst */
 	static fromEWKB(wkb: Uint8Array): TRGeometryInst {
 		return _ofClass(super.fromEWKB(wkb), TRGeometryInst);
@@ -31089,6 +31179,11 @@ export class TS2Cell extends TCellIndex {
  * A TS2Cell of subtype TInstant.
  */
 export class TS2CellInst extends TS2Cell {
+
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TS2CellInst */
 	static fromEWKB(wkb: Uint8Array): TS2CellInst {
@@ -31753,6 +31848,11 @@ export class TText extends TAlpha {
  * A TText of subtype TInstant.
  */
 export class TTextInst extends TText {
+
+	/** MEOS: tinstant_timestamptz */
+	timestamptz(): TimestampTz {
+		return F.tinstant_timestamptz(this.ptr);
+	}
 
 	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TTextInst */
 	static fromHexWKB(hexwkb: string): TTextInst {
