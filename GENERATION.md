@@ -49,6 +49,4 @@ and `core/index.ts`.
   by its `include` path, only for the types it defines.
 - Rule 4: the catalog is derived from the MEOS the module links, one commit.
 - Rule 5: the object model assigns `tpointinst_make` no class, so a temporal point instant of a
-  geometry is built through the flat layer; and the value a `text **` out-parameter answers
-  (`TText.valueAtTimestamptz`) is a `Text` the layer cannot read as a string, where every other
-  `text` crosses as one.
+  geometry is built through the flat layer.

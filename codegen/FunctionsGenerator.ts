@@ -369,9 +369,13 @@ function detectBoolResult(fn: IdlFunction): BoolResultInfo | null {
 	// A "result" param must be either a single or double pointer. A single
 	// pointer to const is an input MEOS reads, never an answer it writes,
 	// e.g. bool index_result_id(const MeosArray *result, int n, int64 *id).
+	// A double pointer the catalog states MEOS writes (`shape.outParams`) is the
+	// answer whatever its name, `text **value` of ttext_value_at_timestamptz as
+	// `text **result` of ttext_value_n.
+	const outs = fn.shape?.outParams ?? [];
 	const rp = fn.params.find(p => {
-		if (p.name !== 'result') return false;
 		const c = clean(p.canonical ?? '');
+		if (p.name !== 'result') return outs.length === 1 && outs[0] === p.name && c.includes('**');
 		return c.includes('**') || (c.endsWith('*') && !/^\s*const\b/.test(p.canonical));
 	});
 	if (!rp) return null;

@@ -6484,10 +6484,10 @@ export function ttext_value(temp: Ptr): string {
 	return _r;
 }
 
-export function ttext_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean, value: Ptr): boolean {
-	const _r = call<number>('ttext_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(value)]) !== 0;
+export function ttext_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): string | null {
+	const _p = callPtr('ttext_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return takeString(_p);
 }
 
 export function ttext_value_n(temp: Ptr, n: number): string | null {
@@ -13359,8 +13359,8 @@ export function tcbuffer_value(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tcbuffer_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean, value: Ptr): boolean {
-	const _r = call<number>('tcbuffer_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(value)]) !== 0;
+export function tcbuffer_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
+	const _r = callPtr('tcbuffer_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -15864,8 +15864,8 @@ export function tjsonb_value(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tjsonb_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean, value: Ptr): boolean {
-	const _r = call<number>('tjsonb_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(value)]) !== 0;
+export function tjsonb_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
+	const _r = callPtr('tjsonb_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -16903,8 +16903,8 @@ export function tnpoint_value(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tnpoint_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean, value: Ptr): boolean {
-	const _r = call<number>('tnpoint_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(value)]) !== 0;
+export function tnpoint_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
+	const _r = callPtr('tnpoint_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -18433,8 +18433,8 @@ export function tpcpoint_unnest(temp: Ptr, values: Ptr, count: Ptr): Ptr {
 	return _r;
 }
 
-export function tpcpoint_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean, value: Ptr): boolean {
-	const _r = call<number>('tpcpoint_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(value)]) !== 0;
+export function tpcpoint_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
+	const _r = callPtr('tpcpoint_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -18535,8 +18535,8 @@ export function tpcpatch_unnest(temp: Ptr, values: Ptr, count: Ptr): Ptr {
 	return _r;
 }
 
-export function tpcpatch_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean, value: Ptr): boolean {
-	const _r = call<number>('tpcpatch_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(value)]) !== 0;
+export function tpcpatch_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
+	const _r = callPtr('tpcpatch_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
