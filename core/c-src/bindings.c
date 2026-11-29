@@ -7647,6 +7647,11 @@ int nad_tint_tint_w(const Temporal * temp1, const Temporal * temp2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+void skiplist_free_w(SkipList * list) {
+  skiplist_free(list);
+}
+
+EMSCRIPTEN_KEEPALIVE
 SkipList * taggstate_deserialize_w(const uint8_t * bytes, size_t size) {
   return taggstate_deserialize(bytes, size);
 }

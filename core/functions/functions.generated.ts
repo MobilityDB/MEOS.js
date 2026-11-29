@@ -9094,6 +9094,11 @@ export function nad_tint_tint(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
+export function skiplist_free(list: Ptr): void {
+	call<void>('skiplist_free_w', null, [ptrArgType()], [ptrArgVal(list)]);
+	checkMeosError();
+}
+
 export function taggstate_deserialize(bytes: Ptr, size: bigint): Ptr {
 	const _r = callPtr('taggstate_deserialize_w', [ptrArgType(), 'bigint'], [ptrArgVal(bytes), size]);
 	checkMeosError();

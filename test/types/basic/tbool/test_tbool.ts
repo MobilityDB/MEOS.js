@@ -367,7 +367,7 @@ describe('Temporal - appendInstant / appendSequence / merge', () => {
 	it('appendInstant adds an instant to a sequence', () => {
 		const seq = TBool.fromText(`{t@${T1}, f@${T2}}`);
 		const inst = TBool.fromText(`t@${T3}`);
-		const r = seq.appendTinstant(inst, 'None', 0, null, false);
+		const r = seq.appendTinstant(inst, 'None', 0, null);
 		assert.ok(r.ptr !== 0);
 		assert.equal(r.numInstants(), 3);
 		seq.free(); inst.free(); r.free();
