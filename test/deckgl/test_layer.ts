@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../core/runtime/meos.js';
-import { TGeomPoint } from '../../core/types/basic/tgeompoint/TGeomPoint.js';
 import { tgeompointsToTrips, type Trip } from '../../deckgl/adapter.js';
 import { tripsLayer, tripsLayerFromTGeompoints } from '../../deckgl/layer.js';
+import { TGeomPoint } from '../../core/objects/objects.generated.js';
 
 const SEQ =
 	'SRID=4326;[POINT(4.35 50.85)@2024-01-15 09:00:00+00, POINT(4.36 50.86)@2024-01-15 09:05:00+00]';
@@ -37,7 +37,7 @@ describe('tripsLayer (factory over trips)', () => {
 	});
 
 	it('accepts a TripCollection and lets props override defaults', () => {
-		using t = TGeomPoint.fromString(SEQ);
+		using t = TGeomPoint.fromText(SEQ);
 		const collection = tgeompointsToTrips([t]);
 		const layer = tripsLayer(collection, {
 			id: 'my-trips',
@@ -52,7 +52,7 @@ describe('tripsLayer (factory over trips)', () => {
 
 describe('tripsLayerFromTGeompoints (one-call convenience)', () => {
 	it('converts temporal points and builds the layer', () => {
-		using t = TGeomPoint.fromString(SEQ);
+		using t = TGeomPoint.fromText(SEQ);
 		const layer = tripsLayerFromTGeompoints([t], { id: 'stib' });
 		const data = layer.props.data as Trip[];
 		assert.equal(layer.props.id, 'stib');

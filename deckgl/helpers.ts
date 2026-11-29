@@ -7,9 +7,7 @@
  * `react`. They own the WASM lifecycle of every intermediate value they create.
  */
 
-import { TGeomPoint } from '../core/types/basic/tgeompoint/TGeomPoint.js';
-import { TFloat } from '../core/types/basic/tfloat/TFloat.js';
-import { TsTzSpan } from '../core/objects/objects.generated.js';
+import { Geo, TGeomPoint, TsTzSpan } from '../core/objects/objects.generated.js';
 import type { Trip, ToTripsOptions } from './adapter.js';
 import { tgeompointToTrips } from './adapter.js';
 import {
@@ -23,20 +21,25 @@ import {
  * Restrict a trajectory to a geometry (a zone) and return the renderable trips.
  *
  * Empty intersection yields `[]`. The intermediate restricted value is freed.
- * The zone WKT is interpreted in the trajectory's own SRID (see
- * {@link TGeomPoint.atGeom}), so plain lon/lat WKT works against 4326 data.
+ * The zone WKT is read in the trajectory's own SRID (MEOS geo_from_text), so
+ * plain lon/lat WKT works against 4326 data; the zone is freed.
  */
 export function atGeometry(
 	t: TGeomPoint,
 	wkt: string,
 	opts: ToTripsOptions = {}
 ): Trip[] {
-	const restricted = t.atGeom(wkt);
-	if (restricted === null) return [];
+	const zone = Geo.fromText(wkt, t.SRID());
 	try {
-		return tgeompointToTrips(restricted, opts);
+		const restricted = t.atGeom(zone);
+		if (restricted === null) return [];
+		try {
+			return tgeompointToTrips(restricted, opts);
+		} finally {
+			restricted.free();
+		}
 	} finally {
-		restricted.free();
+		zone.free();
 	}
 }
 
@@ -56,8 +59,8 @@ export function atTime(
 	const ownsSpan = typeof period === 'string';
 	const span = ownsSpan ? TsTzSpan.fromText(period) : period;
 	try {
-		const restricted = t.atTsTzSpan(span.ptr);
-		if (restricted.inner === 0) return []; // no temporal overlap
+		const restricted = t.atTstzspan(span);
+		if (restricted === null) return []; // no temporal overlap
 		try {
 			return tgeompointToTrips(restricted, opts);
 		} finally {
@@ -79,16 +82,15 @@ export interface SpeedSegment {
 /**
  * Compute instantaneous speed as a per-segment scalar series.
  *
- * Wraps the raw `TFloat` pointer returned by MEOS `tpoint_speed` and frees it.
- * Segments align one-to-one with those of {@link tgeompointToTrips} on the same
- * trajectory. An input with no movement (e.g. an instant) yields `[]`.
+ * The temporal float of MEOS `tpoint_speed`, on the spheroid for a geography, is
+ * read and freed. Segments align one-to-one with those of {@link tgeompointToTrips}
+ * on the same trajectory. An input with no movement (e.g. an instant) yields `[]`.
  */
 export function speedSeries(t: TGeomPoint, opts: ToTripsOptions = {}): SpeedSegment[] {
-	const ptr = t.speed();
-	if (ptr === 0) return [];
-	const speed = new TFloat(ptr);
+	const speed = t.speed(true);
+	if (speed === null) return [];
 	try {
-		const segments = extractSegments(speed.asMFJSON(false, 3, opts.precision ?? 6, null));
+		const segments = extractSegments(speed.asMFJSON(0, 3, opts.precision ?? 6, null));
 		const origin = opts.timeOrigin ?? minTimestampMs(segments);
 		const divisor = divisorFor(opts.timeUnit);
 		return segments.map(seg => ({

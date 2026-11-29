@@ -6,14 +6,15 @@
  */
 
 import type { TimestampTz } from '../core/functions/functions.generated.js';
-import { TGeomPoint as GeneratedTGeomPoint } from '../core/objects/objects.generated.js';
-import { TInterpolation } from '../core/types/temporal/Temporal.js';
-import { TGeomPoint } from '../core/types/basic/tgeompoint/TGeomPoint.js';
+import { TGeomPoint } from '../core/objects/objects.generated.js';
 
-/** The temporal points of a text holding one hex WKB per line */
+/**
+ * The temporal points of a text holding one hex WKB per line, each answered in
+ * the class of its subtype, a TGeomPoint for a temporal geometry point
+ */
 export function tgeompointsFromHexWKB(text: string): TGeomPoint[] {
 	return text.split('\n').map(line => line.trim()).filter(line => line.length > 0)
-		.map(hex => TGeomPoint.fromHexWKB(hex));
+		.map(hex => TGeomPoint.fromHexWKB(hex) as TGeomPoint);
 }
 
 /** The media type of a value in the binary format MEOS gives every type */
@@ -34,11 +35,11 @@ const fetchJson: JsonGetter = async (url, accept) => {
 
 /** The member sequences of a temporal point read from its binary format, or the point whole when it has none */
 function members(bytes: Uint8Array): TGeomPoint[] {
-	const whole = TGeomPoint.fromBinary(bytes);
-	const interp = whole.interpolation();
-	if (interp === TInterpolation.None || interp === TInterpolation.Discrete) return [whole];
+	const whole = TGeomPoint.fromWKB(bytes) as TGeomPoint;
+	const interp = whole.interp();
+	if (interp === 'None' || interp === 'Discrete') return [whole];
 	try {
-		return new GeneratedTGeomPoint(whole.inner).sequences().map(seq => new TGeomPoint(seq.ptr));
+		return whole.sequences() as TGeomPoint[];
 	} finally {
 		whole.free();
 	}
@@ -83,8 +84,12 @@ export async function tgeompointsFromCollection(origin: string, cid: string,
  * @param ts Timestamp, as the timestamps of MEOS.js count it
  */
 export function positionAt(t: TGeomPoint, ts: TimestampTz): [number, number] | null {
-	const wkt = t.valueAtTimestamp(ts);
-	if (wkt === null) return null;
-	const m = /\(\s*([-+\d.eE]+)\s+([-+\d.eE]+)/.exec(wkt);
-	return m ? [Number(m[1]), Number(m[2])] : null;
+	const value = t.valueAtTimestamptz(ts, true);
+	if (value === null) return null;
+	try {
+		const m = /\(\s*([-+\d.eE]+)\s+([-+\d.eE]+)/.exec(value.toString());
+		return m ? [Number(m[1]), Number(m[2])] : null;
+	} finally {
+		value.free();
+	}
 }
