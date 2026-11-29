@@ -1463,8 +1463,10 @@ class Generator {
 		own.push(...this.portableMethods(cls, own, functions));
 		own.push(...this.operatorMethods(cls, own));
 		own.push(...this.narrowingOverrides(cls, own));
+		own.push(...this.readerOverrides(cls, own));
 		own.sort((a, b) => (Number(a.isStatic) - Number(b.isStatic)) || a.name.localeCompare(b.name));
 		this.publicMembers.set(cls, own.filter(m => !m.isStatic && !m.helper));
+		this.publicStatics.set(cls, own.filter(m => m.isStatic && !m.helper));
 		const ownSigs = new Map<string, string>();
 		const ownStatics = new Map<string, string>();
 		for (const m of own) (m.isStatic ? ownStatics : ownSigs).set(m.name, this.sigKey(m));
@@ -1513,6 +1515,9 @@ class Generator {
 
 	/** class -> the instance members it declares, which #narrowingOverrides reads. */
 	private readonly publicMembers = new Map<string, Emitted[]>();
+
+	/** class -> the static members it declares, which #readerOverrides reads. */
+	private readonly publicStatics = new Map<string, Emitted[]>();
 
 	/**
 	 * The operators the model assigns the class (`classes.<C>.operators`, the
@@ -1739,6 +1744,46 @@ class Generator {
 					fn: m.fn, name: m.name, isStatic: false, params: m.params, ret,
 					body: [`return super.${m.name}(${args}) as ${ret};`],
 					doc: `MEOS: ${m.fn}, which answers a ${pair.returnClass} for a ${cls}`,
+				});
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * The readers a class inherits, each refusing a value of another class. A
+	 * reader of a format (#portableFormat answers 'from') an ancestor declares
+	 * reads any value of that ancestor: temporal_from_hexwkb reads the WKB of
+	 * every temporal type, and the factory wraps the value read in its own class,
+	 * so Temporal.fromHexWKB answers a TGeogPoint for a temporal geography point.
+	 * Read through TGeomPoint, that value is not a TGeomPoint, and the class's
+	 * static of the same name, which calls `super`, frees it and throws a
+	 * TypeError, as a reader of the type itself (tgeompoint_in) refuses the text
+	 * of another type. A class held by value, which the factory does not wrap,
+	 * takes none.
+	 */
+	private readerOverrides(cls: string, own: Emitted[]): Emitted[] {
+		if (this.m.byValue.has(cls)) return [];
+		const taken = new Set(own.filter(m => m.isStatic).map(m => m.name));
+		const out: Emitted[] = [];
+		for (const anc of this.m.ancestors(cls)) {
+			for (const m of this.publicStatics.get(anc) ?? []) {
+				if (taken.has(m.name)) continue;
+				taken.add(m.name);
+				if (this.portableFormat(m.fn)?.[0] !== 'from') continue;
+				const members = this.members(m.ret);
+				const classes = members.filter(t => t !== 'null');
+				if (classes.length !== 1 || !this.assignable(cls, classes[0]) || cls === classes[0]) continue;
+				const nullable = members.includes('null');
+				const args = m.params.map(p => p.name).join(', ');
+				const read = `super.${m.name}(${args})`;
+				out.push({
+					fn: m.fn, name: m.name, isStatic: true, params: m.params,
+					ret: nullable ? `${cls} | null` : cls,
+					body: nullable
+						? [`const _r = ${read};`, `return _r === null ? null : _ofClass(_r, ${cls});`]
+						: [`return _ofClass(${read}, ${cls});`],
+					doc: `MEOS: ${m.fn}, refusing a value of another class than ${cls}`,
 				});
 			}
 		}
@@ -1995,6 +2040,17 @@ function _alloc(size: number): Ptr {
 /** Frees memory MEOS or _alloc allocated. */
 function _free(ptr: Ptr): void {
 	F.meos_free(ptr);
+}
+
+/**
+ * \`value\` when it is a value of \`cls\`, the one a reader of \`cls\` answers;
+ * else the value is freed and a TypeError names both classes.
+ */
+function _ofClass<T>(value: MeosObject, cls: abstract new (...args: never[]) => T): T {
+	if (value instanceof cls) return value;
+	const read = value.constructor.name;
+	value.free();
+	throw new TypeError(\`the value read is a \${read}, not a \${cls.name}\`);
 }
 
 /** A C array of the given pointers (8 bytes each in wasm64), as withPtrArray builds one; freed with _free. */

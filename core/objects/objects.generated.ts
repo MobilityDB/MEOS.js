@@ -27,6 +27,17 @@ function _free(ptr: Ptr): void {
 	F.meos_free(ptr);
 }
 
+/**
+ * `value` when it is a value of `cls`, the one a reader of `cls` answers;
+ * else the value is freed and a TypeError names both classes.
+ */
+function _ofClass<T>(value: MeosObject, cls: abstract new (...args: never[]) => T): T {
+	if (value instanceof cls) return value;
+	const read = value.constructor.name;
+	value.free();
+	throw new TypeError(`the value read is a ${read}, not a ${cls.name}`);
+}
+
 /** A C array of the given pointers (8 bytes each in wasm64), as withPtrArray builds one; freed with _free. */
 function _ptrArray(ptrs: Ptr[]): Ptr {
 	const bytes = new Uint8Array(Math.max(ptrs.length, 1) * 8);
@@ -965,9 +976,19 @@ export class BigIntSet extends Set {
 		return wrapSet(F.bigint_to_set(i)) as BigIntSet;
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than BigIntSet */
+	static fromHexWKB(hexwkb: string): BigIntSet {
+		return _ofClass(super.fromHexWKB(hexwkb), BigIntSet);
+	}
+
 	/** MEOS: bigintset_in */
 	static fromText(str: string): BigIntSet {
 		return wrapSet(F.bigintset_in(str)) as BigIntSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than BigIntSet */
+	static fromWKB(wkb: Uint8Array): BigIntSet {
+		return _ofClass(super.fromWKB(wkb), BigIntSet);
 	}
 
 	/** MEOS: bigintset_make */
@@ -1550,9 +1571,19 @@ export class BigIntSpan extends Span {
 		return wrapSpan(F.bigint_to_span(i)) as BigIntSpan;
 	}
 
+	/** MEOS: span_from_hexwkb, refusing a value of another class than BigIntSpan */
+	static fromHexWKB(hexwkb: string): BigIntSpan {
+		return _ofClass(super.fromHexWKB(hexwkb), BigIntSpan);
+	}
+
 	/** MEOS: bigintspan_in */
 	static fromText(str: string): BigIntSpan {
 		return wrapSpan(F.bigintspan_in(str)) as BigIntSpan;
+	}
+
+	/** MEOS: span_from_wkb, refusing a value of another class than BigIntSpan */
+	static fromWKB(wkb: Uint8Array): BigIntSpan {
+		return _ofClass(super.fromWKB(wkb), BigIntSpan);
 	}
 
 	/** MEOS: bigintspan_get_bin */
@@ -2305,9 +2336,19 @@ export class BigIntSpanSet extends SpanSet {
 		return wrapSpanSet(F.bigint_to_spanset(i)) as BigIntSpanSet;
 	}
 
+	/** MEOS: spanset_from_hexwkb, refusing a value of another class than BigIntSpanSet */
+	static fromHexWKB(hexwkb: string): BigIntSpanSet {
+		return _ofClass(super.fromHexWKB(hexwkb), BigIntSpanSet);
+	}
+
 	/** MEOS: bigintspanset_in */
 	static fromText(str: string): BigIntSpanSet {
 		return wrapSpanSet(F.bigintspanset_in(str)) as BigIntSpanSet;
+	}
+
+	/** MEOS: spanset_from_wkb, refusing a value of another class than BigIntSpanSet */
+	static fromWKB(wkb: Uint8Array): BigIntSpanSet {
+		return _ofClass(super.fromWKB(wkb), BigIntSpanSet);
 	}
 }
 
@@ -2772,6 +2813,16 @@ export class SpatialSet extends Set {
 	transformPipeline(pipelinestr: string, srid: number = 0, is_forward: boolean = true): this | null {
 		return wrapSetOrNull(F.spatialset_transform_pipeline(this.ptr, pipelinestr, srid, is_forward)) as this | null;
 	}
+
+	/** MEOS: set_from_hexwkb, refusing a value of another class than SpatialSet */
+	static fromHexWKB(hexwkb: string): SpatialSet {
+		return _ofClass(super.fromHexWKB(hexwkb), SpatialSet);
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than SpatialSet */
+	static fromWKB(wkb: Uint8Array): SpatialSet {
+		return _ofClass(super.fromWKB(wkb), SpatialSet);
+	}
 }
 
 /**
@@ -2883,9 +2934,19 @@ export class CBufferSet extends SpatialSet {
 		return Set.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than CBufferSet */
+	static fromHexWKB(hexwkb: string): CBufferSet {
+		return _ofClass(super.fromHexWKB(hexwkb), CBufferSet);
+	}
+
 	/** MEOS: cbufferset_in */
 	static fromText(str: string): CBufferSet {
 		return wrapSet(F.cbufferset_in(str)) as CBufferSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than CBufferSet */
+	static fromWKB(wkb: Uint8Array): CBufferSet {
+		return _ofClass(super.fromWKB(wkb), CBufferSet);
 	}
 
 	/** MEOS: cbufferset_make */
@@ -3105,9 +3166,19 @@ export class DateSet extends Set {
 		return wrapSet(F.date_to_set(d)) as DateSet;
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than DateSet */
+	static fromHexWKB(hexwkb: string): DateSet {
+		return _ofClass(super.fromHexWKB(hexwkb), DateSet);
+	}
+
 	/** MEOS: dateset_in */
 	static fromText(str: string): DateSet {
 		return wrapSet(F.dateset_in(str)) as DateSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than DateSet */
+	static fromWKB(wkb: Uint8Array): DateSet {
+		return _ofClass(super.fromWKB(wkb), DateSet);
 	}
 
 	/** MEOS: dateset_make */
@@ -3331,9 +3402,19 @@ export class DateSpan extends Span {
 		return wrapSpan(F.date_to_span(d)) as DateSpan;
 	}
 
+	/** MEOS: span_from_hexwkb, refusing a value of another class than DateSpan */
+	static fromHexWKB(hexwkb: string): DateSpan {
+		return _ofClass(super.fromHexWKB(hexwkb), DateSpan);
+	}
+
 	/** MEOS: datespan_in */
 	static fromText(str: string): DateSpan {
 		return wrapSpan(F.datespan_in(str)) as DateSpan;
+	}
+
+	/** MEOS: span_from_wkb, refusing a value of another class than DateSpan */
+	static fromWKB(wkb: Uint8Array): DateSpan {
+		return _ofClass(super.fromWKB(wkb), DateSpan);
 	}
 
 	/** MEOS: datespan_get_bin */
@@ -3607,9 +3688,19 @@ export class DateSpanSet extends SpanSet {
 		return wrapSpanSet(F.date_to_spanset(d)) as DateSpanSet;
 	}
 
+	/** MEOS: spanset_from_hexwkb, refusing a value of another class than DateSpanSet */
+	static fromHexWKB(hexwkb: string): DateSpanSet {
+		return _ofClass(super.fromHexWKB(hexwkb), DateSpanSet);
+	}
+
 	/** MEOS: datespanset_in */
 	static fromText(str: string): DateSpanSet {
 		return wrapSpanSet(F.datespanset_in(str)) as DateSpanSet;
+	}
+
+	/** MEOS: spanset_from_wkb, refusing a value of another class than DateSpanSet */
+	static fromWKB(wkb: Uint8Array): DateSpanSet {
+		return _ofClass(super.fromWKB(wkb), DateSpanSet);
 	}
 }
 
@@ -3858,9 +3949,19 @@ export class FloatSet extends Set {
 		return wrapSet(F.float_to_set(d)) as FloatSet;
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than FloatSet */
+	static fromHexWKB(hexwkb: string): FloatSet {
+		return _ofClass(super.fromHexWKB(hexwkb), FloatSet);
+	}
+
 	/** MEOS: floatset_in */
 	static fromText(str: string): FloatSet {
 		return wrapSet(F.floatset_in(str)) as FloatSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than FloatSet */
+	static fromWKB(wkb: Uint8Array): FloatSet {
+		return _ofClass(super.fromWKB(wkb), FloatSet);
 	}
 
 	/** MEOS: floatset_make */
@@ -4146,9 +4247,19 @@ export class FloatSpan extends Span {
 		return wrapSpan(F.float_to_span(d)) as FloatSpan;
 	}
 
+	/** MEOS: span_from_hexwkb, refusing a value of another class than FloatSpan */
+	static fromHexWKB(hexwkb: string): FloatSpan {
+		return _ofClass(super.fromHexWKB(hexwkb), FloatSpan);
+	}
+
 	/** MEOS: floatspan_in */
 	static fromText(str: string): FloatSpan {
 		return wrapSpan(F.floatspan_in(str)) as FloatSpan;
+	}
+
+	/** MEOS: span_from_wkb, refusing a value of another class than FloatSpan */
+	static fromWKB(wkb: Uint8Array): FloatSpan {
+		return _ofClass(super.fromWKB(wkb), FloatSpan);
 	}
 
 	/** MEOS: floatspan_get_bin */
@@ -4439,9 +4550,19 @@ export class FloatSpanSet extends SpanSet {
 		return wrapSpanSet(F.float_to_spanset(d)) as FloatSpanSet;
 	}
 
+	/** MEOS: spanset_from_hexwkb, refusing a value of another class than FloatSpanSet */
+	static fromHexWKB(hexwkb: string): FloatSpanSet {
+		return _ofClass(super.fromHexWKB(hexwkb), FloatSpanSet);
+	}
+
 	/** MEOS: floatspanset_in */
 	static fromText(str: string): FloatSpanSet {
 		return wrapSpanSet(F.floatspanset_in(str)) as FloatSpanSet;
+	}
+
+	/** MEOS: spanset_from_wkb, refusing a value of another class than FloatSpanSet */
+	static fromWKB(wkb: Uint8Array): FloatSpanSet {
+		return _ofClass(super.fromWKB(wkb), FloatSpanSet);
 	}
 }
 
@@ -5209,6 +5330,16 @@ export class GeoSet extends SpatialSet {
 		}
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than GeoSet */
+	static fromHexWKB(hexwkb: string): GeoSet {
+		return _ofClass(super.fromHexWKB(hexwkb), GeoSet);
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than GeoSet */
+	static fromWKB(wkb: Uint8Array): GeoSet {
+		return _ofClass(super.fromWKB(wkb), GeoSet);
+	}
+
 	/** MEOS: geoset_make */
 	static make(values: Geo[]): GeoSet {
 		const _values = _ptrArray(values.map(x => x.ptr));
@@ -5270,9 +5401,19 @@ export class GeogSet extends GeoSet {
 		return Set.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than GeogSet */
+	static fromHexWKB(hexwkb: string): GeogSet {
+		return _ofClass(super.fromHexWKB(hexwkb), GeogSet);
+	}
+
 	/** MEOS: geogset_in */
 	static fromText(str: string): GeogSet {
 		return wrapSet(F.geogset_in(str)) as GeogSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than GeogSet */
+	static fromWKB(wkb: Uint8Array): GeogSet {
+		return _ofClass(super.fromWKB(wkb), GeogSet);
 	}
 }
 
@@ -5462,9 +5603,19 @@ export class GeomSet extends GeoSet {
 		return Set.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than GeomSet */
+	static fromHexWKB(hexwkb: string): GeomSet {
+		return _ofClass(super.fromHexWKB(hexwkb), GeomSet);
+	}
+
 	/** MEOS: geomset_in */
 	static fromText(str: string): GeomSet {
 		return wrapSet(F.geomset_in(str)) as GeomSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than GeomSet */
+	static fromWKB(wkb: Uint8Array): GeomSet {
+		return _ofClass(super.fromWKB(wkb), GeomSet);
 	}
 }
 
@@ -6066,9 +6217,19 @@ export class Geometry extends Geo {
 		}
 	}
 
+	/** MEOS: geo_from_ewkb, refusing a value of another class than Geometry */
+	static fromEWKB(wkb: Uint8Array, srid: number): Geometry {
+		return _ofClass(super.fromEWKB(wkb, srid), Geometry);
+	}
+
 	/** MEOS: geom_from_ewkt */
 	static fromEWKT(ewkt: string): Geo {
 		return wrapGeo(F.geom_from_ewkt(ewkt)) as Geo;
+	}
+
+	/** MEOS: geo_from_geojson, refusing a value of another class than Geometry */
+	static fromGeoJSON(geojson: string): Geometry {
+		return _ofClass(super.fromGeoJSON(geojson), Geometry);
 	}
 
 	/** MEOS: geom_from_hexewkb */
@@ -6375,9 +6536,19 @@ export class H3IndexSet extends SpatialSet {
 		return Set.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than H3IndexSet */
+	static fromHexWKB(hexwkb: string): H3IndexSet {
+		return _ofClass(super.fromHexWKB(hexwkb), H3IndexSet);
+	}
+
 	/** MEOS: h3indexset_in */
 	static fromText(str: string): H3IndexSet {
 		return wrapSet(F.h3indexset_in(str)) as H3IndexSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than H3IndexSet */
+	static fromWKB(wkb: Uint8Array): H3IndexSet {
+		return _ofClass(super.fromWKB(wkb), H3IndexSet);
 	}
 
 	/** MEOS: h3indexset_make */
@@ -6612,6 +6783,11 @@ export class IntSet extends Set {
 		}
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than IntSet */
+	static fromHexWKB(hexwkb: string): IntSet {
+		return _ofClass(super.fromHexWKB(hexwkb), IntSet);
+	}
+
 	/** MEOS: int_to_set */
 	static fromInt(i: number): IntSet {
 		return wrapSet(F.int_to_set(i)) as IntSet;
@@ -6620,6 +6796,11 @@ export class IntSet extends Set {
 	/** MEOS: intset_in */
 	static fromText(str: string): IntSet {
 		return wrapSet(F.intset_in(str)) as IntSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than IntSet */
+	static fromWKB(wkb: Uint8Array): IntSet {
+		return _ofClass(super.fromWKB(wkb), IntSet);
 	}
 
 	/** MEOS: intset_make */
@@ -6875,6 +7056,11 @@ export class IntSpan extends Span {
 		return F.intspan_width(this.ptr);
 	}
 
+	/** MEOS: span_from_hexwkb, refusing a value of another class than IntSpan */
+	static fromHexWKB(hexwkb: string): IntSpan {
+		return _ofClass(super.fromHexWKB(hexwkb), IntSpan);
+	}
+
 	/** MEOS: int_to_span */
 	static fromInt(i: number): IntSpan {
 		return wrapSpan(F.int_to_span(i)) as IntSpan;
@@ -6883,6 +7069,11 @@ export class IntSpan extends Span {
 	/** MEOS: intspan_in */
 	static fromText(str: string): IntSpan {
 		return wrapSpan(F.intspan_in(str)) as IntSpan;
+	}
+
+	/** MEOS: span_from_wkb, refusing a value of another class than IntSpan */
+	static fromWKB(wkb: Uint8Array): IntSpan {
+		return _ofClass(super.fromWKB(wkb), IntSpan);
 	}
 
 	/** MEOS: intspan_get_bin */
@@ -7143,6 +7334,11 @@ export class IntSpanSet extends SpanSet {
 		return F.intspanset_width(this.ptr, boundspan);
 	}
 
+	/** MEOS: spanset_from_hexwkb, refusing a value of another class than IntSpanSet */
+	static fromHexWKB(hexwkb: string): IntSpanSet {
+		return _ofClass(super.fromHexWKB(hexwkb), IntSpanSet);
+	}
+
 	/** MEOS: int_to_spanset */
 	static fromInt(i: number): IntSpanSet {
 		return wrapSpanSet(F.int_to_spanset(i)) as IntSpanSet;
@@ -7151,6 +7347,11 @@ export class IntSpanSet extends SpanSet {
 	/** MEOS: intspanset_in */
 	static fromText(str: string): IntSpanSet {
 		return wrapSpanSet(F.intspanset_in(str)) as IntSpanSet;
+	}
+
+	/** MEOS: spanset_from_wkb, refusing a value of another class than IntSpanSet */
+	static fromWKB(wkb: Uint8Array): IntSpanSet {
+		return _ofClass(super.fromWKB(wkb), IntSpanSet);
 	}
 }
 
@@ -8026,9 +8227,19 @@ export class JsonbSet extends Set {
 		}
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than JsonbSet */
+	static fromHexWKB(hexwkb: string): JsonbSet {
+		return _ofClass(super.fromHexWKB(hexwkb), JsonbSet);
+	}
+
 	/** MEOS: jsonbset_in */
 	static fromText(str: string): JsonbSet {
 		return wrapSet(F.jsonbset_in(str)) as JsonbSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than JsonbSet */
+	static fromWKB(wkb: Uint8Array): JsonbSet {
+		return _ofClass(super.fromWKB(wkb), JsonbSet);
 	}
 
 	/** MEOS: jsonbset_make */
@@ -8450,9 +8661,19 @@ export class NPointSet extends SpatialSet {
 		return Set.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than NPointSet */
+	static fromHexWKB(hexwkb: string): NPointSet {
+		return _ofClass(super.fromHexWKB(hexwkb), NPointSet);
+	}
+
 	/** MEOS: npointset_in */
 	static fromText(str: string): NPointSet {
 		return wrapSet(F.npointset_in(str)) as NPointSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than NPointSet */
+	static fromWKB(wkb: Uint8Array): NPointSet {
+		return _ofClass(super.fromWKB(wkb), NPointSet);
 	}
 
 	/** MEOS: npointset_make */
@@ -8975,9 +9196,19 @@ export class PCPatchSet extends SpatialSet {
 		return Set.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than PCPatchSet */
+	static fromHexWKB(hexwkb: string): PCPatchSet {
+		return _ofClass(super.fromHexWKB(hexwkb), PCPatchSet);
+	}
+
 	/** MEOS: pcpatchset_in */
 	static fromText(str: string): PCPatchSet {
 		return wrapSet(F.pcpatchset_in(str)) as PCPatchSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than PCPatchSet */
+	static fromWKB(wkb: Uint8Array): PCPatchSet {
+		return _ofClass(super.fromWKB(wkb), PCPatchSet);
 	}
 
 	/** MEOS: pcpatchset_make */
@@ -9328,9 +9559,19 @@ export class PCPointSet extends SpatialSet {
 		return Set.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than PCPointSet */
+	static fromHexWKB(hexwkb: string): PCPointSet {
+		return _ofClass(super.fromHexWKB(hexwkb), PCPointSet);
+	}
+
 	/** MEOS: pcpointset_in */
 	static fromText(str: string): PCPointSet {
 		return wrapSet(F.pcpointset_in(str)) as PCPointSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than PCPointSet */
+	static fromWKB(wkb: Uint8Array): PCPointSet {
+		return _ofClass(super.fromWKB(wkb), PCPointSet);
 	}
 
 	/** MEOS: pcpointset_make */
@@ -10245,9 +10486,19 @@ export class PoseChainSet extends SpatialSet {
 		return Set.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than PoseChainSet */
+	static fromHexWKB(hexwkb: string): PoseChainSet {
+		return _ofClass(super.fromHexWKB(hexwkb), PoseChainSet);
+	}
+
 	/** MEOS: posechainset_in */
 	static fromText(str: string): PoseChainSet {
 		return wrapSet(F.posechainset_in(str)) as PoseChainSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than PoseChainSet */
+	static fromWKB(wkb: Uint8Array): PoseChainSet {
+		return _ofClass(super.fromWKB(wkb), PoseChainSet);
 	}
 
 	/** MEOS: posechainset_make */
@@ -10370,9 +10621,19 @@ export class PoseSet extends SpatialSet {
 		return Set.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than PoseSet */
+	static fromHexWKB(hexwkb: string): PoseSet {
+		return _ofClass(super.fromHexWKB(hexwkb), PoseSet);
+	}
+
 	/** MEOS: poseset_in */
 	static fromText(str: string): PoseSet {
 		return wrapSet(F.poseset_in(str)) as PoseSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than PoseSet */
+	static fromWKB(wkb: Uint8Array): PoseSet {
+		return _ofClass(super.fromWKB(wkb), PoseSet);
 	}
 
 	/** MEOS: poseset_make */
@@ -10789,9 +11050,19 @@ export class QuadbinSet extends SpatialSet {
 		return Set.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than QuadbinSet */
+	static fromHexWKB(hexwkb: string): QuadbinSet {
+		return _ofClass(super.fromHexWKB(hexwkb), QuadbinSet);
+	}
+
 	/** MEOS: quadbinset_in */
 	static fromText(str: string): QuadbinSet {
 		return wrapSet(F.quadbinset_in(str)) as QuadbinSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than QuadbinSet */
+	static fromWKB(wkb: Uint8Array): QuadbinSet {
+		return _ofClass(super.fromWKB(wkb), QuadbinSet);
 	}
 
 	/** MEOS: quadbinset_make */
@@ -12270,9 +12541,19 @@ export class S2CellSet extends SpatialSet {
 		return Set.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than S2CellSet */
+	static fromHexWKB(hexwkb: string): S2CellSet {
+		return _ofClass(super.fromHexWKB(hexwkb), S2CellSet);
+	}
+
 	/** MEOS: s2cellset_in */
 	static fromText(str: string): S2CellSet {
 		return wrapSet(F.s2cellset_in(str)) as S2CellSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than S2CellSet */
+	static fromWKB(wkb: Uint8Array): S2CellSet {
+		return _ofClass(super.fromWKB(wkb), S2CellSet);
 	}
 
 	/** MEOS: s2cellset_make */
@@ -14517,6 +14798,16 @@ export class TAlpha extends Temporal {
 		if (temp2 instanceof TAlpha) return this._same_temporal_temporal(temp2 as TAlpha);
 		return super.same(temp2 as TsTzSpan);
 	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TAlpha */
+	static fromHexWKB(hexwkb: string): TAlpha {
+		return _ofClass(super.fromHexWKB(hexwkb), TAlpha);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TAlpha */
+	static fromWKB(wkb: Uint8Array): TAlpha {
+		return _ofClass(super.fromWKB(wkb), TAlpha);
+	}
 }
 
 /**
@@ -15044,6 +15335,16 @@ export class TNumber extends Temporal {
 	/** MEOS: tnumber_valuespans */
 	valuespans(): SpanSet {
 		return wrapSpanSet(F.tnumber_valuespans(this.ptr)) as SpanSet;
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TNumber */
+	static fromHexWKB(hexwkb: string): TNumber {
+		return _ofClass(super.fromHexWKB(hexwkb), TNumber);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TNumber */
+	static fromWKB(wkb: Uint8Array): TNumber {
+		return _ofClass(super.fromWKB(wkb), TNumber);
 	}
 }
 
@@ -15785,6 +16086,11 @@ export class TBigInt extends TNumber {
 		return wrapTemporal(F.tbigint_from_base_temp(i, temp.ptr)) as TBigInt;
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TBigInt */
+	static fromHexWKB(hexwkb: string): TBigInt {
+		return _ofClass(super.fromHexWKB(hexwkb), TBigInt);
+	}
+
 	/** MEOS: tbigint_from_mfjson */
 	static fromMFJSON(str: string): TBigInt {
 		return wrapTemporal(F.tbigint_from_mfjson(str)) as TBigInt;
@@ -15793,6 +16099,11 @@ export class TBigInt extends TNumber {
 	/** MEOS: tbigint_in */
 	static fromText(str: string): TBigInt {
 		return wrapTemporal(F.tbigint_in(str)) as TBigInt;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TBigInt */
+	static fromWKB(wkb: Uint8Array): TBigInt {
+		return _ofClass(super.fromWKB(wkb), TBigInt);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -15903,6 +16214,26 @@ export class TBigInt extends TNumber {
  */
 export class TBigIntInst extends TBigInt {
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TBigIntInst */
+	static fromHexWKB(hexwkb: string): TBigIntInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TBigIntInst);
+	}
+
+	/** MEOS: tbigint_from_mfjson, refusing a value of another class than TBigIntInst */
+	static fromMFJSON(str: string): TBigIntInst {
+		return _ofClass(super.fromMFJSON(str), TBigIntInst);
+	}
+
+	/** MEOS: tbigint_in, refusing a value of another class than TBigIntInst */
+	static fromText(str: string): TBigIntInst {
+		return _ofClass(super.fromText(str), TBigIntInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TBigIntInst */
+	static fromWKB(wkb: Uint8Array): TBigIntInst {
+		return _ofClass(super.fromWKB(wkb), TBigIntInst);
+	}
+
 	/** MEOS: tbigintinst_make */
 	static make(i: bigint, t: TimestampTz): TBigIntInst {
 		return wrapTemporal(F.tbigintinst_make(i, t)) as TBigIntInst;
@@ -15923,6 +16254,26 @@ export class TBigIntSeq extends TBigInt {
 	static fromBaseTstzspan(i: bigint, s: Span): TBigIntSeq {
 		return wrapTemporal(F.tbigintseq_from_base_tstzspan(i, s.ptr)) as TBigIntSeq;
 	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TBigIntSeq */
+	static fromHexWKB(hexwkb: string): TBigIntSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TBigIntSeq);
+	}
+
+	/** MEOS: tbigint_from_mfjson, refusing a value of another class than TBigIntSeq */
+	static fromMFJSON(str: string): TBigIntSeq {
+		return _ofClass(super.fromMFJSON(str), TBigIntSeq);
+	}
+
+	/** MEOS: tbigint_in, refusing a value of another class than TBigIntSeq */
+	static fromText(str: string): TBigIntSeq {
+		return _ofClass(super.fromText(str), TBigIntSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TBigIntSeq */
+	static fromWKB(wkb: Uint8Array): TBigIntSeq {
+		return _ofClass(super.fromWKB(wkb), TBigIntSeq);
+	}
 }
 
 /**
@@ -15933,6 +16284,26 @@ export class TBigIntSeqSet extends TBigInt {
 	/** MEOS: tbigintseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(i: bigint, ss: SpanSet): TBigIntSeqSet {
 		return wrapTemporal(F.tbigintseqset_from_base_tstzspanset(i, ss.ptr)) as TBigIntSeqSet;
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TBigIntSeqSet */
+	static fromHexWKB(hexwkb: string): TBigIntSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TBigIntSeqSet);
+	}
+
+	/** MEOS: tbigint_from_mfjson, refusing a value of another class than TBigIntSeqSet */
+	static fromMFJSON(str: string): TBigIntSeqSet {
+		return _ofClass(super.fromMFJSON(str), TBigIntSeqSet);
+	}
+
+	/** MEOS: tbigint_in, refusing a value of another class than TBigIntSeqSet */
+	static fromText(str: string): TBigIntSeqSet {
+		return _ofClass(super.fromText(str), TBigIntSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TBigIntSeqSet */
+	static fromWKB(wkb: Uint8Array): TBigIntSeqSet {
+		return _ofClass(super.fromWKB(wkb), TBigIntSeqSet);
 	}
 }
 
@@ -16231,6 +16602,11 @@ export class TBool extends TAlpha {
 		return wrapTemporal(F.tbool_from_base_temp(b, temp.ptr)) as TBool;
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TBool */
+	static fromHexWKB(hexwkb: string): TBool {
+		return _ofClass(super.fromHexWKB(hexwkb), TBool);
+	}
+
 	/** MEOS: tbool_from_mfjson */
 	static fromMFJSON(str: string): TBool {
 		return wrapTemporal(F.tbool_from_mfjson(str)) as TBool;
@@ -16239,6 +16615,11 @@ export class TBool extends TAlpha {
 	/** MEOS: tbool_in */
 	static fromText(str: string): TBool {
 		return wrapTemporal(F.tbool_in(str)) as TBool;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TBool */
+	static fromWKB(wkb: Uint8Array): TBool {
+		return _ofClass(super.fromWKB(wkb), TBool);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -16275,6 +16656,26 @@ export class TBool extends TAlpha {
  */
 export class TBoolInst extends TBool {
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TBoolInst */
+	static fromHexWKB(hexwkb: string): TBoolInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TBoolInst);
+	}
+
+	/** MEOS: tbool_from_mfjson, refusing a value of another class than TBoolInst */
+	static fromMFJSON(str: string): TBoolInst {
+		return _ofClass(super.fromMFJSON(str), TBoolInst);
+	}
+
+	/** MEOS: tbool_in, refusing a value of another class than TBoolInst */
+	static fromText(str: string): TBoolInst {
+		return _ofClass(super.fromText(str), TBoolInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TBoolInst */
+	static fromWKB(wkb: Uint8Array): TBoolInst {
+		return _ofClass(super.fromWKB(wkb), TBoolInst);
+	}
+
 	/** MEOS: tboolinst_make */
 	static make(b: boolean, t: TimestampTz): TBoolInst {
 		return wrapTemporal(F.tboolinst_make(b, t)) as TBoolInst;
@@ -16295,6 +16696,26 @@ export class TBoolSeq extends TBool {
 	static fromBaseTstzspan(b: boolean, s: Span): TBoolSeq {
 		return wrapTemporal(F.tboolseq_from_base_tstzspan(b, s.ptr)) as TBoolSeq;
 	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TBoolSeq */
+	static fromHexWKB(hexwkb: string): TBoolSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TBoolSeq);
+	}
+
+	/** MEOS: tbool_from_mfjson, refusing a value of another class than TBoolSeq */
+	static fromMFJSON(str: string): TBoolSeq {
+		return _ofClass(super.fromMFJSON(str), TBoolSeq);
+	}
+
+	/** MEOS: tbool_in, refusing a value of another class than TBoolSeq */
+	static fromText(str: string): TBoolSeq {
+		return _ofClass(super.fromText(str), TBoolSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TBoolSeq */
+	static fromWKB(wkb: Uint8Array): TBoolSeq {
+		return _ofClass(super.fromWKB(wkb), TBoolSeq);
+	}
 }
 
 /**
@@ -16305,6 +16726,26 @@ export class TBoolSeqSet extends TBool {
 	/** MEOS: tboolseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(b: boolean, ss: SpanSet): TBoolSeqSet {
 		return wrapTemporal(F.tboolseqset_from_base_tstzspanset(b, ss.ptr)) as TBoolSeqSet;
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TBoolSeqSet */
+	static fromHexWKB(hexwkb: string): TBoolSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TBoolSeqSet);
+	}
+
+	/** MEOS: tbool_from_mfjson, refusing a value of another class than TBoolSeqSet */
+	static fromMFJSON(str: string): TBoolSeqSet {
+		return _ofClass(super.fromMFJSON(str), TBoolSeqSet);
+	}
+
+	/** MEOS: tbool_in, refusing a value of another class than TBoolSeqSet */
+	static fromText(str: string): TBoolSeqSet {
+		return _ofClass(super.fromText(str), TBoolSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TBoolSeqSet */
+	static fromWKB(wkb: Uint8Array): TBoolSeqSet {
+		return _ofClass(super.fromWKB(wkb), TBoolSeqSet);
 	}
 }
 
@@ -17650,6 +18091,16 @@ export class TSpatial extends Temporal {
 	transformPipeline(pipelinestr: string, srid: number = 0, is_forward: boolean = true): this {
 		return wrapTemporal(F.tspatial_transform_pipeline(this.ptr, pipelinestr, srid, is_forward)) as this;
 	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TSpatial */
+	static fromHexWKB(hexwkb: string): TSpatial {
+		return _ofClass(super.fromHexWKB(hexwkb), TSpatial);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TSpatial */
+	static fromWKB(wkb: Uint8Array): TSpatial {
+		return _ofClass(super.fromWKB(wkb), TSpatial);
+	}
 }
 
 /**
@@ -18538,6 +18989,11 @@ export class TCBuffer extends TSpatial {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TCBuffer */
+	static fromHexWKB(hexwkb: string): TCBuffer {
+		return _ofClass(super.fromHexWKB(hexwkb), TCBuffer);
+	}
+
 	/** MEOS: tcbuffer_from_mfjson */
 	static fromMFJSON(mfjson: string): TCBuffer {
 		return wrapTemporal(F.tcbuffer_from_mfjson(mfjson)) as TCBuffer;
@@ -18546,6 +19002,11 @@ export class TCBuffer extends TSpatial {
 	/** MEOS: tcbuffer_in */
 	static fromText(str: string): TCBuffer {
 		return wrapTemporal(F.tcbuffer_in(str)) as TCBuffer;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBuffer */
+	static fromWKB(wkb: Uint8Array): TCBuffer {
+		return _ofClass(super.fromWKB(wkb), TCBuffer);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -18580,6 +19041,41 @@ export class TCBuffer extends TSpatial {
  */
 export class TCBufferInst extends TCBuffer {
 
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBufferInst */
+	static fromEWKB(wkb: Uint8Array): TCBufferInst {
+		return _ofClass(super.fromEWKB(wkb), TCBufferInst);
+	}
+
+	/** MEOS: tcbuffer_in, refusing a value of another class than TCBufferInst */
+	static fromEWKT(str: string): TCBufferInst {
+		return _ofClass(super.fromEWKT(str), TCBufferInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TCBufferInst */
+	static fromHexEWKB(hexwkb: string): TCBufferInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TCBufferInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TCBufferInst */
+	static fromHexWKB(hexwkb: string): TCBufferInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TCBufferInst);
+	}
+
+	/** MEOS: tcbuffer_from_mfjson, refusing a value of another class than TCBufferInst */
+	static fromMFJSON(mfjson: string): TCBufferInst {
+		return _ofClass(super.fromMFJSON(mfjson), TCBufferInst);
+	}
+
+	/** MEOS: tcbuffer_in, refusing a value of another class than TCBufferInst */
+	static fromText(str: string): TCBufferInst {
+		return _ofClass(super.fromText(str), TCBufferInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBufferInst */
+	static fromWKB(wkb: Uint8Array): TCBufferInst {
+		return _ofClass(super.fromWKB(wkb), TCBufferInst);
+	}
+
 	/** MEOS: tcbufferinst_make */
 	static make(cb: CBuffer, t: TimestampTz): TCBufferInst {
 		return wrapTemporal(F.tcbufferinst_make(cb.ptr, t)) as TCBufferInst;
@@ -18600,6 +19096,41 @@ export class TCBufferSeq extends TCBuffer {
 	static fromBaseTstzspan(cb: CBuffer, s: Span, interp: string): TCBufferSeq {
 		return wrapTemporal(F.tcbufferseq_from_base_tstzspan(cb.ptr, s.ptr, F.interptype_from_string(interp))) as TCBufferSeq;
 	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBufferSeq */
+	static fromEWKB(wkb: Uint8Array): TCBufferSeq {
+		return _ofClass(super.fromEWKB(wkb), TCBufferSeq);
+	}
+
+	/** MEOS: tcbuffer_in, refusing a value of another class than TCBufferSeq */
+	static fromEWKT(str: string): TCBufferSeq {
+		return _ofClass(super.fromEWKT(str), TCBufferSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TCBufferSeq */
+	static fromHexEWKB(hexwkb: string): TCBufferSeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TCBufferSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TCBufferSeq */
+	static fromHexWKB(hexwkb: string): TCBufferSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TCBufferSeq);
+	}
+
+	/** MEOS: tcbuffer_from_mfjson, refusing a value of another class than TCBufferSeq */
+	static fromMFJSON(mfjson: string): TCBufferSeq {
+		return _ofClass(super.fromMFJSON(mfjson), TCBufferSeq);
+	}
+
+	/** MEOS: tcbuffer_in, refusing a value of another class than TCBufferSeq */
+	static fromText(str: string): TCBufferSeq {
+		return _ofClass(super.fromText(str), TCBufferSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBufferSeq */
+	static fromWKB(wkb: Uint8Array): TCBufferSeq {
+		return _ofClass(super.fromWKB(wkb), TCBufferSeq);
+	}
 }
 
 /**
@@ -18610,6 +19141,41 @@ export class TCBufferSeqSet extends TCBuffer {
 	/** MEOS: tcbufferseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(cb: CBuffer, ss: SpanSet, interp: string): TCBufferSeqSet {
 		return wrapTemporal(F.tcbufferseqset_from_base_tstzspanset(cb.ptr, ss.ptr, F.interptype_from_string(interp))) as TCBufferSeqSet;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBufferSeqSet */
+	static fromEWKB(wkb: Uint8Array): TCBufferSeqSet {
+		return _ofClass(super.fromEWKB(wkb), TCBufferSeqSet);
+	}
+
+	/** MEOS: tcbuffer_in, refusing a value of another class than TCBufferSeqSet */
+	static fromEWKT(str: string): TCBufferSeqSet {
+		return _ofClass(super.fromEWKT(str), TCBufferSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TCBufferSeqSet */
+	static fromHexEWKB(hexwkb: string): TCBufferSeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TCBufferSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TCBufferSeqSet */
+	static fromHexWKB(hexwkb: string): TCBufferSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TCBufferSeqSet);
+	}
+
+	/** MEOS: tcbuffer_from_mfjson, refusing a value of another class than TCBufferSeqSet */
+	static fromMFJSON(mfjson: string): TCBufferSeqSet {
+		return _ofClass(super.fromMFJSON(mfjson), TCBufferSeqSet);
+	}
+
+	/** MEOS: tcbuffer_in, refusing a value of another class than TCBufferSeqSet */
+	static fromText(str: string): TCBufferSeqSet {
+		return _ofClass(super.fromText(str), TCBufferSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBufferSeqSet */
+	static fromWKB(wkb: Uint8Array): TCBufferSeqSet {
+		return _ofClass(super.fromWKB(wkb), TCBufferSeqSet);
 	}
 }
 
@@ -18656,6 +19222,16 @@ export class TCellIndex extends TSpatial {
 	/** MEOS: tcellindex_minus_stbox */
 	minusStbox(box: STBox, border_inc: boolean = true): this | null {
 		return wrapTemporalOrNull(F.tcellindex_minus_stbox(this.ptr, box.ptr, border_inc)) as this | null;
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TCellIndex */
+	static fromHexWKB(hexwkb: string): TCellIndex {
+		return _ofClass(super.fromHexWKB(hexwkb), TCellIndex);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TCellIndex */
+	static fromWKB(wkb: Uint8Array): TCellIndex {
+		return _ofClass(super.fromWKB(wkb), TCellIndex);
 	}
 }
 
@@ -19448,6 +20024,11 @@ export class TFloat extends TNumber {
 		return wrapTemporal(F.tfloat_from_base_temp(d, temp.ptr)) as TFloat;
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TFloat */
+	static fromHexWKB(hexwkb: string): TFloat {
+		return _ofClass(super.fromHexWKB(hexwkb), TFloat);
+	}
+
 	/** MEOS: tfloat_from_mfjson */
 	static fromMFJSON(str: string): TFloat {
 		return wrapTemporal(F.tfloat_from_mfjson(str)) as TFloat;
@@ -19456,6 +20037,11 @@ export class TFloat extends TNumber {
 	/** MEOS: tfloat_in */
 	static fromText(str: string): TFloat {
 		return wrapTemporal(F.tfloat_in(str)) as TFloat;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TFloat */
+	static fromWKB(wkb: Uint8Array): TFloat {
+		return _ofClass(super.fromWKB(wkb), TFloat);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -19573,6 +20159,26 @@ export class TFloat extends TNumber {
  */
 export class TFloatInst extends TFloat {
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TFloatInst */
+	static fromHexWKB(hexwkb: string): TFloatInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TFloatInst);
+	}
+
+	/** MEOS: tfloat_from_mfjson, refusing a value of another class than TFloatInst */
+	static fromMFJSON(str: string): TFloatInst {
+		return _ofClass(super.fromMFJSON(str), TFloatInst);
+	}
+
+	/** MEOS: tfloat_in, refusing a value of another class than TFloatInst */
+	static fromText(str: string): TFloatInst {
+		return _ofClass(super.fromText(str), TFloatInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TFloatInst */
+	static fromWKB(wkb: Uint8Array): TFloatInst {
+		return _ofClass(super.fromWKB(wkb), TFloatInst);
+	}
+
 	/** MEOS: tfloatinst_make */
 	static make(d: number, t: TimestampTz): TFloatInst {
 		return wrapTemporal(F.tfloatinst_make(d, t)) as TFloatInst;
@@ -19593,6 +20199,26 @@ export class TFloatSeq extends TFloat {
 	static fromBaseTstzspan(d: number, s: Span, interp: string): TFloatSeq {
 		return wrapTemporal(F.tfloatseq_from_base_tstzspan(d, s.ptr, F.interptype_from_string(interp))) as TFloatSeq;
 	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TFloatSeq */
+	static fromHexWKB(hexwkb: string): TFloatSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TFloatSeq);
+	}
+
+	/** MEOS: tfloat_from_mfjson, refusing a value of another class than TFloatSeq */
+	static fromMFJSON(str: string): TFloatSeq {
+		return _ofClass(super.fromMFJSON(str), TFloatSeq);
+	}
+
+	/** MEOS: tfloat_in, refusing a value of another class than TFloatSeq */
+	static fromText(str: string): TFloatSeq {
+		return _ofClass(super.fromText(str), TFloatSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TFloatSeq */
+	static fromWKB(wkb: Uint8Array): TFloatSeq {
+		return _ofClass(super.fromWKB(wkb), TFloatSeq);
+	}
 }
 
 /**
@@ -19603,6 +20229,26 @@ export class TFloatSeqSet extends TFloat {
 	/** MEOS: tfloatseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(d: number, ss: SpanSet, interp: string): TFloatSeqSet {
 		return wrapTemporal(F.tfloatseqset_from_base_tstzspanset(d, ss.ptr, F.interptype_from_string(interp))) as TFloatSeqSet;
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TFloatSeqSet */
+	static fromHexWKB(hexwkb: string): TFloatSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TFloatSeqSet);
+	}
+
+	/** MEOS: tfloat_from_mfjson, refusing a value of another class than TFloatSeqSet */
+	static fromMFJSON(str: string): TFloatSeqSet {
+		return _ofClass(super.fromMFJSON(str), TFloatSeqSet);
+	}
+
+	/** MEOS: tfloat_in, refusing a value of another class than TFloatSeqSet */
+	static fromText(str: string): TFloatSeqSet {
+		return _ofClass(super.fromText(str), TFloatSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TFloatSeqSet */
+	static fromWKB(wkb: Uint8Array): TFloatSeqSet {
+		return _ofClass(super.fromWKB(wkb), TFloatSeqSet);
 	}
 }
 
@@ -20398,6 +21044,16 @@ export class TGeo extends TSpatial {
 	static fromBaseTemp(gs: Geo, temp: Temporal): TGeo {
 		return wrapTemporal(F.tgeo_from_base_temp(gs.ptr, temp.ptr)) as TGeo;
 	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeo */
+	static fromHexWKB(hexwkb: string): TGeo {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeo);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeo */
+	static fromWKB(wkb: Uint8Array): TGeo {
+		return _ofClass(super.fromWKB(wkb), TGeo);
+	}
 }
 
 /**
@@ -20577,6 +21233,16 @@ export class TPoint extends TGeo {
 	/** MEOS: geomeas_to_tpoint */
 	static fromGeomeas(gs: Geo): TPoint {
 		return wrapTemporal(F.geomeas_to_tpoint(gs.ptr)) as TPoint;
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoint */
+	static fromHexWKB(hexwkb: string): TPoint {
+		return _ofClass(super.fromHexWKB(hexwkb), TPoint);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoint */
+	static fromWKB(wkb: Uint8Array): TPoint {
+		return _ofClass(super.fromWKB(wkb), TPoint);
 	}
 }
 
@@ -20869,6 +21535,11 @@ export class TGeogPoint extends TPoint {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeogPoint */
+	static fromHexWKB(hexwkb: string): TGeogPoint {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeogPoint);
+	}
+
 	/** MEOS: tgeogpoint_from_mfjson */
 	static fromMFJSON(str: string): TGeogPoint {
 		return wrapTemporal(F.tgeogpoint_from_mfjson(str)) as TGeogPoint;
@@ -20877,6 +21548,11 @@ export class TGeogPoint extends TPoint {
 	/** MEOS: tgeogpoint_in */
 	static fromText(str: string): TGeogPoint {
 		return wrapTemporal(F.tgeogpoint_in(str)) as TGeogPoint;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeogPoint */
+	static fromWKB(wkb: Uint8Array): TGeogPoint {
+		return _ofClass(super.fromWKB(wkb), TGeogPoint);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -20917,18 +21593,123 @@ export class TGeogPoint extends TPoint {
  * A TGeogPoint of subtype TInstant.
  */
 export class TGeogPointInst extends TGeogPoint {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeogPointInst */
+	static fromEWKB(wkb: Uint8Array): TGeogPointInst {
+		return _ofClass(super.fromEWKB(wkb), TGeogPointInst);
+	}
+
+	/** MEOS: tgeogpoint_in, refusing a value of another class than TGeogPointInst */
+	static fromEWKT(str: string): TGeogPointInst {
+		return _ofClass(super.fromEWKT(str), TGeogPointInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeogPointInst */
+	static fromHexEWKB(hexwkb: string): TGeogPointInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TGeogPointInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeogPointInst */
+	static fromHexWKB(hexwkb: string): TGeogPointInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeogPointInst);
+	}
+
+	/** MEOS: tgeogpoint_from_mfjson, refusing a value of another class than TGeogPointInst */
+	static fromMFJSON(str: string): TGeogPointInst {
+		return _ofClass(super.fromMFJSON(str), TGeogPointInst);
+	}
+
+	/** MEOS: tgeogpoint_in, refusing a value of another class than TGeogPointInst */
+	static fromText(str: string): TGeogPointInst {
+		return _ofClass(super.fromText(str), TGeogPointInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeogPointInst */
+	static fromWKB(wkb: Uint8Array): TGeogPointInst {
+		return _ofClass(super.fromWKB(wkb), TGeogPointInst);
+	}
 }
 
 /**
  * A TGeogPoint of subtype TSequence.
  */
 export class TGeogPointSeq extends TGeogPoint {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeogPointSeq */
+	static fromEWKB(wkb: Uint8Array): TGeogPointSeq {
+		return _ofClass(super.fromEWKB(wkb), TGeogPointSeq);
+	}
+
+	/** MEOS: tgeogpoint_in, refusing a value of another class than TGeogPointSeq */
+	static fromEWKT(str: string): TGeogPointSeq {
+		return _ofClass(super.fromEWKT(str), TGeogPointSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeogPointSeq */
+	static fromHexEWKB(hexwkb: string): TGeogPointSeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TGeogPointSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeogPointSeq */
+	static fromHexWKB(hexwkb: string): TGeogPointSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeogPointSeq);
+	}
+
+	/** MEOS: tgeogpoint_from_mfjson, refusing a value of another class than TGeogPointSeq */
+	static fromMFJSON(str: string): TGeogPointSeq {
+		return _ofClass(super.fromMFJSON(str), TGeogPointSeq);
+	}
+
+	/** MEOS: tgeogpoint_in, refusing a value of another class than TGeogPointSeq */
+	static fromText(str: string): TGeogPointSeq {
+		return _ofClass(super.fromText(str), TGeogPointSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeogPointSeq */
+	static fromWKB(wkb: Uint8Array): TGeogPointSeq {
+		return _ofClass(super.fromWKB(wkb), TGeogPointSeq);
+	}
 }
 
 /**
  * A TGeogPoint of subtype TSequenceSet.
  */
 export class TGeogPointSeqSet extends TGeogPoint {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeogPointSeqSet */
+	static fromEWKB(wkb: Uint8Array): TGeogPointSeqSet {
+		return _ofClass(super.fromEWKB(wkb), TGeogPointSeqSet);
+	}
+
+	/** MEOS: tgeogpoint_in, refusing a value of another class than TGeogPointSeqSet */
+	static fromEWKT(str: string): TGeogPointSeqSet {
+		return _ofClass(super.fromEWKT(str), TGeogPointSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeogPointSeqSet */
+	static fromHexEWKB(hexwkb: string): TGeogPointSeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TGeogPointSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeogPointSeqSet */
+	static fromHexWKB(hexwkb: string): TGeogPointSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeogPointSeqSet);
+	}
+
+	/** MEOS: tgeogpoint_from_mfjson, refusing a value of another class than TGeogPointSeqSet */
+	static fromMFJSON(str: string): TGeogPointSeqSet {
+		return _ofClass(super.fromMFJSON(str), TGeogPointSeqSet);
+	}
+
+	/** MEOS: tgeogpoint_in, refusing a value of another class than TGeogPointSeqSet */
+	static fromText(str: string): TGeogPointSeqSet {
+		return _ofClass(super.fromText(str), TGeogPointSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeogPointSeqSet */
+	static fromWKB(wkb: Uint8Array): TGeogPointSeqSet {
+		return _ofClass(super.fromWKB(wkb), TGeogPointSeqSet);
+	}
 }
 
 /**
@@ -21080,6 +21861,11 @@ export class TGeography extends TGeo {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeography */
+	static fromHexWKB(hexwkb: string): TGeography {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeography);
+	}
+
 	/** MEOS: tgeography_from_mfjson */
 	static fromMFJSON(mfjson: string): TGeography {
 		return wrapTemporal(F.tgeography_from_mfjson(mfjson)) as TGeography;
@@ -21088,6 +21874,11 @@ export class TGeography extends TGeo {
 	/** MEOS: tgeography_in */
 	static fromText(str: string): TGeography {
 		return wrapTemporal(F.tgeography_in(str)) as TGeography;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeography */
+	static fromWKB(wkb: Uint8Array): TGeography {
+		return _ofClass(super.fromWKB(wkb), TGeography);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -21121,18 +21912,123 @@ export class TGeography extends TGeo {
  * A TGeography of subtype TInstant.
  */
 export class TGeographyInst extends TGeography {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeographyInst */
+	static fromEWKB(wkb: Uint8Array): TGeographyInst {
+		return _ofClass(super.fromEWKB(wkb), TGeographyInst);
+	}
+
+	/** MEOS: tgeography_in, refusing a value of another class than TGeographyInst */
+	static fromEWKT(str: string): TGeographyInst {
+		return _ofClass(super.fromEWKT(str), TGeographyInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeographyInst */
+	static fromHexEWKB(hexwkb: string): TGeographyInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TGeographyInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeographyInst */
+	static fromHexWKB(hexwkb: string): TGeographyInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeographyInst);
+	}
+
+	/** MEOS: tgeography_from_mfjson, refusing a value of another class than TGeographyInst */
+	static fromMFJSON(mfjson: string): TGeographyInst {
+		return _ofClass(super.fromMFJSON(mfjson), TGeographyInst);
+	}
+
+	/** MEOS: tgeography_in, refusing a value of another class than TGeographyInst */
+	static fromText(str: string): TGeographyInst {
+		return _ofClass(super.fromText(str), TGeographyInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeographyInst */
+	static fromWKB(wkb: Uint8Array): TGeographyInst {
+		return _ofClass(super.fromWKB(wkb), TGeographyInst);
+	}
 }
 
 /**
  * A TGeography of subtype TSequence.
  */
 export class TGeographySeq extends TGeography {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeographySeq */
+	static fromEWKB(wkb: Uint8Array): TGeographySeq {
+		return _ofClass(super.fromEWKB(wkb), TGeographySeq);
+	}
+
+	/** MEOS: tgeography_in, refusing a value of another class than TGeographySeq */
+	static fromEWKT(str: string): TGeographySeq {
+		return _ofClass(super.fromEWKT(str), TGeographySeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeographySeq */
+	static fromHexEWKB(hexwkb: string): TGeographySeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TGeographySeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeographySeq */
+	static fromHexWKB(hexwkb: string): TGeographySeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeographySeq);
+	}
+
+	/** MEOS: tgeography_from_mfjson, refusing a value of another class than TGeographySeq */
+	static fromMFJSON(mfjson: string): TGeographySeq {
+		return _ofClass(super.fromMFJSON(mfjson), TGeographySeq);
+	}
+
+	/** MEOS: tgeography_in, refusing a value of another class than TGeographySeq */
+	static fromText(str: string): TGeographySeq {
+		return _ofClass(super.fromText(str), TGeographySeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeographySeq */
+	static fromWKB(wkb: Uint8Array): TGeographySeq {
+		return _ofClass(super.fromWKB(wkb), TGeographySeq);
+	}
 }
 
 /**
  * A TGeography of subtype TSequenceSet.
  */
 export class TGeographySeqSet extends TGeography {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeographySeqSet */
+	static fromEWKB(wkb: Uint8Array): TGeographySeqSet {
+		return _ofClass(super.fromEWKB(wkb), TGeographySeqSet);
+	}
+
+	/** MEOS: tgeography_in, refusing a value of another class than TGeographySeqSet */
+	static fromEWKT(str: string): TGeographySeqSet {
+		return _ofClass(super.fromEWKT(str), TGeographySeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeographySeqSet */
+	static fromHexEWKB(hexwkb: string): TGeographySeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TGeographySeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeographySeqSet */
+	static fromHexWKB(hexwkb: string): TGeographySeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeographySeqSet);
+	}
+
+	/** MEOS: tgeography_from_mfjson, refusing a value of another class than TGeographySeqSet */
+	static fromMFJSON(mfjson: string): TGeographySeqSet {
+		return _ofClass(super.fromMFJSON(mfjson), TGeographySeqSet);
+	}
+
+	/** MEOS: tgeography_in, refusing a value of another class than TGeographySeqSet */
+	static fromText(str: string): TGeographySeqSet {
+		return _ofClass(super.fromText(str), TGeographySeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeographySeqSet */
+	static fromWKB(wkb: Uint8Array): TGeographySeqSet {
+		return _ofClass(super.fromWKB(wkb), TGeographySeqSet);
+	}
 }
 
 /**
@@ -21455,6 +22351,11 @@ export class TGeomPoint extends TPoint {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeomPoint */
+	static fromHexWKB(hexwkb: string): TGeomPoint {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeomPoint);
+	}
+
 	/** MEOS: tgeompoint_from_mfjson */
 	static fromMFJSON(str: string): TGeomPoint {
 		return wrapTemporal(F.tgeompoint_from_mfjson(str)) as TGeomPoint;
@@ -21463,6 +22364,11 @@ export class TGeomPoint extends TPoint {
 	/** MEOS: tgeompoint_in */
 	static fromText(str: string): TGeomPoint {
 		return wrapTemporal(F.tgeompoint_in(str)) as TGeomPoint;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeomPoint */
+	static fromWKB(wkb: Uint8Array): TGeomPoint {
+		return _ofClass(super.fromWKB(wkb), TGeomPoint);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -21510,18 +22416,123 @@ export class TGeomPoint extends TPoint {
  * A TGeomPoint of subtype TInstant.
  */
 export class TGeomPointInst extends TGeomPoint {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeomPointInst */
+	static fromEWKB(wkb: Uint8Array): TGeomPointInst {
+		return _ofClass(super.fromEWKB(wkb), TGeomPointInst);
+	}
+
+	/** MEOS: tgeompoint_in, refusing a value of another class than TGeomPointInst */
+	static fromEWKT(str: string): TGeomPointInst {
+		return _ofClass(super.fromEWKT(str), TGeomPointInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeomPointInst */
+	static fromHexEWKB(hexwkb: string): TGeomPointInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TGeomPointInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeomPointInst */
+	static fromHexWKB(hexwkb: string): TGeomPointInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeomPointInst);
+	}
+
+	/** MEOS: tgeompoint_from_mfjson, refusing a value of another class than TGeomPointInst */
+	static fromMFJSON(str: string): TGeomPointInst {
+		return _ofClass(super.fromMFJSON(str), TGeomPointInst);
+	}
+
+	/** MEOS: tgeompoint_in, refusing a value of another class than TGeomPointInst */
+	static fromText(str: string): TGeomPointInst {
+		return _ofClass(super.fromText(str), TGeomPointInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeomPointInst */
+	static fromWKB(wkb: Uint8Array): TGeomPointInst {
+		return _ofClass(super.fromWKB(wkb), TGeomPointInst);
+	}
 }
 
 /**
  * A TGeomPoint of subtype TSequence.
  */
 export class TGeomPointSeq extends TGeomPoint {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeomPointSeq */
+	static fromEWKB(wkb: Uint8Array): TGeomPointSeq {
+		return _ofClass(super.fromEWKB(wkb), TGeomPointSeq);
+	}
+
+	/** MEOS: tgeompoint_in, refusing a value of another class than TGeomPointSeq */
+	static fromEWKT(str: string): TGeomPointSeq {
+		return _ofClass(super.fromEWKT(str), TGeomPointSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeomPointSeq */
+	static fromHexEWKB(hexwkb: string): TGeomPointSeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TGeomPointSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeomPointSeq */
+	static fromHexWKB(hexwkb: string): TGeomPointSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeomPointSeq);
+	}
+
+	/** MEOS: tgeompoint_from_mfjson, refusing a value of another class than TGeomPointSeq */
+	static fromMFJSON(str: string): TGeomPointSeq {
+		return _ofClass(super.fromMFJSON(str), TGeomPointSeq);
+	}
+
+	/** MEOS: tgeompoint_in, refusing a value of another class than TGeomPointSeq */
+	static fromText(str: string): TGeomPointSeq {
+		return _ofClass(super.fromText(str), TGeomPointSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeomPointSeq */
+	static fromWKB(wkb: Uint8Array): TGeomPointSeq {
+		return _ofClass(super.fromWKB(wkb), TGeomPointSeq);
+	}
 }
 
 /**
  * A TGeomPoint of subtype TSequenceSet.
  */
 export class TGeomPointSeqSet extends TGeomPoint {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeomPointSeqSet */
+	static fromEWKB(wkb: Uint8Array): TGeomPointSeqSet {
+		return _ofClass(super.fromEWKB(wkb), TGeomPointSeqSet);
+	}
+
+	/** MEOS: tgeompoint_in, refusing a value of another class than TGeomPointSeqSet */
+	static fromEWKT(str: string): TGeomPointSeqSet {
+		return _ofClass(super.fromEWKT(str), TGeomPointSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeomPointSeqSet */
+	static fromHexEWKB(hexwkb: string): TGeomPointSeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TGeomPointSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeomPointSeqSet */
+	static fromHexWKB(hexwkb: string): TGeomPointSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeomPointSeqSet);
+	}
+
+	/** MEOS: tgeompoint_from_mfjson, refusing a value of another class than TGeomPointSeqSet */
+	static fromMFJSON(str: string): TGeomPointSeqSet {
+		return _ofClass(super.fromMFJSON(str), TGeomPointSeqSet);
+	}
+
+	/** MEOS: tgeompoint_in, refusing a value of another class than TGeomPointSeqSet */
+	static fromText(str: string): TGeomPointSeqSet {
+		return _ofClass(super.fromText(str), TGeomPointSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeomPointSeqSet */
+	static fromWKB(wkb: Uint8Array): TGeomPointSeqSet {
+		return _ofClass(super.fromWKB(wkb), TGeomPointSeqSet);
+	}
 }
 
 /**
@@ -21830,6 +22841,11 @@ export class TGeometry extends TGeo {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeometry */
+	static fromHexWKB(hexwkb: string): TGeometry {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeometry);
+	}
+
 	/** MEOS: tgeometry_from_mfjson */
 	static fromMFJSON(str: string): TGeometry {
 		return wrapTemporal(F.tgeometry_from_mfjson(str)) as TGeometry;
@@ -21838,6 +22854,11 @@ export class TGeometry extends TGeo {
 	/** MEOS: tgeometry_in */
 	static fromText(str: string): TGeometry {
 		return wrapTemporal(F.tgeometry_in(str)) as TGeometry;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeometry */
+	static fromWKB(wkb: Uint8Array): TGeometry {
+		return _ofClass(super.fromWKB(wkb), TGeometry);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -21871,18 +22892,123 @@ export class TGeometry extends TGeo {
  * A TGeometry of subtype TInstant.
  */
 export class TGeometryInst extends TGeometry {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeometryInst */
+	static fromEWKB(wkb: Uint8Array): TGeometryInst {
+		return _ofClass(super.fromEWKB(wkb), TGeometryInst);
+	}
+
+	/** MEOS: tgeometry_in, refusing a value of another class than TGeometryInst */
+	static fromEWKT(str: string): TGeometryInst {
+		return _ofClass(super.fromEWKT(str), TGeometryInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeometryInst */
+	static fromHexEWKB(hexwkb: string): TGeometryInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TGeometryInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeometryInst */
+	static fromHexWKB(hexwkb: string): TGeometryInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeometryInst);
+	}
+
+	/** MEOS: tgeometry_from_mfjson, refusing a value of another class than TGeometryInst */
+	static fromMFJSON(str: string): TGeometryInst {
+		return _ofClass(super.fromMFJSON(str), TGeometryInst);
+	}
+
+	/** MEOS: tgeometry_in, refusing a value of another class than TGeometryInst */
+	static fromText(str: string): TGeometryInst {
+		return _ofClass(super.fromText(str), TGeometryInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeometryInst */
+	static fromWKB(wkb: Uint8Array): TGeometryInst {
+		return _ofClass(super.fromWKB(wkb), TGeometryInst);
+	}
 }
 
 /**
  * A TGeometry of subtype TSequence.
  */
 export class TGeometrySeq extends TGeometry {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeometrySeq */
+	static fromEWKB(wkb: Uint8Array): TGeometrySeq {
+		return _ofClass(super.fromEWKB(wkb), TGeometrySeq);
+	}
+
+	/** MEOS: tgeometry_in, refusing a value of another class than TGeometrySeq */
+	static fromEWKT(str: string): TGeometrySeq {
+		return _ofClass(super.fromEWKT(str), TGeometrySeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeometrySeq */
+	static fromHexEWKB(hexwkb: string): TGeometrySeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TGeometrySeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeometrySeq */
+	static fromHexWKB(hexwkb: string): TGeometrySeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeometrySeq);
+	}
+
+	/** MEOS: tgeometry_from_mfjson, refusing a value of another class than TGeometrySeq */
+	static fromMFJSON(str: string): TGeometrySeq {
+		return _ofClass(super.fromMFJSON(str), TGeometrySeq);
+	}
+
+	/** MEOS: tgeometry_in, refusing a value of another class than TGeometrySeq */
+	static fromText(str: string): TGeometrySeq {
+		return _ofClass(super.fromText(str), TGeometrySeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeometrySeq */
+	static fromWKB(wkb: Uint8Array): TGeometrySeq {
+		return _ofClass(super.fromWKB(wkb), TGeometrySeq);
+	}
 }
 
 /**
  * A TGeometry of subtype TSequenceSet.
  */
 export class TGeometrySeqSet extends TGeometry {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeometrySeqSet */
+	static fromEWKB(wkb: Uint8Array): TGeometrySeqSet {
+		return _ofClass(super.fromEWKB(wkb), TGeometrySeqSet);
+	}
+
+	/** MEOS: tgeometry_in, refusing a value of another class than TGeometrySeqSet */
+	static fromEWKT(str: string): TGeometrySeqSet {
+		return _ofClass(super.fromEWKT(str), TGeometrySeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeometrySeqSet */
+	static fromHexEWKB(hexwkb: string): TGeometrySeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TGeometrySeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TGeometrySeqSet */
+	static fromHexWKB(hexwkb: string): TGeometrySeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TGeometrySeqSet);
+	}
+
+	/** MEOS: tgeometry_from_mfjson, refusing a value of another class than TGeometrySeqSet */
+	static fromMFJSON(str: string): TGeometrySeqSet {
+		return _ofClass(super.fromMFJSON(str), TGeometrySeqSet);
+	}
+
+	/** MEOS: tgeometry_in, refusing a value of another class than TGeometrySeqSet */
+	static fromText(str: string): TGeometrySeqSet {
+		return _ofClass(super.fromText(str), TGeometrySeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeometrySeqSet */
+	static fromWKB(wkb: Uint8Array): TGeometrySeqSet {
+		return _ofClass(super.fromWKB(wkb), TGeometrySeqSet);
+	}
 }
 
 /**
@@ -22317,6 +23443,11 @@ export class TH3Index extends TCellIndex {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TH3Index */
+	static fromHexWKB(hexwkb: string): TH3Index {
+		return _ofClass(super.fromHexWKB(hexwkb), TH3Index);
+	}
+
 	/** MEOS: th3index_from_mfjson */
 	static fromMFJSON(mfjson: string): TH3Index {
 		return wrapTemporal(F.th3index_from_mfjson(mfjson)) as TH3Index;
@@ -22325,6 +23456,11 @@ export class TH3Index extends TCellIndex {
 	/** MEOS: th3index_in */
 	static fromText(str: string): TH3Index {
 		return wrapTemporal(F.th3index_in(str)) as TH3Index;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TH3Index */
+	static fromWKB(wkb: Uint8Array): TH3Index {
+		return _ofClass(super.fromWKB(wkb), TH3Index);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -22359,6 +23495,41 @@ export class TH3Index extends TCellIndex {
  */
 export class TH3IndexInst extends TH3Index {
 
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TH3IndexInst */
+	static fromEWKB(wkb: Uint8Array): TH3IndexInst {
+		return _ofClass(super.fromEWKB(wkb), TH3IndexInst);
+	}
+
+	/** MEOS: th3index_in, refusing a value of another class than TH3IndexInst */
+	static fromEWKT(str: string): TH3IndexInst {
+		return _ofClass(super.fromEWKT(str), TH3IndexInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TH3IndexInst */
+	static fromHexEWKB(hexwkb: string): TH3IndexInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TH3IndexInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TH3IndexInst */
+	static fromHexWKB(hexwkb: string): TH3IndexInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TH3IndexInst);
+	}
+
+	/** MEOS: th3index_from_mfjson, refusing a value of another class than TH3IndexInst */
+	static fromMFJSON(mfjson: string): TH3IndexInst {
+		return _ofClass(super.fromMFJSON(mfjson), TH3IndexInst);
+	}
+
+	/** MEOS: th3index_in, refusing a value of another class than TH3IndexInst */
+	static fromText(str: string): TH3IndexInst {
+		return _ofClass(super.fromText(str), TH3IndexInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TH3IndexInst */
+	static fromWKB(wkb: Uint8Array): TH3IndexInst {
+		return _ofClass(super.fromWKB(wkb), TH3IndexInst);
+	}
+
 	/** MEOS: th3indexinst_make */
 	static make(value: H3Index, t: TimestampTz): TH3IndexInst {
 		return wrapTemporal(F.th3indexinst_make(value.value, t)) as TH3IndexInst;
@@ -22378,6 +23549,41 @@ export class TH3IndexSeq extends TH3Index {
 	/** MEOS: th3indexseq_from_base_tstzspan */
 	static fromBaseTstzspan(value: H3Index, s: Span): TH3IndexSeq {
 		return wrapTemporal(F.th3indexseq_from_base_tstzspan(value.value, s.ptr)) as TH3IndexSeq;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TH3IndexSeq */
+	static fromEWKB(wkb: Uint8Array): TH3IndexSeq {
+		return _ofClass(super.fromEWKB(wkb), TH3IndexSeq);
+	}
+
+	/** MEOS: th3index_in, refusing a value of another class than TH3IndexSeq */
+	static fromEWKT(str: string): TH3IndexSeq {
+		return _ofClass(super.fromEWKT(str), TH3IndexSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TH3IndexSeq */
+	static fromHexEWKB(hexwkb: string): TH3IndexSeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TH3IndexSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TH3IndexSeq */
+	static fromHexWKB(hexwkb: string): TH3IndexSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TH3IndexSeq);
+	}
+
+	/** MEOS: th3index_from_mfjson, refusing a value of another class than TH3IndexSeq */
+	static fromMFJSON(mfjson: string): TH3IndexSeq {
+		return _ofClass(super.fromMFJSON(mfjson), TH3IndexSeq);
+	}
+
+	/** MEOS: th3index_in, refusing a value of another class than TH3IndexSeq */
+	static fromText(str: string): TH3IndexSeq {
+		return _ofClass(super.fromText(str), TH3IndexSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TH3IndexSeq */
+	static fromWKB(wkb: Uint8Array): TH3IndexSeq {
+		return _ofClass(super.fromWKB(wkb), TH3IndexSeq);
 	}
 
 	/** MEOS: th3indexseq_make */
@@ -22405,6 +23611,41 @@ export class TH3IndexSeqSet extends TH3Index {
 		return wrapTemporal(F.th3indexseqset_from_base_tstzspanset(value.value, ss.ptr)) as TH3IndexSeqSet;
 	}
 
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TH3IndexSeqSet */
+	static fromEWKB(wkb: Uint8Array): TH3IndexSeqSet {
+		return _ofClass(super.fromEWKB(wkb), TH3IndexSeqSet);
+	}
+
+	/** MEOS: th3index_in, refusing a value of another class than TH3IndexSeqSet */
+	static fromEWKT(str: string): TH3IndexSeqSet {
+		return _ofClass(super.fromEWKT(str), TH3IndexSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TH3IndexSeqSet */
+	static fromHexEWKB(hexwkb: string): TH3IndexSeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TH3IndexSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TH3IndexSeqSet */
+	static fromHexWKB(hexwkb: string): TH3IndexSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TH3IndexSeqSet);
+	}
+
+	/** MEOS: th3index_from_mfjson, refusing a value of another class than TH3IndexSeqSet */
+	static fromMFJSON(mfjson: string): TH3IndexSeqSet {
+		return _ofClass(super.fromMFJSON(mfjson), TH3IndexSeqSet);
+	}
+
+	/** MEOS: th3index_in, refusing a value of another class than TH3IndexSeqSet */
+	static fromText(str: string): TH3IndexSeqSet {
+		return _ofClass(super.fromText(str), TH3IndexSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TH3IndexSeqSet */
+	static fromWKB(wkb: Uint8Array): TH3IndexSeqSet {
+		return _ofClass(super.fromWKB(wkb), TH3IndexSeqSet);
+	}
+
 	/** MEOS: th3indexseqset_make */
 	static make(sequences: Temporal[]): TH3IndexSeqSet {
 		const _sequences = _ptrArray(sequences.map(x => x.ptr));
@@ -22424,6 +23665,16 @@ export class TInstant extends Temporal {
 	/** MEOS: tinstant_timestamptz */
 	timestamptz(): TimestampTz {
 		return F.tinstant_timestamptz(this.ptr);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TInstant */
+	static fromHexWKB(hexwkb: string): TInstant {
+		return _ofClass(super.fromHexWKB(hexwkb), TInstant);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TInstant */
+	static fromWKB(wkb: Uint8Array): TInstant {
+		return _ofClass(super.fromWKB(wkb), TInstant);
 	}
 }
 
@@ -23161,6 +24412,11 @@ export class TInt extends TNumber {
 		return wrapTemporal(F.tint_from_base_temp(i, temp.ptr)) as TInt;
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TInt */
+	static fromHexWKB(hexwkb: string): TInt {
+		return _ofClass(super.fromHexWKB(hexwkb), TInt);
+	}
+
 	/** MEOS: tint_from_mfjson */
 	static fromMFJSON(str: string): TInt {
 		return wrapTemporal(F.tint_from_mfjson(str)) as TInt;
@@ -23169,6 +24425,11 @@ export class TInt extends TNumber {
 	/** MEOS: tint_in */
 	static fromText(str: string): TInt {
 		return wrapTemporal(F.tint_in(str)) as TInt;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TInt */
+	static fromWKB(wkb: Uint8Array): TInt {
+		return _ofClass(super.fromWKB(wkb), TInt);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -23279,6 +24540,26 @@ export class TInt extends TNumber {
  */
 export class TIntInst extends TInt {
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TIntInst */
+	static fromHexWKB(hexwkb: string): TIntInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TIntInst);
+	}
+
+	/** MEOS: tint_from_mfjson, refusing a value of another class than TIntInst */
+	static fromMFJSON(str: string): TIntInst {
+		return _ofClass(super.fromMFJSON(str), TIntInst);
+	}
+
+	/** MEOS: tint_in, refusing a value of another class than TIntInst */
+	static fromText(str: string): TIntInst {
+		return _ofClass(super.fromText(str), TIntInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TIntInst */
+	static fromWKB(wkb: Uint8Array): TIntInst {
+		return _ofClass(super.fromWKB(wkb), TIntInst);
+	}
+
 	/** MEOS: tintinst_make */
 	static make(i: number, t: TimestampTz): TIntInst {
 		return wrapTemporal(F.tintinst_make(i, t)) as TIntInst;
@@ -23299,6 +24580,26 @@ export class TIntSeq extends TInt {
 	static fromBaseTstzspan(i: number, s: Span): TIntSeq {
 		return wrapTemporal(F.tintseq_from_base_tstzspan(i, s.ptr)) as TIntSeq;
 	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TIntSeq */
+	static fromHexWKB(hexwkb: string): TIntSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TIntSeq);
+	}
+
+	/** MEOS: tint_from_mfjson, refusing a value of another class than TIntSeq */
+	static fromMFJSON(str: string): TIntSeq {
+		return _ofClass(super.fromMFJSON(str), TIntSeq);
+	}
+
+	/** MEOS: tint_in, refusing a value of another class than TIntSeq */
+	static fromText(str: string): TIntSeq {
+		return _ofClass(super.fromText(str), TIntSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TIntSeq */
+	static fromWKB(wkb: Uint8Array): TIntSeq {
+		return _ofClass(super.fromWKB(wkb), TIntSeq);
+	}
 }
 
 /**
@@ -23309,6 +24610,26 @@ export class TIntSeqSet extends TInt {
 	/** MEOS: tintseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(i: number, ss: SpanSet): TIntSeqSet {
 		return wrapTemporal(F.tintseqset_from_base_tstzspanset(i, ss.ptr)) as TIntSeqSet;
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TIntSeqSet */
+	static fromHexWKB(hexwkb: string): TIntSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TIntSeqSet);
+	}
+
+	/** MEOS: tint_from_mfjson, refusing a value of another class than TIntSeqSet */
+	static fromMFJSON(str: string): TIntSeqSet {
+		return _ofClass(super.fromMFJSON(str), TIntSeqSet);
+	}
+
+	/** MEOS: tint_in, refusing a value of another class than TIntSeqSet */
+	static fromText(str: string): TIntSeqSet {
+		return _ofClass(super.fromText(str), TIntSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TIntSeqSet */
+	static fromWKB(wkb: Uint8Array): TIntSeqSet {
+		return _ofClass(super.fromWKB(wkb), TIntSeqSet);
 	}
 }
 
@@ -23803,6 +25124,11 @@ export class TJsonb extends TAlpha {
 		return wrapTemporal(F.tjsonb_from_base_temp(jsonb.ptr, temp.ptr)) as TJsonb;
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TJsonb */
+	static fromHexWKB(hexwkb: string): TJsonb {
+		return _ofClass(super.fromHexWKB(hexwkb), TJsonb);
+	}
+
 	/** MEOS: tjsonb_from_mfjson */
 	static fromMFJSON(str: string): TJsonb {
 		return wrapTemporal(F.tjsonb_from_mfjson(str)) as TJsonb;
@@ -23811,6 +25137,11 @@ export class TJsonb extends TAlpha {
 	/** MEOS: tjsonb_in */
 	static fromText(str: string): TJsonb {
 		return wrapTemporal(F.tjsonb_in(str)) as TJsonb;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TJsonb */
+	static fromWKB(wkb: Uint8Array): TJsonb {
+		return _ofClass(super.fromWKB(wkb), TJsonb);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -23845,6 +25176,26 @@ export class TJsonb extends TAlpha {
  */
 export class TJsonbInst extends TJsonb {
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TJsonbInst */
+	static fromHexWKB(hexwkb: string): TJsonbInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TJsonbInst);
+	}
+
+	/** MEOS: tjsonb_from_mfjson, refusing a value of another class than TJsonbInst */
+	static fromMFJSON(str: string): TJsonbInst {
+		return _ofClass(super.fromMFJSON(str), TJsonbInst);
+	}
+
+	/** MEOS: tjsonb_in, refusing a value of another class than TJsonbInst */
+	static fromText(str: string): TJsonbInst {
+		return _ofClass(super.fromText(str), TJsonbInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TJsonbInst */
+	static fromWKB(wkb: Uint8Array): TJsonbInst {
+		return _ofClass(super.fromWKB(wkb), TJsonbInst);
+	}
+
 	/** MEOS: tjsonbinst_make */
 	static make(jsonb: Jsonb, t: TimestampTz): TJsonbInst {
 		return wrapTemporal(F.tjsonbinst_make(jsonb.ptr, t)) as TJsonbInst;
@@ -23865,6 +25216,26 @@ export class TJsonbSeq extends TJsonb {
 	static fromBaseTstzspan(jsonb: Jsonb, sp: Span): TJsonbSeq {
 		return wrapTemporal(F.tjsonbseq_from_base_tstzspan(jsonb.ptr, sp.ptr)) as TJsonbSeq;
 	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TJsonbSeq */
+	static fromHexWKB(hexwkb: string): TJsonbSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TJsonbSeq);
+	}
+
+	/** MEOS: tjsonb_from_mfjson, refusing a value of another class than TJsonbSeq */
+	static fromMFJSON(str: string): TJsonbSeq {
+		return _ofClass(super.fromMFJSON(str), TJsonbSeq);
+	}
+
+	/** MEOS: tjsonb_in, refusing a value of another class than TJsonbSeq */
+	static fromText(str: string): TJsonbSeq {
+		return _ofClass(super.fromText(str), TJsonbSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TJsonbSeq */
+	static fromWKB(wkb: Uint8Array): TJsonbSeq {
+		return _ofClass(super.fromWKB(wkb), TJsonbSeq);
+	}
 }
 
 /**
@@ -23875,6 +25246,26 @@ export class TJsonbSeqSet extends TJsonb {
 	/** MEOS: tjsonbseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(jsonb: Jsonb, ss: SpanSet): TJsonbSeqSet {
 		return wrapTemporal(F.tjsonbseqset_from_base_tstzspanset(jsonb.ptr, ss.ptr)) as TJsonbSeqSet;
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TJsonbSeqSet */
+	static fromHexWKB(hexwkb: string): TJsonbSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TJsonbSeqSet);
+	}
+
+	/** MEOS: tjsonb_from_mfjson, refusing a value of another class than TJsonbSeqSet */
+	static fromMFJSON(str: string): TJsonbSeqSet {
+		return _ofClass(super.fromMFJSON(str), TJsonbSeqSet);
+	}
+
+	/** MEOS: tjsonb_in, refusing a value of another class than TJsonbSeqSet */
+	static fromText(str: string): TJsonbSeqSet {
+		return _ofClass(super.fromText(str), TJsonbSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TJsonbSeqSet */
+	static fromWKB(wkb: Uint8Array): TJsonbSeqSet {
+		return _ofClass(super.fromWKB(wkb), TJsonbSeqSet);
 	}
 }
 
@@ -24452,6 +25843,11 @@ export class TNPoint extends TSpatial {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TNPoint */
+	static fromHexWKB(hexwkb: string): TNPoint {
+		return _ofClass(super.fromHexWKB(hexwkb), TNPoint);
+	}
+
 	/** MEOS: tnpoint_from_mfjson */
 	static fromMFJSON(mfjson: string): TNPoint {
 		return wrapTemporal(F.tnpoint_from_mfjson(mfjson)) as TNPoint;
@@ -24460,6 +25856,11 @@ export class TNPoint extends TSpatial {
 	/** MEOS: tnpoint_in */
 	static fromText(str: string): TNPoint {
 		return wrapTemporal(F.tnpoint_in(str)) as TNPoint;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TNPoint */
+	static fromWKB(wkb: Uint8Array): TNPoint {
+		return _ofClass(super.fromWKB(wkb), TNPoint);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -24501,6 +25902,41 @@ export class TNPoint extends TSpatial {
  */
 export class TNPointInst extends TNPoint {
 
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TNPointInst */
+	static fromEWKB(wkb: Uint8Array): TNPointInst {
+		return _ofClass(super.fromEWKB(wkb), TNPointInst);
+	}
+
+	/** MEOS: tnpoint_in, refusing a value of another class than TNPointInst */
+	static fromEWKT(str: string): TNPointInst {
+		return _ofClass(super.fromEWKT(str), TNPointInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TNPointInst */
+	static fromHexEWKB(hexwkb: string): TNPointInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TNPointInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TNPointInst */
+	static fromHexWKB(hexwkb: string): TNPointInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TNPointInst);
+	}
+
+	/** MEOS: tnpoint_from_mfjson, refusing a value of another class than TNPointInst */
+	static fromMFJSON(mfjson: string): TNPointInst {
+		return _ofClass(super.fromMFJSON(mfjson), TNPointInst);
+	}
+
+	/** MEOS: tnpoint_in, refusing a value of another class than TNPointInst */
+	static fromText(str: string): TNPointInst {
+		return _ofClass(super.fromText(str), TNPointInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TNPointInst */
+	static fromWKB(wkb: Uint8Array): TNPointInst {
+		return _ofClass(super.fromWKB(wkb), TNPointInst);
+	}
+
 	/** MEOS: tnpointinst_make */
 	static make(np: NPoint, t: TimestampTz): TNPointInst {
 		return wrapTemporal(F.tnpointinst_make(np.ptr, t)) as TNPointInst;
@@ -24521,6 +25957,41 @@ export class TNPointSeq extends TNPoint {
 	static fromBaseTstzspan(np: NPoint, s: Span, interp: string): TNPointSeq {
 		return wrapTemporal(F.tnpointseq_from_base_tstzspan(np.ptr, s.ptr, F.interptype_from_string(interp))) as TNPointSeq;
 	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TNPointSeq */
+	static fromEWKB(wkb: Uint8Array): TNPointSeq {
+		return _ofClass(super.fromEWKB(wkb), TNPointSeq);
+	}
+
+	/** MEOS: tnpoint_in, refusing a value of another class than TNPointSeq */
+	static fromEWKT(str: string): TNPointSeq {
+		return _ofClass(super.fromEWKT(str), TNPointSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TNPointSeq */
+	static fromHexEWKB(hexwkb: string): TNPointSeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TNPointSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TNPointSeq */
+	static fromHexWKB(hexwkb: string): TNPointSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TNPointSeq);
+	}
+
+	/** MEOS: tnpoint_from_mfjson, refusing a value of another class than TNPointSeq */
+	static fromMFJSON(mfjson: string): TNPointSeq {
+		return _ofClass(super.fromMFJSON(mfjson), TNPointSeq);
+	}
+
+	/** MEOS: tnpoint_in, refusing a value of another class than TNPointSeq */
+	static fromText(str: string): TNPointSeq {
+		return _ofClass(super.fromText(str), TNPointSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TNPointSeq */
+	static fromWKB(wkb: Uint8Array): TNPointSeq {
+		return _ofClass(super.fromWKB(wkb), TNPointSeq);
+	}
 }
 
 /**
@@ -24531,6 +26002,41 @@ export class TNPointSeqSet extends TNPoint {
 	/** MEOS: tnpointseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(np: NPoint, ss: SpanSet, interp: string): TNPointSeqSet {
 		return wrapTemporal(F.tnpointseqset_from_base_tstzspanset(np.ptr, ss.ptr, F.interptype_from_string(interp))) as TNPointSeqSet;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TNPointSeqSet */
+	static fromEWKB(wkb: Uint8Array): TNPointSeqSet {
+		return _ofClass(super.fromEWKB(wkb), TNPointSeqSet);
+	}
+
+	/** MEOS: tnpoint_in, refusing a value of another class than TNPointSeqSet */
+	static fromEWKT(str: string): TNPointSeqSet {
+		return _ofClass(super.fromEWKT(str), TNPointSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TNPointSeqSet */
+	static fromHexEWKB(hexwkb: string): TNPointSeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TNPointSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TNPointSeqSet */
+	static fromHexWKB(hexwkb: string): TNPointSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TNPointSeqSet);
+	}
+
+	/** MEOS: tnpoint_from_mfjson, refusing a value of another class than TNPointSeqSet */
+	static fromMFJSON(mfjson: string): TNPointSeqSet {
+		return _ofClass(super.fromMFJSON(mfjson), TNPointSeqSet);
+	}
+
+	/** MEOS: tnpoint_in, refusing a value of another class than TNPointSeqSet */
+	static fromText(str: string): TNPointSeqSet {
+		return _ofClass(super.fromText(str), TNPointSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TNPointSeqSet */
+	static fromWKB(wkb: Uint8Array): TNPointSeqSet {
+		return _ofClass(super.fromWKB(wkb), TNPointSeqSet);
 	}
 }
 
@@ -25493,6 +26999,11 @@ export class TPCPatch extends TSpatial {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPatch */
+	static fromHexWKB(hexwkb: string): TPCPatch {
+		return _ofClass(super.fromHexWKB(hexwkb), TPCPatch);
+	}
+
 	/** MEOS: tpcpatch_from_mfjson */
 	static fromMFJSON(mfjson: string): TPCPatch {
 		return wrapTemporal(F.tpcpatch_from_mfjson(mfjson)) as TPCPatch;
@@ -25501,6 +27012,11 @@ export class TPCPatch extends TSpatial {
 	/** MEOS: tpcpatch_in */
 	static fromText(str: string): TPCPatch {
 		return wrapTemporal(F.tpcpatch_in(str)) as TPCPatch;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPatch */
+	static fromWKB(wkb: Uint8Array): TPCPatch {
+		return _ofClass(super.fromWKB(wkb), TPCPatch);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -25549,6 +27065,41 @@ export class TPCPatch extends TSpatial {
  */
 export class TPCPatchInst extends TPCPatch {
 
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPatchInst */
+	static fromEWKB(wkb: Uint8Array): TPCPatchInst {
+		return _ofClass(super.fromEWKB(wkb), TPCPatchInst);
+	}
+
+	/** MEOS: tpcpatch_in, refusing a value of another class than TPCPatchInst */
+	static fromEWKT(str: string): TPCPatchInst {
+		return _ofClass(super.fromEWKT(str), TPCPatchInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPatchInst */
+	static fromHexEWKB(hexwkb: string): TPCPatchInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TPCPatchInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPatchInst */
+	static fromHexWKB(hexwkb: string): TPCPatchInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TPCPatchInst);
+	}
+
+	/** MEOS: tpcpatch_from_mfjson, refusing a value of another class than TPCPatchInst */
+	static fromMFJSON(mfjson: string): TPCPatchInst {
+		return _ofClass(super.fromMFJSON(mfjson), TPCPatchInst);
+	}
+
+	/** MEOS: tpcpatch_in, refusing a value of another class than TPCPatchInst */
+	static fromText(str: string): TPCPatchInst {
+		return _ofClass(super.fromText(str), TPCPatchInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPatchInst */
+	static fromWKB(wkb: Uint8Array): TPCPatchInst {
+		return _ofClass(super.fromWKB(wkb), TPCPatchInst);
+	}
+
 	/** MEOS: tpcpatchinst_make */
 	static make(pa: PCPatch, t: TimestampTz): TPCPatchInst {
 		return wrapTemporal(F.tpcpatchinst_make(pa.ptr, t)) as TPCPatchInst;
@@ -25569,6 +27120,41 @@ export class TPCPatchSeq extends TPCPatch {
 	static fromBaseTstzspan(pa: PCPatch, sp: Span): TPCPatchSeq {
 		return wrapTemporal(F.tpcpatchseq_from_base_tstzspan(pa.ptr, sp.ptr)) as TPCPatchSeq;
 	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPatchSeq */
+	static fromEWKB(wkb: Uint8Array): TPCPatchSeq {
+		return _ofClass(super.fromEWKB(wkb), TPCPatchSeq);
+	}
+
+	/** MEOS: tpcpatch_in, refusing a value of another class than TPCPatchSeq */
+	static fromEWKT(str: string): TPCPatchSeq {
+		return _ofClass(super.fromEWKT(str), TPCPatchSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPatchSeq */
+	static fromHexEWKB(hexwkb: string): TPCPatchSeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TPCPatchSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPatchSeq */
+	static fromHexWKB(hexwkb: string): TPCPatchSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TPCPatchSeq);
+	}
+
+	/** MEOS: tpcpatch_from_mfjson, refusing a value of another class than TPCPatchSeq */
+	static fromMFJSON(mfjson: string): TPCPatchSeq {
+		return _ofClass(super.fromMFJSON(mfjson), TPCPatchSeq);
+	}
+
+	/** MEOS: tpcpatch_in, refusing a value of another class than TPCPatchSeq */
+	static fromText(str: string): TPCPatchSeq {
+		return _ofClass(super.fromText(str), TPCPatchSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPatchSeq */
+	static fromWKB(wkb: Uint8Array): TPCPatchSeq {
+		return _ofClass(super.fromWKB(wkb), TPCPatchSeq);
+	}
 }
 
 /**
@@ -25579,6 +27165,41 @@ export class TPCPatchSeqSet extends TPCPatch {
 	/** MEOS: tpcpatchseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(pa: PCPatch, ss: SpanSet): TPCPatchSeqSet {
 		return wrapTemporal(F.tpcpatchseqset_from_base_tstzspanset(pa.ptr, ss.ptr)) as TPCPatchSeqSet;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPatchSeqSet */
+	static fromEWKB(wkb: Uint8Array): TPCPatchSeqSet {
+		return _ofClass(super.fromEWKB(wkb), TPCPatchSeqSet);
+	}
+
+	/** MEOS: tpcpatch_in, refusing a value of another class than TPCPatchSeqSet */
+	static fromEWKT(str: string): TPCPatchSeqSet {
+		return _ofClass(super.fromEWKT(str), TPCPatchSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPatchSeqSet */
+	static fromHexEWKB(hexwkb: string): TPCPatchSeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TPCPatchSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPatchSeqSet */
+	static fromHexWKB(hexwkb: string): TPCPatchSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TPCPatchSeqSet);
+	}
+
+	/** MEOS: tpcpatch_from_mfjson, refusing a value of another class than TPCPatchSeqSet */
+	static fromMFJSON(mfjson: string): TPCPatchSeqSet {
+		return _ofClass(super.fromMFJSON(mfjson), TPCPatchSeqSet);
+	}
+
+	/** MEOS: tpcpatch_in, refusing a value of another class than TPCPatchSeqSet */
+	static fromText(str: string): TPCPatchSeqSet {
+		return _ofClass(super.fromText(str), TPCPatchSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPatchSeqSet */
+	static fromWKB(wkb: Uint8Array): TPCPatchSeqSet {
+		return _ofClass(super.fromWKB(wkb), TPCPatchSeqSet);
 	}
 }
 
@@ -25904,6 +27525,11 @@ export class TPCPoint extends TSpatial {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPoint */
+	static fromHexWKB(hexwkb: string): TPCPoint {
+		return _ofClass(super.fromHexWKB(hexwkb), TPCPoint);
+	}
+
 	/** MEOS: tpcpoint_from_mfjson */
 	static fromMFJSON(mfjson: string): TPCPoint {
 		return wrapTemporal(F.tpcpoint_from_mfjson(mfjson)) as TPCPoint;
@@ -25912,6 +27538,11 @@ export class TPCPoint extends TSpatial {
 	/** MEOS: tpcpoint_in */
 	static fromText(str: string): TPCPoint {
 		return wrapTemporal(F.tpcpoint_in(str)) as TPCPoint;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPoint */
+	static fromWKB(wkb: Uint8Array): TPCPoint {
+		return _ofClass(super.fromWKB(wkb), TPCPoint);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -25946,6 +27577,41 @@ export class TPCPoint extends TSpatial {
  */
 export class TPCPointInst extends TPCPoint {
 
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPointInst */
+	static fromEWKB(wkb: Uint8Array): TPCPointInst {
+		return _ofClass(super.fromEWKB(wkb), TPCPointInst);
+	}
+
+	/** MEOS: tpcpoint_in, refusing a value of another class than TPCPointInst */
+	static fromEWKT(str: string): TPCPointInst {
+		return _ofClass(super.fromEWKT(str), TPCPointInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPointInst */
+	static fromHexEWKB(hexwkb: string): TPCPointInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TPCPointInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPointInst */
+	static fromHexWKB(hexwkb: string): TPCPointInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TPCPointInst);
+	}
+
+	/** MEOS: tpcpoint_from_mfjson, refusing a value of another class than TPCPointInst */
+	static fromMFJSON(mfjson: string): TPCPointInst {
+		return _ofClass(super.fromMFJSON(mfjson), TPCPointInst);
+	}
+
+	/** MEOS: tpcpoint_in, refusing a value of another class than TPCPointInst */
+	static fromText(str: string): TPCPointInst {
+		return _ofClass(super.fromText(str), TPCPointInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPointInst */
+	static fromWKB(wkb: Uint8Array): TPCPointInst {
+		return _ofClass(super.fromWKB(wkb), TPCPointInst);
+	}
+
 	/** MEOS: tpcpointinst_make */
 	static make(pt: PCPoint, t: TimestampTz): TPCPointInst {
 		return wrapTemporal(F.tpcpointinst_make(pt.ptr, t)) as TPCPointInst;
@@ -25966,6 +27632,41 @@ export class TPCPointSeq extends TPCPoint {
 	static fromBaseTstzspan(pt: PCPoint, sp: Span): TPCPointSeq {
 		return wrapTemporal(F.tpcpointseq_from_base_tstzspan(pt.ptr, sp.ptr)) as TPCPointSeq;
 	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPointSeq */
+	static fromEWKB(wkb: Uint8Array): TPCPointSeq {
+		return _ofClass(super.fromEWKB(wkb), TPCPointSeq);
+	}
+
+	/** MEOS: tpcpoint_in, refusing a value of another class than TPCPointSeq */
+	static fromEWKT(str: string): TPCPointSeq {
+		return _ofClass(super.fromEWKT(str), TPCPointSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPointSeq */
+	static fromHexEWKB(hexwkb: string): TPCPointSeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TPCPointSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPointSeq */
+	static fromHexWKB(hexwkb: string): TPCPointSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TPCPointSeq);
+	}
+
+	/** MEOS: tpcpoint_from_mfjson, refusing a value of another class than TPCPointSeq */
+	static fromMFJSON(mfjson: string): TPCPointSeq {
+		return _ofClass(super.fromMFJSON(mfjson), TPCPointSeq);
+	}
+
+	/** MEOS: tpcpoint_in, refusing a value of another class than TPCPointSeq */
+	static fromText(str: string): TPCPointSeq {
+		return _ofClass(super.fromText(str), TPCPointSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPointSeq */
+	static fromWKB(wkb: Uint8Array): TPCPointSeq {
+		return _ofClass(super.fromWKB(wkb), TPCPointSeq);
+	}
 }
 
 /**
@@ -25976,6 +27677,41 @@ export class TPCPointSeqSet extends TPCPoint {
 	/** MEOS: tpcpointseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(pt: PCPoint, ss: SpanSet): TPCPointSeqSet {
 		return wrapTemporal(F.tpcpointseqset_from_base_tstzspanset(pt.ptr, ss.ptr)) as TPCPointSeqSet;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPointSeqSet */
+	static fromEWKB(wkb: Uint8Array): TPCPointSeqSet {
+		return _ofClass(super.fromEWKB(wkb), TPCPointSeqSet);
+	}
+
+	/** MEOS: tpcpoint_in, refusing a value of another class than TPCPointSeqSet */
+	static fromEWKT(str: string): TPCPointSeqSet {
+		return _ofClass(super.fromEWKT(str), TPCPointSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPointSeqSet */
+	static fromHexEWKB(hexwkb: string): TPCPointSeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TPCPointSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPCPointSeqSet */
+	static fromHexWKB(hexwkb: string): TPCPointSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TPCPointSeqSet);
+	}
+
+	/** MEOS: tpcpoint_from_mfjson, refusing a value of another class than TPCPointSeqSet */
+	static fromMFJSON(mfjson: string): TPCPointSeqSet {
+		return _ofClass(super.fromMFJSON(mfjson), TPCPointSeqSet);
+	}
+
+	/** MEOS: tpcpoint_in, refusing a value of another class than TPCPointSeqSet */
+	static fromText(str: string): TPCPointSeqSet {
+		return _ofClass(super.fromText(str), TPCPointSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPointSeqSet */
+	static fromWKB(wkb: Uint8Array): TPCPointSeqSet {
+		return _ofClass(super.fromWKB(wkb), TPCPointSeqSet);
 	}
 }
 
@@ -26515,6 +28251,11 @@ export class TPose extends TSpatial {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPose */
+	static fromHexWKB(hexwkb: string): TPose {
+		return _ofClass(super.fromHexWKB(hexwkb), TPose);
+	}
+
 	/** MEOS: tpose_from_mfjson */
 	static fromMFJSON(str: string): TPose {
 		return wrapTemporal(F.tpose_from_mfjson(str)) as TPose;
@@ -26523,6 +28264,11 @@ export class TPose extends TSpatial {
 	/** MEOS: tpose_in */
 	static fromText(str: string): TPose {
 		return wrapTemporal(F.tpose_in(str)) as TPose;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPose */
+	static fromWKB(wkb: Uint8Array): TPose {
+		return _ofClass(super.fromWKB(wkb), TPose);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -26981,6 +28727,11 @@ export class TPoseChain extends TSpatial {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseChain */
+	static fromHexWKB(hexwkb: string): TPoseChain {
+		return _ofClass(super.fromHexWKB(hexwkb), TPoseChain);
+	}
+
 	/** MEOS: tposechain_from_mfjson */
 	static fromMFJSON(mfjson: string): TPoseChain {
 		return wrapTemporal(F.tposechain_from_mfjson(mfjson)) as TPoseChain;
@@ -26989,6 +28740,11 @@ export class TPoseChain extends TSpatial {
 	/** MEOS: tposechain_in */
 	static fromText(str: string): TPoseChain {
 		return wrapTemporal(F.tposechain_in(str)) as TPoseChain;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseChain */
+	static fromWKB(wkb: Uint8Array): TPoseChain {
+		return _ofClass(super.fromWKB(wkb), TPoseChain);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -27023,6 +28779,41 @@ export class TPoseChain extends TSpatial {
  */
 export class TPoseChainInst extends TPoseChain {
 
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseChainInst */
+	static fromEWKB(wkb: Uint8Array): TPoseChainInst {
+		return _ofClass(super.fromEWKB(wkb), TPoseChainInst);
+	}
+
+	/** MEOS: tposechain_in, refusing a value of another class than TPoseChainInst */
+	static fromEWKT(str: string): TPoseChainInst {
+		return _ofClass(super.fromEWKT(str), TPoseChainInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseChainInst */
+	static fromHexEWKB(hexwkb: string): TPoseChainInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TPoseChainInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseChainInst */
+	static fromHexWKB(hexwkb: string): TPoseChainInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TPoseChainInst);
+	}
+
+	/** MEOS: tposechain_from_mfjson, refusing a value of another class than TPoseChainInst */
+	static fromMFJSON(mfjson: string): TPoseChainInst {
+		return _ofClass(super.fromMFJSON(mfjson), TPoseChainInst);
+	}
+
+	/** MEOS: tposechain_in, refusing a value of another class than TPoseChainInst */
+	static fromText(str: string): TPoseChainInst {
+		return _ofClass(super.fromText(str), TPoseChainInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseChainInst */
+	static fromWKB(wkb: Uint8Array): TPoseChainInst {
+		return _ofClass(super.fromWKB(wkb), TPoseChainInst);
+	}
+
 	/** MEOS: tposechaininst_make */
 	static make(pc: PoseChain, t: TimestampTz): TPoseChainInst {
 		return wrapTemporal(F.tposechaininst_make(pc.ptr, t)) as TPoseChainInst;
@@ -27043,6 +28834,41 @@ export class TPoseChainSeq extends TPoseChain {
 	static fromBaseTstzspan(pc: PoseChain, s: Span, interp: string): TPoseChainSeq {
 		return wrapTemporal(F.tposechainseq_from_base_tstzspan(pc.ptr, s.ptr, F.interptype_from_string(interp))) as TPoseChainSeq;
 	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseChainSeq */
+	static fromEWKB(wkb: Uint8Array): TPoseChainSeq {
+		return _ofClass(super.fromEWKB(wkb), TPoseChainSeq);
+	}
+
+	/** MEOS: tposechain_in, refusing a value of another class than TPoseChainSeq */
+	static fromEWKT(str: string): TPoseChainSeq {
+		return _ofClass(super.fromEWKT(str), TPoseChainSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseChainSeq */
+	static fromHexEWKB(hexwkb: string): TPoseChainSeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TPoseChainSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseChainSeq */
+	static fromHexWKB(hexwkb: string): TPoseChainSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TPoseChainSeq);
+	}
+
+	/** MEOS: tposechain_from_mfjson, refusing a value of another class than TPoseChainSeq */
+	static fromMFJSON(mfjson: string): TPoseChainSeq {
+		return _ofClass(super.fromMFJSON(mfjson), TPoseChainSeq);
+	}
+
+	/** MEOS: tposechain_in, refusing a value of another class than TPoseChainSeq */
+	static fromText(str: string): TPoseChainSeq {
+		return _ofClass(super.fromText(str), TPoseChainSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseChainSeq */
+	static fromWKB(wkb: Uint8Array): TPoseChainSeq {
+		return _ofClass(super.fromWKB(wkb), TPoseChainSeq);
+	}
 }
 
 /**
@@ -27054,12 +28880,82 @@ export class TPoseChainSeqSet extends TPoseChain {
 	static fromBaseTstzspanset(pc: PoseChain, ss: SpanSet, interp: string): TPoseChainSeqSet {
 		return wrapTemporal(F.tposechainseqset_from_base_tstzspanset(pc.ptr, ss.ptr, F.interptype_from_string(interp))) as TPoseChainSeqSet;
 	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseChainSeqSet */
+	static fromEWKB(wkb: Uint8Array): TPoseChainSeqSet {
+		return _ofClass(super.fromEWKB(wkb), TPoseChainSeqSet);
+	}
+
+	/** MEOS: tposechain_in, refusing a value of another class than TPoseChainSeqSet */
+	static fromEWKT(str: string): TPoseChainSeqSet {
+		return _ofClass(super.fromEWKT(str), TPoseChainSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseChainSeqSet */
+	static fromHexEWKB(hexwkb: string): TPoseChainSeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TPoseChainSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseChainSeqSet */
+	static fromHexWKB(hexwkb: string): TPoseChainSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TPoseChainSeqSet);
+	}
+
+	/** MEOS: tposechain_from_mfjson, refusing a value of another class than TPoseChainSeqSet */
+	static fromMFJSON(mfjson: string): TPoseChainSeqSet {
+		return _ofClass(super.fromMFJSON(mfjson), TPoseChainSeqSet);
+	}
+
+	/** MEOS: tposechain_in, refusing a value of another class than TPoseChainSeqSet */
+	static fromText(str: string): TPoseChainSeqSet {
+		return _ofClass(super.fromText(str), TPoseChainSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseChainSeqSet */
+	static fromWKB(wkb: Uint8Array): TPoseChainSeqSet {
+		return _ofClass(super.fromWKB(wkb), TPoseChainSeqSet);
+	}
 }
 
 /**
  * A TPose of subtype TInstant.
  */
 export class TPoseInst extends TPose {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseInst */
+	static fromEWKB(wkb: Uint8Array): TPoseInst {
+		return _ofClass(super.fromEWKB(wkb), TPoseInst);
+	}
+
+	/** MEOS: tpose_in, refusing a value of another class than TPoseInst */
+	static fromEWKT(str: string): TPoseInst {
+		return _ofClass(super.fromEWKT(str), TPoseInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseInst */
+	static fromHexEWKB(hexwkb: string): TPoseInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TPoseInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseInst */
+	static fromHexWKB(hexwkb: string): TPoseInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TPoseInst);
+	}
+
+	/** MEOS: tpose_from_mfjson, refusing a value of another class than TPoseInst */
+	static fromMFJSON(str: string): TPoseInst {
+		return _ofClass(super.fromMFJSON(str), TPoseInst);
+	}
+
+	/** MEOS: tpose_in, refusing a value of another class than TPoseInst */
+	static fromText(str: string): TPoseInst {
+		return _ofClass(super.fromText(str), TPoseInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseInst */
+	static fromWKB(wkb: Uint8Array): TPoseInst {
+		return _ofClass(super.fromWKB(wkb), TPoseInst);
+	}
 
 	/** MEOS: tposeinst_make */
 	static make(pose: Pose, t: TimestampTz): TPoseInst {
@@ -27081,6 +28977,41 @@ export class TPoseSeq extends TPose {
 	static fromBaseTstzspan(pose: Pose, s: Span, interp: string): TPoseSeq {
 		return wrapTemporal(F.tposeseq_from_base_tstzspan(pose.ptr, s.ptr, F.interptype_from_string(interp))) as TPoseSeq;
 	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseSeq */
+	static fromEWKB(wkb: Uint8Array): TPoseSeq {
+		return _ofClass(super.fromEWKB(wkb), TPoseSeq);
+	}
+
+	/** MEOS: tpose_in, refusing a value of another class than TPoseSeq */
+	static fromEWKT(str: string): TPoseSeq {
+		return _ofClass(super.fromEWKT(str), TPoseSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseSeq */
+	static fromHexEWKB(hexwkb: string): TPoseSeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TPoseSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseSeq */
+	static fromHexWKB(hexwkb: string): TPoseSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TPoseSeq);
+	}
+
+	/** MEOS: tpose_from_mfjson, refusing a value of another class than TPoseSeq */
+	static fromMFJSON(str: string): TPoseSeq {
+		return _ofClass(super.fromMFJSON(str), TPoseSeq);
+	}
+
+	/** MEOS: tpose_in, refusing a value of another class than TPoseSeq */
+	static fromText(str: string): TPoseSeq {
+		return _ofClass(super.fromText(str), TPoseSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseSeq */
+	static fromWKB(wkb: Uint8Array): TPoseSeq {
+		return _ofClass(super.fromWKB(wkb), TPoseSeq);
+	}
 }
 
 /**
@@ -27091,6 +29022,41 @@ export class TPoseSeqSet extends TPose {
 	/** MEOS: tposeseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(pose: Pose, ss: SpanSet, interp: string): TPoseSeqSet {
 		return wrapTemporal(F.tposeseqset_from_base_tstzspanset(pose.ptr, ss.ptr, F.interptype_from_string(interp))) as TPoseSeqSet;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseSeqSet */
+	static fromEWKB(wkb: Uint8Array): TPoseSeqSet {
+		return _ofClass(super.fromEWKB(wkb), TPoseSeqSet);
+	}
+
+	/** MEOS: tpose_in, refusing a value of another class than TPoseSeqSet */
+	static fromEWKT(str: string): TPoseSeqSet {
+		return _ofClass(super.fromEWKT(str), TPoseSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseSeqSet */
+	static fromHexEWKB(hexwkb: string): TPoseSeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TPoseSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseSeqSet */
+	static fromHexWKB(hexwkb: string): TPoseSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TPoseSeqSet);
+	}
+
+	/** MEOS: tpose_from_mfjson, refusing a value of another class than TPoseSeqSet */
+	static fromMFJSON(str: string): TPoseSeqSet {
+		return _ofClass(super.fromMFJSON(str), TPoseSeqSet);
+	}
+
+	/** MEOS: tpose_in, refusing a value of another class than TPoseSeqSet */
+	static fromText(str: string): TPoseSeqSet {
+		return _ofClass(super.fromText(str), TPoseSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseSeqSet */
+	static fromWKB(wkb: Uint8Array): TPoseSeqSet {
+		return _ofClass(super.fromWKB(wkb), TPoseSeqSet);
 	}
 }
 
@@ -27453,6 +29419,11 @@ export class TQuadbin extends TCellIndex {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TQuadbin */
+	static fromHexWKB(hexwkb: string): TQuadbin {
+		return _ofClass(super.fromHexWKB(hexwkb), TQuadbin);
+	}
+
 	/** MEOS: tquadbin_from_mfjson */
 	static fromMFJSON(mfjson: string): TQuadbin {
 		return wrapTemporal(F.tquadbin_from_mfjson(mfjson)) as TQuadbin;
@@ -27461,6 +29432,11 @@ export class TQuadbin extends TCellIndex {
 	/** MEOS: tquadbin_in */
 	static fromText(str: string): TQuadbin {
 		return wrapTemporal(F.tquadbin_in(str)) as TQuadbin;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TQuadbin */
+	static fromWKB(wkb: Uint8Array): TQuadbin {
+		return _ofClass(super.fromWKB(wkb), TQuadbin);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -27495,6 +29471,41 @@ export class TQuadbin extends TCellIndex {
  */
 export class TQuadbinInst extends TQuadbin {
 
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TQuadbinInst */
+	static fromEWKB(wkb: Uint8Array): TQuadbinInst {
+		return _ofClass(super.fromEWKB(wkb), TQuadbinInst);
+	}
+
+	/** MEOS: tquadbin_in, refusing a value of another class than TQuadbinInst */
+	static fromEWKT(str: string): TQuadbinInst {
+		return _ofClass(super.fromEWKT(str), TQuadbinInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TQuadbinInst */
+	static fromHexEWKB(hexwkb: string): TQuadbinInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TQuadbinInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TQuadbinInst */
+	static fromHexWKB(hexwkb: string): TQuadbinInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TQuadbinInst);
+	}
+
+	/** MEOS: tquadbin_from_mfjson, refusing a value of another class than TQuadbinInst */
+	static fromMFJSON(mfjson: string): TQuadbinInst {
+		return _ofClass(super.fromMFJSON(mfjson), TQuadbinInst);
+	}
+
+	/** MEOS: tquadbin_in, refusing a value of another class than TQuadbinInst */
+	static fromText(str: string): TQuadbinInst {
+		return _ofClass(super.fromText(str), TQuadbinInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TQuadbinInst */
+	static fromWKB(wkb: Uint8Array): TQuadbinInst {
+		return _ofClass(super.fromWKB(wkb), TQuadbinInst);
+	}
+
 	/** MEOS: tquadbininst_make */
 	static make(value: Quadbin, t: TimestampTz): TQuadbinInst {
 		return wrapTemporal(F.tquadbininst_make(value.value, t)) as TQuadbinInst;
@@ -27514,6 +29525,41 @@ export class TQuadbinSeq extends TQuadbin {
 	/** MEOS: tquadbinseq_from_base_tstzspan */
 	static fromBaseTstzspan(value: Quadbin, s: Span): TQuadbinSeq {
 		return wrapTemporal(F.tquadbinseq_from_base_tstzspan(value.value, s.ptr)) as TQuadbinSeq;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TQuadbinSeq */
+	static fromEWKB(wkb: Uint8Array): TQuadbinSeq {
+		return _ofClass(super.fromEWKB(wkb), TQuadbinSeq);
+	}
+
+	/** MEOS: tquadbin_in, refusing a value of another class than TQuadbinSeq */
+	static fromEWKT(str: string): TQuadbinSeq {
+		return _ofClass(super.fromEWKT(str), TQuadbinSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TQuadbinSeq */
+	static fromHexEWKB(hexwkb: string): TQuadbinSeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TQuadbinSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TQuadbinSeq */
+	static fromHexWKB(hexwkb: string): TQuadbinSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TQuadbinSeq);
+	}
+
+	/** MEOS: tquadbin_from_mfjson, refusing a value of another class than TQuadbinSeq */
+	static fromMFJSON(mfjson: string): TQuadbinSeq {
+		return _ofClass(super.fromMFJSON(mfjson), TQuadbinSeq);
+	}
+
+	/** MEOS: tquadbin_in, refusing a value of another class than TQuadbinSeq */
+	static fromText(str: string): TQuadbinSeq {
+		return _ofClass(super.fromText(str), TQuadbinSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TQuadbinSeq */
+	static fromWKB(wkb: Uint8Array): TQuadbinSeq {
+		return _ofClass(super.fromWKB(wkb), TQuadbinSeq);
 	}
 
 	/** MEOS: tquadbinseq_make */
@@ -27539,6 +29585,41 @@ export class TQuadbinSeqSet extends TQuadbin {
 	/** MEOS: tquadbinseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(value: Quadbin, ss: SpanSet): TQuadbinSeqSet {
 		return wrapTemporal(F.tquadbinseqset_from_base_tstzspanset(value.value, ss.ptr)) as TQuadbinSeqSet;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TQuadbinSeqSet */
+	static fromEWKB(wkb: Uint8Array): TQuadbinSeqSet {
+		return _ofClass(super.fromEWKB(wkb), TQuadbinSeqSet);
+	}
+
+	/** MEOS: tquadbin_in, refusing a value of another class than TQuadbinSeqSet */
+	static fromEWKT(str: string): TQuadbinSeqSet {
+		return _ofClass(super.fromEWKT(str), TQuadbinSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TQuadbinSeqSet */
+	static fromHexEWKB(hexwkb: string): TQuadbinSeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TQuadbinSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TQuadbinSeqSet */
+	static fromHexWKB(hexwkb: string): TQuadbinSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TQuadbinSeqSet);
+	}
+
+	/** MEOS: tquadbin_from_mfjson, refusing a value of another class than TQuadbinSeqSet */
+	static fromMFJSON(mfjson: string): TQuadbinSeqSet {
+		return _ofClass(super.fromMFJSON(mfjson), TQuadbinSeqSet);
+	}
+
+	/** MEOS: tquadbin_in, refusing a value of another class than TQuadbinSeqSet */
+	static fromText(str: string): TQuadbinSeqSet {
+		return _ofClass(super.fromText(str), TQuadbinSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TQuadbinSeqSet */
+	static fromWKB(wkb: Uint8Array): TQuadbinSeqSet {
+		return _ofClass(super.fromWKB(wkb), TQuadbinSeqSet);
 	}
 
 	/** MEOS: tquadbinseqset_make */
@@ -28443,6 +30524,11 @@ export class TRGeometry extends TSpatial {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TRGeometry */
+	static fromHexWKB(hexwkb: string): TRGeometry {
+		return _ofClass(super.fromHexWKB(hexwkb), TRGeometry);
+	}
+
 	/** MEOS: trgeometry_from_mfjson */
 	static fromMFJSON(mfjson: string): TRGeometry {
 		return wrapTemporal(F.trgeometry_from_mfjson(mfjson)) as TRGeometry;
@@ -28451,6 +30537,11 @@ export class TRGeometry extends TSpatial {
 	/** MEOS: trgeometry_in */
 	static fromText(str: string): TRGeometry {
 		return wrapTemporal(F.trgeometry_in(str)) as TRGeometry;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TRGeometry */
+	static fromWKB(wkb: Uint8Array): TRGeometry {
+		return _ofClass(super.fromWKB(wkb), TRGeometry);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -28485,6 +30576,41 @@ export class TRGeometry extends TSpatial {
  */
 export class TRGeometryInst extends TRGeometry {
 
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TRGeometryInst */
+	static fromEWKB(wkb: Uint8Array): TRGeometryInst {
+		return _ofClass(super.fromEWKB(wkb), TRGeometryInst);
+	}
+
+	/** MEOS: trgeometry_in, refusing a value of another class than TRGeometryInst */
+	static fromEWKT(str: string): TRGeometryInst {
+		return _ofClass(super.fromEWKT(str), TRGeometryInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TRGeometryInst */
+	static fromHexEWKB(hexwkb: string): TRGeometryInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TRGeometryInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TRGeometryInst */
+	static fromHexWKB(hexwkb: string): TRGeometryInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TRGeometryInst);
+	}
+
+	/** MEOS: trgeometry_from_mfjson, refusing a value of another class than TRGeometryInst */
+	static fromMFJSON(mfjson: string): TRGeometryInst {
+		return _ofClass(super.fromMFJSON(mfjson), TRGeometryInst);
+	}
+
+	/** MEOS: trgeometry_in, refusing a value of another class than TRGeometryInst */
+	static fromText(str: string): TRGeometryInst {
+		return _ofClass(super.fromText(str), TRGeometryInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TRGeometryInst */
+	static fromWKB(wkb: Uint8Array): TRGeometryInst {
+		return _ofClass(super.fromWKB(wkb), TRGeometryInst);
+	}
+
 	/** MEOS: trgeometryinst_make */
 	static make(geom: Geo, pose: Pose, t: TimestampTz): TRGeometryInst {
 		return wrapTemporal(F.trgeometryinst_make(geom.ptr, pose.ptr, t)) as TRGeometryInst;
@@ -28495,6 +30621,41 @@ export class TRGeometryInst extends TRGeometry {
  * A TRGeometry of subtype TSequence.
  */
 export class TRGeometrySeq extends TRGeometry {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TRGeometrySeq */
+	static fromEWKB(wkb: Uint8Array): TRGeometrySeq {
+		return _ofClass(super.fromEWKB(wkb), TRGeometrySeq);
+	}
+
+	/** MEOS: trgeometry_in, refusing a value of another class than TRGeometrySeq */
+	static fromEWKT(str: string): TRGeometrySeq {
+		return _ofClass(super.fromEWKT(str), TRGeometrySeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TRGeometrySeq */
+	static fromHexEWKB(hexwkb: string): TRGeometrySeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TRGeometrySeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TRGeometrySeq */
+	static fromHexWKB(hexwkb: string): TRGeometrySeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TRGeometrySeq);
+	}
+
+	/** MEOS: trgeometry_from_mfjson, refusing a value of another class than TRGeometrySeq */
+	static fromMFJSON(mfjson: string): TRGeometrySeq {
+		return _ofClass(super.fromMFJSON(mfjson), TRGeometrySeq);
+	}
+
+	/** MEOS: trgeometry_in, refusing a value of another class than TRGeometrySeq */
+	static fromText(str: string): TRGeometrySeq {
+		return _ofClass(super.fromText(str), TRGeometrySeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TRGeometrySeq */
+	static fromWKB(wkb: Uint8Array): TRGeometrySeq {
+		return _ofClass(super.fromWKB(wkb), TRGeometrySeq);
+	}
 
 	/** MEOS: trgeometryseq_make */
 	static make(geom: Geo, instants: Temporal[], lower_inc: boolean, upper_inc: boolean, interp: string, normalize: boolean): TRGeometrySeq {
@@ -28511,6 +30672,41 @@ export class TRGeometrySeq extends TRGeometry {
  * A TRGeometry of subtype TSequenceSet.
  */
 export class TRGeometrySeqSet extends TRGeometry {
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TRGeometrySeqSet */
+	static fromEWKB(wkb: Uint8Array): TRGeometrySeqSet {
+		return _ofClass(super.fromEWKB(wkb), TRGeometrySeqSet);
+	}
+
+	/** MEOS: trgeometry_in, refusing a value of another class than TRGeometrySeqSet */
+	static fromEWKT(str: string): TRGeometrySeqSet {
+		return _ofClass(super.fromEWKT(str), TRGeometrySeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TRGeometrySeqSet */
+	static fromHexEWKB(hexwkb: string): TRGeometrySeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TRGeometrySeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TRGeometrySeqSet */
+	static fromHexWKB(hexwkb: string): TRGeometrySeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TRGeometrySeqSet);
+	}
+
+	/** MEOS: trgeometry_from_mfjson, refusing a value of another class than TRGeometrySeqSet */
+	static fromMFJSON(mfjson: string): TRGeometrySeqSet {
+		return _ofClass(super.fromMFJSON(mfjson), TRGeometrySeqSet);
+	}
+
+	/** MEOS: trgeometry_in, refusing a value of another class than TRGeometrySeqSet */
+	static fromText(str: string): TRGeometrySeqSet {
+		return _ofClass(super.fromText(str), TRGeometrySeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TRGeometrySeqSet */
+	static fromWKB(wkb: Uint8Array): TRGeometrySeqSet {
+		return _ofClass(super.fromWKB(wkb), TRGeometrySeqSet);
+	}
 
 	/** MEOS: trgeometryseqset_make */
 	static make(geom: Geo, sequences: Temporal[], normalize: boolean): TRGeometrySeqSet {
@@ -28872,6 +31068,11 @@ export class TS2Cell extends TCellIndex {
 		return Temporal.fromHexWKB(hexwkb);
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TS2Cell */
+	static fromHexWKB(hexwkb: string): TS2Cell {
+		return _ofClass(super.fromHexWKB(hexwkb), TS2Cell);
+	}
+
 	/** MEOS: ts2cell_from_mfjson */
 	static fromMFJSON(mfjson: string): TS2Cell {
 		return wrapTemporal(F.ts2cell_from_mfjson(mfjson)) as TS2Cell;
@@ -28880,6 +31081,11 @@ export class TS2Cell extends TCellIndex {
 	/** MEOS: ts2cell_in */
 	static fromText(str: string): TS2Cell {
 		return wrapTemporal(F.ts2cell_in(str)) as TS2Cell;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TS2Cell */
+	static fromWKB(wkb: Uint8Array): TS2Cell {
+		return _ofClass(super.fromWKB(wkb), TS2Cell);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -28914,6 +31120,41 @@ export class TS2Cell extends TCellIndex {
  */
 export class TS2CellInst extends TS2Cell {
 
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TS2CellInst */
+	static fromEWKB(wkb: Uint8Array): TS2CellInst {
+		return _ofClass(super.fromEWKB(wkb), TS2CellInst);
+	}
+
+	/** MEOS: ts2cell_in, refusing a value of another class than TS2CellInst */
+	static fromEWKT(str: string): TS2CellInst {
+		return _ofClass(super.fromEWKT(str), TS2CellInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TS2CellInst */
+	static fromHexEWKB(hexwkb: string): TS2CellInst {
+		return _ofClass(super.fromHexEWKB(hexwkb), TS2CellInst);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TS2CellInst */
+	static fromHexWKB(hexwkb: string): TS2CellInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TS2CellInst);
+	}
+
+	/** MEOS: ts2cell_from_mfjson, refusing a value of another class than TS2CellInst */
+	static fromMFJSON(mfjson: string): TS2CellInst {
+		return _ofClass(super.fromMFJSON(mfjson), TS2CellInst);
+	}
+
+	/** MEOS: ts2cell_in, refusing a value of another class than TS2CellInst */
+	static fromText(str: string): TS2CellInst {
+		return _ofClass(super.fromText(str), TS2CellInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TS2CellInst */
+	static fromWKB(wkb: Uint8Array): TS2CellInst {
+		return _ofClass(super.fromWKB(wkb), TS2CellInst);
+	}
+
 	/** MEOS: ts2cellinst_make */
 	static make(value: S2Cell, t: TimestampTz): TS2CellInst {
 		return wrapTemporal(F.ts2cellinst_make(value.value, t)) as TS2CellInst;
@@ -28933,6 +31174,41 @@ export class TS2CellSeq extends TS2Cell {
 	/** MEOS: ts2cellseq_from_base_tstzspan */
 	static fromBaseTstzspan(value: S2Cell, s: Span): TS2CellSeq {
 		return wrapTemporal(F.ts2cellseq_from_base_tstzspan(value.value, s.ptr)) as TS2CellSeq;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TS2CellSeq */
+	static fromEWKB(wkb: Uint8Array): TS2CellSeq {
+		return _ofClass(super.fromEWKB(wkb), TS2CellSeq);
+	}
+
+	/** MEOS: ts2cell_in, refusing a value of another class than TS2CellSeq */
+	static fromEWKT(str: string): TS2CellSeq {
+		return _ofClass(super.fromEWKT(str), TS2CellSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TS2CellSeq */
+	static fromHexEWKB(hexwkb: string): TS2CellSeq {
+		return _ofClass(super.fromHexEWKB(hexwkb), TS2CellSeq);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TS2CellSeq */
+	static fromHexWKB(hexwkb: string): TS2CellSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TS2CellSeq);
+	}
+
+	/** MEOS: ts2cell_from_mfjson, refusing a value of another class than TS2CellSeq */
+	static fromMFJSON(mfjson: string): TS2CellSeq {
+		return _ofClass(super.fromMFJSON(mfjson), TS2CellSeq);
+	}
+
+	/** MEOS: ts2cell_in, refusing a value of another class than TS2CellSeq */
+	static fromText(str: string): TS2CellSeq {
+		return _ofClass(super.fromText(str), TS2CellSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TS2CellSeq */
+	static fromWKB(wkb: Uint8Array): TS2CellSeq {
+		return _ofClass(super.fromWKB(wkb), TS2CellSeq);
 	}
 
 	/** MEOS: ts2cellseq_make */
@@ -28960,6 +31236,41 @@ export class TS2CellSeqSet extends TS2Cell {
 		return wrapTemporal(F.ts2cellseqset_from_base_tstzspanset(value.value, ss.ptr)) as TS2CellSeqSet;
 	}
 
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TS2CellSeqSet */
+	static fromEWKB(wkb: Uint8Array): TS2CellSeqSet {
+		return _ofClass(super.fromEWKB(wkb), TS2CellSeqSet);
+	}
+
+	/** MEOS: ts2cell_in, refusing a value of another class than TS2CellSeqSet */
+	static fromEWKT(str: string): TS2CellSeqSet {
+		return _ofClass(super.fromEWKT(str), TS2CellSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TS2CellSeqSet */
+	static fromHexEWKB(hexwkb: string): TS2CellSeqSet {
+		return _ofClass(super.fromHexEWKB(hexwkb), TS2CellSeqSet);
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TS2CellSeqSet */
+	static fromHexWKB(hexwkb: string): TS2CellSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TS2CellSeqSet);
+	}
+
+	/** MEOS: ts2cell_from_mfjson, refusing a value of another class than TS2CellSeqSet */
+	static fromMFJSON(mfjson: string): TS2CellSeqSet {
+		return _ofClass(super.fromMFJSON(mfjson), TS2CellSeqSet);
+	}
+
+	/** MEOS: ts2cell_in, refusing a value of another class than TS2CellSeqSet */
+	static fromText(str: string): TS2CellSeqSet {
+		return _ofClass(super.fromText(str), TS2CellSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TS2CellSeqSet */
+	static fromWKB(wkb: Uint8Array): TS2CellSeqSet {
+		return _ofClass(super.fromWKB(wkb), TS2CellSeqSet);
+	}
+
 	/** MEOS: ts2cellseqset_make */
 	static make(sequences: Temporal[]): TS2CellSeqSet {
 		const _sequences = _ptrArray(sequences.map(x => x.ptr));
@@ -28976,6 +31287,16 @@ export class TS2CellSeqSet extends TS2Cell {
  */
 export class TSequence extends Temporal {
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TSequence */
+	static fromHexWKB(hexwkb: string): TSequence {
+		return _ofClass(super.fromHexWKB(hexwkb), TSequence);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TSequence */
+	static fromWKB(wkb: Uint8Array): TSequence {
+		return _ofClass(super.fromWKB(wkb), TSequence);
+	}
+
 	/** MEOS: tsequence_make */
 	static make(instants: Temporal[], lower_inc: boolean, upper_inc: boolean, interp: string, normalize: boolean): Temporal {
 		const _instants = _ptrArray(instants.map(x => x.ptr));
@@ -28991,6 +31312,16 @@ export class TSequence extends Temporal {
  * The TSequenceSet class of the MEOS object model.
  */
 export class TSequenceSet extends Temporal {
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TSequenceSet */
+	static fromHexWKB(hexwkb: string): TSequenceSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TSequenceSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TSequenceSet */
+	static fromWKB(wkb: Uint8Array): TSequenceSet {
+		return _ofClass(super.fromWKB(wkb), TSequenceSet);
+	}
 
 	/** MEOS: tsequenceset_make */
 	static make(sequences: Temporal[], normalize: boolean): Temporal {
@@ -29405,6 +31736,11 @@ export class TText extends TAlpha {
 		return wrapTemporal(F.ttext_from_base_temp(txt, temp.ptr)) as TText;
 	}
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TText */
+	static fromHexWKB(hexwkb: string): TText {
+		return _ofClass(super.fromHexWKB(hexwkb), TText);
+	}
+
 	/** MEOS: ttext_from_mfjson */
 	static fromMFJSON(str: string): TText {
 		return wrapTemporal(F.ttext_from_mfjson(str)) as TText;
@@ -29413,6 +31749,11 @@ export class TText extends TAlpha {
 	/** MEOS: ttext_in */
 	static fromText(str: string): TText {
 		return wrapTemporal(F.ttext_in(str)) as TText;
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TText */
+	static fromWKB(wkb: Uint8Array): TText {
+		return _ofClass(super.fromWKB(wkb), TText);
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -29449,6 +31790,26 @@ export class TText extends TAlpha {
  */
 export class TTextInst extends TText {
 
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TTextInst */
+	static fromHexWKB(hexwkb: string): TTextInst {
+		return _ofClass(super.fromHexWKB(hexwkb), TTextInst);
+	}
+
+	/** MEOS: ttext_from_mfjson, refusing a value of another class than TTextInst */
+	static fromMFJSON(str: string): TTextInst {
+		return _ofClass(super.fromMFJSON(str), TTextInst);
+	}
+
+	/** MEOS: ttext_in, refusing a value of another class than TTextInst */
+	static fromText(str: string): TTextInst {
+		return _ofClass(super.fromText(str), TTextInst);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TTextInst */
+	static fromWKB(wkb: Uint8Array): TTextInst {
+		return _ofClass(super.fromWKB(wkb), TTextInst);
+	}
+
 	/** MEOS: ttextinst_make */
 	static make(txt: string, t: TimestampTz): TTextInst {
 		return wrapTemporal(F.ttextinst_make(txt, t)) as TTextInst;
@@ -29469,6 +31830,26 @@ export class TTextSeq extends TText {
 	static fromBaseTstzspan(txt: string, s: Span): TTextSeq {
 		return wrapTemporal(F.ttextseq_from_base_tstzspan(txt, s.ptr)) as TTextSeq;
 	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TTextSeq */
+	static fromHexWKB(hexwkb: string): TTextSeq {
+		return _ofClass(super.fromHexWKB(hexwkb), TTextSeq);
+	}
+
+	/** MEOS: ttext_from_mfjson, refusing a value of another class than TTextSeq */
+	static fromMFJSON(str: string): TTextSeq {
+		return _ofClass(super.fromMFJSON(str), TTextSeq);
+	}
+
+	/** MEOS: ttext_in, refusing a value of another class than TTextSeq */
+	static fromText(str: string): TTextSeq {
+		return _ofClass(super.fromText(str), TTextSeq);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TTextSeq */
+	static fromWKB(wkb: Uint8Array): TTextSeq {
+		return _ofClass(super.fromWKB(wkb), TTextSeq);
+	}
 }
 
 /**
@@ -29479,6 +31860,26 @@ export class TTextSeqSet extends TText {
 	/** MEOS: ttextseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(txt: string, ss: SpanSet): TTextSeqSet {
 		return wrapTemporal(F.ttextseqset_from_base_tstzspanset(txt, ss.ptr)) as TTextSeqSet;
+	}
+
+	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TTextSeqSet */
+	static fromHexWKB(hexwkb: string): TTextSeqSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TTextSeqSet);
+	}
+
+	/** MEOS: ttext_from_mfjson, refusing a value of another class than TTextSeqSet */
+	static fromMFJSON(str: string): TTextSeqSet {
+		return _ofClass(super.fromMFJSON(str), TTextSeqSet);
+	}
+
+	/** MEOS: ttext_in, refusing a value of another class than TTextSeqSet */
+	static fromText(str: string): TTextSeqSet {
+		return _ofClass(super.fromText(str), TTextSeqSet);
+	}
+
+	/** MEOS: temporal_from_wkb, refusing a value of another class than TTextSeqSet */
+	static fromWKB(wkb: Uint8Array): TTextSeqSet {
+		return _ofClass(super.fromWKB(wkb), TTextSeqSet);
 	}
 }
 
@@ -29846,9 +32247,19 @@ export class TextSet extends Set {
 		}
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than TextSet */
+	static fromHexWKB(hexwkb: string): TextSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TextSet);
+	}
+
 	/** MEOS: textset_in */
 	static fromText(str: string): TextSet {
 		return wrapSet(F.textset_in(str)) as TextSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than TextSet */
+	static fromWKB(wkb: Uint8Array): TextSet {
+		return _ofClass(super.fromWKB(wkb), TextSet);
 	}
 
 	/** MEOS: textset_make */
@@ -30090,6 +32501,11 @@ export class TsTzSet extends Set {
 		}
 	}
 
+	/** MEOS: set_from_hexwkb, refusing a value of another class than TsTzSet */
+	static fromHexWKB(hexwkb: string): TsTzSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TsTzSet);
+	}
+
 	/** MEOS: tstzset_in */
 	static fromText(str: string): TsTzSet {
 		return wrapSet(F.tstzset_in(str)) as TsTzSet;
@@ -30098,6 +32514,11 @@ export class TsTzSet extends Set {
 	/** MEOS: timestamptz_to_set */
 	static fromTimestamptz(t: TimestampTz): TsTzSet {
 		return wrapSet(F.timestamptz_to_set(t)) as TsTzSet;
+	}
+
+	/** MEOS: set_from_wkb, refusing a value of another class than TsTzSet */
+	static fromWKB(wkb: Uint8Array): TsTzSet {
+		return _ofClass(super.fromWKB(wkb), TsTzSet);
 	}
 
 	/** MEOS: tstzset_make */
@@ -30515,6 +32936,11 @@ export class TsTzSpan extends Span {
 		return F.tstzspan_upper(this.ptr);
 	}
 
+	/** MEOS: span_from_hexwkb, refusing a value of another class than TsTzSpan */
+	static fromHexWKB(hexwkb: string): TsTzSpan {
+		return _ofClass(super.fromHexWKB(hexwkb), TsTzSpan);
+	}
+
 	/** MEOS: tstzspan_in */
 	static fromText(str: string): TsTzSpan {
 		return wrapSpan(F.tstzspan_in(str)) as TsTzSpan;
@@ -30523,6 +32949,11 @@ export class TsTzSpan extends Span {
 	/** MEOS: timestamptz_to_span */
 	static fromTimestamptz(t: TimestampTz): TsTzSpan {
 		return wrapSpan(F.timestamptz_to_span(t)) as TsTzSpan;
+	}
+
+	/** MEOS: span_from_wkb, refusing a value of another class than TsTzSpan */
+	static fromWKB(wkb: Uint8Array): TsTzSpan {
+		return _ofClass(super.fromWKB(wkb), TsTzSpan);
 	}
 
 	/** MEOS: tstzspan_get_bin */
@@ -30823,6 +33254,11 @@ export class TsTzSpanSet extends SpanSet {
 		return F.tstzspanset_upper(this.ptr);
 	}
 
+	/** MEOS: spanset_from_hexwkb, refusing a value of another class than TsTzSpanSet */
+	static fromHexWKB(hexwkb: string): TsTzSpanSet {
+		return _ofClass(super.fromHexWKB(hexwkb), TsTzSpanSet);
+	}
+
 	/** MEOS: tstzspanset_in */
 	static fromText(str: string): TsTzSpanSet {
 		return wrapSpanSet(F.tstzspanset_in(str)) as TsTzSpanSet;
@@ -30831,6 +33267,11 @@ export class TsTzSpanSet extends SpanSet {
 	/** MEOS: timestamptz_to_spanset */
 	static fromTimestamptz(t: TimestampTz): TsTzSpanSet {
 		return wrapSpanSet(F.timestamptz_to_spanset(t)) as TsTzSpanSet;
+	}
+
+	/** MEOS: spanset_from_wkb, refusing a value of another class than TsTzSpanSet */
+	static fromWKB(wkb: Uint8Array): TsTzSpanSet {
+		return _ofClass(super.fromWKB(wkb), TsTzSpanSet);
 	}
 }
 
