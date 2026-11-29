@@ -12,7 +12,7 @@
 import { meos_full_version } from './functions.generated.js';
 
 /** The version of the meos.js package, the one package.json states */
-export const MEOSJS_VERSION = '1.0.1';
+export const MEOSJS_VERSION = '2.0.0';
 
 /** The version of MEOS.js, its name first, as #meos_version answers MEOS's */
 export function meosjs_version(): string {
