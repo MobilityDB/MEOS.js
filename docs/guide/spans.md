@@ -20,17 +20,17 @@ MEOS.js provides four span types:
 import { initMeos, IntSpan, FloatSpan, DateSpan, TsTzSpan } from 'meos.js';
 await initMeos();
 
-const a = IntSpan.fromString('[1, 10)');          // [1, 10)
-const b = FloatSpan.fromString('[1.5, 10.5)');    // [1.5, 10.5)
-const c = DateSpan.fromString('[2020-01-01, 2020-12-31]');
-const d = TsTzSpan.fromString('[2020-01-01, 2020-12-31]');
+const a = IntSpan.fromText('[1, 10)');          // [1, 10)
+const b = FloatSpan.fromText('[1.5, 10.5)');    // [1.5, 10.5)
+const c = DateSpan.fromText('[2020-01-01, 2020-12-31]');
+const d = TsTzSpan.fromText('[2020-01-01, 2020-12-31]');
 ```
 
 ### From explicit bounds
 
 ```ts
-const s = IntSpan.fromBounds(1, 10);              // [1, 10)  (lowerInc=true, upperInc=false)
-const t = IntSpan.fromBounds(1, 10, true, true);  // stored internally as [1, 11)
+const s = IntSpan.make(1, 10);              // [1, 10)  (lowerInc=true, upperInc=false)
+const t = IntSpan.make(1, 10, true, true);  // stored internally as [1, 11)
 ```
 
 > **Note for integer spans:** MEOS normalises all integer spans to half-open form.
@@ -39,16 +39,18 @@ const t = IntSpan.fromBounds(1, 10, true, true);  // stored internally as [1, 11
 ### From WKB
 
 ```ts
+const s = IntSpan.make(1, 10);
+
 const hexwkb = s.asHexWKB();
 const copy = IntSpan.fromHexWKB(hexwkb);
-const bytes = s.asBinary();   // Uint8Array
-const again = IntSpan.fromBinary(bytes);
+const bytes = s.asWKB();      // Uint8Array
+const again = IntSpan.fromWKB(bytes);
 ```
 
 ## Reading bounds
 
 ```ts
-const s = IntSpan.fromBounds(1, 10); // [1, 10)
+const s = IntSpan.make(1, 10); // [1, 10)
 s.lower();    // 1
 s.upper();    // 10
 s.lowerInc(); // true
@@ -60,47 +62,47 @@ s.free();
 ## Topological predicates
 
 ```ts
-const a = IntSpan.fromString('[1, 5)');
-const b = IntSpan.fromString('[5, 10)');
-const c = IntSpan.fromString('[3, 8)');
+const a = IntSpan.fromText('[1, 5)');
+const b = IntSpan.fromText('[5, 10)');
+const c = IntSpan.fromText('[3, 8)');
 
-a.isAdjacent(b);       // true  ([1,5) touches [5,10) at 5)
+a.adjacent(b);         // true  ([1,5) touches [5,10) at 5)
 a.overlaps(c);         // true  (share [3,5))
-a.isContainedIn(c);    // false ([1,5) not in [3,8))
+a.contained(c);        // false ([1,5) not in [3,8))
 c.contains(a);         // false
 ```
 
 ## Position predicates
 
 ```ts
-const a = IntSpan.fromString('[1, 5)');
-const b = IntSpan.fromString('[7, 12)');
+const a = IntSpan.fromText('[1, 5)');
+const b = IntSpan.fromText('[7, 12)');
 
-a.isBefore(b);        // true  (max(a) < min(b))
-a.isOverOrBefore(b);  // true
-b.isAfter(a);         // true
+a.left(b);        // true  (max(a) < min(b))
+a.overleft(b);    // true
+b.right(a);       // true
 ```
 
 ## Distance
 
 ```ts
-const a = IntSpan.fromString('[1, 5)');
-const b = IntSpan.fromString('[8, 12)');
+const a = IntSpan.fromText('[1, 5)');
+const b = IntSpan.fromText('[8, 12)');
 
-a.distance(b); // 3  (gap between 5 and 8)
+a.distance(b); // 4  (from 4, the last integer of a, to 8)
 ```
 
 ## Set operations
 
 ```ts
-const a = IntSpan.fromString('[1, 8)');
-const b = IntSpan.fromString('[5, 12)');
+const a = IntSpan.fromText('[1, 8)');
+const b = IntSpan.fromText('[5, 12)');
 
-const u = a.union(b);           // [1, 12)
-const i = a.intersection(b);   // [5, 8)  (null if disjoint)
-const m = a.minus(b);          // [1, 5)  (null if empty)
+const u = a.union(b);           // {[1, 12)}, a span set
+const i = a.intersection(b);   // [5, 8)    (null if disjoint)
+const m = a.minus(b);          // {[1, 5)}, a span set (null if empty)
 
-u.free(); i?.free(); m?.free();
+u?.free(); i?.free(); m?.free();
 ```
 
 ## Float-specific operations
@@ -108,11 +110,11 @@ u.free(); i?.free(); m?.free();
 `FloatSpan` supports additional mathematical operations:
 
 ```ts
-const f = FloatSpan.fromBounds(1.5, 10.5);
+const f = FloatSpan.make(1.5, 10.5);
 
-f.expand(0.5);     // [1.0, 11.0)
-f.ceil();          // [2.0, 11.0)  (bounds rounded up)
-f.floor();         // [1.0, 10.0)  (bounds rounded down)
+f.expand(0.5);     // [1, 11)
+f.ceil();          // [2, 11)  (bounds rounded up)
+f.floor();         // [1, 10)  (bounds rounded down)
 f.round(1);        // [1.5, 10.5)  (1 decimal place)
 f.degrees();       // bounds converted from radians to degrees
 f.radians();       // bounds converted from degrees to radians
@@ -121,7 +123,7 @@ f.radians();       // bounds converted from degrees to radians
 ## Conversions
 
 ```ts
-const i = IntSpan.fromBounds(1, 10);
-const f = new FloatSpan(i.toFloatSpan());  // converts to FloatSpan
+const i = IntSpan.make(1, 10);
+const f = i.toFloatspan();  // a FloatSpan, [1, 9]: the integers 1 to 9
 i.free(); f.free();
 ```

@@ -16,7 +16,7 @@ import { initMeos, IntSpan } from 'meos.js';
 
 await initMeos();
 
-const s = IntSpan.fromBounds(1, 10);
+const s = IntSpan.make(1, 10);
 console.log(s.lower()); // 1
 console.log(s.upper()); // 10
 s.free();
@@ -32,7 +32,7 @@ You are responsible for releasing that memory when you are done.
 **Manual release**: call `.free()`:
 
 ```ts
-const span = IntSpan.fromBounds(1, 10);
+const span = IntSpan.make(1, 10);
 // ... use span ...
 span.free();
 ```
@@ -40,7 +40,7 @@ span.free();
 **Automatic release**: use the `using` declaration (TypeScript 5.2+, ES2022 target):
 
 ```ts
-using span = IntSpan.fromBounds(1, 10);
+using span = IntSpan.make(1, 10);
 // span.free() is called automatically at the end of the block
 ```
 

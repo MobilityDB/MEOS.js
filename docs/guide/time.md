@@ -18,22 +18,30 @@ Day 0 = 2000-01-01, day 1 = 2000-01-02, day -1 = 1999-12-31.
 ### TimestampTz
 
 Timestamps are stored as **microseconds since 2000-01-01 00:00:00 UTC**
-(a `number` alias called `TimestampTz`).
+(a `bigint` alias called `TimestampTz`).
+
+### Interval
+
+A duration is an `Interval`, `{ time, day, month }`: `time` in microseconds (a `bigint`),
+`day` and `month` counted apart, as in PostgreSQL.
 
 ## Date spans
+
+A date span is canonical: an inclusive upper bound becomes the exclusive bound of the next day.
 
 ```ts
 import { initMeos, DateSpan } from 'meos.js';
 await initMeos();
 
-const s = DateSpan.fromString('[2020-01-01, 2020-12-31]');
+const s = DateSpan.fromText('[2020-01-01, 2020-12-31]');
 
-s.lower();        // DateADT - days since 2000-01-01
-s.upper();        // DateADT
+s.toString();     // "[2020-01-01, 2021-01-01)"
+s.lower();        // 7305, the DateADT of 2020-01-01
+s.upper();        // 7671, the DateADT of 2021-01-01
 s.lowerInc();     // true
-s.upperInc();     // true
-s.durationDays(); // upper - lower  (number of days between bounds)
-s.distance(DateSpan.fromString('[2021-06-01, 2021-12-31]')); // gap in days
+s.upperInc();     // false
+s.duration();     // { time: 0n, day: 366, month: 0 }
+s.distance(DateSpan.fromText('[2021-06-01, 2021-12-31]')); // 152, the gap in days
 ```
 
 ### Creating from raw DateADT values
@@ -41,6 +49,8 @@ s.distance(DateSpan.fromString('[2021-06-01, 2021-12-31]')); // gap in days
 Convert a JS `Date` to `DateADT` manually:
 
 ```ts
+import { DateSpan } from 'meos.js';
+
 function toDateADT(date: Date): number {
   const epoch2000 = Date.UTC(2000, 0, 1);
   return Math.floor((date.getTime() - epoch2000) / 86_400_000);
@@ -48,53 +58,53 @@ function toDateADT(date: Date): number {
 
 const lower = toDateADT(new Date('2020-01-01'));
 const upper = toDateADT(new Date('2020-12-31'));
-const s = DateSpan.fromBounds(lower, upper, true, true);
+const s = DateSpan.make(lower, upper, true, true);   // [2020-01-01, 2021-01-01)
 ```
 
 ### Converting to TsTzSpan
 
 ```ts
-import { TsTzSpan } from 'meos.js';
+import { DateSpan, TsTzSpan } from 'meos.js';
 
-const ds = DateSpan.fromString('[2020-01-01, 2020-12-31]');
-const ts = new TsTzSpan(ds.toTsTzSpan()); // bounds become midnight UTC
+const ds = DateSpan.fromText('[2020-01-01, 2020-12-31]');
+const ts = ds.toTstzspan() as TsTzSpan; // [2020-01-01 00:00:00+00, 2021-01-01 00:00:00+00)
 ```
 
 ## Date span sets
 
+The functions that answer the n-th element count from 1, as in MEOS.
+
 ```ts
 import { DateSpanSet } from 'meos.js';
 
-const ss = DateSpanSet.fromString('{[2020-01-01, 2020-06-01), [2020-09-01, 2020-12-31]}');
+const ss = DateSpanSet.fromText('{[2020-01-01, 2020-06-01), [2020-09-01, 2020-12-31]}');
 
 ss.numSpans();  // 2
 ss.lower();     // DateADT of 2020-01-01
-ss.upper();     // DateADT of 2020-12-31
-ss.numDates();  // total distinct dates across all spans
+ss.upper();     // DateADT of 2021-01-01
+ss.numDates();  // 4, the bounds of the spans
 ss.startDate(); // DateADT of 2020-01-01
-ss.endDate();   // DateADT of 2020-12-31
-ss.dateN(0);    // DateADT of first date in the first span
+ss.endDate();   // DateADT of 2021-01-01
+ss.dateN(1);    // DateADT of 2020-01-01
+
+const shifted = ss.shift(30);   // {[2020-01-31, 2020-07-01), [2020-10-01, 2021-01-31)}
 ```
 
-Shift by days:
-
-```ts
-const shifted = ss.shiftScale(30, 0, true, false); // shift +30 days
-```
+`shift` moves the bounds, `scale` sets the width, and `shiftScale(shift, width)` does both.
 
 ## Timestamp spans
 
 ```ts
 import { TsTzSpan } from 'meos.js';
 
-const s = TsTzSpan.fromString('[2020-01-01, 2020-12-31]');
+const s = TsTzSpan.fromText('[2020-01-01, 2020-12-31]');
 
-s.lower();      // TimestampTz (microseconds since 2000-01-01 UTC)
-s.upper();      // TimestampTz
-s.durationMs(); // (upper - lower) / 1000  - duration in milliseconds
+s.lower();      // 631152000000000n, the TimestampTz of 2020-01-01
+s.upper();      // 662688000000000n, the TimestampTz of 2020-12-31
+s.duration();   // { time: 0n, day: 365, month: 0 }
 ```
 
-`isAdjacent` on `TsTzSpan` delegates to the MEOS C implementation, which correctly
+`adjacent` on `TsTzSpan` delegates to the MEOS C implementation, which correctly
 handles exclusive-bound adjacency at the microsecond level.
 
 ## Timestamp span sets
@@ -102,17 +112,17 @@ handles exclusive-bound adjacency at the microsecond level.
 ```ts
 import { TsTzSpanSet } from 'meos.js';
 
-const ss = TsTzSpanSet.fromString(
+const ss = TsTzSpanSet.fromText(
   '{[2020-01-01, 2020-06-01), [2020-09-01, 2020-12-31]}'
 );
 
-ss.numTimestamps();   // total distinct timestamps across all spans
-ss.startTimestamp();  // TimestampTz of the lower bound of the first span
-ss.endTimestamp();    // TimestampTz of the upper bound of the last span
-ss.timestampN(0);     // TimestampTz of the first timestamp (0-based)
+ss.numTimestamps();     // 4, the bounds of the spans
+ss.startTimestamptz();  // TimestampTz of 2020-01-01
+ss.endTimestamptz();    // TimestampTz of 2020-12-31
+ss.timestamptzN(1);     // TimestampTz of 2020-01-01
 
-ss.durationMs();        // sum of individual durations in ms
-ss.durationMs(true);    // bounding span duration in ms
+ss.duration();          // { time: 0n, day: 273, month: 0 }, the sum of the spans
+ss.duration(true);      // { time: 0n, day: 365, month: 0 }, the bounding span
 ```
 
 ## Timestamp sets
@@ -120,17 +130,11 @@ ss.durationMs(true);    // bounding span duration in ms
 ```ts
 import { TsTzSet } from 'meos.js';
 
-const s = TsTzSet.fromString('{2020-01-01, 2020-06-15, 2020-12-31}');
+const s = TsTzSet.fromText('{2020-01-01, 2020-06-15, 2020-12-31}');
 
 s.numValues();    // 3
 s.startValue();   // TimestampTz of 2020-01-01
-s.valueN(1);      // TimestampTz of 2020-06-15
-```
+s.valueN(2);      // TimestampTz of 2020-06-15
 
-Convert to a `DateSet` by truncating to midnight:
-
-```ts
-import { DateSet } from 'meos.js';
-
-const dates = new DateSet(s.toDateSet());
+const dates = s.toDateset();   // {2020-01-01, 2020-06-15, 2020-12-31}, a DateSet
 ```

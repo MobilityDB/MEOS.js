@@ -49,7 +49,7 @@ import {
 
 // Catch a specific error type
 try {
-    const s = IntSet.fromString('not-a-set');
+    const s = IntSet.fromText('not-a-set');
 } catch (err) {
     if (err instanceof MeosTextInputError) {
         console.error('Invalid WKT input:', err.message);
@@ -67,7 +67,7 @@ try {
 
 // Catch any MEOS error
 try {
-    const s = IntSet.fromString('bad');
+    const s = IntSet.fromText('bad');
 } catch (err) {
     if (err instanceof MeosException) {
         console.error(err.toString());
@@ -89,7 +89,7 @@ Every `MeosException` exposes:
 
 ```ts
 try {
-    IntSet.fromString('bad');
+    IntSet.fromText('bad');
 } catch (err) {
     if (err instanceof MeosException) {
         console.log(err.name);    // "MeosTextInputError"
