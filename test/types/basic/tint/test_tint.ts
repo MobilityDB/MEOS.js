@@ -304,7 +304,7 @@ describe('TNumber - integral / avgValue / timeWeightedAverage', () => {
 
 	it('timeWeightedAverage returns a number', () => {
 		const t = TInt.fromText(`[1@${T1}, 3@${T3}]`);
-		assert.equal(typeof t.twavg(), 'number');
+		assert.equal(typeof t.twAvg(), 'number');
 		t.free();
 	});
 });
@@ -431,7 +431,7 @@ describe('TNumber - radd / rsub / rmul / rdiv (commuted scalar ops)', () => {
 describe('TNumber - distanceScalar / distanceTemporal / nad', () => {
 	it('distanceScalar returns non-zero pointer', () => {
 		const t = TInt.fromText(`{1@${T1}, 5@${T2}}`);
-		const r = t.tdistance(3)!;
+		const r = t.tDistance(3)!;
 		assert.ok(r.ptr !== 0);
 		t.free(); r.free();
 	});
@@ -439,7 +439,7 @@ describe('TNumber - distanceScalar / distanceTemporal / nad', () => {
 	it('distanceTemporal returns non-zero pointer', () => {
 		const a = TInt.fromText(`{1@${T1}, 5@${T2}}`);
 		const b = TInt.fromText(`{3@${T1}, 7@${T2}}`);
-		const r = a.tdistance(b);
+		const r = a.tDistance(b);
 		assert.ok(r!.ptr !== 0);
 		a.free(); b.free(); r!.free();
 	});

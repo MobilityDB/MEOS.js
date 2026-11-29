@@ -261,7 +261,7 @@ describe('TGeomPoint - Ever/Always comparisons', () => {
 	it('everIntersects returns true for overlapping geometry', () => {
 		const t = TGeomPoint.fromText(INST_WKT);
 		using p = geom('POINT(1 1)');
-		assert.equal(t.eintersects(p), 1);
+		assert.equal(t.eIntersects(p), 1);
 		t.free();
 	});
 });
@@ -270,7 +270,7 @@ describe('TGeomPoint - Distance', () => {
 	it('temporalDistance returns non-zero Ptr', () => {
 		const t = TGeomPoint.fromText(SEQ_WKT);
 		using p = geom('POINT(5 5)');
-		const d = t.tdistance(p, true);
+		const d = t.tDistance(p, true);
 		assert.ok(d !== null && d.ptr !== 0);
 		d!.free();
 		t.free();
@@ -307,14 +307,14 @@ describe('TGeomPoint - round / hasZ', () => {
 	it('hasZ returns false for 2D points', () => {
 		const t = TGeomPoint.fromText('POINT(1 2)@2001-01-01');
 		using box = t.toStbox();
-		assert.equal(box.hasz(), false);
+		assert.equal(box.hasZ(), false);
 		t.free();
 	});
 
 	it('hasZ returns true for 3D points', () => {
 		const t = TGeomPoint.fromText('POINT Z(1 2 3)@2001-01-01');
 		using box = t.toStbox();
-		assert.equal(box.hasz(), true);
+		assert.equal(box.hasZ(), true);
 		t.free();
 	});
 });

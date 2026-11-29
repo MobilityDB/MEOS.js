@@ -209,7 +209,7 @@ describe('TGeogPoint - Distance', () => {
 	it('temporalDistance returns non-zero Ptr', () => {
 		const t = TGeogPoint.fromText(SEQ_WKT);
 		using b = geog(BERLIN);
-		const d = t.tdistance(b, true);
+		const d = t.tDistance(b, true);
 		assert.ok(d !== null && d.ptr !== 0);
 		d!.free();
 		t.free();
@@ -231,14 +231,14 @@ describe('TGeogPoint - round / hasZ', () => {
 	it('hasZ returns false for 2D points', () => {
 		const t = TGeogPoint.fromText('POINT(2.35 48.85)@2001-01-01');
 		using box = t.toStbox();
-		assert.equal(box.hasz(), false);
+		assert.equal(box.hasZ(), false);
 		t.free();
 	});
 
 	it('hasZ returns true for 3D points', () => {
 		const t = TGeogPoint.fromText('POINT Z(2.35 48.85 100)@2001-01-01');
 		using box = t.toStbox();
-		assert.equal(box.hasz(), true);
+		assert.equal(box.hasZ(), true);
 		t.free();
 	});
 });

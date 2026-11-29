@@ -446,7 +446,7 @@ describe('TNumber on TFloat - abs / deltaValue / integral / avgValue', () => {
 describe('TNumber on TFloat - distanceScalar / nad', () => {
 	it('distanceScalar returns non-zero pointer', () => {
 		const t = TFloat.fromText(`{1.0@${T1}, 5.0@${T2}}`);
-		const r = t.tdistance(3.0)!;
+		const r = t.tDistance(3.0)!;
 		assert.ok(r.ptr !== 0);
 		t.free(); r.free();
 	});

@@ -138,7 +138,7 @@ const y = seq.getY();
 // seq.getZ() throws a MeosInvalidArgValueError on a 2D point
 
 using box = seq.toStbox();
-box.hasz();             // false for 2D, true for 3D
+box.hasZ();             // false for 2D, true for 3D
 
 x.free(); y.free();
 seq.free();
@@ -195,7 +195,7 @@ using p = Geometry.fromEWKT('POINT(5 0)');
 const d = seq.nad(p, false);         // 3.5355…
 
 // Temporal distance, a TFloat
-const td = seq.tdistance(p, false);
+const td = seq.tDistance(p, false);
 
 seq.free(); td?.free();
 ```
@@ -228,7 +228,7 @@ using q = Geometry.fromEWKT('POINT(9 9)');
 
 t.everEq(p);       // 1
 t.everEq(q);       // 0
-t.eintersects(p);  // 1
+t.eIntersects(p);  // 1
 
 t.free();
 ```
