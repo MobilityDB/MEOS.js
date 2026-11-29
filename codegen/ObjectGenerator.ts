@@ -1890,6 +1890,27 @@ class Generator {
 				}
 				if (!target) continue;
 				const call = `${owner}.${target.name}(${target.params.map(p => p.name).join(', ')})`;
+				// A reader an ancestor declares answers a value of the ancestor, the class
+				// the factory wraps it in (Temporal.fromWKB answers a TGeogPoint for a
+				// temporal geography point); the class's reader of that format answers
+				// a value of the class and refuses another, as #readerOverrides makes the
+				// readers it inherits do
+				const members = this.members(target.ret);
+				const classes = members.filter(t => t !== 'null');
+				if (verb === 'from' && !this.m.byValue.has(cls) && classes.length === 1
+					&& classes[0] !== cls && this.assignable(cls, classes[0])) {
+					const nullable = members.includes('null');
+					out.push({
+						fn, name, isStatic: true, params: target.params,
+						ret: nullable ? `${cls} | null` : cls,
+						body: nullable
+							? [`const _r = ${call};`, `return _r === null ? null : _ofClass(_r, ${cls});`]
+							: [`return _ofClass(${call}, ${cls});`],
+						doc: `MEOS: ${fn}, refusing a value of another class than ${cls}`,
+					});
+					taken.add(name);
+					continue;
+				}
 				out.push({ fn, name, isStatic: verb === 'from', params: target.params, ret: target.ret, body: [`return ${call};`] });
 				taken.add(name);
 			}

@@ -21,6 +21,16 @@ describe('generated object layer: a reader answers a value of its class', () => 
 		assert.throws(() => TGeomPoint.fromWKB(g.asWKB()), TypeError);
 	});
 
+	it('refuses the EWKB of a temporal geography point read as a temporal geometry point', () => {
+		using g = TGeogPoint.fromText('SRID=4326;[POINT(0 0)@2001-01-01, POINT(1 1)@2001-01-02]');
+		assert.throws(() => TGeomPoint.fromHexEWKB(g.asHexEWKB()), TypeError);
+		assert.throws(() => TGeomPoint.fromEWKB(g.asEWKB()), TypeError);
+		using p = TGeomPoint.fromText('SRID=4326;[POINT(0 0)@2001-01-01, POINT(1 1)@2001-01-02]');
+		using read = TGeomPoint.fromHexEWKB(p.asHexEWKB());
+		assert.ok(read instanceof TGeomPoint);
+		assert.equal(read.SRID(), 4326);
+	});
+
 	it('refuses the WKB of a temporal integer read as a temporal text', () => {
 		using i = TInt.fromText('[1@2001-01-01, 2@2001-01-02]');
 		assert.throws(() => TText.fromHexWKB(i.asHexWKB()), TypeError);
