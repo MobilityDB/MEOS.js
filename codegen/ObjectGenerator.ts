@@ -1454,6 +1454,21 @@ class Generator {
 			}
 			own.push(m);
 		}
+		// A concrete class is the product of its leaf and its template subtype
+		// (Model.subtypeOf), and its one base is the leaf, so a value of the class
+		// is no instance of the subtype's class: the class carries each instance
+		// member of its subtype that no member of its own or of an ancestor
+		// spells, as #emit_class of MEOS.NET's tools/objectgen.py gives it them.
+		// The subtype's constructors stay on the subtype's class.
+		const subtype = this.m.subtypeOf.get(cls);
+		if (subtype) {
+			for (const e of (this.m.om.classes[subtype]?.methods ?? []).filter(e => !e.ooExclude)) {
+				if (e.role === 'constructor') continue;
+				const m = this.method(cls, e);
+				if (!m || m.isStatic || own.some(o => o.name === m.name) || !this.compatible(cls, m)) continue;
+				own.push(m);
+			}
+		}
 
 		const functions = new Map(this.classFunctions.get(parent) ?? []);
 		for (const m of own) if (!m.isStatic) functions.set(m.fn, m);
