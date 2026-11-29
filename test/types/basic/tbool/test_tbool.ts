@@ -2,11 +2,8 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../../../core/runtime/meos.js';
 import { meos_free, interval_make } from '../../../../core/functions/functions.generated.js';
-import { TBool } from '../../../../core/types/basic/tbool/TBool.js';
-import { TInt } from '../../../../core/types/basic/tint/TInt.js';
-import { TInterpolation } from '../../../../core/types/temporal/Temporal.js';
 import { MeosInvalidArgTypeError } from '../../../../core/functions/errors.js';
-import { TsTzSet, TsTzSpan, TsTzSpanSet } from '../../../../core/objects/objects.generated.js';
+import { TsTzSet, TsTzSpan, TsTzSpanSet, TBool, TInt, TBoolInst, TBoolSeq, TBoolSeqSet } from '../../../../core/objects/objects.generated.js';
 
 const T0 = '2000-01-01 00:00:00+00';
 const T1 = '2000-01-01 00:01:00+00'; // +1 min
@@ -19,34 +16,34 @@ before(async () => {
 
 describe('TBool - Instant', () => {
 	it('fromString returns a non-zero inner pointer', () => {
-		const t = TBool.fromString(`t@${T0}`);
-		assert.ok(t.inner !== 0);
+		const t = TBool.fromText(`t@${T0}`);
+		assert.ok(t.ptr !== 0);
 		t.free();
 	});
 
 	it('toString round-trips WKT', () => {
-		const t = TBool.fromString(`t@${T0}`);
+		const t = TBool.fromText(`t@${T0}`);
 		assert.equal(t.toString(), `t@${T0}`);
 		t.free();
 	});
 
 	it('startValue / endValue on true instant', () => {
-		const t = TBool.fromString(`t@${T0}`);
+		const t = TBool.fromText(`t@${T0}`);
 		assert.equal(t.startValue(), true);
 		assert.equal(t.endValue(), true);
 		t.free();
 	});
 
 	it('startValue / endValue on false instant', () => {
-		const f = TBool.fromString(`f@${T0}`);
+		const f = TBool.fromText(`f@${T0}`);
 		assert.equal(f.startValue(), false);
 		assert.equal(f.endValue(), false);
 		f.free();
 	});
 
 	it('fromInstant constructs a TBool instant', () => {
-		const t = TBool.fromInstant(true, 60_000_000n);
-		assert.ok(t.inner !== 0);
+		const t = TBoolInst.make(true, 60_000_000n);
+		assert.ok(t.ptr !== 0);
 		assert.match(t.toString(), /^t@/);
 		t.free();
 	});
@@ -56,7 +53,7 @@ describe('TBool - Sequence', () => {
 	let seq: TBool;
 
 	before(() => {
-		seq = TBool.fromString(`[t@${T1}, f@${T2}, t@${T3}]`);
+		seq = TBool.fromText(`[t@${T1}, f@${T2}, t@${T3}]`);
 	});
 
 	it('toString round-trips WKT', () => {
@@ -77,7 +74,7 @@ describe('TBool - Sequence', () => {
 	});
 
 	it('interpolation = Stepwise', () => {
-		assert.equal(seq.interpolation(), TInterpolation.Stepwise);
+		assert.equal(seq.interp(), 'Step');
 	});
 
 	it('startInstant WKT starts with "t@"', () => {
@@ -94,9 +91,9 @@ describe('TBool - Sequence', () => {
 describe('TBool - Discrete sequence', () => {
 	it('round-trips WKT and interpolation = Discrete', () => {
 		const wkt = `{t@${T1}, f@${T2}, t@${T3}}`;
-		const t = TBool.fromString(wkt);
+		const t = TBool.fromText(wkt);
 		assert.equal(t.toString(), wkt);
-		assert.equal(t.interpolation(), TInterpolation.Discrete);
+		assert.equal(t.interp(), 'Discrete');
 		t.free();
 	});
 });
@@ -106,39 +103,39 @@ describe('TBool - Logical operations', () => {
 	let f: TBool;
 
 	before(() => {
-		t = TBool.fromString(`[t@${T1}, f@${T3}]`);
-		f = TBool.fromString(`[f@${T1}, t@${T3}]`);
+		t = TBool.fromText(`[t@${T1}, f@${T3}]`);
+		f = TBool.fromText(`[f@${T1}, t@${T3}]`);
 	});
 
 	it('not() returns a TBool starting with "["', () => {
-		const nt = t.not();
-		assert.ok(nt.inner !== 0);
+		const nt = t.tnot();
+		assert.ok(nt.ptr !== 0);
 		assert.match(nt.toString(), /^\[/);
 		nt.free();
 	});
 
 	it('and(TBool) returns non-zero', () => {
-		const r = t.and(f);
-		assert.ok(r.inner !== 0);
-		r.free();
+		const r = t.tand(f);
+		assert.ok(r!.ptr !== 0);
+		r!.free();
 	});
 
 	it('and(true) returns non-zero', () => {
-		const r = t.and(true);
-		assert.ok(r.inner !== 0);
-		r.free();
+		const r = t.tand(true);
+		assert.ok(r!.ptr !== 0);
+		r!.free();
 	});
 
 	it('or(TBool) returns non-zero', () => {
-		const r = t.or(f);
-		assert.ok(r.inner !== 0);
-		r.free();
+		const r = t.tor(f);
+		assert.ok(r!.ptr !== 0);
+		r!.free();
 	});
 
 	it('or(false) returns non-zero', () => {
-		const r = t.or(false);
-		assert.ok(r.inner !== 0);
-		r.free();
+		const r = t.tor(false);
+		assert.ok(r!.ptr !== 0);
+		r!.free();
 	});
 });
 
@@ -146,34 +143,34 @@ describe('TBool - Ever / always', () => {
 	let t: TBool;
 
 	before(() => {
-		t = TBool.fromString(`{t@${T1}, f@${T2}}`);
+		t = TBool.fromText(`{t@${T1}, f@${T2}}`);
 	});
 
-	it('everEq(true)  = true', () => assert.equal(t.everEq(true), true));
-	it('everEq(false) = true', () => assert.equal(t.everEq(false), true));
-	it('alwaysEq(true)  = false', () => assert.equal(t.alwaysEq(true), false));
-	it('alwaysEq(false) = false', () => assert.equal(t.alwaysEq(false), false));
-	it('neverEq(true)  = false', () => assert.equal(t.neverEq(true), false));
-	it('neverEq(false) = false', () => assert.equal(t.neverEq(false), false));
+	it('everEq(true)  = true', () => assert.equal(t.everEq(true), 1));
+	it('everEq(false) = true', () => assert.equal(t.everEq(false), 1));
+	it('alwaysEq(true)  = false', () => assert.equal(t.alwaysEq(true), 0));
+	it('alwaysEq(false) = false', () => assert.equal(t.alwaysEq(false), 0));
+	it('neverEq(true)  = false', () => assert.equal(!t.everEq(true), false));
+	it('neverEq(false) = false', () => assert.equal(!t.everEq(false), false));
 });
 
 describe('TBool - Temporal comparisons', () => {
 	let t: TBool;
 
 	before(() => {
-		t = TBool.fromString(`[t@${T1}, f@${T2}]`);
+		t = TBool.fromText(`[t@${T1}, f@${T2}]`);
 	});
 
 	it('temporalEq(true) returns a TBool with non-zero pointer', () => {
-		const r = t.temporalEq(true);
-		assert.ok(r.inner !== 0);
-		r.free();
+		const r = t.teq(true);
+		assert.ok(r!.ptr !== 0);
+		r!.free();
 	});
 
 	it('temporalNe(true) returns a TBool with non-zero pointer', () => {
-		const r = t.temporalNe(true);
-		assert.ok(r.inner !== 0);
-		r.free();
+		const r = t.tne(true);
+		assert.ok(r!.ptr !== 0);
+		r!.free();
 	});
 });
 
@@ -181,34 +178,34 @@ describe('TBool - Restrictions', () => {
 	let t: TBool;
 
 	before(() => {
-		t = TBool.fromString(`{t@${T1}, f@${T2}, t@${T3}}`);
+		t = TBool.fromText(`{t@${T1}, f@${T2}, t@${T3}}`);
 	});
 
 	it('at(true) keeps only true instants', () => {
-		const r = t.at(true);
-		assert.equal(r.toString(), `{t@${T1}, t@${T3}}`);
-		r.free();
+		const r = t.atValue(true);
+		assert.equal(r!.toString(), `{t@${T1}, t@${T3}}`);
+		r!.free();
 	});
 
 	it('at(false) keeps only false instants', () => {
-		const r = t.at(false);
-		assert.equal(r.toString(), `{f@${T2}}`);
-		r.free();
+		const r = t.atValue(false);
+		assert.equal(r!.toString(), `{f@${T2}}`);
+		r!.free();
 	});
 
 	it('minus(true) = complement of at(true)', () => {
-		const r = t.minus(true);
-		assert.equal(r.toString(), `{f@${T2}}`);
-		r.free();
+		const r = t.minusValue(true);
+		assert.equal(r!.toString(), `{f@${T2}}`);
+		r!.free();
 	});
 });
 
 describe('TBool - Copy', () => {
 	it('copy() produces a distinct pointer with identical WKT', () => {
-		const t = TBool.fromString(`t@${T0}`);
+		const t = TBool.fromText(`t@${T0}`);
 		const cpy = t.copy();
-		assert.ok(cpy.inner !== 0);
-		assert.notEqual(cpy.inner, t.inner);
+		assert.ok(cpy.ptr !== 0);
+		assert.notEqual(cpy.ptr, t.ptr);
 		assert.equal(cpy.toString(), t.toString());
 		t.free();
 		cpy.free();
@@ -219,30 +216,30 @@ describe('TBool - Timestamps & duration', () => {
 	let t: TBool;
 
 	before(() => {
-		t = TBool.fromString(`[t@${T1}, f@${T2}, t@${T3}]`);
+		t = TBool.fromText(`[t@${T1}, f@${T2}, t@${T3}]`);
 	});
 
 	it('startTimestamp < endTimestamp', () => {
-		const ts0 = t.startTimestamp();
-		const ts1 = t.endTimestamp();
+		const ts0 = t.startTimestamptz();
+		const ts1 = t.endTimestamptz();
 		assert.ok(ts1 > ts0, `expected end (${ts1}) > start (${ts0})`);
 	});
 
 	it('durationMs returns a number', () => {
-		assert.equal(typeof t.durationMs(), 'number');
+		assert.equal(typeof t.duration().time, 'bigint');
 	});
 });
 
 describe('TBool - valueN', () => {
-	it('valueN(0) returns the first distinct value', () => {
-		const t = TBool.fromString(`{t@${T1}, f@${T2}, t@${T3}}`);
-		assert.equal(t.valueN(0), true);
+	it('valueN(1) returns the first distinct value', () => {
+		const t = TBool.fromText(`{t@${T1}, f@${T2}, t@${T3}}`);
+		assert.equal(t.valueN(1), true);
 		t.free();
 	});
 
-	it('valueN(1) returns the second distinct value', () => {
-		const t = TBool.fromString(`{t@${T1}, f@${T2}, t@${T3}}`);
-		assert.equal(t.valueN(1), false);
+	it('valueN(2) returns the second distinct value', () => {
+		const t = TBool.fromText(`{t@${T1}, f@${T2}, t@${T3}}`);
+		assert.equal(t.valueN(2), false);
 		t.free();
 	});
 });
@@ -250,23 +247,23 @@ describe('TBool - valueN', () => {
 describe('TBool - valueAtTimestamp', () => {
 	it('returns true at T1 for a true instant', () => {
 		// T1 = 2000-01-01 00:01:00+00 = 60_000_000 µs
-		const t = TBool.fromString(`t@${T1}`);
-		const v = t.valueAtTimestamp(60_000_000n);
+		const t = TBool.fromText(`t@${T1}`);
+		const v = t.valueAtTimestamptz(60_000_000n, true);
 		assert.equal(v, true);
 		t.free();
 	});
 
 	it('returns false at T2 for a false instant', () => {
 		// T2 = 2000-01-01 00:02:00+00 = 120_000_000 µs
-		const t = TBool.fromString(`f@${T2}`);
-		const v = t.valueAtTimestamp(120_000_000n);
+		const t = TBool.fromText(`f@${T2}`);
+		const v = t.valueAtTimestamptz(120_000_000n, true);
 		assert.equal(v, false);
 		t.free();
 	});
 
 	it('returns null for a timestamp outside the domain', () => {
-		const t = TBool.fromString(`t@${T1}`);
-		const v = t.valueAtTimestamp(0n); // T0 is before the instant
+		const t = TBool.fromText(`t@${T1}`);
+		const v = t.valueAtTimestamptz(0n, true); // T0 is before the instant
 		assert.equal(v, null);
 		t.free();
 	});
@@ -274,10 +271,10 @@ describe('TBool - valueAtTimestamp', () => {
 
 describe('TBool - toTInt', () => {
 	it('converts true to 1 and false to 0', () => {
-		const t = TBool.fromString(`{t@${T1}, f@${T2}}`);
-		const ptr = t.toTInt();
-		assert.ok(ptr !== 0);
-		meos_free(ptr);
+		const t = TBool.fromText(`{t@${T1}, f@${T2}}`);
+		const r = t.toTint();
+		assert.ok(r.ptr !== 0);
+		r.free();
 		t.free();
 	});
 });
@@ -293,7 +290,7 @@ describe('Temporal - atMin / atMax / minusMin / minusMax', () => {
 	// so MEOS refuses all four on a temporal Boolean, as SQL defines none.
 	for (const op of ['atMin', 'atMax', 'minusMin', 'minusMax'] as const) {
 		it(`${op} refuses a temporal Boolean`, () => {
-			const t = TBool.fromString(`{t@${T1}, f@${T2}, t@${T3}}`);
+			const t = TBool.fromText(`{t@${T1}, f@${T2}, t@${T3}}`);
 			assert.throws(() => t[op](), MeosInvalidArgTypeError);
 			t.free();
 		});
@@ -306,19 +303,19 @@ describe('Temporal - atTsTzSpan / minusTsTzSpan', () => {
 	const T3 = '2000-01-01 00:03:00+00';
 
 	it('atTsTzSpan restricts to instants in the span', () => {
-		const t = TBool.fromString(`{t@${T1}, f@${T2}, t@${T3}}`);
+		const t = TBool.fromText(`{t@${T1}, f@${T2}, t@${T3}}`);
 		const span = TsTzSpan.fromText(`[${T1}, ${T2}]`);
-		const r = t.atTsTzSpan(span.ptr);
-		assert.ok(r.inner !== 0);
-		t.free(); span.free(); r.free();
+		const r = t.atTstzspan(span);
+		assert.ok(r!.ptr !== 0);
+		t.free(); span.free(); r!.free();
 	});
 
 	it('minusTsTzSpan excludes instants in the span', () => {
-		const t = TBool.fromString(`{t@${T1}, f@${T2}, t@${T3}}`);
+		const t = TBool.fromText(`{t@${T1}, f@${T2}, t@${T3}}`);
 		const span = TsTzSpan.fromText(`[${T1}, ${T2}]`);
-		const r = t.minusTsTzSpan(span.ptr);
-		assert.ok(r.inner !== 0);
-		t.free(); span.free(); r.free();
+		const r = t.minusTstzspan(span);
+		assert.ok(r!.ptr !== 0);
+		t.free(); span.free(); r!.free();
 	});
 });
 
@@ -327,20 +324,18 @@ describe('Temporal - shiftTime / scaleTime / shiftScaleTime', () => {
 	const T2 = '2000-01-01 00:02:00+00';
 
 	it('shiftTime moves timestamps forward', () => {
-		const t = TBool.fromString(`{t@${T1}, f@${T2}}`);
-		const interv = interval_make(0, 0, 0, 0, 1, 0, 0); // 1 hour
-		const r = t.shiftTime(interv);
-		assert.ok(r.startTimestamp() > t.startTimestamp());
-		t.free(); r.free(); meos_free(interv);
+		const t = TBool.fromText(`{t@${T1}, f@${T2}}`);
+		const r = t.shiftTime({ time: 3_600_000_000n, day: 0, month: 0 }); // 1 hour
+		assert.ok(r.startTimestamptz() > t.startTimestamptz());
+		t.free(); r.free();
 	});
 
 	it('scaleTime returns a non-zero pointer', () => {
 		// Use a sequence (not a discrete set) so duration is defined
-		const t = TBool.fromString(`[t@${T1}, f@${T2}]`);
-		const dur = interval_make(0, 0, 0, 0, 0, 30, 0); // 30 min
-		const r = t.scaleTime(dur);
-		assert.ok(r.inner !== 0);
-		t.free(); r.free(); meos_free(dur);
+		const t = TBool.fromText(`[t@${T1}, f@${T2}]`);
+		const r = t.scaleTime({ time: 1_800_000_000n, day: 0, month: 0 }); // 30 min
+		assert.ok(r.ptr !== 0);
+		t.free(); r.free();
 	});
 });
 
@@ -349,17 +344,17 @@ describe('Temporal - toInstant / toSequence / toSequenceSet', () => {
 	const T2 = '2000-01-01 00:02:00+00';
 
 	it('toInstant on an instant returns a non-zero pointer', () => {
-		const t = TBool.fromString(`t@${T1}`);
-		const r = t.toInstant();
-		assert.ok(r.inner !== 0);
+		const t = TBool.fromText(`t@${T1}`);
+		const r = t.asTinstant();
+		assert.ok(r.ptr !== 0);
 		t.free(); r.free();
 	});
 
 	it('toSequence on an instant returns a Discrete sequence', () => {
 		// A single instant can be promoted to a one-element discrete sequence
-		const t = TBool.fromString(`t@${T1}`);
-		const r = t.toSequence(TInterpolation.Discrete);
-		assert.ok(r.inner !== 0);
+		const t = TBool.fromText(`t@${T1}`);
+		const r = t.asTsequence('Discrete');
+		assert.ok(r.ptr !== 0);
 		t.free(); r.free();
 	});
 });
@@ -370,20 +365,20 @@ describe('Temporal - appendInstant / appendSequence / merge', () => {
 	const T3 = '2000-01-01 00:03:00+00';
 
 	it('appendInstant adds an instant to a sequence', () => {
-		const seq = TBool.fromString(`{t@${T1}, f@${T2}}`);
-		const inst = TBool.fromString(`t@${T3}`);
-		const r = seq.appendInstant(inst);
-		assert.ok(r.inner !== 0);
+		const seq = TBool.fromText(`{t@${T1}, f@${T2}}`);
+		const inst = TBool.fromText(`t@${T3}`);
+		const r = seq.appendTinstant(inst, 'None', 0, null, false);
+		assert.ok(r.ptr !== 0);
 		assert.equal(r.numInstants(), 3);
 		seq.free(); inst.free(); r.free();
 	});
 
 	it('merge combines two disjoint temporals', () => {
-		const a = TBool.fromString(`t@${T1}`);
-		const b = TBool.fromString(`f@${T3}`);
+		const a = TBool.fromText(`t@${T1}`);
+		const b = TBool.fromText(`f@${T3}`);
 		const r = a.merge(b);
-		assert.ok(r.inner !== 0);
-		a.free(); b.free(); r.free();
+		assert.ok(r!.ptr !== 0);
+		a.free(); b.free(); r!.free();
 	});
 });
 
@@ -393,32 +388,32 @@ describe('TBool - fromBaseTemporal / fromBaseTime', () => {
 	const T3 = '2000-01-01 00:03:00+00';
 
 	it('fromBaseTemporal creates TBool with same domain', () => {
-		const domain = TBool.fromString(`{t@${T1}, f@${T2}}`);
-		const r = TBool.fromBaseTemporal(true, domain);
-		assert.ok(r.inner !== 0);
+		const domain = TBool.fromText(`{t@${T1}, f@${T2}}`);
+		const r = TBool.fromBaseTemp(true, domain);
+		assert.ok(r.ptr !== 0);
 		assert.equal(r.numInstants(), 2);
 		domain.free(); r.free();
 	});
 
 	it('fromBaseTime with tstzspan creates a sequence', () => {
 		const span = TsTzSpan.fromText(`[${T1}, ${T3}]`);
-		const r = TBool.fromBaseTime(false, span.ptr, 'tstzspan');
-		assert.ok(r.inner !== 0);
+		const r = TBoolSeq.fromBaseTstzspan(false, span);
+		assert.ok(r.ptr !== 0);
 		span.free(); r.free();
 	});
 
 	it('fromBaseTime with tstzset creates a discrete sequence', () => {
 		const set = TsTzSet.fromText(`{${T1}, ${T2}, ${T3}}`);
-		const r = TBool.fromBaseTime(true, set.ptr, 'tstzset');
-		assert.ok(r.inner !== 0);
+		const r = TBoolSeq.fromBaseTstzset(true, set);
+		assert.ok(r.ptr !== 0);
 		assert.equal(r.numInstants(), 3);
 		set.free(); r.free();
 	});
 
 	it('fromBaseTime with tstzspanset creates a sequence set', () => {
 		const ss = TsTzSpanSet.fromText(`{[${T1}, ${T2}], [${T3}, ${T3}]}`);
-		const r = TBool.fromBaseTime(false, ss.ptr, 'tstzspanset');
-		assert.ok(r.inner !== 0);
+		const r = TBoolSeqSet.fromBaseTstzspanset(false, ss);
+		assert.ok(r.ptr !== 0);
 		ss.free(); r.free();
 	});
 });
@@ -429,21 +424,21 @@ describe('Temporal - atTsTzSet / minusTsTzSet', () => {
 	const T3 = '2000-01-01 00:03:00+00';
 
 	it('atTsTzSet restricts to instants in the set', () => {
-		const t = TBool.fromString(`{t@${T1}, f@${T2}, t@${T3}}`);
+		const t = TBool.fromText(`{t@${T1}, f@${T2}, t@${T3}}`);
 		const set = TsTzSet.fromText(`{${T1}, ${T3}}`);
-		const r = t.atTsTzSet(set.ptr);
-		assert.ok(r.inner !== 0);
-		assert.equal(r.numInstants(), 2);
-		t.free(); set.free(); r.free();
+		const r = t.atTstzset(set);
+		assert.ok(r!.ptr !== 0);
+		assert.equal(r!.numInstants(), 2);
+		t.free(); set.free(); r!.free();
 	});
 
 	it('minusTsTzSet excludes instants in the set', () => {
-		const t = TBool.fromString(`{t@${T1}, f@${T2}, t@${T3}}`);
+		const t = TBool.fromText(`{t@${T1}, f@${T2}, t@${T3}}`);
 		const set = TsTzSet.fromText(`{${T1}, ${T3}}`);
-		const r = t.minusTsTzSet(set.ptr);
-		assert.ok(r.inner !== 0);
-		assert.equal(r.numInstants(), 1);
-		t.free(); set.free(); r.free();
+		const r = t.minusTstzset(set);
+		assert.ok(r!.ptr !== 0);
+		assert.equal(r!.numInstants(), 1);
+		t.free(); set.free(); r!.free();
 	});
 });
 
@@ -453,21 +448,21 @@ describe('Temporal - atTsTzSpanSet / minusTsTzSpanSet', () => {
 	const T3 = '2000-01-01 00:03:00+00';
 
 	it('atTsTzSpanSet restricts to instants within any span', () => {
-		const t = TBool.fromString(`{t@${T1}, f@${T2}, t@${T3}}`);
+		const t = TBool.fromText(`{t@${T1}, f@${T2}, t@${T3}}`);
 		const ss = TsTzSpanSet.fromText(`{[${T1}, ${T1}], [${T3}, ${T3}]}`);
-		const r = t.atTsTzSpanSet(ss.ptr);
-		assert.ok(r.inner !== 0);
-		assert.equal(r.numInstants(), 2);
-		t.free(); ss.free(); r.free();
+		const r = t.atTstzspanset(ss);
+		assert.ok(r!.ptr !== 0);
+		assert.equal(r!.numInstants(), 2);
+		t.free(); ss.free(); r!.free();
 	});
 
 	it('minusTsTzSpanSet excludes instants within any span', () => {
-		const t = TBool.fromString(`{t@${T1}, f@${T2}, t@${T3}}`);
+		const t = TBool.fromText(`{t@${T1}, f@${T2}, t@${T3}}`);
 		const ss = TsTzSpanSet.fromText(`{[${T1}, ${T1}], [${T3}, ${T3}]}`);
-		const r = t.minusTsTzSpanSet(ss.ptr);
-		assert.ok(r.inner !== 0);
-		assert.equal(r.numInstants(), 1);
-		t.free(); ss.free(); r.free();
+		const r = t.minusTstzspanset(ss);
+		assert.ok(r!.ptr !== 0);
+		assert.equal(r!.numInstants(), 1);
+		t.free(); ss.free(); r!.free();
 	});
 });
 
@@ -475,9 +470,9 @@ describe('Temporal - setInterp', () => {
 	const T1 = '2000-01-01 00:01:00+00';
 
 	it('setInterp on an instant to Discrete returns non-zero pointer', () => {
-		const t = TBool.fromString(`t@${T1}`);
-		const r = t.setInterp(TInterpolation.Discrete);
-		assert.ok(r.inner !== 0);
+		const t = TBool.fromText(`t@${T1}`);
+		const r = t.setInterp('Discrete');
+		assert.ok(r.ptr !== 0);
 		t.free(); r.free();
 	});
 });
@@ -487,55 +482,55 @@ describe('Temporal - toSequenceSet', () => {
 	const T2 = '2000-01-01 00:02:00+00';
 
 	it('toSequenceSet on a sequence returns a non-zero pointer', () => {
-		const t = TBool.fromString(`[t@${T1}, f@${T2}]`);
-		const r = t.toSequenceSet(TInterpolation.Stepwise);
-		assert.ok(r.inner !== 0);
+		const t = TBool.fromText(`[t@${T1}, f@${T2}]`);
+		const r = t.asTsequenceset('Step');
+		assert.ok(r.ptr !== 0);
 		t.free(); r.free();
 	});
 });
 
 describe('TBool - whenTrue / whenFalse', () => {
 	it('whenTrue returns a TsTzSpanSet covering the true periods', () => {
-		const t = TBool.fromString('[t@2001-01-01, f@2001-01-02, t@2001-01-03, t@2001-01-04]');
+		const t = TBool.fromText('[t@2001-01-01, f@2001-01-02, t@2001-01-03, t@2001-01-04]');
 		const ss = t.whenTrue();
-		assert.ok(ss.ptr !== 0);
-		assert.ok(ss.numSpans() >= 1);
+		assert.ok(ss!.ptr !== 0);
+		assert.ok(ss!.numSpans() >= 1);
 		t.free();
-		ss.free();
+		ss!.free();
 	});
 
 	it('whenFalse returns a TsTzSpanSet covering the false periods', () => {
-		const t = TBool.fromString('[t@2001-01-01, f@2001-01-02, t@2001-01-03, t@2001-01-04]');
-		const ss = t.whenFalse();
-		assert.ok(ss.ptr !== 0);
-		assert.ok(ss.numSpans() >= 1);
+		const t = TBool.fromText('[t@2001-01-01, f@2001-01-02, t@2001-01-03, t@2001-01-04]');
+		const ss = t.tnot().whenTrue();
+		assert.ok(ss!.ptr !== 0);
+		assert.ok(ss!.numSpans() >= 1);
 		t.free();
-		ss.free();
+		ss!.free();
 	});
 
 	it('whenTrue on always-true returns a single span covering the full domain', () => {
-		const t = TBool.fromString('[t@2001-01-01, t@2001-01-03]');
+		const t = TBool.fromText('[t@2001-01-01, t@2001-01-03]');
 		const ss = t.whenTrue();
-		assert.equal(ss.numSpans(), 1);
+		assert.equal(ss!.numSpans(), 1);
 		t.free();
-		ss.free();
+		ss!.free();
 	});
 
 	it('whenTrue and whenFalse are disjoint', () => {
-		const t = TBool.fromString('{t@2001-01-01, f@2001-01-02, t@2001-01-03}');
+		const t = TBool.fromText('{t@2001-01-01, f@2001-01-02, t@2001-01-03}');
 		const wt = t.whenTrue();
-		const wf = t.whenFalse();
-		assert.ok(wt.ptr !== 0);
-		assert.ok(wf.ptr !== 0);
+		const wf = t.tnot().whenTrue();
+		assert.ok(wt!.ptr !== 0);
+		assert.ok(wf!.ptr !== 0);
 		t.free();
-		wt.free();
-		wf.free();
+		wt!.free();
+		wf!.free();
 	});
 });
 
 describe('TBool - WKB', () => {
 	it('fromHexWKB round-trips through asHexWKB', () => {
-		const t1 = TBool.fromString(`[t@${T0}, f@${T1}]`);
+		const t1 = TBool.fromText(`[t@${T0}, f@${T1}]`);
 		const hex = t1.asHexWKB();
 		assert.ok(typeof hex === 'string' && hex.length > 0);
 		const t2 = TBool.fromHexWKB(hex);
@@ -546,18 +541,18 @@ describe('TBool - WKB', () => {
 	});
 
 	it('fromBinary round-trips through asBinary', () => {
-		const t1 = TBool.fromString(`[t@${T0}, f@${T1}]`);
-		const wkb = t1.asBinary();
+		const t1 = TBool.fromText(`[t@${T0}, f@${T1}]`);
+		const wkb = t1.asWKB();
 		assert.ok(wkb instanceof Uint8Array && wkb.length > 0);
 		assert.equal(Buffer.from(wkb).toString('hex').toUpperCase(), t1.asHexWKB());
-		const t2 = TBool.fromBinary(wkb);
+		const t2 = (TBool.fromWKB(wkb) as TBool);
 		assert.equal(t2.toString(), t1.toString());
 		t1.free();
 		t2.free();
 	});
 
 	it('asHexWKB writes the byte order its variant names', () => {
-		const t1 = TBool.fromString(`[t@${T0}, f@${T1}]`);
+		const t1 = TBool.fromText(`[t@${T0}, f@${T1}]`);
 		const ndr = t1.asHexWKB(0x08);
 		const xdr = t1.asHexWKB(0x10);
 		assert.equal(ndr.slice(0, 2), '01');
@@ -570,9 +565,9 @@ describe('TBool - WKB', () => {
 	});
 
 	it('fromHexWKB and fromBinary refuse the WKB of another temporal type', () => {
-		const o = TInt.fromString(`[1@${T0}, 2@${T1}]`);
+		const o = TInt.fromText(`[1@${T0}, 2@${T1}]`);
 		assert.throws(() => TBool.fromHexWKB(o.asHexWKB()), TypeError);
-		assert.throws(() => TBool.fromBinary(o.asBinary()), TypeError);
+		assert.throws(() => (TBool.fromWKB(o.asWKB()) as TBool), TypeError);
 		o.free();
 	});
 });
