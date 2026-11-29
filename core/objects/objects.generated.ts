@@ -18911,13 +18911,7 @@ export class TCBuffer extends TSpatial {
 
 	/** MEOS: tcbuffer_value_at_timestamptz */
 	valueAtTimestamptz(t: TimestampTz, strict: boolean): CBuffer | null {
-		const _value = _alloc(8);
-		try {
-			if (!F.tcbuffer_value_at_timestamptz(this.ptr, t, strict, _value)) return null;
-			return wrapCBuffer(Number(_view(_value, 8).getBigUint64(0, true))) as CBuffer;
-		} finally {
-			_free(_value);
-		}
+		return wrapCBufferOrNull(F.tcbuffer_value_at_timestamptz(this.ptr, t, strict)) as CBuffer | null;
 	}
 
 	/** MEOS: tcbuffer_value_n */
@@ -25061,13 +25055,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_value_at_timestamptz */
 	valueAtTimestamptz(t: TimestampTz, strict: boolean): Jsonb | null {
-		const _value = _alloc(8);
-		try {
-			if (!F.tjsonb_value_at_timestamptz(this.ptr, t, strict, _value)) return null;
-			return wrapJsonb(Number(_view(_value, 8).getBigUint64(0, true))) as Jsonb;
-		} finally {
-			_free(_value);
-		}
+		return wrapJsonbOrNull(F.tjsonb_value_at_timestamptz(this.ptr, t, strict)) as Jsonb | null;
 	}
 
 	/** MEOS: tjsonb_value_n */
@@ -25765,13 +25753,7 @@ export class TNPoint extends TSpatial {
 
 	/** MEOS: tnpoint_value_at_timestamptz */
 	valueAtTimestamptz(t: TimestampTz, strict: boolean): NPoint | null {
-		const _value = _alloc(8);
-		try {
-			if (!F.tnpoint_value_at_timestamptz(this.ptr, t, strict, _value)) return null;
-			return wrapNPoint(Number(_view(_value, 8).getBigUint64(0, true))) as NPoint;
-		} finally {
-			_free(_value);
-		}
+		return wrapNPointOrNull(F.tnpoint_value_at_timestamptz(this.ptr, t, strict)) as NPoint | null;
 	}
 
 	/** MEOS: tnpoint_value_n */
@@ -26921,13 +26903,7 @@ export class TPCPatch extends TSpatial {
 
 	/** MEOS: tpcpatch_value_at_timestamptz */
 	valueAtTimestamptz(t: TimestampTz, strict: boolean): PCPatch | null {
-		const _value = _alloc(8);
-		try {
-			if (!F.tpcpatch_value_at_timestamptz(this.ptr, t, strict, _value)) return null;
-			return wrapPCPatch(Number(_view(_value, 8).getBigUint64(0, true))) as PCPatch;
-		} finally {
-			_free(_value);
-		}
+		return wrapPCPatchOrNull(F.tpcpatch_value_at_timestamptz(this.ptr, t, strict)) as PCPatch | null;
 	}
 
 	/** MEOS: tpcpatch_value_n */
@@ -27447,13 +27423,7 @@ export class TPCPoint extends TSpatial {
 
 	/** MEOS: tpcpoint_value_at_timestamptz */
 	valueAtTimestamptz(t: TimestampTz, strict: boolean): PCPoint | null {
-		const _value = _alloc(8);
-		try {
-			if (!F.tpcpoint_value_at_timestamptz(this.ptr, t, strict, _value)) return null;
-			return wrapPCPoint(Number(_view(_value, 8).getBigUint64(0, true))) as PCPoint;
-		} finally {
-			_free(_value);
-		}
+		return wrapPCPointOrNull(F.tpcpoint_value_at_timestamptz(this.ptr, t, strict)) as PCPoint | null;
 	}
 
 	/** MEOS: tpcpoint_value_n */
@@ -31672,14 +31642,8 @@ export class TText extends TAlpha {
 	}
 
 	/** MEOS: ttext_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): Text | null {
-		const _value = _alloc(8);
-		try {
-			if (!F.ttext_value_at_timestamptz(this.ptr, t, strict, _value)) return null;
-			return wrapText(Number(_view(_value, 8).getBigUint64(0, true))) as Text;
-		} finally {
-			_free(_value);
-		}
+	valueAtTimestamptz(t: TimestampTz, strict: boolean): string | null {
+		return F.ttext_value_at_timestamptz(this.ptr, t, strict);
 	}
 
 	/** MEOS: ttext_value_n */

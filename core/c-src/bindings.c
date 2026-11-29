@@ -5468,8 +5468,10 @@ char * ttext_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ttext_value_at_timestamptz_w(const Temporal * temp, long long t, int strict, text ** value) {
-  return (int) ttext_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, value);
+char * ttext_value_at_timestamptz_w(const Temporal * temp, long long t, int strict) {
+  text * r;
+  if (!ttext_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, &r)) return NULL;
+  return text_to_cstring(r);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -11277,8 +11279,10 @@ Cbuffer * tcbuffer_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int tcbuffer_value_at_timestamptz_w(const Temporal * temp, long long t, int strict, Cbuffer ** value) {
-  return (int) tcbuffer_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, value);
+Cbuffer * tcbuffer_value_at_timestamptz_w(const Temporal * temp, long long t, int strict) {
+  Cbuffer * r;
+  if (!tcbuffer_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, &r)) return NULL;
+  return r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13418,8 +13422,10 @@ Jsonb * tjsonb_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int tjsonb_value_at_timestamptz_w(const Temporal * temp, long long t, int strict, Jsonb ** value) {
-  return (int) tjsonb_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, value);
+Jsonb * tjsonb_value_at_timestamptz_w(const Temporal * temp, long long t, int strict) {
+  Jsonb * r;
+  if (!tjsonb_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, &r)) return NULL;
+  return r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -14305,8 +14311,10 @@ Npoint * tnpoint_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int tnpoint_value_at_timestamptz_w(const Temporal * temp, long long t, int strict, Npoint ** value) {
-  return (int) tnpoint_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, value);
+Npoint * tnpoint_value_at_timestamptz_w(const Temporal * temp, long long t, int strict) {
+  Npoint * r;
+  if (!tnpoint_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, &r)) return NULL;
+  return r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -15626,8 +15634,10 @@ SpanSet ** tpcpoint_unnest_w(const Temporal * temp, Pcpoint *** values, int * co
 }
 
 EMSCRIPTEN_KEEPALIVE
-int tpcpoint_value_at_timestamptz_w(const Temporal * temp, long long t, int strict, Pcpoint ** value) {
-  return (int) tpcpoint_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, value);
+Pcpoint * tpcpoint_value_at_timestamptz_w(const Temporal * temp, long long t, int strict) {
+  Pcpoint * r;
+  if (!tpcpoint_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, &r)) return NULL;
+  return r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -15713,8 +15723,10 @@ SpanSet ** tpcpatch_unnest_w(const Temporal * temp, Pcpatch *** values, int * co
 }
 
 EMSCRIPTEN_KEEPALIVE
-int tpcpatch_value_at_timestamptz_w(const Temporal * temp, long long t, int strict, Pcpatch ** value) {
-  return (int) tpcpatch_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, value);
+Pcpatch * tpcpatch_value_at_timestamptz_w(const Temporal * temp, long long t, int strict) {
+  Pcpatch * r;
+  if (!tpcpatch_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, &r)) return NULL;
+  return r;
 }
 
 EMSCRIPTEN_KEEPALIVE
