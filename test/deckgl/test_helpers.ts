@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../core/runtime/meos.js';
-import { TGeomPoint } from '../../core/types/basic/tgeompoint/TGeomPoint.js';
 import { atGeometry, atTime, speedSeries, tripsWithSpeed } from '../../deckgl/helpers.js';
-import { TsTzSpan } from '../../core/objects/objects.generated.js';
+import { TsTzSpan, TGeomPoint } from '../../core/objects/objects.generated.js';
 
 const T0 = '2024-01-15 09:00:00+00';
 const T1 = '2024-01-15 09:05:00+00';
@@ -20,7 +19,7 @@ before(async () => {
 
 describe('atGeometry (zone restriction on 4326)', () => {
 	it('clips a trajectory to a plain-WKT zone using the trajectory SRID', () => {
-		using t = TGeomPoint.fromString(TRAJ);
+		using t = TGeomPoint.fromText(TRAJ);
 		const trips = atGeometry(t, ZONE);
 		assert.equal(trips.length, 1);
 		// Keeps the inside portion; the third (outside) point is dropped.
@@ -30,7 +29,7 @@ describe('atGeometry (zone restriction on 4326)', () => {
 	});
 
 	it('returns [] when the zone does not intersect', () => {
-		using t = TGeomPoint.fromString(TRAJ);
+		using t = TGeomPoint.fromText(TRAJ);
 		const trips = atGeometry(t, 'POLYGON((0 0, 1 0, 1 1, 0 1, 0 0))');
 		assert.deepEqual(trips, []);
 	});
@@ -38,7 +37,7 @@ describe('atGeometry (zone restriction on 4326)', () => {
 
 describe('atTime (temporal restriction)', () => {
 	it('restricts to a period given as a string', () => {
-		using t = TGeomPoint.fromString(TRAJ);
+		using t = TGeomPoint.fromText(TRAJ);
 		const trips = atTime(t, `[${T0}, ${T1}]`);
 		assert.equal(trips.length, 1);
 		assert.equal(trips[0].timestamps[0], 0);
@@ -46,7 +45,7 @@ describe('atTime (temporal restriction)', () => {
 	});
 
 	it('accepts a TsTzSpan instance and leaves it to the caller', () => {
-		using t = TGeomPoint.fromString(TRAJ);
+		using t = TGeomPoint.fromText(TRAJ);
 		using span = TsTzSpan.fromText(`[${T0}, ${T1}]`);
 		const trips = atTime(t, span);
 		assert.equal(trips.length, 1);
@@ -55,7 +54,7 @@ describe('atTime (temporal restriction)', () => {
 	});
 
 	it('returns [] when the period does not overlap', () => {
-		using t = TGeomPoint.fromString(TRAJ);
+		using t = TGeomPoint.fromText(TRAJ);
 		const trips = atTime(t, '[2030-01-01 00:00:00+00, 2030-01-02 00:00:00+00]');
 		assert.deepEqual(trips, []);
 	});
@@ -63,7 +62,7 @@ describe('atTime (temporal restriction)', () => {
 
 describe('speedSeries', () => {
 	it('returns one value per vertex, aligned with the trajectory', () => {
-		using t = TGeomPoint.fromString(TRAJ);
+		using t = TGeomPoint.fromText(TRAJ);
 		const series = speedSeries(t);
 		assert.equal(series.length, 1);
 		assert.equal(series[0].values.length, 3);
@@ -75,7 +74,7 @@ describe('speedSeries', () => {
 
 describe('tripsWithSpeed', () => {
 	it('zips a per-vertex speed channel onto each trip', () => {
-		using t = TGeomPoint.fromString(TRAJ);
+		using t = TGeomPoint.fromText(TRAJ);
 		const trips = tripsWithSpeed(t);
 		assert.equal(trips.length, 1);
 		assert.equal(trips[0].speeds.length, trips[0].path.length);

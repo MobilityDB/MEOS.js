@@ -4,31 +4,37 @@
  * Converts a temporal point (TGeomPoint / TGeogPoint) into the
  * `{ path, timestamps }` structure consumed by DeckGL's TripsLayer.
  *
- * This module intentionally depends on neither `deck.gl` nor `react`, nor even
- * on MEOS.js core types: it only needs a value answering the coordinates and
- * timestamps of its instants (see {@link CoordsSource}), as a MEOS.js
- * `TGeomPoint` does, or one exposing `asMFJSON()` (see {@link MfjsonSource}).
- * The bridge to MEOS is the MobilityDB data model.
+ * This module intentionally depends on neither `deck.gl` nor `react`, nor on
+ * the classes of MEOS.js: it only needs a value answering its interpolation,
+ * the coordinates and timestamps of its instants and its sequences (see
+ * {@link CoordsSource}), as a MEOS.js `TGeomPoint` does, or one exposing
+ * `asMFJSON()` (see {@link MfjsonSource}). The bridge to MEOS is the MobilityDB
+ * data model, and the one MEOS function it calls converts a timestamp.
  */
 
 import { extractSegments, divisorFor, mfjsonDatetimeToMs } from './mfjson.js';
+import { timestamptz_to_unix_us, type TimestampTz } from '../core/functions/functions.generated.js';
 
 export { mfjsonDatetimeToMs } from './mfjson.js';
 
 // Anything that can serialize itself to MF-JSON — i.e. a MEOS.js `Temporal`.
 export interface MfjsonSource {
 	asMFJSON(
-		withBbox?: boolean,
+		option?: number,
 		flags?: number,
 		precision?: number,
 		srs?: string | null
 	): string;
 }
 
-// A temporal point answering the x and y coordinates and the Unix-millisecond
-// timestamps of the instants of each of its sequences: a MEOS.js `TGeomPoint`.
+// A temporal point answering its interpolation (`interp`), the x, y and z
+// coordinates and the timestamps of its instants (`coords`, MEOS tpoint_coords)
+// and its sequences, each a temporal point answering the same: a MEOS.js
+// `TGeomPoint` or `TGeogPoint`.
 export interface CoordsSource {
-	sequenceCoords(): { x: number[]; y: number[]; ms: number[] }[];
+	interp(): string;
+	coords(): [number[], number[], number[], TimestampTz[]];
+	sequences(): unknown[];
 }
 
 // One renderable trip segment, in the shape DeckGL's TripsLayer expects.
@@ -68,15 +74,31 @@ interface Segment {
 	ms: number[];
 }
 
+// The segment of the instants of a temporal point, from their coordinates and
+// their timestamps in Unix milliseconds.
+function segmentOfCoords(t: CoordsSource): Segment {
+	const [x, y, , times] = t.coords();
+	return {
+		path: x.map((xi, i) => [xi, y[i]] as [number, number]),
+		ms: times.map(ts => Number(timestamptz_to_unix_us(ts)) / 1000),
+	};
+}
+
 // The segments of a temporal point: read from the coordinates of its instants
-// when it answers them, else parsed from its MF-JSON.
+// when it answers them, one segment for an instant or a discrete sequence and
+// one per sequence else, or parsed from its MF-JSON.
 function segmentsOf(t: CoordsSource | MfjsonSource, precision: number): Segment[] {
-	if ('sequenceCoords' in t)
-		return t.sequenceCoords().map(c => ({
-			path: c.x.map((x, i) => [x, c.y[i]] as [number, number]),
-			ms: c.ms,
-		}));
-	return extractSegments(t.asMFJSON(false, 3, precision, null)).map(seg => ({
+	if ('coords' in t) {
+		const interp = t.interp();
+		if (interp === 'None' || interp === 'Discrete') return [segmentOfCoords(t)];
+		const sequences = t.sequences() as (CoordsSource & { free?(): void })[];
+		try {
+			return sequences.map(segmentOfCoords);
+		} finally {
+			for (const seq of sequences) seq.free?.();
+		}
+	}
+	return extractSegments(t.asMFJSON(0, 3, precision, null)).map(seg => ({
 		path: (seg.coordinates ?? []).map(c => [c[0], c[1]] as [number, number]),
 		ms: seg.datetimes.map(mfjsonDatetimeToMs),
 	}));

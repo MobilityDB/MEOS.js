@@ -32,13 +32,13 @@ This document states the rule every MobilityDB binding follows, as MobilityDB's
    two ways: the catalog is parsed from the source checkout (`build-libmeos` keeps its default,
    `false`), not from the installed headers, and the module and the catalog are two clones of master,
    which name one commit only while master does not move between them.
-5. **A binding's object layer is generated from the catalog's object model.** MEOS.js departs from
-   this part: `objects.generated.ts` is the object model's projection, 155 classes, but the package's
-   main export, `meos.js`, is the 27 hand-written classes of `core/types/`, TBool to Temporal.
+5. **A binding's object layer is generated from the catalog's object model.**
+   `objects.generated.ts` is the object model's projection, 155 classes, and the package's main
+   export, `meos.js`, exports it whole, as the subpath `meos.js/objects` does.
 
 ## What is written by hand
 
-`core/types/` (the classes the main export carries), `core/functions/errors.ts`, `ptr_array.ts`,
+`core/functions/errors.ts`, `ptr_array.ts`,
 `wkb.ts`, `version.ts` (MEOS.js's own version, which the catalog does not state), `core/runtime/meos.ts`
 and `core/index.ts`.
 
@@ -48,5 +48,7 @@ and `core/index.ts`.
 - Rule 3: the wrappers declare each prototype from the catalog signature, and include a header,
   by its `include` path, only for the types it defines.
 - Rule 4: the catalog is derived from the installed headers of the MEOS the module links, one commit.
-- Rule 5 (MobilityDB #3928, row B24): the generated classes are the package's main export, the
-  extended families, the spatial sets and `tgeometry` with them, and `core/types/` is removed.
+- Rule 5: the object model assigns `tpointinst_make` no class, so a temporal point instant of a
+  geometry is built through the flat layer; and the value a `text **` out-parameter answers
+  (`TText.valueAtTimestamptz`) is a `Text` the layer cannot read as a string, where every other
+  `text` crosses as one.

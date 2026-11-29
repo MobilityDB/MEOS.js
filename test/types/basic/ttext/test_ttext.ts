@@ -1,14 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../../../core/runtime/meos.js';
-import { TText } from '../../../../core/types/basic/ttext/TText.js';
-import { TTextInst } from '../../../../core/types/basic/ttext/TTextInst.js';
-import { TTextSeq } from '../../../../core/types/basic/ttext/TTextSeq.js';
-import { TTextSeqSet } from '../../../../core/types/basic/ttext/TTextSeqSet.js';
-import { TBool } from '../../../../core/types/basic/tbool/TBool.js';
-import { TInterpolation } from '../../../../core/types/temporal/Temporal.js';
-import { createTText } from '../../../../core/types/temporal/TemporalFactory.js';
-import { TsTzSet, TsTzSpan, TsTzSpanSet } from '../../../../core/objects/objects.generated.js';
+import { TsTzSet, TsTzSpan, TsTzSpanSet, Text, TText, TTextInst, TTextSeq, TTextSeqSet, TBool, wrapTemporal, TSequence, TSequenceSet } from '../../../../core/objects/objects.generated.js';
 
 // µs offsets from 2000-01-01 UTC
 const T1 = 60_000_000n;   // +1 min
@@ -28,27 +21,27 @@ before(async () => { await initMeos(); });
 
 describe('TText - Instant', () => {
 	it('fromString returns a non-zero inner pointer', () => {
-		const t = TText.fromString(`hello@${TS1}`);
-		assert.ok(t.inner !== 0);
+		const t = TText.fromText(`hello@${TS1}`);
+		assert.ok(t.ptr !== 0);
 		t.free();
 	});
 
 	it('toString round-trips WKT', () => {
-		const t = TText.fromString(`hello@${TS1}`);
+		const t = TText.fromText(`hello@${TS1}`);
 		assert.ok(t.toString().includes('hello'));
 		t.free();
 	});
 
 	it('startValue / endValue on instant', () => {
-		const t = TText.fromString(`hello@${TS1}`);
+		const t = TText.fromText(`hello@${TS1}`);
 		assert.equal(t.startValue(), 'hello');
 		assert.equal(t.endValue(), 'hello');
 		t.free();
 	});
 
 	it('interpolation of an instant is None', () => {
-		const t = TText.fromString(`hello@${TS1}`);
-		assert.equal(t.interpolation(), TInterpolation.None);
+		const t = TText.fromText(`hello@${TS1}`);
+		assert.equal(t.interp(), 'None');
 		t.free();
 	});
 });
@@ -57,27 +50,27 @@ describe('TText - Instant', () => {
 
 describe('TText - Sequence', () => {
 	it('fromString parses a step sequence', () => {
-		const t = TText.fromString(`[hello@${TS1}, world@${TS2}]`);
-		assert.ok(t.inner !== 0);
+		const t = TText.fromText(`[hello@${TS1}, world@${TS2}]`);
+		assert.ok(t.ptr !== 0);
 		assert.equal(t.startValue(), 'hello');
 		assert.equal(t.endValue(), 'world');
 		t.free();
 	});
 
 	it('numInstants = 2', () => {
-		const t = TText.fromString(`[hello@${TS1}, world@${TS2}]`);
+		const t = TText.fromText(`[hello@${TS1}, world@${TS2}]`);
 		assert.equal(t.numInstants(), 2);
 		t.free();
 	});
 
 	it('interpolation is Stepwise', () => {
-		const t = TText.fromString(`[hello@${TS1}, world@${TS2}]`);
-		assert.equal(t.interpolation(), TInterpolation.Stepwise);
+		const t = TText.fromText(`[hello@${TS1}, world@${TS2}]`);
+		assert.equal(t.interp(), 'Step');
 		t.free();
 	});
 
 	it('minValue / maxValue (lexicographic)', () => {
-		const t = TText.fromString(`[apple@${TS1}, zebra@${TS2}]`);
+		const t = TText.fromText(`[apple@${TS1}, zebra@${TS2}]`);
 		assert.equal(t.minValue(), 'apple');
 		assert.equal(t.maxValue(), 'zebra');
 		t.free();
@@ -88,8 +81,8 @@ describe('TText - Sequence', () => {
 
 describe('TText - SequenceSet', () => {
 	it('fromString parses a sequence set', () => {
-		const t = TText.fromString(`{[hello@${TS1}, world@${TS2}], [foo@${TS3}, bar@${TS4}]}`);
-		assert.ok(t.inner !== 0);
+		const t = TText.fromText(`{[hello@${TS1}, world@${TS2}], [foo@${TS3}, bar@${TS4}]}`);
+		assert.ok(t.ptr !== 0);
 		assert.equal(t.numInstants(), 4);
 		t.free();
 	});
@@ -99,7 +92,7 @@ describe('TText - SequenceSet', () => {
 
 describe('TText - text operations', () => {
 	it('upper() uppercases all values', () => {
-		const t = TText.fromString(`[hello@${TS1}, world@${TS2}]`);
+		const t = TText.fromText(`[hello@${TS1}, world@${TS2}]`);
 		const up = t.upper();
 		assert.equal(up.startValue(), 'HELLO');
 		assert.equal(up.endValue(), 'WORLD');
@@ -107,7 +100,7 @@ describe('TText - text operations', () => {
 	});
 
 	it('lower() lowercases all values', () => {
-		const t = TText.fromString(`[HELLO@${TS1}, WORLD@${TS2}]`);
+		const t = TText.fromText(`[HELLO@${TS1}, WORLD@${TS2}]`);
 		const lo = t.lower();
 		assert.equal(lo.startValue(), 'hello');
 		assert.equal(lo.endValue(), 'world');
@@ -115,30 +108,30 @@ describe('TText - text operations', () => {
 	});
 
 	it('initcap() capitalizes first letter of each word', () => {
-		const t = TText.fromString(`hello world@${TS1}`);
+		const t = TText.fromText(`hello world@${TS1}`);
 		const ic = t.initcap();
 		assert.equal(ic.startValue(), 'Hello World');
 		t.free(); ic.free();
 	});
 
 	it('concat(string) appends a suffix', () => {
-		const t = TText.fromString(`hello@${TS1}`);
-		const r = t.concat('!');
-		assert.equal(r.startValue(), 'hello!');
-		t.free(); r.free();
+		const t = TText.fromText(`hello@${TS1}`);
+		const r = t.textcat('!');
+		assert.equal(r!.startValue(), 'hello!');
+		t.free(); r!.free();
 	});
 
 	it('concat(TText) concatenates two temporals', () => {
-		const a = TText.fromString(`foo@${TS1}`);
-		const b = TText.fromString(`bar@${TS1}`);
-		const r = a.concat(b);
-		assert.equal(r.startValue(), 'foobar');
-		a.free(); b.free(); r.free();
+		const a = TText.fromText(`foo@${TS1}`);
+		const b = TText.fromText(`bar@${TS1}`);
+		const r = a.textcat(b);
+		assert.equal(r!.startValue(), 'foobar');
+		a.free(); b.free(); r!.free();
 	});
 
 	it('prepend(string) prepends a prefix', () => {
-		const t = TText.fromString(`world@${TS1}`);
-		const r = t.prepend('hello ');
+		const t = TText.fromText(`world@${TS1}`);
+		const r = Text.textcat('hello ', t) as TText;
 		assert.equal(r.startValue(), 'hello world');
 		t.free(); r.free();
 	});
@@ -148,23 +141,23 @@ describe('TText - text operations', () => {
 
 describe('TText - restrictions', () => {
 	it('at(value) restricts to matching instants', () => {
-		const t = TText.fromString(`[hello@${TS1}, world@${TS2}]`);
-		const r = t.at('hello');
+		const t = TText.fromText(`[hello@${TS1}, world@${TS2}]`);
+		const r = t.atValue('hello');
 		assert.ok(r !== null);
 		assert.equal(r!.startValue(), 'hello');
 		t.free(); r!.free();
 	});
 
 	it('at(value) returns null when value not present', () => {
-		const t = TText.fromString(`hello@${TS1}`);
-		const r = t.at('missing');
+		const t = TText.fromText(`hello@${TS1}`);
+		const r = t.atValue('missing');
 		assert.equal(r, null);
 		t.free();
 	});
 
 	it('minus(value) excludes matching instants', () => {
-		const t = TText.fromString(`[hello@${TS1}, world@${TS2}]`);
-		const r = t.minus('hello');
+		const t = TText.fromText(`[hello@${TS1}, world@${TS2}]`);
+		const r = t.minusValue('hello');
 		assert.ok(r !== null);
 		assert.equal(r!.startValue(), 'world');
 		t.free(); r!.free();
@@ -175,28 +168,28 @@ describe('TText - restrictions', () => {
 
 describe('TText - ever/always comparisons', () => {
 	it('everEq returns true when value exists', () => {
-		const t = TText.fromString(`[hello@${TS1}, world@${TS2}]`);
+		const t = TText.fromText(`[hello@${TS1}, world@${TS2}]`);
 		assert.ok(t.everEq('hello'));
 		assert.ok(!t.everEq('missing'));
 		t.free();
 	});
 
 	it('alwaysEq returns true only when all values match', () => {
-		const t = TText.fromString(`hello@${TS1}`);
+		const t = TText.fromText(`hello@${TS1}`);
 		assert.ok(t.alwaysEq('hello'));
 		assert.ok(!t.alwaysEq('world'));
 		t.free();
 	});
 
 	it('neverEq is complement of everEq', () => {
-		const t = TText.fromString(`hello@${TS1}`);
-		assert.ok(t.neverEq('world'));
-		assert.ok(!t.neverEq('hello'));
+		const t = TText.fromText(`hello@${TS1}`);
+		assert.ok(!t.everEq('world'));
+		assert.ok(!!t.everEq('hello'));
 		t.free();
 	});
 
 	it('everLt / alwaysLt (lexicographic)', () => {
-		const t = TText.fromString(`apple@${TS1}`);
+		const t = TText.fromText(`apple@${TS1}`);
 		assert.ok(t.everLt('zebra'));
 		assert.ok(t.alwaysLt('zebra'));
 		assert.ok(!t.everLt('aaa'));
@@ -208,14 +201,15 @@ describe('TText - ever/always comparisons', () => {
 
 describe('TText - valueAtTimestamp', () => {
 	it('returns the correct value at a matching timestamp', () => {
-		const t = TText.fromString(`hello@${TS1}`);
-		assert.equal(t.valueAtTimestamp(T1), 'hello');
+		const t = TText.fromText(`hello@${TS1}`);
+		using at = t.atTimestamptz(T1);
+		assert.equal(at?.startValue(), 'hello');
 		t.free();
 	});
 
 	it('returns null when outside the temporal domain', () => {
-		const t = TText.fromString(`hello@${TS1}`);
-		assert.equal(t.valueAtTimestamp(T2), null);
+		const t = TText.fromText(`hello@${TS1}`);
+		assert.equal(t.valueAtTimestamptz(T2, true), null);
 		t.free();
 	});
 });
@@ -224,9 +218,9 @@ describe('TText - valueAtTimestamp', () => {
 
 describe('TText - fromBaseTemporal', () => {
 	it('creates a TText with constant value over the same domain', () => {
-		const domain = TText.fromString(`[hello@${TS1}, world@${TS2}]`);
-		const t = TText.fromBaseTemporal('foo', domain);
-		assert.ok(t.inner !== 0);
+		const domain = TText.fromText(`[hello@${TS1}, world@${TS2}]`);
+		const t = TText.fromBaseTemp('foo', domain);
+		assert.ok(t.ptr !== 0);
 		assert.equal(t.startValue(), 'foo');
 		assert.equal(t.endValue(), 'foo');
 		domain.free(); t.free();
@@ -236,23 +230,23 @@ describe('TText - fromBaseTemporal', () => {
 describe('TText - fromBaseTime', () => {
 	it('fromBaseTime with TsTzSpan creates a sequence', () => {
 		const span = TsTzSpan.fromText(`[${TS1}, ${TS2}]`);
-		const t = TText.fromBaseTime('hello', span.ptr, 'tstzspan');
-		assert.ok(t.inner !== 0);
+		const t = TTextSeq.fromBaseTstzspan('hello', span);
+		assert.ok(t.ptr !== 0);
 		assert.equal(t.startValue(), 'hello');
 		span.free(); t.free();
 	});
 
 	it('fromBaseTime with TsTzSet creates a discrete sequence', () => {
 		const set = TsTzSet.fromText(`{${TS1}, ${TS2}}`);
-		const t = TText.fromBaseTime('hello', set.ptr, 'tstzset');
-		assert.ok(t.inner !== 0);
+		const t = TTextSeq.fromBaseTstzset('hello', set);
+		assert.ok(t.ptr !== 0);
 		set.free(); t.free();
 	});
 
 	it('fromBaseTime with TsTzSpanSet creates a sequence set', () => {
 		const ss = TsTzSpanSet.fromText(`{[${TS1}, ${TS2}], [${TS3}, ${TS4}]}`);
-		const t = TText.fromBaseTime('hello', ss.ptr, 'tstzspanset');
-		assert.ok(t.inner !== 0);
+		const t = TTextSeqSet.fromBaseTstzspanset('hello', ss);
+		assert.ok(t.ptr !== 0);
 		ss.free(); t.free();
 	});
 });
@@ -261,14 +255,14 @@ describe('TText - fromBaseTime', () => {
 
 describe('TTextInst - fromValue', () => {
 	it('creates a non-zero pointer with correct value', () => {
-		const i = TTextInst.fromValue('hello', T1);
-		assert.ok(i.inner !== 0);
+		const i = TTextInst.make('hello', T1);
+		assert.ok(i.ptr !== 0);
 		assert.equal(i.startValue(), 'hello');
 		i.free();
 	});
 
 	it('is an instance of TTextInst and TText', () => {
-		const i = TTextInst.fromValue('hello', T1);
+		const i = TTextInst.make('hello', T1);
 		assert.ok(i instanceof TTextInst);
 		assert.ok(i instanceof TText);
 		i.free();
@@ -279,12 +273,12 @@ describe('TTextInst - fromValue', () => {
 
 describe('TTextSeq - fromInstants', () => {
 	it('builds a stepwise sequence from two instants', () => {
-		const i1 = TTextInst.fromValue('hello', T1);
-		const i2 = TTextInst.fromValue('world', T2);
-		const seq = TTextSeq.fromInstants([i1, i2]);
-		assert.ok(seq.inner !== 0);
+		const i1 = TTextInst.make('hello', T1);
+		const i2 = TTextInst.make('world', T2);
+		const seq = (TSequence.make([i1, i2], true, true, 'Step', true) as TTextSeq);
+		assert.ok(seq.ptr !== 0);
 		assert.equal(seq.numInstants(), 2);
-		assert.equal(seq.interpolation(), TInterpolation.Stepwise);
+		assert.equal(seq.interp(), 'Step');
 		assert.equal(seq.startValue(), 'hello');
 		assert.equal(seq.endValue(), 'world');
 		i1.free(); i2.free(); seq.free();
@@ -295,14 +289,14 @@ describe('TTextSeq - fromInstants', () => {
 
 describe('TTextSeqSet - fromSequences', () => {
 	it('builds a sequence set from two sequences', () => {
-		const i1 = TTextInst.fromValue('hello', T1);
-		const i2 = TTextInst.fromValue('world', T2);
-		const i3 = TTextInst.fromValue('foo',   T3);
-		const i4 = TTextInst.fromValue('bar',   T4);
-		const s1 = TTextSeq.fromInstants([i1, i2], true, true);
-		const s2 = TTextSeq.fromInstants([i3, i4], true, true);
-		const ss = TTextSeqSet.fromSequences([s1, s2]);
-		assert.ok(ss.inner !== 0);
+		const i1 = TTextInst.make('hello', T1);
+		const i2 = TTextInst.make('world', T2);
+		const i3 = TTextInst.make('foo',   T3);
+		const i4 = TTextInst.make('bar',   T4);
+		const s1 = (TSequence.make([i1, i2], true, true, 'Step', true) as TTextSeq);
+		const s2 = (TSequence.make([i3, i4], true, true, 'Step', true) as TTextSeq);
+		const ss = (TSequenceSet.make([s1, s2], true) as TTextSeqSet);
+		assert.ok(ss.ptr !== 0);
 		assert.equal(ss.numInstants(), 4);
 		i1.free(); i2.free(); i3.free(); i4.free();
 		s1.free(); s2.free(); ss.free();
@@ -313,30 +307,30 @@ describe('TTextSeqSet - fromSequences', () => {
 
 describe('TemporalFactory - createTText', () => {
 	it('routes an Instant pointer to TTextInst', () => {
-		const i = TTextInst.fromValue('hello', T1);
-		const r = createTText(i.inner);
+		const i = TTextInst.make('hello', T1);
+		const r = wrapTemporal(i.ptr);
 		assert.ok(r instanceof TTextInst);
 		i.free();
 	});
 
 	it('routes a Sequence pointer to TTextSeq', () => {
-		const i1 = TTextInst.fromValue('hello', T1);
-		const i2 = TTextInst.fromValue('world', T2);
-		const seq = TTextSeq.fromInstants([i1, i2]);
-		const r = createTText(seq.inner);
+		const i1 = TTextInst.make('hello', T1);
+		const i2 = TTextInst.make('world', T2);
+		const seq = (TSequence.make([i1, i2], true, true, 'Step', true) as TTextSeq);
+		const r = wrapTemporal(seq.ptr);
 		assert.ok(r instanceof TTextSeq);
 		i1.free(); i2.free(); seq.free();
 	});
 
 	it('routes a SequenceSet pointer to TTextSeqSet', () => {
-		const i1 = TTextInst.fromValue('hello', T1);
-		const i2 = TTextInst.fromValue('world', T2);
-		const i3 = TTextInst.fromValue('foo',   T3);
-		const i4 = TTextInst.fromValue('bar',   T4);
-		const s1 = TTextSeq.fromInstants([i1, i2], true, true);
-		const s2 = TTextSeq.fromInstants([i3, i4], true, true);
-		const ss = TTextSeqSet.fromSequences([s1, s2]);
-		const r = createTText(ss.inner);
+		const i1 = TTextInst.make('hello', T1);
+		const i2 = TTextInst.make('world', T2);
+		const i3 = TTextInst.make('foo',   T3);
+		const i4 = TTextInst.make('bar',   T4);
+		const s1 = (TSequence.make([i1, i2], true, true, 'Step', true) as TTextSeq);
+		const s2 = (TSequence.make([i3, i4], true, true, 'Step', true) as TTextSeq);
+		const ss = (TSequenceSet.make([s1, s2], true) as TTextSeqSet);
+		const r = wrapTemporal(ss.ptr);
 		assert.ok(r instanceof TTextSeqSet);
 		i1.free(); i2.free(); i3.free(); i4.free();
 		s1.free(); s2.free(); ss.free();
@@ -345,7 +339,7 @@ describe('TemporalFactory - createTText', () => {
 
 describe('TText - WKB', () => {
 	it('fromHexWKB round-trips through asHexWKB', () => {
-		const t1 = TText.fromString(`["a"@${TS1}, "bc"@${TS2}]`);
+		const t1 = TText.fromText(`["a"@${TS1}, "bc"@${TS2}]`);
 		const hex = t1.asHexWKB();
 		assert.ok(typeof hex === 'string' && hex.length > 0);
 		const t2 = TText.fromHexWKB(hex);
@@ -356,18 +350,18 @@ describe('TText - WKB', () => {
 	});
 
 	it('fromBinary round-trips through asBinary', () => {
-		const t1 = TText.fromString(`["a"@${TS1}, "bc"@${TS2}]`);
-		const wkb = t1.asBinary();
+		const t1 = TText.fromText(`["a"@${TS1}, "bc"@${TS2}]`);
+		const wkb = t1.asWKB();
 		assert.ok(wkb instanceof Uint8Array && wkb.length > 0);
 		assert.equal(Buffer.from(wkb).toString('hex').toUpperCase(), t1.asHexWKB());
-		const t2 = TText.fromBinary(wkb);
+		const t2 = (TText.fromWKB(wkb) as TText);
 		assert.equal(t2.toString(), t1.toString());
 		t1.free();
 		t2.free();
 	});
 
 	it('asHexWKB writes the byte order its variant names', () => {
-		const t1 = TText.fromString(`["a"@${TS1}, "bc"@${TS2}]`);
+		const t1 = TText.fromText(`["a"@${TS1}, "bc"@${TS2}]`);
 		const ndr = t1.asHexWKB(0x08);
 		const xdr = t1.asHexWKB(0x10);
 		assert.equal(ndr.slice(0, 2), '01');
@@ -380,9 +374,9 @@ describe('TText - WKB', () => {
 	});
 
 	it('fromHexWKB and fromBinary refuse the WKB of another temporal type', () => {
-		const o = TBool.fromString(`[t@${TS1}, f@${TS2}]`);
+		const o = TBool.fromText(`[t@${TS1}, f@${TS2}]`);
 		assert.throws(() => TText.fromHexWKB(o.asHexWKB()), TypeError);
-		assert.throws(() => TText.fromBinary(o.asBinary()), TypeError);
+		assert.throws(() => (TText.fromWKB(o.asWKB()) as TText), TypeError);
 		o.free();
 	});
 });

@@ -20,42 +20,30 @@ import { initMeos, TGeomPoint, TGeogPoint } from 'meos.js';
 await initMeos();
 
 // Instant
-const inst = TGeomPoint.fromString('POINT(1 1)@2024-01-01');
+const inst = TGeomPoint.fromText('POINT(1 1)@2024-01-01');
 
 // Sequence (linear interpolation by default)
-const seq = TGeomPoint.fromString('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11]');
+const seq = TGeomPoint.fromText('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11]');
 
 // Sequence set
-const ss = TGeomPoint.fromString(
+const ss = TGeomPoint.fromText(
     '{[POINT(0 0)@2024-01-01, POINT(5 5)@2024-01-06],' +
     '[POINT(10 10)@2024-01-10, POINT(15 15)@2024-01-15]}'
 );
 
 // Geography (lat/lon)
-const geog = TGeogPoint.fromString('[POINT(2.35 48.85)@2024-01-01, POINT(13.40 52.52)@2024-01-10]');
-```
-
-### From a WKT value and timestamp
-
-```ts
-import { TGeomPointInst, TGeogPointInst } from 'meos.js';
-
-// timestamp = microseconds since 2000-01-01 UTC
-const p = TGeomPointInst.fromValue('POINT(5 5)', 0n);
-const g = TGeogPointInst.fromValue('POINT(2.35 48.85)', 0n);
-
-p.free(); g.free();
+const geog = TGeogPoint.fromText('[POINT(2.35 48.85)@2024-01-01, POINT(13.40 52.52)@2024-01-10]');
 ```
 
 ### From instants
 
 ```ts
-import { TGeomPointInst, TGeomPointSeq } from 'meos.js';
+import { TGeomPoint, TGeomPointSeq, TSequence } from 'meos.js';
 
-const i1 = TGeomPointInst.fromValue('POINT(0 0)', 0n);
-const i2 = TGeomPointInst.fromValue('POINT(10 10)', 86_400_000_000n); // +1 day
+const i1 = TGeomPoint.fromText('POINT(0 0)@2000-01-01');
+const i2 = TGeomPoint.fromText('POINT(10 10)@2000-01-02'); // +1 day
 
-const seq = TGeomPointSeq.fromInstants([i1, i2]);
+const seq = TSequence.make([i1, i2], true, true, 'Linear', true) as TGeomPointSeq;
 
 i1.free(); i2.free(); seq.free();
 ```
@@ -63,26 +51,28 @@ i1.free(); i2.free(); seq.free();
 ### From sequences (sequence set)
 
 ```ts
-import { TGeomPoint, TGeomPointSeqSet } from 'meos.js';
+import { TGeomPoint, TGeomPointSeqSet, TSequenceSet } from 'meos.js';
 
-const s1 = TGeomPoint.fromString('[POINT(0 0)@2024-01-01, POINT(5 5)@2024-01-06]');
-const s2 = TGeomPoint.fromString('[POINT(10 10)@2024-01-10, POINT(15 15)@2024-01-15]');
+const s1 = TGeomPoint.fromText('[POINT(0 0)@2024-01-01, POINT(5 5)@2024-01-06]');
+const s2 = TGeomPoint.fromText('[POINT(10 10)@2024-01-10, POINT(15 15)@2024-01-15]');
 
-const ss = TGeomPointSeqSet.fromSequences([s1, s2]);
+const ss = TSequenceSet.make([s1, s2], true) as TGeomPointSeqSet;
 
 s1.free(); s2.free(); ss.free();
 ```
 
 ## Reading values
 
-```ts
-const seq = TGeomPoint.fromString('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11]');
+A point value is a `Geometry` (a `Geography` for `TGeogPoint`), whose `toString()` is its WKT:
 
-seq.startValue();   // "POINT(0 0)"  - WKT string
-seq.endValue();     // "POINT(10 10)"
-seq.numInstants();  // 2
-seq.valueN(0);      // "POINT(0 0)"
-seq.valueN(99);     // null (out of range)
+```ts
+const seq = TGeomPoint.fromText('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11]');
+
+seq.startValue().toString();   // "POINT(0 0)"
+seq.endValue().toString();     // "POINT(10 10)"
+seq.numInstants();             // 2
+seq.valueN(1)?.toString();     // "POINT(0 0)"  (1-based index, as in MEOS)
+seq.valueN(99);                // null (out of range)
 
 seq.free();
 ```
@@ -90,13 +80,13 @@ seq.free();
 ## Output
 
 ```ts
-const t = TGeomPoint.fromString('POINT(1 1)@2024-01-01');
+const t = TGeomPoint.fromText('POINT(1 1)@2024-01-01');
 
 t.toString();    // "POINT(1 1)@2024-01-01 00:00:00+00"
 t.asText();      // WKT string (alias)
 t.asEWKT();      // WKT with the SRID
 t.asHexWKB();    // hex-encoded WKB
-t.asBinary();    // WKB bytes (Uint8Array)
+t.asWKB();       // WKB bytes (Uint8Array)
 t.asHexEWKB();   // hex-encoded EWKB, with the SRID
 t.asEWKB();      // EWKB bytes, with the SRID
 t.asMFJSON();    // MF-JSON string
@@ -109,63 +99,58 @@ t.free();
 
 ## Trajectory and movement
 
-```ts
-const seq = TGeomPoint.fromString('[POINT(0 0)@2024-01-01, POINT(3 4)@2024-01-06]');
+The functions that measure take `spheroid`: `true` measures a `TGeogPoint` on the WGS 84
+spheroid, `false` on the sphere; a `TGeomPoint` measures in the plane either way.
 
-seq.trajectory();      // "LINESTRING(0 0,3 4)"
-seq.length();          // 5.0  (Euclidean distance for TGeomPoint)
-seq.direction();       // bearing angle in radians (TGeomPoint only)
-seq.isSimple();        // true  (no self-intersection)
+```ts
+const seq = TGeomPoint.fromText('[POINT(0 0)@2024-01-01, POINT(3 4)@2024-01-06]');
+
+seq.trajectory().toString();   // "LINESTRING(0 0,3 4)"
+seq.length(false);             // 5  (Euclidean distance for TGeomPoint)
+seq.direction();               // 0.6435…, the bearing in radians
+seq.isSimple();                // true  (no self-intersection)
 ```
 
 ### Speed, cumulative length, angular difference
 
-These return a raw WASM pointer to a `TFloat` sequence:
+These answer a `TFloat` sequence:
 
 ```ts
-import { TFloat, meos_free } from 'meos.js';
-
-const seq = TGeomPoint.fromString(
+const seq = TGeomPoint.fromText(
     '[POINT(0 0)@2024-01-01, POINT(3 4)@2024-01-06, POINT(0 0)@2024-01-11]'
 );
 
-const speedPtr = seq.speed();
-const speed    = new TFloat(speedPtr); // m/s for TGeogPoint, map units/µs for TGeomPoint
+const speed = seq.speed(false);          // m/s for TGeogPoint, map units/s for TGeomPoint
+const cl    = seq.cumulativeLength(false);
+const ad    = seq.angularDifference();
 
-const clPtr = seq.cumulativeLength();
-const cl    = new TFloat(clPtr);
-
-const adPtr = seq.angularDifference();
-const ad    = new TFloat(adPtr);
-
-speed.free(); cl.free(); ad.free();
+speed?.free(); cl.free(); ad?.free();
 seq.free();
 ```
 
 ### X / Y component sequences
 
 ```ts
-import { TFloat, meos_free } from 'meos.js';
+const seq = TGeomPoint.fromText('[POINT(0 0)@2024-01-01, POINT(3 4)@2024-01-06]');
 
-const seq = TGeomPoint.fromString('[POINT(0 0)@2024-01-01, POINT(3 4)@2024-01-06]');
+const x = seq.getX();   // TFloat: [0@2024-01-01 00:00:00+00, 3@2024-01-06 00:00:00+00]
+const y = seq.getY();
+// seq.getZ() throws a MeosInvalidArgValueError on a 2D point
 
-const xPtr = seq.getX(); // raw TFloat Ptr
-const yPtr = seq.getY();
-const zPtr = seq.getZ(); // only valid when hasZ() is true - throws otherwise
+using box = seq.toStbox();
+box.hasz();             // false for 2D, true for 3D
 
-seq.hasZ(); // false for 2D, true for 3D
-
-meos_free(xPtr); meos_free(yPtr);
+x.free(); y.free();
 seq.free();
 ```
 
 ## Rounding coordinates
 
 ```ts
-const t = TGeomPoint.fromString('[POINT(1.23456 4.56789)@2024-01-01, POINT(2.34567 5.67891)@2024-01-11]');
+const t = TGeomPoint.fromText('[POINT(1.23456 4.56789)@2024-01-01, POINT(2.34567 5.67891)@2024-01-11]');
 
 const r = t.round(2);        // coordinates rounded to 2 decimal places
-r.toString();                // includes "1.23" and "4.57"
+r.toString();                // "[POINT(1.23 4.57)@2024-01-01 00:00:00+00, POINT(2.35 5.68)@…]"
 
 t.free(); r.free();
 ```
@@ -173,12 +158,12 @@ t.free(); r.free();
 ## Spatial reference (TGeomPoint)
 
 ```ts
-const t = TGeomPoint.fromString('POINT(1 1)@2024-01-01');
+const t = TGeomPoint.fromText('POINT(1 1)@2024-01-01');
 
-t.srid();           // 0 (unset)
+t.SRID();           // 0 (unset)
 
-const t2 = t.setSrid(4326);
-t2.srid();          // 4326
+const t2 = t.setSRID(4326);
+t2.SRID();          // 4326
 
 t.free(); t2.free();
 ```
@@ -186,11 +171,14 @@ t.free(); t2.free();
 ## Spatial restrictions
 
 ```ts
-const seq = TGeomPoint.fromString('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11]');
+import { Geometry } from 'meos.js';
 
-// Restrict to instants inside the polygon
-const r = seq.atGeom('POLYGON((-1 -1, 6 -1, 6 6, -1 6, -1 -1))');
-// r is null if no instants fall inside
+const seq = TGeomPoint.fromText('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11]');
+
+// Restrict to the part inside the polygon
+using poly = Geometry.fromEWKT('POLYGON((-1 -1, 6 -1, 6 6, -1 6, -1 -1))');
+const r = seq.atGeom(poly);   // {[POINT(0 0)@2024-01-01 00:00:00+00, POINT(6 6)@2024-01-07 00:00:00+00]}
+// r is null if no part falls inside
 
 r?.free(); seq.free();
 ```
@@ -198,39 +186,49 @@ r?.free(); seq.free();
 ## Distance
 
 ```ts
-const seq = TGeomPoint.fromString('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11]');
+import { Geometry } from 'meos.js';
+
+const seq = TGeomPoint.fromText('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11]');
+using p = Geometry.fromEWKT('POINT(5 0)');
 
 // Nearest approach distance to a static point
-const d = seq.nad('POINT(5 0)'); // scalar distance
+const d = seq.nad(p, false);         // 3.5355…
 
-// Temporal distance - returns a TFloat Ptr
-import { TFloat, meos_free } from 'meos.js';
-const tdPtr = seq.temporalDistance('POINT(5 0)');
-const td    = new TFloat(tdPtr);
+// Temporal distance, a TFloat
+const td = seq.tdistance(p, false);
 
-seq.free(); td.free();
+seq.free(); td?.free();
 ```
 
 ### Geodetic distance (TGeogPoint)
 
-`TGeogPoint` uses the WGS 84 ellipsoid. All distance results are in **metres**:
+`TGeogPoint` distances are in **metres**, on the WGS 84 spheroid when `spheroid` is `true`:
 
 ```ts
-const paris  = TGeogPoint.fromString('POINT(2.35 48.85)@2024-01-01');
-const berlin = 'POINT(13.40 52.52)';
+import { Geography } from 'meos.js';
 
-paris.nad(berlin);  // ≈ 878_000  (metres from Paris to Berlin)
+const paris = TGeogPoint.fromText('POINT(2.35 48.85)@2024-01-01');
+using berlin = Geography.fromEWKT('POINT(13.40 52.52)');
+
+paris.nad(berlin, true);   // ≈ 879_911  (metres from Paris to Berlin, spheroid)
+paris.nad(berlin, false);  // ≈ 877_678  (sphere)
 paris.free();
 ```
 
 ## Ever / always comparisons
 
-```ts
-const t = TGeomPoint.fromString('POINT(1 1)@2024-01-01');
+These answer 1 when the comparison holds and 0 when it does not:
 
-t.everEq('POINT(1 1)');       // true
-t.everEq('POINT(9 9)');       // false
-t.everIntersects('POINT(1 1)'); // true
+```ts
+import { Geometry } from 'meos.js';
+
+const t = TGeomPoint.fromText('POINT(1 1)@2024-01-01');
+using p = Geometry.fromEWKT('POINT(1 1)');
+using q = Geometry.fromEWKT('POINT(9 9)');
+
+t.everEq(p);       // 1
+t.everEq(q);       // 0
+t.eintersects(p);  // 1
 
 t.free();
 ```
@@ -238,13 +236,11 @@ t.free();
 ## Bounding box
 
 ```ts
-import { meos_free } from 'meos.js';
+const seq = TGeomPoint.fromText('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11]');
 
-const seq = TGeomPoint.fromString('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11]');
-
-const boxPtr = seq.toSTBox(); // raw STBox Ptr
-// use STBox constructor if you need to inspect it
-meos_free(boxPtr);
+const box = seq.toStbox();   // an STBox
+box.toString();              // "STBOX XT(((0,0),(10,10)),[2024-01-01 00:00:00+00, 2024-01-11 00:00:00+00])"
+box.free();
 
 seq.free();
 ```

@@ -42,11 +42,8 @@ const boxWithSrid = STBox.fromGeometry('POINT(2.35 48.85)', 4326);
 ```ts
 import { TGeomPoint } from 'meos.js';
 
-const seq = TGeomPoint.fromString('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11]');
-const boxPtr = seq.toSTBox();
-
-import { STBox } from 'meos.js';
-const box = new STBox(boxPtr);
+const seq = TGeomPoint.fromText('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11]');
+const box = seq.toStbox();   // an STBox
 
 seq.free(); box.free();
 ```

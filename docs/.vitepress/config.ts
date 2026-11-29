@@ -168,13 +168,6 @@ export default defineConfig({
 						{ text: 'TGeogPointSeqSet', link: '/api/classes/TGeogPointSeqSet' },
 					],
 				},
-				{
-					text: 'Enumerations',
-					items: [
-						{ text: 'TInterpolation', link: '/api/enumerations/TInterpolation' },
-						{ text: 'TemporalType', link: '/api/enumerations/TemporalType' },
-					],
-				},
 			],
 		},
 
