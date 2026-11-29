@@ -28,10 +28,10 @@ This document states the rule every MobilityDB binding follows, as MobilityDB's
    `file`; the catalog's `include` field, the header's path under the install directory, is not read.
 4. **A binding generates from the catalog of the MEOS it builds against.** CI derives the catalog
    through MEOS-API's `provision-meos` action at MobilityDB master (`.github/workflows/build.yml`),
-   and the `Dockerfile` builds the module from a clone of master. MEOS.js departs from this part in
-   two ways: the catalog is parsed from the source checkout (`build-libmeos` keeps its default,
-   `false`), not from the installed headers, and the module and the catalog are two clones of master,
-   which name one commit only while master does not move between them.
+   parsed from the installed headers of a libmeos build (`build-libmeos: 'true'`), and the
+   `Dockerfile` builds the module from a clone of master. MEOS.js departs from this part in one
+   way: the module and the catalog are two clones of master, which name one commit only while
+   master does not move between them.
 5. **A binding's object layer is generated from the catalog's object model.**
    `objects.generated.ts` is the object model's projection, 155 classes, and the package's main
    export, `meos.js`, exports it whole, as the subpath `meos.js/objects` does.
@@ -47,7 +47,7 @@ and `core/index.ts`.
 - Rule 2: the flat layer binds the internal functions too.
 - Rule 3: the wrappers declare each prototype from the catalog signature, and include a header,
   by its `include` path, only for the types it defines.
-- Rule 4: the catalog is derived from the installed headers of the MEOS the module links, one commit.
+- Rule 4: the catalog is derived from the MEOS the module links, one commit.
 - Rule 5: the object model assigns `tpointinst_make` no class, so a temporal point instant of a
   geometry is built through the flat layer; and the value a `text **` out-parameter answers
   (`TText.valueAtTimestamptz`) is a `Text` the layer cannot read as a string, where every other
