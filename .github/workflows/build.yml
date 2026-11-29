@@ -39,12 +39,16 @@ jobs:
       # clones MobilityDB at master, so a committed catalog names a different commit
       # than the library the module links against; deriving both from master is what
       # keeps the surface the generator projects and the surface the build links
-      # against the same one.
+      # against the same one. It is parsed from the installed headers of a libmeos
+      # build: the source tree's headers state no Interval struct, which only
+      # postgres_ext_defs.in.h, spliced in at install, defines, so a catalog read from
+      # them leaves the generator every member taking or answering an Interval to defer.
       - name: Provision MEOS (catalog)
         id: provision
         uses: MobilityDB/MEOS-API/.github/actions/provision-meos@master
         with:
           mobilitydb-ref: master
+          build-libmeos: 'true'
 
       - uses: actions/setup-node@v7
         with:
