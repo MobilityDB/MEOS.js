@@ -33,58 +33,62 @@ Concrete subtype classes (`TBoolInst`, `TBoolSeq`, `TBoolSeqSet`, …) offer sub
 import { initMeos, TBool, TInt, TFloat, TText } from 'meos.js';
 await initMeos();
 
-const b = TBool.fromString('true@2024-01-01');
-const i = TInt.fromString('[1@2024-01-01, 5@2024-01-03, 5@2024-01-07]');
-const f = TFloat.fromString('[0.0@2024-01-01, 1.0@2024-01-31]');
-const t = TText.fromString('{[hello@2024-01-01, hello@2024-01-15],[world@2024-02-01]}');
+const b = TBool.fromText('true@2024-01-01');
+const i = TInt.fromText('[1@2024-01-01, 5@2024-01-03, 5@2024-01-07]');
+const f = TFloat.fromText('[0.0@2024-01-01, 1.0@2024-01-31]');
+const t = TText.fromText('{[hello@2024-01-01, hello@2024-01-15],[world@2024-02-01]}');
 ```
 
 ### From a constant value (instant)
 
 ```ts
-// TBool.fromInstant(value, timestampMicros)
+import { TBoolInst, TIntInst } from 'meos.js';
+
+// TBoolInst.make(value, timestampMicros)
 // Timestamp is microseconds since 2000-01-01 UTC
-const b = TBool.fromInstant(true, 0n);   // true@2000-01-01
-const i = TInt.fromInstant(42, 0n);
+const b = TBoolInst.make(true, 0n);   // t@2000-01-01 00:00:00+00
+const i = TIntInst.make(42, 0n);
 ```
 
 ### From subtype constructors
 
 ```ts
-import { TBoolInst, TBoolSeq, TBoolSeqSet } from 'meos.js';
+import { TBoolInst, TBoolSeq, TBoolSeqSet, TSequence, TSequenceSet } from 'meos.js';
 
-const inst = TBoolInst.fromValue(true, 0n);
+const seq1 = TSequence.make([
+    TBoolInst.make(true,  0n),
+    TBoolInst.make(false, 86_400_000_000n), // + 1 day in µs
+], true, true, 'Step', true) as TBoolSeq;
+const seq2 = TSequence.make([
+    TBoolInst.make(true, 172_800_000_000n),
+], true, true, 'Step', true) as TBoolSeq;
 
-const seq = TBoolSeq.fromInstants([
-    TBoolInst.fromValue(true,  0n),
-    TBoolInst.fromValue(false, 86_400_000_000n), // + 1 day in µs
-]);
-
-const ss = TBoolSeqSet.fromSequences([seq1, seq2]);
+const ss = TSequenceSet.make([seq1, seq2], true) as TBoolSeqSet;
 ```
 
 ### Factory function
 
-`createTBool` (and `createTInt`, `createTFloat`, `createTText`) returns the most specific
-subtype when you hold a raw WASM pointer:
+`wrapTemporal` returns the most specific class of a raw WASM pointer to a temporal value,
+read from the value's header:
 
 ```ts
-import { createTBool } from 'meos.js';
+import { wrapTemporal, TBool } from 'meos.js';
 
-const typed = createTBool(ptr); // TBoolInst | TBoolSeq | TBoolSeqSet
+const ptr = TBool.fromText('true@2024-01-01').ptr;
+const typed = wrapTemporal(ptr); // a TBoolInst
 ```
 
 ## Reading values
 
 ```ts
-const f = TFloat.fromString('[0.0@2024-01-01, 1.0@2024-01-31]');
+const f = TFloat.fromText('[0.0@2024-01-01, 1.0@2024-01-31]');
 
 f.startValue();    // 0
 f.endValue();      // 1
 f.numInstants();   // 2
-f.valueN(0);       // 0  (0-based index)
-f.valueN(1);       // 1
-f.interpolation(); // TInterpolation.Linear
+f.valueN(1);       // 0  (1-based index, as in MEOS)
+f.valueN(2);       // 1
+f.interp();        // 'Linear'
 
 f.free();
 ```
@@ -95,27 +99,25 @@ Temporal floats can be **linear** (value changes continuously) or **stepwise** (
 stays constant until the next instant). The default for `TFloat` sequences is linear.
 
 ```ts
-import { TInterpolation } from 'meos.js';
+const step = TFloat.fromText('Interp=Step;[0.0@2024-01-01, 1.0@2024-01-15]');
+step.interp(); // 'Step'
 
-const step = TFloat.fromString('Interp=Step;[0.0@2024-01-01, 1.0@2024-01-15]');
-step.interpolation(); // TInterpolation.Step
-
-const lin = TFloat.fromString('[0.0@2024-01-01, 1.0@2024-01-15]');
-lin.interpolation(); // TInterpolation.Linear
+const lin = TFloat.fromText('[0.0@2024-01-01, 1.0@2024-01-15]');
+lin.interp(); // 'Linear'
 ```
 
 ## Logical operations (TBool)
 
 ```ts
-const a = TBool.fromString('[true@2024-01-01, true@2024-01-15]');
-const b = TBool.fromString('[false@2024-01-01, true@2024-01-31]');
+const a = TBool.fromText('[true@2024-01-01, true@2024-01-15]');
+const b = TBool.fromText('[false@2024-01-01, true@2024-01-31]');
 
-const n = a.not();          // temporal negation
-const c = a.and(b);         // temporal AND
-const d = a.or(b);          // temporal OR
-const e = a.and(true);      // AND with constant
+const n = a.tnot();          // temporal negation
+const c = a.tand(b);         // temporal AND
+const d = a.tor(b);          // temporal OR
+const e = a.tand(true);      // AND with constant
 
-n.free(); c.free(); d.free(); e.free();
+n.free(); c?.free(); d?.free(); e?.free();
 ```
 
 ### When-true / when-false
@@ -123,10 +125,10 @@ n.free(); c.free(); d.free(); e.free();
 ```ts
 import { TsTzSpanSet } from 'meos.js';
 
-const t = TBool.fromString('[true@2024-01-01, true@2024-01-15, false@2024-02-01]');
+const t = TBool.fromText('[true@2024-01-01, true@2024-01-15, false@2024-02-01]');
 
-const whenTrue: TsTzSpanSet  = t.whenTrue();
-const whenFalse: TsTzSpanSet = t.whenFalse();
+const whenTrue  = t.whenTrue() as TsTzSpanSet;        // {[2024-01-01, 2024-02-01)}
+const whenFalse = t.tnot().whenTrue() as TsTzSpanSet;
 
 whenTrue.free(); whenFalse.free();
 ```
@@ -134,24 +136,24 @@ whenTrue.free(); whenFalse.free();
 ## Arithmetic operations (TInt / TFloat)
 
 ```ts
-const a = TFloat.fromString('[1.0@2024-01-01, 5.0@2024-01-05]');
-const b = TFloat.fromString('[2.0@2024-01-01, 2.0@2024-01-05]');
+const a = TFloat.fromText('[1.0@2024-01-01, 5.0@2024-01-05]');
+const b = TFloat.fromText('[2.0@2024-01-01, 2.0@2024-01-05]');
 
 const sum  = a.add(b);       // temporal addition
 const diff = a.sub(b);       // temporal subtraction
 const prod = a.mul(2.0);     // multiply by constant
 const quot = a.div(2.0);     // divide by constant
 
-sum.free(); diff.free(); prod.free(); quot.free();
+sum?.free(); diff?.free(); prod?.free(); quot?.free();
 ```
 
 ### Aggregates
 
 ```ts
-const f = TFloat.fromString('[0.0@2024-01-01, 10.0@2024-01-11]');
+const f = TFloat.fromText('[0.0@2024-01-01, 10.0@2024-01-11]');
 
-f.integral();          // area under the curve (value × time in seconds)
-f.twAvg();             // time-weighted average
+f.integral();          // area under the curve, value × microseconds: 4320000000000
+f.twavg();             // time-weighted average: 5
 f.minValue();          // 0
 f.maxValue();          // 10
 ```
@@ -161,11 +163,13 @@ f.maxValue();          // 10
 Restrict a temporal value to instants where the value satisfies a condition:
 
 ```ts
-const i = TInt.fromString('[1@2024-01-01, 5@2024-01-05, 3@2024-01-10]');
+import { IntSet } from 'meos.js';
 
-const at3    = i.atValue(3);          // only instants where value = 3
-const not3   = i.minusValue(3);       // all instants where value ≠ 3
-const atVals = i.atValues([1, 3]);    // instants with value in {1, 3}
+const i = TInt.fromText('[1@2024-01-01, 5@2024-01-05, 3@2024-01-10]');
+
+const at3    = i.atValue(3);                         // only instants where value = 3
+const not3   = i.minusValue(3);                      // all instants where value ≠ 3
+const atVals = i.atValues(IntSet.fromText('{1, 3}')); // instants with value in {1, 3}
 
 at3?.free(); not3?.free(); atVals?.free();
 ```
@@ -173,21 +177,20 @@ at3?.free(); not3?.free(); atVals?.free();
 ## Ever / always comparisons
 
 ```ts
-const b = TBool.fromString('{true@2024-01-01, false@2024-01-02}');
+const b = TBool.fromText('{true@2024-01-01, false@2024-01-02}');
 
-b.everEq(true);    // true  (value is true at some point)
-b.alwaysEq(true);  // false (value is not always true)
-b.neverEq(true);   // false
+b.everEq(true);    // 1 (value is true at some point)
+b.alwaysEq(true);  // 0 (value is not always true)
 ```
 
 ## Temporal comparisons
 
 ```ts
-const i = TInt.fromString('[1@2024-01-01, 5@2024-01-05]');
+const i = TInt.fromText('[1@2024-01-01, 5@2024-01-05]');
 
 // Returns a TBool that is true at each instant where the condition holds
-const gt3: TBool = i.temporalGt(3);
-const eq5: TBool = i.temporalEq(5);
+const gt3 = i.tgt(3) as TBool;
+const eq5 = i.teq(5) as TBool;
 
 gt3.free(); eq5.free();
 ```
@@ -195,16 +198,16 @@ gt3.free(); eq5.free();
 ## Output formats
 
 ```ts
-const f = TFloat.fromString('[0.0@2024-01-01, 1.0@2024-01-31]');
+const f = TFloat.fromText('[0.0@2024-01-01, 1.0@2024-01-31]');
 
 f.toString();    // WKT: "[0@2024-01-01 00:00:00+00, 1@2024-01-31 00:00:00+00]"
 f.asMFJSON();    // MF-JSON string
 f.asHexWKB();    // hex-encoded WKB
-f.asBinary();    // WKB bytes (Uint8Array)
+f.asWKB();    // WKB bytes (Uint8Array)
 
 TFloat.fromMFJSON(f.asMFJSON());   // each reader reads what its writer writes
 TFloat.fromHexWKB(f.asHexWKB());
-TFloat.fromBinary(f.asBinary());
+(TFloat.fromWKB(f.asWKB()) as TFloat);
 ```
 
 ## Conversions
@@ -212,12 +215,10 @@ TFloat.fromBinary(f.asBinary());
 ```ts
 import { TBool, TInt } from 'meos.js';
 
-const b = TBool.fromString('true@2024-01-01');
+const b = TBool.fromText('true@2024-01-01');
 
 // TBool → TInt (true = 1, false = 0)
-import { TInt } from 'meos.js';
-const ptr = b.toTInt();
-const asInt = new TInt(ptr);
+const asInt = b.toTint() as TInt;   // 1@2024-01-01 00:00:00+00
 asInt.free();
 b.free();
 ```

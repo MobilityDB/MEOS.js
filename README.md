@@ -62,13 +62,9 @@ MEOS.js/
 │   │   ├── errors.ts                ← MEOS error code handling
 │   │   └── ptr_array.ts             ← Pointer-array marshalling helpers
 │   ├── objects/
-│   │   └── objects.generated.ts     ← Generated object layer (`meos.js/objects`)
+│   │   └── objects.generated.ts     ← Generated object layer, the classes `meos.js` exports
 │   ├── runtime/
 │   │   └── meos.ts                  ← WASM module loader
-│   ├── types/                       ← Hand-written temporal and box classes
-│   │   ├── basic/                   ← TBool, TInt, TFloat, TText...
-│   │   ├── boxes/                   ← TBox, STBox
-│   │   └── temporal/                ← Temporal base class + factory
 │   └── index.ts                     ← Public exports
 ├── GAP-LEDGER.md                    ← Generated: what the object layer defers, and why
 ├── wasm/                            ← Build output (meos.js, meos.wasm)
@@ -143,12 +139,12 @@ MEOS.js is written in TypeScript for maintainability but ships as **plain JavaSc
 import { initMeos, TsTzSpan } from 'meos.js';
 
 await initMeos();
-const span = TsTzSpan.fromString('[2020-01-01, 2021-01-01)');
+const span = TsTzSpan.fromText('[2020-01-01, 2021-01-01)');
 console.log(span.toString());
 span.free();
 ```
 
-Everything works identically: every class (`TBool`, `TInt`, `TFloat`, `TGeomPoint`, ...), the factory functions, the `using` / `[Symbol.dispose]` lifecycle (ES2023, not TS-specific). The bundled `.d.ts` files also give you IDE autocompletion and hover-docs in `.js` files.
+Everything works identically: every class (`TBool`, `TInt`, `TFloat`, `TGeomPoint`, ...), the factory `wrapTemporal`, the `using` / `[Symbol.dispose]` lifecycle (ES2023, not TS-specific). The bundled `.d.ts` files also give you IDE autocompletion and hover-docs in `.js` files.
 
 The only thing TypeScript users get extra is **compile-time type checking at write-time**; the runtime surface is the same.
 
@@ -162,11 +158,10 @@ The `codegen/` directory contains the generator that produces `core/c-src/bindin
 
 ### The object layer
 
-`codegen/ObjectGenerator.ts` projects the catalog's `objectModel`, the class hierarchy MEOS-API states for every binding, onto TypeScript, as the object generators of MEOS.NET and GoMEOS project it onto C# and Go. It writes one class per model class, with `extends` following the model's parent edges (`TFloatSeq` → `TFloat` → `TNumber` → `Temporal`). Each method is the model's canonical `ooName` and delegates to the flat wrapper `FunctionsGenerator.ts` emits for its function. A `wrap<Root>` factory reads a value's runtime type from its header, at the offset the catalog's struct layout gives, and returns the concrete class. The layer is published as `meos.js/objects`:
+`codegen/ObjectGenerator.ts` projects the catalog's `objectModel`, the class hierarchy MEOS-API states for every binding, onto TypeScript, as the object generators of MEOS.NET and GoMEOS project it onto C# and Go. It writes one class per model class, with `extends` following the model's parent edges (`TFloatSeq` → `TFloat` → `TNumber` → `Temporal`). Each method is the model's canonical `ooName` and delegates to the flat wrapper `FunctionsGenerator.ts` emits for its function. A `wrap<Root>` factory reads a value's runtime type from its header, at the offset the catalog's struct layout gives, and returns the concrete class. The package's main export, `meos.js`, is that layer, as its subpath `meos.js/objects` is:
 
 ```ts
-import { initMeos } from 'meos.js';
-import { TFloat } from 'meos.js/objects';
+import { initMeos, TFloat } from 'meos.js';
 
 await initMeos();
 using seq = TFloat.fromText('[1@2000-01-01, 3@2000-01-02]');   // a TFloatSeq
@@ -220,7 +215,7 @@ node --import tsx/esm --test test/types/boxes/test_TBox.ts
 ### Run a specific test by name
 
 ```bash
-node --import tsx/esm --test --test-name-pattern="fromString" test/types/boxes/test_TBox.ts
+node --import tsx/esm --test --test-name-pattern="fromText" test/types/boxes/test_tbox.ts
 ```
 
 ## Doc
@@ -262,7 +257,7 @@ Every MEOS.js object wraps a raw pointer allocated in WASM memory. This memory i
 **Option 1: manual `free()`**
 
 ```ts
-const span = TsTzSpan.fromString('[2020-01-01, 2021-01-01)');
+const span = TsTzSpan.fromText('[2020-01-01, 2021-01-01)');
 // ... use span ...
 span.free();
 ```
@@ -273,7 +268,7 @@ All types implement `[Symbol.dispose]()`, so you can use the [Explicit Resource 
 
 ```ts
 {
-    using span = TsTzSpan.fromString('[2020-01-01, 2021-01-01)');
+    using span = TsTzSpan.fromText('[2020-01-01, 2021-01-01)');
     console.log(span.toString());
 } // span.free() called automatically here
 ```

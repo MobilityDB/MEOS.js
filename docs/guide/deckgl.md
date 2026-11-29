@@ -36,7 +36,7 @@ import { tgeompointsToTrips } from 'meos.js/deckgl';
 await initMeos();
 
 const trajectories = [
-    TGeomPoint.fromString('SRID=4326;[POINT(4.35 50.85)@2024-01-15 09:00:00+00, POINT(4.37 50.86)@2024-01-15 09:10:00+00]'),
+    TGeomPoint.fromText('SRID=4326;[POINT(4.35 50.85)@2024-01-15 09:00:00+00, POINT(4.37 50.86)@2024-01-15 09:10:00+00]'),
     // …
 ];
 
