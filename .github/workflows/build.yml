@@ -53,6 +53,12 @@ jobs:
 
       - run: npm ci
 
+      # The guide's code is compiled against the package it documents, the
+      # committed classes, before the steps below regenerate them from MobilityDB
+      # master: a page naming a member the committed classes do not have fails here.
+      - name: Type-check the guide's code
+        run: node tools/check-guide.mjs
+
       - name: Stage the derived catalog for the generator
         run: cp "${{ steps.provision.outputs.catalog-path }}" codegen/res/meos-idl.json
 

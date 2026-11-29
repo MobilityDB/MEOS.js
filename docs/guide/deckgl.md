@@ -58,9 +58,11 @@ Converts a single temporal point and returns an **array** of trips: a sequence
 set (a trajectory with temporal gaps) maps to one trip per sub-sequence:
 
 ```ts
+import { TGeomPoint } from 'meos.js';
 import { tgeompointToTrips } from 'meos.js/deckgl';
 
-const trips = tgeompointToTrips(t); // Trip[]
+const t = TGeomPoint.fromText('SRID=4326;[POINT(4.35 50.85)@2024-01-15 09:00:00+00, POINT(4.37 50.86)@2024-01-15 09:10:00+00]');
+const trips = tgeompointToTrips(t); // Trip[]: [{ path: [[4.35, 50.85], [4.37, 50.86]], timestamps: [0, 600] }]
 ```
 
 ### Options
@@ -68,6 +70,10 @@ const trips = tgeompointToTrips(t); // Trip[]
 Both functions accept the same options:
 
 ```ts
+import { TGeomPoint } from 'meos.js';
+import { tgeompointsToTrips } from 'meos.js/deckgl';
+
+const trajectories = [TGeomPoint.fromText('SRID=4326;[POINT(4.35 50.85)@2024-01-15 09:00:00+00, POINT(4.37 50.86)@2024-01-15 09:10:00+00]')];
 tgeompointsToTrips(trajectories, {
     timeOrigin: Date.parse('2024-01-15T09:00:00Z'), // pin t = 0 (default: earliest instant)
     timeUnit: 'seconds',                            // 'seconds' (default) | 'milliseconds'
@@ -90,8 +96,10 @@ Wraps `tpoint_at_geom`. The WKT is interpreted in the trajectory's own SRID, so
 plain lon/lat polygons work against 4326 data. An empty intersection yields `[]`.
 
 ```ts
+import { TGeomPoint } from 'meos.js';
 import { atGeometry } from 'meos.js/deckgl';
 
+const t = TGeomPoint.fromText('SRID=4326;[POINT(4.35 50.85)@2024-01-15 09:00:00+00, POINT(4.37 50.86)@2024-01-15 09:10:00+00]');
 const trips = atGeometry(t, 'POLYGON((4.34 50.84, 4.37 50.84, 4.37 50.87, 4.34 50.87, 4.34 50.84))');
 ```
 
@@ -101,9 +109,11 @@ Wraps `temporal_at_tstzspan`. `period` may be a `TsTzSpan` or its textual form; 
 string is created and freed internally.
 
 ```ts
+import { TGeomPoint } from 'meos.js';
 import { atTime } from 'meos.js/deckgl';
 
-const trips = atTime(t, '[2024-01-15 09:01:00+00, 2024-01-15 09:06:00+00]');
+const t = TGeomPoint.fromText('SRID=4326;[POINT(4.35 50.85)@2024-01-15 09:00:00+00, POINT(4.37 50.86)@2024-01-15 09:10:00+00]');
+const trips = atTime(t, '[2024-01-15 09:01:00+00, 2024-01-15 09:06:00+00]');   // one trip, timestamps [0, 300]
 ```
 
 ### Speed: `speedSeries` and `tripsWithSpeed`
@@ -112,8 +122,10 @@ const trips = atTime(t, '[2024-01-15 09:01:00+00, 2024-01-15 09:06:00+00]');
 aligned with the trips' vertices (the raw `TFloat` pointer is freed for you):
 
 ```ts
+import { TGeomPoint } from 'meos.js';
 import { speedSeries } from 'meos.js/deckgl';
 
+const t = TGeomPoint.fromText('SRID=4326;[POINT(4.35 50.85)@2024-01-15 09:00:00+00, POINT(4.37 50.86)@2024-01-15 09:10:00+00]');
 const series = speedSeries(t); // { values: number[]; timestamps: number[] }[]
 ```
 
@@ -121,8 +133,10 @@ const series = speedSeries(t); // { values: number[]; timestamps: number[] }[]
 mapping:
 
 ```ts
+import { TGeomPoint } from 'meos.js';
 import { tripsWithSpeed } from 'meos.js/deckgl';
 
+const t = TGeomPoint.fromText('SRID=4326;[POINT(4.35 50.85)@2024-01-15 09:00:00+00, POINT(4.37 50.86)@2024-01-15 09:10:00+00]');
 const trips = tripsWithSpeed(t); // (Trip & { speeds: number[] })[]
 ```
 
@@ -138,10 +152,13 @@ and `getTimestamps` default to the `Trip` shape but can be overridden; `data`
 always comes from the source.
 
 ```ts
+import { TGeomPoint } from 'meos.js';
 import { tgeompointsToTrips } from 'meos.js/deckgl';
 import { tripsLayer } from 'meos.js/deckgl/layer';
 
+const trajectories = [TGeomPoint.fromText('SRID=4326;[POINT(4.35 50.85)@2024-01-15 09:00:00+00, POINT(4.37 50.86)@2024-01-15 09:10:00+00]')];
 const collection = tgeompointsToTrips(trajectories);
+const currentTime = 0;   // seconds since timeOrigin, advanced by the animation
 
 const layer = tripsLayer(collection, {
     currentTime,
@@ -157,8 +174,11 @@ const layer = tripsLayer(collection, {
 One-call convenience that converts and builds at once:
 
 ```ts
+import { TGeomPoint } from 'meos.js';
 import { tripsLayerFromTGeompoints } from 'meos.js/deckgl/layer';
 
+const trajectories = [TGeomPoint.fromText('SRID=4326;[POINT(4.35 50.85)@2024-01-15 09:00:00+00, POINT(4.37 50.86)@2024-01-15 09:10:00+00]')];
+const currentTime = 0;
 const layer = tripsLayerFromTGeompoints(trajectories, { currentTime, widthMinPixels: 4 });
 ```
 

@@ -25,16 +25,19 @@ An `STBox` can carry any combination of the spatial and temporal axes:
 import { initMeos, STBox } from 'meos.js';
 await initMeos();
 
-const xy  = STBox.fromString('STBOX X((0,0),(10,10))');
-const xyt = STBox.fromString('STBOX XT(((0,0),(10,10)),[2024-01-01,2024-12-31])');
-const t   = STBox.fromString('STBOX T([2024-01-01,2024-12-31])');
+const xy  = STBox.fromText('STBOX X((0,0),(10,10))');
+const xyt = STBox.fromText('STBOX XT(((0,0),(10,10)),[2024-01-01,2024-12-31])');
+const t   = STBox.fromText('STBOX T([2024-01-01,2024-12-31])');
 ```
 
 ### From a WKT geometry
 
 ```ts
-const box = STBox.fromGeometry('POINT(5 5)');
-const boxWithSrid = STBox.fromGeometry('POINT(2.35 48.85)', 4326);
+import { Geometry } from 'meos.js';
+
+const box = Geometry.fromEWKT('POINT(5 5)').toStbox();                    // STBOX X((5,5),(5,5))
+const boxWithSrid = Geometry.fromEWKT('SRID=4326;POINT(2.35 48.85)').toStbox();
+boxWithSrid?.SRID();   // 4326
 ```
 
 ### From a temporal point
@@ -51,20 +54,20 @@ seq.free(); box.free();
 ### Manual construction
 
 ```ts
-// STBox.make(hasx, hasz, geodetic, srid, xmin, xmax, ymin, ymax, zmin, zmax, tstzSpanPtr)
-const box = STBox.make(true, false, false, 0, 0, 10, 0, 10, 0, 0, 0);
+// STBox.make(hasx, hasz, geodetic, srid, xmin, xmax, ymin, ymax, zmin, zmax, tstzspan)
+const box = STBox.make(true, false, false, 0, 0, 10, 0, 10, 0, 0, null);   // STBOX X((0,0),(10,10))
 box.free();
 ```
 
 ## Reading dimensions
 
 ```ts
-const b = STBox.fromString('STBOX XT(((0,0),(10,10)),[2024-01-01,2024-12-31])');
+const b = STBox.fromText('STBOX XT(((0,0),(10,10)),[2024-01-01,2024-12-31])');
 
-b.hasX();     // true
-b.hasZ();     // false
-b.hasT();     // true
-b.isGeodetic(); // false
+b.hasx();     // true
+b.hasz();     // false
+b.hast();     // true
+b.isgeodetic(); // false
 
 b.xmin(); b.xmax(); // 0, 10
 b.ymin(); b.ymax(); // 0, 10
@@ -75,8 +78,10 @@ b.ymin(); b.ymax(); // 0, 10
 `tmin()` and `tmax()` return a `TimestampTz`, a `number` of microseconds since 2000-01-01 UTC:
 
 ```ts
-const tmin: number = b.tmin();
-const tmax: number = b.tmax();
+const b = STBox.fromText('STBOX XT(((0,0),(10,10)),[2024-01-01,2024-12-31])');
+
+const tmin = b.tmin();   // 757382400000000n, a TimestampTz
+const tmax = b.tmax();
 
 b.tminInc(); // true
 b.tmaxInc(); // true
@@ -87,45 +92,48 @@ b.free();
 ## Topological predicates
 
 ```ts
-const a = STBox.fromString('STBOX X((0,0),(5,5))');
-const b = STBox.fromString('STBOX X((3,3),(10,10))');
+const a = STBox.fromText('STBOX X((0,0),(5,5))');
+const b = STBox.fromText('STBOX X((3,3),(10,10))');
 
 a.overlaps(b);          // true
 a.contains(b);          // false
-a.isContainedIn(b);     // false
-a.isSame(b);            // false
-a.isAdjacent(STBox.fromString('STBOX X((5,5),(10,10))')); // depends on bounds
+a.contained(b);         // false
+a.same(b);              // false
+a.adjacent(STBox.fromText('STBOX X((5,5),(10,10))')); // true, the boxes touch at (5,5)
+a.adjacent(STBox.fromText('STBOX X((6,6),(10,10))')); // false
 ```
 
 ## Position predicates
 
 ```ts
-const a = STBox.fromString('STBOX X((0,0),(4,4))');
-const b = STBox.fromString('STBOX X((6,6),(10,10))');
+const a = STBox.fromText('STBOX X((0,0),(4,4))');
+const b = STBox.fromText('STBOX X((6,6),(10,10))');
 
 // Spatial axis
-a.isLeft(b);            // true   (a is entirely left of b)
-a.isOverOrLeft(b);      // true
-b.isRight(a);           // true
-b.isOverOrRight(a);     // true
-a.isBelow(b);           // true   (a is below b)
-a.isOverOrBelow(b);     // true
-b.isAbove(a);           // true
+a.left(b);              // true   (a is entirely left of b)
+a.overleft(b);          // true
+b.right(a);             // true
+b.overright(a);         // true
+a.below(b);             // true   (a is below b)
+a.overbelow(b);         // true
+b.above(a);             // true
 
-// Temporal axis
-a.isBefore(b);
-a.isOverOrBefore(b);
-b.isAfter(a);
+// Temporal axis, on boxes with a T dimension
+const p = STBox.fromText('STBOX T([2024-01-01,2024-02-01])');
+const q = STBox.fromText('STBOX T([2024-03-01,2024-04-01])');
+p.before(q);            // true
+p.overbefore(q);        // true
+q.after(p);             // true
 ```
 
 ## Set operations
 
 ```ts
-const a = STBox.fromString('STBOX X((0,0),(6,6))');
-const b = STBox.fromString('STBOX X((4,4),(10,10))');
+const a = STBox.fromText('STBOX X((0,0),(6,6))');
+const b = STBox.fromText('STBOX X((4,4),(10,10))');
 
 const i = a.intersection(b);  // STBOX X((4,4),(6,6))  (null if disjoint)
-const u = a.union(b);         // STBOX X((0,0),(10,10))
+const u = a.union(b, false);  // STBOX X((0,0),(10,10))
 
 i?.free(); u?.free();
 ```
@@ -133,12 +141,12 @@ i?.free(); u?.free();
 ## Expanding
 
 ```ts
-const b = STBox.fromString('STBOX X((2,2),(8,8))');
+const b = STBox.fromText('STBOX XT(((2,2),(8,8)),[2024-01-01,2024-01-02])');
 
-const expanded = b.expandSpatial(1.0);  // add 1.0 to each spatial side → ((1,1),(9,9))
-const expandedT = b.expandTemporal(3600_000_000n); // expand T by 1 hour (µs)
+const expanded  = b.expandSpace(1.0);   // add 1.0 to each spatial side → ((1,1),(9,9))
+const expandedT = b.expandTime({ time: 3_600_000_000n, day: 0, month: 0 });   // T expanded by 1 hour on each side
 
-expanded.free(); expandedT.free(); b.free();
+expanded?.free(); expandedT?.free(); b.free();
 ```
 
 ## Conversions
@@ -146,10 +154,9 @@ expanded.free(); expandedT.free(); b.free();
 ```ts
 import { TsTzSpan } from 'meos.js';
 
-const b = STBox.fromString('STBOX XT(((0,0),(10,10)),[2024-01-01,2024-12-31])');
+const b = STBox.fromText('STBOX XT(((0,0),(10,10)),[2024-01-01,2024-12-31])');
 
-const tSpanPtr = b.toTsTzSpan();
-const tSpan    = new TsTzSpan(tSpanPtr);
+const tSpan = b.toTstzspan() as TsTzSpan;   // [2024-01-01, 2024-12-31]
 
 tSpan.free(); b.free();
 ```

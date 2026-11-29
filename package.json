@@ -40,6 +40,7 @@
     "prepack": "npm run build",
     "test": "node --import tsx/esm --test 'test/**/test_*.ts'",
     "check:no-skips": "node tools/check-no-skips.mjs",
+    "check:guide": "node tools/check-guide.mjs",
     "play": "node --import tsx/esm scripts/playground.ts",
     "docs:api": "typedoc",
     "docs:dev": "npm run docs:api && vitepress dev docs",
