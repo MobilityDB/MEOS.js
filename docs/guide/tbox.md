@@ -75,13 +75,13 @@ const tOnly = TBox.make(null, timeSpan);  // no X dimension
 ```ts
 const b = TBox.fromText('TBOXFLOAT XT([1.5, 10.5],[2020-01-01, 2020-12-31])');
 
-b.hasx();     // true
-b.hast();     // true
+b.hasX();     // true
+b.hasT();     // true
 
-b.xmin();     // 1.5
-b.xmax();     // 10.5
-b.xminInc();  // true
-b.xmaxInc();  // true
+b.xMin();     // 1.5
+b.xMax();     // 10.5
+b.xMinInc();  // true
+b.xMaxInc();  // true
 ```
 
 ### Temporal bounds
@@ -90,7 +90,7 @@ b.xmaxInc();  // true
 
 ```ts
 const b = TBox.fromText('TBOX T([2000-01-01, 2000-01-02])');
-b.tmin() === 0n  // a TimestampTz: 0n is 2000-01-01 00:00:00 UTC
+b.tMin() === 0n  // a TimestampTz: 0n is 2000-01-01 00:00:00 UTC
 ```
 
 ## Topological predicates

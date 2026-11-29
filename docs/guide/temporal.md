@@ -112,10 +112,10 @@ lin.interp(); // 'Linear'
 const a = TBool.fromText('[true@2024-01-01, true@2024-01-15]');
 const b = TBool.fromText('[false@2024-01-01, true@2024-01-31]');
 
-const n = a.tnot();          // temporal negation
-const c = a.tand(b);         // temporal AND
-const d = a.tor(b);          // temporal OR
-const e = a.tand(true);      // AND with constant
+const n = a.tNot();          // temporal negation
+const c = a.tAnd(b);         // temporal AND
+const d = a.tOr(b);          // temporal OR
+const e = a.tAnd(true);      // AND with constant
 
 n.free(); c?.free(); d?.free(); e?.free();
 ```
@@ -128,7 +128,7 @@ import { TsTzSpanSet } from 'meos.js';
 const t = TBool.fromText('[true@2024-01-01, true@2024-01-15, false@2024-02-01]');
 
 const whenTrue  = t.whenTrue() as TsTzSpanSet;        // {[2024-01-01, 2024-02-01)}
-const whenFalse = t.tnot().whenTrue() as TsTzSpanSet;
+const whenFalse = t.tNot().whenTrue() as TsTzSpanSet;
 
 whenTrue.free(); whenFalse.free();
 ```
@@ -153,7 +153,7 @@ sum?.free(); diff?.free(); prod?.free(); quot?.free();
 const f = TFloat.fromText('[0.0@2024-01-01, 10.0@2024-01-11]');
 
 f.integral();          // area under the curve, value × microseconds: 4320000000000
-f.twavg();             // time-weighted average: 5
+f.twAvg();             // time-weighted average: 5
 f.minValue();          // 0
 f.maxValue();          // 10
 ```

@@ -68,7 +68,7 @@ describe('generated object layer: an array of structs of scalars and strings pas
 	it('registers a schema from its dimensions, which states them', () => {
 		const pcid = 9101;
 		assert.equal(Pcschema.registerDims(pcid, 4326, 'none', dims()), true);
-		assert.equal(Pcschema.ndims(pcid), 3);
+		assert.equal(Pcschema.NDims(pcid), 3);
 		assert.equal(Pcschema.SRID(pcid), 4326);
 		assert.equal(Pcschema.compression(pcid), 'none');
 		// The names and interpretations are the copies MEOS keeps, read back after

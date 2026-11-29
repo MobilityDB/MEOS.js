@@ -64,13 +64,13 @@ box.free();
 ```ts
 const b = STBox.fromText('STBOX XT(((0,0),(10,10)),[2024-01-01,2024-12-31])');
 
-b.hasx();     // true
-b.hasz();     // false
-b.hast();     // true
-b.isgeodetic(); // false
+b.hasX();     // true
+b.hasZ();     // false
+b.hasT();     // true
+b.isGeodetic(); // false
 
-b.xmin(); b.xmax(); // 0, 10
-b.ymin(); b.ymax(); // 0, 10
+b.xMin(); b.xMax(); // 0, 10
+b.yMin(); b.yMax(); // 0, 10
 ```
 
 ### Temporal bounds
@@ -80,11 +80,11 @@ b.ymin(); b.ymax(); // 0, 10
 ```ts
 const b = STBox.fromText('STBOX XT(((0,0),(10,10)),[2024-01-01,2024-12-31])');
 
-const tmin = b.tmin();   // 757382400000000n, a TimestampTz
-const tmax = b.tmax();
+const tmin = b.tMin();   // 757382400000000n, a TimestampTz
+const tmax = b.tMax();
 
-b.tminInc(); // true
-b.tmaxInc(); // true
+b.tMinInc(); // true
+b.tMaxInc(); // true
 
 b.free();
 ```

@@ -83,28 +83,28 @@ describe('TBox - Construction', () => {
 
 	it('fromInt creates X-only box at integer value', () => {
 		const b = TBox.fromInt(5);
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), false);
-		assert.equal(b.xmin(), 5);
-		assert.equal(b.xmax(), 5);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), false);
+		assert.equal(b.xMin(), 5);
+		assert.equal(b.xMax(), 5);
 		b.free();
 	});
 
 	it('fromFloat creates X-only box at float value', () => {
 		const b = TBox.fromFloat(3.14);
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), false);
-		assert.ok(Math.abs(b.xmin() - 3.14) < 1e-9);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), false);
+		assert.ok(Math.abs(b.xMin() - 3.14) < 1e-9);
 		b.free();
 	});
 
 	it('fromSpan creates X-only box from IntSpan', () => {
 		const s = IntSpan.make(1, 10);
 		const b = s.toTbox();
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), false);
-		assert.equal(b.xmin(), 1);
-		assert.equal(b.xmax(), 9);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), false);
+		assert.equal(b.xMin(), 1);
+		assert.equal(b.xMax(), 9);
 		s.free();
 		b.free();
 	});
@@ -112,9 +112,9 @@ describe('TBox - Construction', () => {
 	it('fromSpan creates X-only box from FloatSpan', () => {
 		const s = FloatSpan.make(1.5, 10.5);
 		const b = s.toTbox();
-		assert.equal(b.hasx(), true);
-		assert.ok(Math.abs(b.xmin() - 1.5) < 1e-9);
-		assert.ok(Math.abs(b.xmax() - 10.5) < 1e-9);
+		assert.equal(b.hasX(), true);
+		assert.ok(Math.abs(b.xMin() - 1.5) < 1e-9);
+		assert.ok(Math.abs(b.xMax() - 10.5) < 1e-9);
 		s.free();
 		b.free();
 	});
@@ -123,8 +123,8 @@ describe('TBox - Construction', () => {
 		const xs = FloatSpan.make(1.5, 10.5);
 		const ts = TsTzSpan.fromText(`[${T0}, ${T1})`);
 		const b = TBox.make(xs, ts);
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), true);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), true);
 		xs.free();
 		ts.free();
 		b.free();
@@ -133,8 +133,8 @@ describe('TBox - Construction', () => {
 	it('make with only T span produces T-only box', () => {
 		const ts = TsTzSpan.fromText(`[${T0}, ${T1})`);
 		const b = ts.toTbox();
-		assert.equal(b.hasx(), false);
-		assert.equal(b.hast(), true);
+		assert.equal(b.hasX(), false);
+		assert.equal(b.hasT(), true);
 		ts.free();
 		b.free();
 	});
@@ -142,8 +142,8 @@ describe('TBox - Construction', () => {
 	it('make with only X span produces X-only box', () => {
 		const xs = IntSpan.make(1, 10);
 		const b = xs.toTbox();
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), false);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), false);
 		xs.free();
 		b.free();
 	});
@@ -167,36 +167,36 @@ describe('TBox - New constructors', () => {
 	it('fromTimestamp creates T-only box at a single timestamp', () => {
 		const t = timestamptz_in(T0, -1);
 		const b = TBox.fromTimestamptz(t);
-		assert.equal(b.hasx(), false);
-		assert.equal(b.hast(), true);
+		assert.equal(b.hasX(), false);
+		assert.equal(b.hasT(), true);
 		b.free();
 	});
 
 	it('fromIntTimestamp creates XT box with int X and single timestamp', () => {
 		const t = timestamptz_in(T0, -1);
 		const b = TBox.fromIntTimestamptz(5, t);
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), true);
-		assert.equal(b.xmin(), 5);
-		assert.equal(b.xmax(), 5);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), true);
+		assert.equal(b.xMin(), 5);
+		assert.equal(b.xMax(), 5);
 		b.free();
 	});
 
 	it('fromFloatTimestamp creates XT box with float X and single timestamp', () => {
 		const t = timestamptz_in(T0, -1);
 		const b = TBox.fromFloatTimestamptz(3.14, t);
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), true);
-		assert.ok(Math.abs(b.xmin() - 3.14) < 1e-9);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), true);
+		assert.ok(Math.abs(b.xMin() - 3.14) < 1e-9);
 		b.free();
 	});
 
 	it('fromIntTsTzSpan creates XT box with int X and tstzspan T', () => {
 		const ts = TsTzSpan.fromText(`[${T0}, ${T1})`);
 		const b = TBox.fromIntTstzspan(7, ts);
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), true);
-		assert.equal(b.xmin(), 7);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), true);
+		assert.equal(b.xMin(), 7);
 		ts.free();
 		b.free();
 	});
@@ -204,9 +204,9 @@ describe('TBox - New constructors', () => {
 	it('fromFloatTsTzSpan creates XT box with float X and tstzspan T', () => {
 		const ts = TsTzSpan.fromText(`[${T0}, ${T1})`);
 		const b = TBox.fromFloatTstzspan(2.5, ts);
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), true);
-		assert.ok(Math.abs(b.xmin() - 2.5) < 1e-9);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), true);
+		assert.ok(Math.abs(b.xMin() - 2.5) < 1e-9);
 		ts.free();
 		b.free();
 	});
@@ -215,10 +215,10 @@ describe('TBox - New constructors', () => {
 		const xs = FloatSpan.make(1.0, 9.0);
 		const ts = TsTzSpan.fromText(`[${T0}, ${T1})`);
 		const b = TBox.fromNumspanTstzspan(xs, ts);
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), true);
-		assert.ok(Math.abs(b.xmin() - 1.0) < 1e-9);
-		assert.ok(Math.abs(b.xmax() - 9.0) < 1e-9);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), true);
+		assert.ok(Math.abs(b.xMin() - 1.0) < 1e-9);
+		assert.ok(Math.abs(b.xMax() - 9.0) < 1e-9);
 		xs.free();
 		ts.free();
 		b.free();
@@ -228,8 +228,8 @@ describe('TBox - New constructors', () => {
 		const xs = FloatSpan.make(1.0, 9.0);
 		const t = timestamptz_in(T0, -1);
 		const b = TBox.fromNumspanTimestamptz(xs, t);
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), true);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), true);
 		xs.free();
 		b.free();
 	});
@@ -237,10 +237,10 @@ describe('TBox - New constructors', () => {
 	it('fromSet creates X-only box from IntSet', () => {
 		const s = IntSet.fromText('{2, 5, 8}');
 		const b = s.toTbox();
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), false);
-		assert.equal(b.xmin(), 2);
-		assert.equal(b.xmax(), 8);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), false);
+		assert.equal(b.xMin(), 2);
+		assert.equal(b.xMax(), 8);
 		s.free();
 		b.free();
 	});
@@ -248,10 +248,10 @@ describe('TBox - New constructors', () => {
 	it('fromSpanSet creates X-only box from IntSpanSet', () => {
 		const ss = IntSpanSet.fromText('{[1, 5), [8, 12)}');
 		const b = ss.toTbox();
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), false);
-		assert.equal(b.xmin(), 1);
-		assert.equal(b.xmax(), 11);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), false);
+		assert.equal(b.xMin(), 1);
+		assert.equal(b.xMax(), 11);
 		ss.free();
 		b.free();
 	});
@@ -264,54 +264,54 @@ describe('TBox - New constructors', () => {
 describe('TBox - Accessors', () => {
 	it('hasX / hasT on X-only box', () => {
 		const b = TBox.fromText(WKT_X);
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), false);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), false);
 		b.free();
 	});
 
 	it('hasX / hasT on T-only box', () => {
 		const b = TBox.fromText(WKT_T);
-		assert.equal(b.hasx(), false);
-		assert.equal(b.hast(), true);
+		assert.equal(b.hasX(), false);
+		assert.equal(b.hasT(), true);
 		b.free();
 	});
 
 	it('hasX / hasT on XT box', () => {
 		const b = TBox.fromText(WKT_XT);
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), true);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), true);
 		b.free();
 	});
 
 	it('xmin / xmax return correct float bounds', () => {
 		const b = TBox.fromText(WKT_X);
-		assert.ok(Math.abs(b.xmin() - 1.5) < 1e-9);
-		assert.ok(Math.abs(b.xmax() - 10.5) < 1e-9);
+		assert.ok(Math.abs(b.xMin() - 1.5) < 1e-9);
+		assert.ok(Math.abs(b.xMax() - 10.5) < 1e-9);
 		b.free();
 	});
 
 	it('xminInc / xmaxInc are true for [] bounds', () => {
 		const b = TBox.fromText(WKT_X);
-		assert.equal(b.xminInc(), true);
-		assert.equal(b.xmaxInc(), true);
+		assert.equal(b.xMinInc(), true);
+		assert.equal(b.xMaxInc(), true);
 		b.free();
 	});
 
 	it('tmin returns 0 for MEOS epoch (2000-01-01)', () => {
 		const b = TBox.fromText(WKT_T);
-		assert.equal(b.tmin(), 0n);
+		assert.equal(b.tMin(), 0n);
 		b.free();
 	});
 
 	it('tmax > tmin for non-degenerate T box', () => {
 		const b = TBox.fromText(WKT_T);
-		assert.ok(b.tmax() > b.tmin());
+		assert.ok(b.tMax() > b.tMin());
 		b.free();
 	});
 
 	it('tminInc is true for [ lower bound', () => {
 		const b = TBox.fromText(WKT_T);
-		assert.equal(b.tminInc(), true);
+		assert.equal(b.tMinInc(), true);
 		b.free();
 	});
 
@@ -471,8 +471,8 @@ describe('TBox - Set operations', () => {
 		const b2 = TBox.fromText('TBOX X([4, 10])');
 		const r = b1.intersection(b2);
 		assert.ok(r !== null);
-		assert.ok(Math.abs(r!.xmin() - 4) < 1e-9);
-		assert.ok(Math.abs(r!.xmax() - 7) < 1e-9);
+		assert.ok(Math.abs(r!.xMin() - 4) < 1e-9);
+		assert.ok(Math.abs(r!.xMax() - 7) < 1e-9);
 		r!.free();
 		b1.free();
 		b2.free();
@@ -491,8 +491,8 @@ describe('TBox - Set operations', () => {
 		const b1 = TBox.fromText('TBOX X([1, 5])');
 		const b2 = TBox.fromText('TBOX X([5, 10])');
 		const u = b1.union(b2, false);
-		assert.ok(Math.abs(u.xmin() - 1) < 1e-9);
-		assert.ok(Math.abs(u.xmax() - 10) < 1e-9);
+		assert.ok(Math.abs(u.xMin() - 1) < 1e-9);
+		assert.ok(Math.abs(u.xMax() - 10) < 1e-9);
 		u.free();
 		b1.free();
 		b2.free();
@@ -502,8 +502,8 @@ describe('TBox - Set operations', () => {
 		const b1 = TBox.fromText(`TBOX XT([1, 5],[${T0}, ${T1}])`);
 		const b2 = TBox.fromText(`TBOX XT([3, 8],[${T1}, ${T2}])`);
 		const u = b1.union(b2, false);
-		assert.ok(Math.abs(u.xmin() - 1) < 1e-9);
-		assert.ok(Math.abs(u.xmax() - 8) < 1e-9);
+		assert.ok(Math.abs(u.xMin() - 1) < 1e-9);
+		assert.ok(Math.abs(u.xMax() - 8) < 1e-9);
 		u.free();
 		b1.free();
 		b2.free();
@@ -577,8 +577,8 @@ describe('TBox - Math', () => {
 		const xs = IntSpan.make(4, 8);
 		const b = xs.toTbox();
 		const e = b.expandInt(2);
-		assert.equal(e!.xmin(), 2);
-		assert.equal(e!.xmax(), 9);
+		assert.equal(e!.xMin(), 2);
+		assert.equal(e!.xMax(), 9);
 		xs.free();
 		b.free();
 		e!.free();
@@ -588,8 +588,8 @@ describe('TBox - Math', () => {
 		const xs = BigIntSpan.make(4n, 8n);
 		const b = xs.toTbox();
 		const e = b.expandBigint(2n);
-		assert.equal(e!.xmin(), 2);
-		assert.equal(e!.xmax(), 9);
+		assert.equal(e!.xMin(), 2);
+		assert.equal(e!.xMax(), 9);
 		xs.free();
 		b.free();
 		e!.free();
@@ -598,8 +598,8 @@ describe('TBox - Math', () => {
 	it('expandFloat grows float X bounds symmetrically', () => {
 		const b = TBox.fromText('TBOX X([4.0, 8.0])');
 		const e = b.expandFloat(1.5);
-		assert.ok(Math.abs(e!.xmin() - 2.5) < 1e-9);
-		assert.ok(Math.abs(e!.xmax() - 9.5) < 1e-9);
+		assert.ok(Math.abs(e!.xMin() - 2.5) < 1e-9);
+		assert.ok(Math.abs(e!.xMax() - 9.5) < 1e-9);
 		b.free();
 		e!.free();
 	});
@@ -607,8 +607,8 @@ describe('TBox - Math', () => {
 	it('round clamps float bounds to given decimal digits', () => {
 		const b = TBox.fromText('TBOX X([1.234567, 9.876543])');
 		const r = b.round(2);
-		assert.ok(Math.abs(r.xmin() - 1.23) < 1e-9);
-		assert.ok(Math.abs(r.xmax() - 9.88) < 1e-9);
+		assert.ok(Math.abs(r.xMin() - 1.23) < 1e-9);
+		assert.ok(Math.abs(r.xMax() - 9.88) < 1e-9);
 		b.free();
 		r.free();
 	});
@@ -617,8 +617,8 @@ describe('TBox - Math', () => {
 		const xs = IntSpan.make(1, 5);
 		const b = xs.toTbox();
 		const s = b.shiftValueInt(3);
-		assert.equal(s.xmin(), 4);
-		assert.equal(s.xmax(), 7);
+		assert.equal(s.xMin(), 4);
+		assert.equal(s.xMax(), 7);
 		xs.free();
 		b.free();
 		s.free();
@@ -628,8 +628,8 @@ describe('TBox - Math', () => {
 		const xs = BigIntSpan.make(1n, 5n);
 		const b = xs.toTbox();
 		const s = b.shiftValueBigint(3n);
-		assert.equal(s.xmin(), 4);
-		assert.equal(s.xmax(), 7);
+		assert.equal(s.xMin(), 4);
+		assert.equal(s.xMax(), 7);
 		xs.free();
 		b.free();
 		s.free();
@@ -638,8 +638,8 @@ describe('TBox - Math', () => {
 	it('shiftValueFloat shifts float X bounds forward', () => {
 		const b = TBox.fromText('TBOX X([1.0, 5.0])');
 		const s = b.shiftValueFloat(2.0);
-		assert.ok(Math.abs(s.xmin() - 3.0) < 1e-9);
-		assert.ok(Math.abs(s.xmax() - 7.0) < 1e-9);
+		assert.ok(Math.abs(s.xMin() - 3.0) < 1e-9);
+		assert.ok(Math.abs(s.xMax() - 7.0) < 1e-9);
 		b.free();
 		s.free();
 	});
@@ -650,8 +650,8 @@ describe('TBox - expandTime', () => {
 		const b = TBox.fromText(`TBOX T([${T0}, ${T1}])`);
 		const interv = { time: 0n, day: 1, month: 0 }; // 1 day
 		const r = b.expandTime(interv);
-		assert.ok(r!.tmin() < b.tmin());
-		assert.ok(r!.tmax() > b.tmax());
+		assert.ok(r!.tMin() < b.tMin());
+		assert.ok(r!.tMax() > b.tMax());
 		b.free();
 		r!.free();
 	});
@@ -662,7 +662,7 @@ describe('TBox - shiftTime, scaleTime and shiftScaleTime', () => {
 		const b = TBox.fromText(`TBOX T([${T0}, ${T1}])`);
 		const shift = { time: 0n, day: 1, month: 0 }; // 1 day
 		const r = b.shiftTime(shift);
-		assert.ok(r.tmin() > b.tmin());
+		assert.ok(r.tMin() > b.tMin());
 		b.free();
 		r.free();
 	});
@@ -671,7 +671,7 @@ describe('TBox - shiftTime, scaleTime and shiftScaleTime', () => {
 		const b = TBox.fromText(`TBOX T([${T0}, ${T1}])`);
 		const dur = { time: 0n, day: 2, month: 0 }; // 2 days
 		const r = b.scaleTime(dur);
-		assert.ok(r.tmax() > b.tmax());
+		assert.ok(r.tMax() > b.tMax());
 		b.free();
 		r.free();
 	});
@@ -681,8 +681,8 @@ describe('TBox - shiftTime, scaleTime and shiftScaleTime', () => {
 		const shift = { time: 0n, day: 1, month: 0 }; // 1 day
 		const dur = { time: 0n, day: 2, month: 0 };   // 2 days
 		const r = b.shiftScaleTime(shift, dur);
-		assert.ok(r.tmin() > b.tmin());
-		assert.ok(r.tmax() > b.tmax());
+		assert.ok(r.tMin() > b.tMin());
+		assert.ok(r.tMax() > b.tMax());
 		b.free();
 		r.free();
 	});

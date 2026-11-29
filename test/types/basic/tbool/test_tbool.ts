@@ -108,32 +108,32 @@ describe('TBool - Logical operations', () => {
 	});
 
 	it('not() returns a TBool starting with "["', () => {
-		const nt = t.tnot();
+		const nt = t.tNot();
 		assert.ok(nt.ptr !== 0);
 		assert.match(nt.toString(), /^\[/);
 		nt.free();
 	});
 
 	it('and(TBool) returns non-zero', () => {
-		const r = t.tand(f);
+		const r = t.tAnd(f);
 		assert.ok(r!.ptr !== 0);
 		r!.free();
 	});
 
 	it('and(true) returns non-zero', () => {
-		const r = t.tand(true);
+		const r = t.tAnd(true);
 		assert.ok(r!.ptr !== 0);
 		r!.free();
 	});
 
 	it('or(TBool) returns non-zero', () => {
-		const r = t.tor(f);
+		const r = t.tOr(f);
 		assert.ok(r!.ptr !== 0);
 		r!.free();
 	});
 
 	it('or(false) returns non-zero', () => {
-		const r = t.tor(false);
+		const r = t.tOr(false);
 		assert.ok(r!.ptr !== 0);
 		r!.free();
 	});
@@ -501,7 +501,7 @@ describe('TBool - whenTrue / whenFalse', () => {
 
 	it('whenFalse returns a TsTzSpanSet covering the false periods', () => {
 		const t = TBool.fromText('[t@2001-01-01, f@2001-01-02, t@2001-01-03, t@2001-01-04]');
-		const ss = t.tnot().whenTrue();
+		const ss = t.tNot().whenTrue();
 		assert.ok(ss!.ptr !== 0);
 		assert.ok(ss!.numSpans() >= 1);
 		t.free();
@@ -519,7 +519,7 @@ describe('TBool - whenTrue / whenFalse', () => {
 	it('whenTrue and whenFalse are disjoint', () => {
 		const t = TBool.fromText('{t@2001-01-01, f@2001-01-02, t@2001-01-03}');
 		const wt = t.whenTrue();
-		const wf = t.tnot().whenTrue();
+		const wf = t.tNot().whenTrue();
 		assert.ok(wt!.ptr !== 0);
 		assert.ok(wf!.ptr !== 0);
 		t.free();

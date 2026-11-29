@@ -111,8 +111,8 @@ describe('STBox - Construction', () => {
 	it('fromTsTzSpan creates T-only box', () => {
 		const sp = TsTzSpan.fromText('[2020-01-01, 2020-12-31]');
 		const b = sp.toStbox();
-		assert.equal(b.hasx(), false);
-		assert.equal(b.hast(), true);
+		assert.equal(b.hasX(), false);
+		assert.equal(b.hasT(), true);
 		sp.free();
 		b.free();
 	});
@@ -120,9 +120,9 @@ describe('STBox - Construction', () => {
 	it('make builds XT box from explicit bounds', () => {
 		const sp = TsTzSpan.fromText('[2020-01-01, 2020-06-01]');
 		const b = STBox.make(true, false, false, 0, 1, 2, 1, 2, 0, 0, sp);
-		assert.equal(b.hasx(), true);
-		assert.equal(b.hast(), true);
-		assert.equal(b.hasz(), false);
+		assert.equal(b.hasX(), true);
+		assert.equal(b.hasT(), true);
+		assert.equal(b.hasZ(), false);
 		sp.free();
 		b.free();
 	});
@@ -133,9 +133,9 @@ describe('STBox - Accessors', () => {
 		const bx = STBox.fromText(WKT_X);
 		const bz = STBox.fromText(WKT_Z);
 		const bt = STBox.fromText(WKT_T);
-		assert.equal(bx.hasx(), true);
-		assert.equal(bz.hasx(), true); // Z implies X in MEOS
-		assert.equal(bt.hasx(), false);
+		assert.equal(bx.hasX(), true);
+		assert.equal(bz.hasX(), true); // Z implies X in MEOS
+		assert.equal(bt.hasX(), false);
 		bx.free();
 		bz.free();
 		bt.free();
@@ -146,10 +146,10 @@ describe('STBox - Accessors', () => {
 		const bz = STBox.fromText(WKT_Z);
 		const bxt = STBox.fromText(WKT_XT);
 		const bzt = STBox.fromText(WKT_ZT);
-		assert.equal(bx.hasz(), false);
-		assert.equal(bz.hasz(), true);
-		assert.equal(bxt.hasz(), false);
-		assert.equal(bzt.hasz(), true);
+		assert.equal(bx.hasZ(), false);
+		assert.equal(bz.hasZ(), true);
+		assert.equal(bxt.hasZ(), false);
+		assert.equal(bzt.hasZ(), true);
 		bx.free();
 		bz.free();
 		bxt.free();
@@ -160,9 +160,9 @@ describe('STBox - Accessors', () => {
 		const bx = STBox.fromText(WKT_X);
 		const bt = STBox.fromText(WKT_T);
 		const bxt = STBox.fromText(WKT_XT);
-		assert.equal(bx.hast(), false);
-		assert.equal(bt.hast(), true);
-		assert.equal(bxt.hast(), true);
+		assert.equal(bx.hasT(), false);
+		assert.equal(bt.hasT(), true);
+		assert.equal(bxt.hasT(), true);
 		bx.free();
 		bt.free();
 		bxt.free();
@@ -171,40 +171,40 @@ describe('STBox - Accessors', () => {
 	it('isGeodetic: false for STBOX, true for GEODSTBOX', () => {
 		const b = STBox.fromText(WKT_X);
 		const bg = STBox.fromText(WKT_GEO);
-		assert.equal(b.isgeodetic(), false);
-		assert.equal(bg.isgeodetic(), true);
+		assert.equal(b.isGeodetic(), false);
+		assert.equal(bg.isGeodetic(), true);
 		b.free();
 		bg.free();
 	});
 
 	it('xmin/xmax/ymin/ymax on X box', () => {
 		const b = STBox.fromText(WKT_X);
-		assert.equal(b.xmin(), 1);
-		assert.equal(b.xmax(), 2);
-		assert.equal(b.ymin(), 1);
-		assert.equal(b.ymax(), 2);
+		assert.equal(b.xMin(), 1);
+		assert.equal(b.xMax(), 2);
+		assert.equal(b.yMin(), 1);
+		assert.equal(b.yMax(), 2);
 		b.free();
 	});
 
 	it('zmin/zmax on Z box', () => {
 		const b = STBox.fromText(WKT_Z);
-		assert.equal(b.zmin(), 1);
-		assert.equal(b.zmax(), 2);
+		assert.equal(b.zMin(), 1);
+		assert.equal(b.zMax(), 2);
 		b.free();
 	});
 
 	it('tmin/tmax are non-zero for T boxes', () => {
 		const b = STBox.fromText(WKT_T);
-		assert.ok(b.tmin() !== 0n);
-		assert.ok(b.tmax() !== 0n);
-		assert.ok(b.tmax() > b.tmin());
+		assert.ok(b.tMin() !== 0n);
+		assert.ok(b.tMax() !== 0n);
+		assert.ok(b.tMax() > b.tMin());
 		b.free();
 	});
 
 	it('tminInc/tmaxInc are true by default', () => {
 		const b = STBox.fromText(WKT_T);
-		assert.equal(b.tminInc(), true);
-		assert.equal(b.tmaxInc(), true);
+		assert.equal(b.tMinInc(), true);
+		assert.equal(b.tMaxInc(), true);
 		b.free();
 	});
 
@@ -248,8 +248,8 @@ describe('STBox - Transformations', () => {
 	it('getSpace strips temporal dimension', () => {
 		const b = STBox.fromText(WKT_XT);
 		const s = b.getSpace();
-		assert.equal(s.hasx(), true);
-		assert.equal(s.hast(), false);
+		assert.equal(s.hasX(), true);
+		assert.equal(s.hasT(), false);
 		b.free();
 		s.free();
 	});
@@ -257,8 +257,8 @@ describe('STBox - Transformations', () => {
 	it('expandSpace grows spatial bounds', () => {
 		const b = STBox.fromText(WKT_X); // X((1,1),(2,2))
 		const r = b.expandSpace(1);
-		assert.equal(r!.xmin(), 0);
-		assert.equal(r!.xmax(), 3);
+		assert.equal(r!.xMin(), 0);
+		assert.equal(r!.xMax(), 3);
 		b.free();
 		r!.free();
 	});
@@ -277,7 +277,7 @@ describe('STBox - shiftTime, scaleTime and shiftScaleTime', () => {
 		const b = STBox.fromText(WKT_XT);
 		const shift = { time: 0n, day: 1, month: 0 }; // 1 day
 		const r = b.shiftTime(shift);
-		assert.ok(r.tmin() > b.tmin());
+		assert.ok(r.tMin() > b.tMin());
 		b.free();
 		r.free();
 	});
@@ -286,8 +286,8 @@ describe('STBox - shiftTime, scaleTime and shiftScaleTime', () => {
 		const b = STBox.fromText(WKT_XT);
 		const dur = { time: 0n, day: 2, month: 0 }; // 2 days
 		const r = b.scaleTime(dur);
-		assert.equal(r.tmin(), b.tmin());
-		assert.ok(r.tmax() > b.tmax());
+		assert.equal(r.tMin(), b.tMin());
+		assert.ok(r.tMax() > b.tMax());
 		b.free();
 		r.free();
 	});
@@ -297,8 +297,8 @@ describe('STBox - shiftTime, scaleTime and shiftScaleTime', () => {
 		const shift = { time: 0n, day: 1, month: 0 }; // 1 day
 		const dur = { time: 0n, day: 2, month: 0 };   // 2 days
 		const r = b.shiftScaleTime(shift, dur);
-		assert.ok(r.tmin() > b.tmin());
-		assert.ok(r.tmax() > b.tmax());
+		assert.ok(r.tMin() > b.tMin());
+		assert.ok(r.tMax() > b.tMax());
 		b.free();
 		r.free();
 	});
@@ -433,8 +433,8 @@ describe('STBox - Set operations', () => {
 		const a = STBox.fromText('STBOX X((1,1),(2,2))');
 		const b = STBox.fromText('STBOX X((2,2),(3,3))');
 		const r = a.union(b, false);
-		assert.equal(r.xmin(), 1);
-		assert.equal(r.xmax(), 3);
+		assert.equal(r.xMin(), 1);
+		assert.equal(r.xMax(), 3);
 		r.free();
 		a.free();
 		b.free();
