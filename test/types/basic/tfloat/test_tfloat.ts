@@ -125,7 +125,7 @@ describe('TFloat - Arithmetic', () => {
 	});
 
 	it('add(10.0) shifts all values by 10', () => {
-		const r = t.add(10.0);
+		const r = t.add(10.0)!;
 		assert.equal(r!.startValue(), 11.5);
 		assert.equal(r!.endValue(), 13.5);
 		r!.free();
@@ -385,31 +385,31 @@ describe('TFloat - shiftValue / scaleValue / shiftScaleValue', () => {
 
 // ─── TNumber methods (TFloat-specific hooks) ────────────────────────────────
 
-describe('TNumber on TFloat - radd / rsub / rmul / rdiv', () => {
-	it('radd(10.0): 10 + t', () => {
+describe('TNumber on TFloat - a number on the left of + - * /', () => {
+	it('10 + t through t.add(10.0)', () => {
 		const t = TFloat.fromText(`{2.0@${T1}, 3.0@${T2}}`);
-		const r = t.radd(10.0);
+		const r = t.add(10.0)!;
 		assert.ok(Math.abs(r.startValue() - 12.0) < 1e-9);
 		t.free(); r.free();
 	});
 
-	it('rsub(10.0): 10 - t', () => {
+	it('10 - t through TFloat.sub(10.0, t)', () => {
 		const t = TFloat.fromText(`{2.0@${T1}, 3.0@${T2}}`);
-		const r = t.rsub(10.0);
+		const r = TFloat.sub(10.0, t) as TFloat;
 		assert.ok(Math.abs(r.startValue() - 8.0) < 1e-9);
 		t.free(); r.free();
 	});
 
-	it('rmul(3.0): 3 * t', () => {
+	it('3 * t through t.mul(3.0)', () => {
 		const t = TFloat.fromText(`{2.0@${T1}, 4.0@${T2}}`);
-		const r = t.rmul(3.0);
+		const r = t.mul(3.0)!;
 		assert.ok(Math.abs(r.startValue() - 6.0) < 1e-9);
 		t.free(); r.free();
 	});
 
-	it('rdiv(12.0): 12 / t', () => {
+	it('12 / t through TFloat.div(12.0, t)', () => {
 		const t = TFloat.fromText(`{3.0@${T1}, 4.0@${T2}}`);
-		const r = t.rdiv(12.0);
+		const r = TFloat.div(12.0, t) as TFloat;
 		assert.ok(Math.abs(r.startValue() - 4.0) < 1e-9);
 		t.free(); r.free();
 	});

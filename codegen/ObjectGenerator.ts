@@ -59,7 +59,7 @@ interface MethodEntry {
 	ooName: string;
 	ooExclude?: boolean;
 	/** On an operator: the operand the method is called on. */
-	receiver?: 'left' | 'right';
+	receiver?: 'left' | 'right' | 'none';
 	/** On an operator: the type token of the other operand. */
 	other?: string;
 	/** On an operator: the class the other operand's SQL types instantiate. */
@@ -487,7 +487,13 @@ class Generator {
 		const at = entry.receiver === 'right' ? 1 : 0;
 		const otherName = entry.role === 'operator' ? sig.params[1 - at]?.name : undefined;
 		const r = params[at];
-		if (r && recv && r.ts === 'Ptr' && clean(r.canonical) === `${recv} *`) {
+		if (entry.receiver === 'none') {
+			// An operation with no SQL commutator onto its right operand
+			// (`receiver: none`, sub_float_tfloat) is a static member taking both
+			// operands, `TFloat.sub(10, t)`, as #operator_methods of GoMEOS's
+			// tools/objectgen.py and #method_for of MEOS.NET's emit it.
+			isStatic = true;
+		} else if (r && recv && r.ts === 'Ptr' && clean(r.canonical) === `${recv} *`) {
 			isStatic = false;
 			args.set(r.name, 'this.ptr');
 			params = params.filter((_p, i) => i !== at);
@@ -1550,15 +1556,34 @@ class Generator {
 	 * the other's values.
 	 */
 	private operatorMethods(cls: string, own: Emitted[]): Emitted[] {
+		// A static operator (`receiver: none`) is grouped apart from the instance
+		// operators of its name: `TFloat.sub(10, t)` stands beside `t.sub(10)`.
 		const groups = new Map<string, MethodEntry[]>();
 		for (const e of this.m.om.classes[cls]?.operators ?? []) {
 			if (e.ooExclude) continue;
-			groups.set(e.ooName, [...(groups.get(e.ooName) ?? []), { ...e, role: 'operator' }]);
+			const key = `${e.receiver === 'none' ? 'static' : 'member'} ${e.ooName}`;
+			groups.set(key, [...(groups.get(key) ?? []), { ...e, role: 'operator' }]);
 		}
-		const taken = new Set(own.map(m => m.name));
+		const taken = new Set(own.filter(m => !m.isStatic).map(m => m.name));
+		const takenStatic = new Set(own.filter(m => m.isStatic).map(m => m.name));
 		const out: Emitted[] = [];
 		const sigs = new Map<string, { params: string[][]; rets: string[] }>();
-		for (const [name, entries] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+		for (const [key, entries] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+			const name = entries[0].ooName;
+			if (key.startsWith('static ')) {
+				if (takenStatic.has(name) || this.inheritedSig(cls, name, true) !== undefined) {
+					for (const e of entries)
+						this.defer(cls, name, 'name taken by a static', `${e.function}: a static of ${cls} or an ancestor is named ${name}`);
+					continue;
+				}
+				const statics = entries.map(e => this.method(cls, e)).filter((m): m is Emitted => !!m);
+				const keptStatic = this.distinguishable(cls, name, statics);
+				if (keptStatic.length === 1) out.push({ ...keptStatic[0], name });
+				else if (keptStatic.length > 1)
+					for (const m of keptStatic)
+						this.defer(cls, name, 'static overloads', `${m.fn}: ${keptStatic.length} static overloads of ${name}`);
+				continue;
+			}
 			const byMethod = this.inheritedSig(cls, name, false) !== undefined
 				&& !this.inheritedOperator(cls, name);
 			if (taken.has(name) || byMethod || this.inheritedSig(cls, name, true) !== undefined) {

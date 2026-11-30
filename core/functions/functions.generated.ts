@@ -531,8 +531,8 @@ export function rtree_height(rtree: Ptr): number {
 	return _r;
 }
 
-export function rtree_insert(rtree: Ptr, box: Ptr, id: bigint): boolean {
-	const _r = call<number>('rtree_insert_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(rtree), ptrArgVal(box), id]) !== 0;
+export function rtree_insert(rtree: Ptr, bbox: Ptr, id: bigint): boolean {
+	const _r = call<number>('rtree_insert_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(rtree), ptrArgVal(bbox), id]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -673,8 +673,8 @@ export function sptree_height(sptree: Ptr): number {
 	return _r;
 }
 
-export function sptree_insert(sptree: Ptr, box: Ptr, id: bigint): boolean {
-	const _r = call<number>('sptree_insert_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(sptree), ptrArgVal(box), id]) !== 0;
+export function sptree_insert(sptree: Ptr, bbox: Ptr, id: bigint): boolean {
+	const _r = call<number>('sptree_insert_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(sptree), ptrArgVal(bbox), id]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -4964,12 +4964,12 @@ export function tstzspanset_bins(ss: Ptr, duration: Ptr, torigin: TimestampTz, b
 	return _r;
 }
 
-export function tbox_as_hexwkb(box: Ptr, variant: number): string {
-	return readString(_sizeOut => callPtr('tbox_as_hexwkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), variant, ptrArgVal(_sizeOut)]));
+export function tbox_as_hexwkb(bbox: Ptr, variant: number): string {
+	return readString(_sizeOut => callPtr('tbox_as_hexwkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), variant, ptrArgVal(_sizeOut)]));
 }
 
-export function tbox_as_wkb(box: Ptr, variant: number, size_out: Ptr): Ptr {
-	const _r = callPtr('tbox_as_wkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), variant, ptrArgVal(size_out)]);
+export function tbox_as_wkb(bbox: Ptr, variant: number, size_out: Ptr): Ptr {
+	const _r = callPtr('tbox_as_wkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), variant, ptrArgVal(size_out)]);
 	checkMeosError();
 	return _r;
 }
@@ -4992,8 +4992,8 @@ export function tbox_in(str: string): Ptr {
 	return _r;
 }
 
-export function tbox_out(box: Ptr, maxdd: number): string {
-	return readString(_sizeOut => callPtr('tbox_out_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), maxdd, ptrArgVal(_sizeOut)]));
+export function tbox_out(bbox: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('tbox_out_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), maxdd, ptrArgVal(_sizeOut)]));
 }
 
 export function float_timestamptz_to_tbox(d: number, t: TimestampTz): Ptr {
@@ -5044,8 +5044,8 @@ export function numspan_timestamptz_to_tbox(span: Ptr, t: TimestampTz): Ptr {
 	return _r;
 }
 
-export function tbox_copy(box: Ptr): Ptr {
-	const _r = callPtr('tbox_copy_w', [ptrArgType()], [ptrArgVal(box)]);
+export function tbox_copy(bbox: Ptr): Ptr {
+	const _r = callPtr('tbox_copy_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -5092,26 +5092,26 @@ export function spanset_to_tbox(ss: Ptr): Ptr {
 	return _r;
 }
 
-export function tbox_to_intspan(box: Ptr): Ptr {
-	const _r = callPtr('tbox_to_intspan_w', [ptrArgType()], [ptrArgVal(box)]);
+export function tbox_to_intspan(bbox: Ptr): Ptr {
+	const _r = callPtr('tbox_to_intspan_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_to_bigintspan(box: Ptr): Ptr {
-	const _r = callPtr('tbox_to_bigintspan_w', [ptrArgType()], [ptrArgVal(box)]);
+export function tbox_to_bigintspan(bbox: Ptr): Ptr {
+	const _r = callPtr('tbox_to_bigintspan_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_to_floatspan(box: Ptr): Ptr {
-	const _r = callPtr('tbox_to_floatspan_w', [ptrArgType()], [ptrArgVal(box)]);
+export function tbox_to_floatspan(bbox: Ptr): Ptr {
+	const _r = callPtr('tbox_to_floatspan_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_to_tstzspan(box: Ptr): Ptr {
-	const _r = callPtr('tbox_to_tstzspan_w', [ptrArgType()], [ptrArgVal(box)]);
+export function tbox_to_tstzspan(bbox: Ptr): Ptr {
+	const _r = callPtr('tbox_to_tstzspan_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -5122,212 +5122,212 @@ export function timestamptz_to_tbox(t: TimestampTz): Ptr {
 	return _r;
 }
 
-export function tbox_hash(box: Ptr): number {
-	const _r = (call<number>('tbox_hash_w', 'number', [ptrArgType()], [ptrArgVal(box)])) >>> 0;
+export function tbox_hash(bbox: Ptr): number {
+	const _r = (call<number>('tbox_hash_w', 'number', [ptrArgType()], [ptrArgVal(bbox)])) >>> 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_hash_extended(box: Ptr, seed: bigint): bigint {
-	const _r = BigInt.asUintN(64, call<bigint>('tbox_hash_extended_w', 'bigint', [ptrArgType(), 'bigint'], [ptrArgVal(box), seed]));
+export function tbox_hash_extended(bbox: Ptr, seed: bigint): bigint {
+	const _r = BigInt.asUintN(64, call<bigint>('tbox_hash_extended_w', 'bigint', [ptrArgType(), 'bigint'], [ptrArgVal(bbox), seed]));
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_hast(box: Ptr): boolean {
-	const _r = call<number>('tbox_hast_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function tbox_hast(bbox: Ptr): boolean {
+	const _r = call<number>('tbox_hast_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_hasx(box: Ptr): boolean {
-	const _r = call<number>('tbox_hasx_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function tbox_hasx(bbox: Ptr): boolean {
+	const _r = call<number>('tbox_hasx_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_tmax(box: Ptr): TimestampTz {
-	const _r = call<bigint>('tbox_tmax_w', 'bigint', [ptrArgType()], [ptrArgVal(box)]);
+export function tbox_tmax(bbox: Ptr): TimestampTz {
+	const _r = call<bigint>('tbox_tmax_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_tmax_inc(box: Ptr): boolean {
-	const _r = call<number>('tbox_tmax_inc_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function tbox_tmax_inc(bbox: Ptr): boolean {
+	const _r = call<number>('tbox_tmax_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_tmin(box: Ptr): TimestampTz {
-	const _r = call<bigint>('tbox_tmin_w', 'bigint', [ptrArgType()], [ptrArgVal(box)]);
+export function tbox_tmin(bbox: Ptr): TimestampTz {
+	const _r = call<bigint>('tbox_tmin_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_tmin_inc(box: Ptr): boolean {
-	const _r = call<number>('tbox_tmin_inc_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function tbox_tmin_inc(bbox: Ptr): boolean {
+	const _r = call<number>('tbox_tmin_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_xmax(box: Ptr): number {
-	const _r = call<number>('tbox_xmax_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tbox_xmax(bbox: Ptr): number {
+	const _r = call<number>('tbox_xmax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_xmax_inc(box: Ptr): boolean {
-	const _r = call<number>('tbox_xmax_inc_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function tbox_xmax_inc(bbox: Ptr): boolean {
+	const _r = call<number>('tbox_xmax_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_xmin(box: Ptr): number {
-	const _r = call<number>('tbox_xmin_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tbox_xmin(bbox: Ptr): number {
+	const _r = call<number>('tbox_xmin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_xmin_inc(box: Ptr): boolean {
-	const _r = call<number>('tbox_xmin_inc_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function tbox_xmin_inc(bbox: Ptr): boolean {
+	const _r = call<number>('tbox_xmin_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tboxfloat_xmax(box: Ptr): number {
-	const _r = call<number>('tboxfloat_xmax_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tboxfloat_xmax(bbox: Ptr): number {
+	const _r = call<number>('tboxfloat_xmax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tboxfloat_xmin(box: Ptr): number {
-	const _r = call<number>('tboxfloat_xmin_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tboxfloat_xmin(bbox: Ptr): number {
+	const _r = call<number>('tboxfloat_xmin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tboxint_xmax(box: Ptr): number {
-	const _r = call<number>('tboxint_xmax_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tboxint_xmax(bbox: Ptr): number {
+	const _r = call<number>('tboxint_xmax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tboxbigint_xmax(box: Ptr): bigint {
-	const _r = call<bigint>('tboxbigint_xmax_w', 'bigint', [ptrArgType()], [ptrArgVal(box)]);
+export function tboxbigint_xmax(bbox: Ptr): bigint {
+	const _r = call<bigint>('tboxbigint_xmax_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tboxint_xmin(box: Ptr): number {
-	const _r = call<number>('tboxint_xmin_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tboxint_xmin(bbox: Ptr): number {
+	const _r = call<number>('tboxint_xmin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tboxbigint_xmin(box: Ptr): bigint {
-	const _r = call<bigint>('tboxbigint_xmin_w', 'bigint', [ptrArgType()], [ptrArgVal(box)]);
+export function tboxbigint_xmin(bbox: Ptr): bigint {
+	const _r = call<bigint>('tboxbigint_xmin_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tfloatbox_expand(box: Ptr, d: number): Ptr {
-	const _r = callPtr('tfloatbox_expand_w', [ptrArgType(), 'number'], [ptrArgVal(box), d]);
+export function tfloatbox_expand(bbox: Ptr, d: number): Ptr {
+	const _r = callPtr('tfloatbox_expand_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), d]);
 	checkMeosError();
 	return _r;
 }
 
-export function tintbox_expand(box: Ptr, i: number): Ptr {
-	const _r = callPtr('tintbox_expand_w', [ptrArgType(), 'number'], [ptrArgVal(box), i]);
+export function tintbox_expand(bbox: Ptr, i: number): Ptr {
+	const _r = callPtr('tintbox_expand_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), i]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_expand_time(box: Ptr, interv: Ptr): Ptr {
-	const _r = callPtr('tbox_expand_time_w', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(interv)]);
+export function tbox_expand_time(bbox: Ptr, interv: Ptr): Ptr {
+	const _r = callPtr('tbox_expand_time_w', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(interv)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_round(box: Ptr, maxdd: number): Ptr {
-	const _r = callPtr('tbox_round_w', [ptrArgType(), 'number'], [ptrArgVal(box), maxdd]);
+export function tbox_round(bbox: Ptr, maxdd: number): Ptr {
+	const _r = callPtr('tbox_round_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), maxdd]);
 	checkMeosError();
 	return _r;
 }
 
-export function tfloatbox_scale_value(box: Ptr, width: number): Ptr {
-	const _r = callPtr('tfloatbox_scale_value_w', [ptrArgType(), 'number'], [ptrArgVal(box), width]);
+export function tfloatbox_scale_value(bbox: Ptr, width: number): Ptr {
+	const _r = callPtr('tfloatbox_scale_value_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), width]);
 	checkMeosError();
 	return _r;
 }
 
-export function tfloatbox_shift_scale_value(box: Ptr, shift: number, width: number): Ptr {
-	const _r = callPtr('tfloatbox_shift_scale_value_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(box), shift, width]);
+export function tfloatbox_shift_scale_value(bbox: Ptr, shift: number, width: number): Ptr {
+	const _r = callPtr('tfloatbox_shift_scale_value_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(bbox), shift, width]);
 	checkMeosError();
 	return _r;
 }
 
-export function tfloatbox_shift_value(box: Ptr, shift: number): Ptr {
-	const _r = callPtr('tfloatbox_shift_value_w', [ptrArgType(), 'number'], [ptrArgVal(box), shift]);
+export function tfloatbox_shift_value(bbox: Ptr, shift: number): Ptr {
+	const _r = callPtr('tfloatbox_shift_value_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), shift]);
 	checkMeosError();
 	return _r;
 }
 
-export function tintbox_scale_value(box: Ptr, width: number): Ptr {
-	const _r = callPtr('tintbox_scale_value_w', [ptrArgType(), 'number'], [ptrArgVal(box), width]);
+export function tintbox_scale_value(bbox: Ptr, width: number): Ptr {
+	const _r = callPtr('tintbox_scale_value_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), width]);
 	checkMeosError();
 	return _r;
 }
 
-export function tintbox_shift_scale_value(box: Ptr, shift: number, width: number): Ptr {
-	const _r = callPtr('tintbox_shift_scale_value_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(box), shift, width]);
+export function tintbox_shift_scale_value(bbox: Ptr, shift: number, width: number): Ptr {
+	const _r = callPtr('tintbox_shift_scale_value_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(bbox), shift, width]);
 	checkMeosError();
 	return _r;
 }
 
-export function tintbox_shift_value(box: Ptr, shift: number): Ptr {
-	const _r = callPtr('tintbox_shift_value_w', [ptrArgType(), 'number'], [ptrArgVal(box), shift]);
+export function tintbox_shift_value(bbox: Ptr, shift: number): Ptr {
+	const _r = callPtr('tintbox_shift_value_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), shift]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_scale_time(box: Ptr, duration: Ptr): Ptr {
-	const _r = callPtr('tbox_scale_time_w', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(duration)]);
+export function tbox_scale_time(bbox: Ptr, duration: Ptr): Ptr {
+	const _r = callPtr('tbox_scale_time_w', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_shift_scale_time(box: Ptr, shift: Ptr, duration: Ptr): Ptr {
-	const _r = callPtr('tbox_shift_scale_time_w', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(shift), ptrArgVal(duration)]);
+export function tbox_shift_scale_time(bbox: Ptr, shift: Ptr, duration: Ptr): Ptr {
+	const _r = callPtr('tbox_shift_scale_time_w', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(shift), ptrArgVal(duration)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_shift_time(box: Ptr, shift: Ptr): Ptr {
-	const _r = callPtr('tbox_shift_time_w', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(shift)]);
+export function tbox_shift_time(bbox: Ptr, shift: Ptr): Ptr {
+	const _r = callPtr('tbox_shift_time_w', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(shift)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbigintbox_expand(box: Ptr, i: bigint): Ptr {
-	const _r = callPtr('tbigintbox_expand_w', [ptrArgType(), 'bigint'], [ptrArgVal(box), i]);
+export function tbigintbox_expand(bbox: Ptr, i: bigint): Ptr {
+	const _r = callPtr('tbigintbox_expand_w', [ptrArgType(), 'bigint'], [ptrArgVal(bbox), i]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbigintbox_scale_value(box: Ptr, width: bigint): Ptr {
-	const _r = callPtr('tbigintbox_scale_value_w', [ptrArgType(), 'bigint'], [ptrArgVal(box), width]);
+export function tbigintbox_scale_value(bbox: Ptr, width: bigint): Ptr {
+	const _r = callPtr('tbigintbox_scale_value_w', [ptrArgType(), 'bigint'], [ptrArgVal(bbox), width]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbigintbox_shift_scale_value(box: Ptr, shift: bigint, width: bigint): Ptr {
-	const _r = callPtr('tbigintbox_shift_scale_value_w', [ptrArgType(), 'bigint', 'bigint'], [ptrArgVal(box), shift, width]);
+export function tbigintbox_shift_scale_value(bbox: Ptr, shift: bigint, width: bigint): Ptr {
+	const _r = callPtr('tbigintbox_shift_scale_value_w', [ptrArgType(), 'bigint', 'bigint'], [ptrArgVal(bbox), shift, width]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbigintbox_shift_value(box: Ptr, shift: bigint): Ptr {
-	const _r = callPtr('tbigintbox_shift_value_w', [ptrArgType(), 'bigint'], [ptrArgVal(box), shift]);
+export function tbigintbox_shift_value(bbox: Ptr, shift: bigint): Ptr {
+	const _r = callPtr('tbigintbox_shift_value_w', [ptrArgType(), 'bigint'], [ptrArgVal(bbox), shift]);
 	checkMeosError();
 	return _r;
 }
@@ -5422,218 +5422,218 @@ export function right_tbox_tbox(box1: Ptr, box2: Ptr): boolean {
 	return _r;
 }
 
-export function adjacent_numspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('adjacent_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function adjacent_numspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('adjacent_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function adjacent_tbox_numspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('adjacent_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function adjacent_tbox_numspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('adjacent_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function adjacent_tbox_tstzspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('adjacent_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function adjacent_tbox_tstzspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('adjacent_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function adjacent_tstzspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('adjacent_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function adjacent_tstzspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('adjacent_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function contained_numspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('contained_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function contained_numspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('contained_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function contained_tbox_numspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('contained_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function contained_tbox_numspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('contained_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function contained_tbox_tstzspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('contained_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function contained_tbox_tstzspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('contained_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function contained_tstzspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('contained_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function contained_tstzspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('contained_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function contains_numspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('contains_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function contains_numspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('contains_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function contains_tbox_numspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('contains_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function contains_tbox_numspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('contains_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function contains_tbox_tstzspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('contains_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function contains_tbox_tstzspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('contains_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function contains_tstzspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('contains_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function contains_tstzspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('contains_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overlaps_numspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overlaps_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function overlaps_numspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overlaps_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overlaps_tbox_numspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('overlaps_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function overlaps_tbox_numspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('overlaps_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overlaps_tbox_tstzspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('overlaps_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function overlaps_tbox_tstzspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('overlaps_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overlaps_tstzspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overlaps_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function overlaps_tstzspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overlaps_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function same_numspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('same_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function same_numspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('same_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function same_tbox_numspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('same_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function same_tbox_numspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('same_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function same_tbox_tstzspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('same_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function same_tbox_tstzspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('same_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function same_tstzspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('same_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function same_tstzspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('same_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function after_tbox_tstzspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('after_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function after_tbox_tstzspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('after_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function after_tstzspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('after_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function after_tstzspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('after_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function before_tbox_tstzspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('before_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function before_tbox_tstzspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('before_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function before_tstzspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('before_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function before_tstzspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('before_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function left_numspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('left_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function left_numspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('left_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function left_tbox_numspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('left_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function left_tbox_numspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('left_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overafter_tbox_tstzspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('overafter_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function overafter_tbox_tstzspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('overafter_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overafter_tstzspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overafter_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function overafter_tstzspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overafter_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overbefore_tbox_tstzspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('overbefore_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function overbefore_tbox_tstzspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('overbefore_tbox_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overbefore_tstzspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overbefore_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function overbefore_tstzspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overbefore_tstzspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overleft_numspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overleft_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function overleft_numspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overleft_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overleft_tbox_numspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('overleft_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function overleft_tbox_numspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('overleft_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overright_numspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overright_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function overright_numspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overright_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overright_tbox_numspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('overright_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function overright_tbox_numspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('overright_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function right_numspan_tbox(s: Ptr, box: Ptr): boolean {
-	const _r = call<number>('right_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]) !== 0;
+export function right_numspan_tbox(s: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('right_numspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function right_tbox_numspan(box: Ptr, s: Ptr): boolean {
-	const _r = call<number>('right_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(s)]) !== 0;
+export function right_tbox_numspan(bbox: Ptr, s: Ptr): boolean {
+	const _r = call<number>('right_tbox_numspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(s)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -5680,8 +5680,8 @@ export function tbox_ne(box1: Ptr, box2: Ptr): boolean {
 	return _r;
 }
 
-export function tbox_sortkey(box: Ptr, size: Ptr): Ptr {
-	const _r = callPtr('tbox_sortkey_w', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(size)]);
+export function tbox_sortkey(bbox: Ptr, size: Ptr): Ptr {
+	const _r = callPtr('tbox_sortkey_w', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(size)]);
 	checkMeosError();
 	return _r;
 }
@@ -6526,20 +6526,20 @@ export function temparr_round(temparr: Ptr, count: number, maxdd: number): Ptr {
 	return _r;
 }
 
-export function temporal_occurrence(temp: Ptr, ref: TimestampTz, origin: TimestampTz): Ptr {
-	const _r = callPtr('temporal_occurrence_w', [ptrArgType(), 'bigint', 'bigint'], [ptrArgVal(temp), ref, origin]);
+export function temporal_occurrence(temp: Ptr, reference: TimestampTz, origin: TimestampTz): Ptr {
+	const _r = callPtr('temporal_occurrence_w', [ptrArgType(), 'bigint', 'bigint'], [ptrArgVal(temp), reference, origin]);
 	checkMeosError();
 	return _r;
 }
 
-export function temporal_occurrence_origins(temp: Ptr, ref: TimestampTz, origins: Ptr, s: Ptr): Ptr {
-	const _r = callPtr('temporal_occurrence_origins_w', [ptrArgType(), 'bigint', ptrArgType(), ptrArgType()], [ptrArgVal(temp), ref, ptrArgVal(origins), ptrArgVal(s)]);
+export function temporal_occurrence_origins(temp: Ptr, reference: TimestampTz, origins: Ptr, s: Ptr): Ptr {
+	const _r = callPtr('temporal_occurrence_origins_w', [ptrArgType(), 'bigint', ptrArgType(), ptrArgType()], [ptrArgVal(temp), reference, ptrArgVal(origins), ptrArgVal(s)]);
 	checkMeosError();
 	return _r;
 }
 
-export function temporal_occurrences(temp: Ptr, ref: TimestampTz, origins: Ptr, s: Ptr, occ_origins: Ptr, count: Ptr): Ptr {
-	const _r = callPtr('temporal_occurrences_w', [ptrArgType(), 'bigint', ptrArgType(), ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(temp), ref, ptrArgVal(origins), ptrArgVal(s), ptrArgVal(occ_origins), ptrArgVal(count)]);
+export function temporal_occurrences(temp: Ptr, reference: TimestampTz, origins: Ptr, s: Ptr, occ_origins: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('temporal_occurrences_w', [ptrArgType(), 'bigint', ptrArgType(), ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(temp), reference, ptrArgVal(origins), ptrArgVal(s), ptrArgVal(occ_origins), ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -6886,8 +6886,8 @@ export function tnumber_at_spanset(temp: Ptr, ss: Ptr): Ptr {
 	return _r;
 }
 
-export function tnumber_at_tbox(temp: Ptr, box: Ptr): Ptr {
-	const _r = callPtr('tnumber_at_tbox_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function tnumber_at_tbox(temp: Ptr, bbox: Ptr): Ptr {
+	const _r = callPtr('tnumber_at_tbox_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -6904,8 +6904,8 @@ export function tnumber_minus_spanset(temp: Ptr, ss: Ptr): Ptr {
 	return _r;
 }
 
-export function tnumber_minus_tbox(temp: Ptr, box: Ptr): Ptr {
-	const _r = callPtr('tnumber_minus_tbox_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function tnumber_minus_tbox(temp: Ptr, bbox: Ptr): Ptr {
+	const _r = callPtr('tnumber_minus_tbox_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -7318,8 +7318,8 @@ export function always_ne_ttext_text(temp: Ptr, txt: string): number {
 	return _r;
 }
 
-export function always_overlaps_tbox_tnumber(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('always_overlaps_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function always_overlaps_tbox_tnumber(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('always_overlaps_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
@@ -7336,8 +7336,8 @@ export function always_overlaps_temporal_tstzspan(temp: Ptr, s: Ptr): number {
 	return _r;
 }
 
-export function always_overlaps_tnumber_tbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('always_overlaps_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function always_overlaps_tnumber_tbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('always_overlaps_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -7696,8 +7696,8 @@ export function ever_ne_ttext_text(temp: Ptr, txt: string): number {
 	return _r;
 }
 
-export function ever_overlaps_tbox_tnumber(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('ever_overlaps_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function ever_overlaps_tbox_tnumber(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('ever_overlaps_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
@@ -7714,8 +7714,8 @@ export function ever_overlaps_temporal_tstzspan(temp: Ptr, s: Ptr): number {
 	return _r;
 }
 
-export function ever_overlaps_tnumber_tbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('ever_overlaps_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function ever_overlaps_tnumber_tbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('ever_overlaps_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -8152,8 +8152,8 @@ export function adjacent_numspan_tnumber(s: Ptr, temp: Ptr): boolean {
 	return _r;
 }
 
-export function adjacent_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('adjacent_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function adjacent_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('adjacent_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8176,8 +8176,8 @@ export function adjacent_tnumber_numspan(temp: Ptr, s: Ptr): boolean {
 	return _r;
 }
 
-export function adjacent_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('adjacent_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function adjacent_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('adjacent_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8200,8 +8200,8 @@ export function contained_numspan_tnumber(s: Ptr, temp: Ptr): boolean {
 	return _r;
 }
 
-export function contained_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('contained_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function contained_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('contained_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8224,8 +8224,8 @@ export function contained_tnumber_numspan(temp: Ptr, s: Ptr): boolean {
 	return _r;
 }
 
-export function contained_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('contained_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function contained_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('contained_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8248,8 +8248,8 @@ export function contains_numspan_tnumber(s: Ptr, temp: Ptr): boolean {
 	return _r;
 }
 
-export function contains_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('contains_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function contains_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('contains_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8272,8 +8272,8 @@ export function contains_tnumber_numspan(temp: Ptr, s: Ptr): boolean {
 	return _r;
 }
 
-export function contains_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('contains_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function contains_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('contains_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8296,8 +8296,8 @@ export function overlaps_numspan_tnumber(s: Ptr, temp: Ptr): boolean {
 	return _r;
 }
 
-export function overlaps_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overlaps_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overlaps_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overlaps_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8326,8 +8326,8 @@ export function overlaps_tnumber_numspan(temp: Ptr, s: Ptr): boolean {
 	return _r;
 }
 
-export function overlaps_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overlaps_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overlaps_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overlaps_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8350,8 +8350,8 @@ export function same_numspan_tnumber(s: Ptr, temp: Ptr): boolean {
 	return _r;
 }
 
-export function same_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('same_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function same_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('same_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8374,8 +8374,8 @@ export function same_tnumber_numspan(temp: Ptr, s: Ptr): boolean {
 	return _r;
 }
 
-export function same_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('same_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function same_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('same_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8392,8 +8392,8 @@ export function same_tstzspan_temporal(s: Ptr, temp: Ptr): boolean {
 	return _r;
 }
 
-export function after_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('after_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function after_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('after_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8410,8 +8410,8 @@ export function after_temporal_temporal(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function after_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('after_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function after_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('after_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8428,8 +8428,8 @@ export function after_tstzspan_temporal(s: Ptr, temp: Ptr): boolean {
 	return _r;
 }
 
-export function before_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('before_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function before_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('before_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8446,8 +8446,8 @@ export function before_temporal_temporal(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function before_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('before_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function before_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('before_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8464,8 +8464,8 @@ export function before_tstzspan_temporal(s: Ptr, temp: Ptr): boolean {
 	return _r;
 }
 
-export function left_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('left_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function left_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('left_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8482,8 +8482,8 @@ export function left_tnumber_numspan(temp: Ptr, s: Ptr): boolean {
 	return _r;
 }
 
-export function left_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('left_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function left_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('left_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8494,8 +8494,8 @@ export function left_tnumber_tnumber(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overafter_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overafter_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overafter_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overafter_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8512,8 +8512,8 @@ export function overafter_temporal_temporal(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overafter_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overafter_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overafter_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overafter_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8530,8 +8530,8 @@ export function overafter_tstzspan_temporal(s: Ptr, temp: Ptr): boolean {
 	return _r;
 }
 
-export function overbefore_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overbefore_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overbefore_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overbefore_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8548,8 +8548,8 @@ export function overbefore_temporal_temporal(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overbefore_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overbefore_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overbefore_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overbefore_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8572,8 +8572,8 @@ export function overleft_numspan_tnumber(s: Ptr, temp: Ptr): boolean {
 	return _r;
 }
 
-export function overleft_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overleft_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overleft_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overleft_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8584,8 +8584,8 @@ export function overleft_tnumber_numspan(temp: Ptr, s: Ptr): boolean {
 	return _r;
 }
 
-export function overleft_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overleft_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overleft_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overleft_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8602,8 +8602,8 @@ export function overright_numspan_tnumber(s: Ptr, temp: Ptr): boolean {
 	return _r;
 }
 
-export function overright_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overright_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overright_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overright_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8614,8 +8614,8 @@ export function overright_tnumber_numspan(temp: Ptr, s: Ptr): boolean {
 	return _r;
 }
 
-export function overright_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overright_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overright_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overright_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8632,8 +8632,8 @@ export function right_numspan_tnumber(s: Ptr, temp: Ptr): boolean {
 	return _r;
 }
 
-export function right_tbox_tnumber(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('right_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function right_tbox_tnumber(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('right_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8644,8 +8644,8 @@ export function right_tnumber_numspan(temp: Ptr, s: Ptr): boolean {
 	return _r;
 }
 
-export function right_tnumber_tbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('right_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function right_tnumber_tbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('right_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -8998,8 +8998,8 @@ export function tdistance_tnumber_tnumber(temp1: Ptr, temp2: Ptr): Ptr {
 	return _r;
 }
 
-export function nad_bigintspan_tbox(s: Ptr, box: Ptr): bigint {
-	const _r = call<bigint>('nad_bigintspan_tbox_w', 'bigint', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]);
+export function nad_bigintspan_tbox(s: Ptr, bbox: Ptr): bigint {
+	const _r = call<bigint>('nad_bigintspan_tbox_w', 'bigint', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -9010,14 +9010,14 @@ export function nad_tbox_tbox(box1: Ptr, box2: Ptr): number {
 	return _r;
 }
 
-export function nad_floatspan_tbox(s: Ptr, box: Ptr): number {
-	const _r = call<number>('nad_floatspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]);
+export function nad_floatspan_tbox(s: Ptr, bbox: Ptr): number {
+	const _r = call<number>('nad_floatspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function nad_intspan_tbox(s: Ptr, box: Ptr): number {
-	const _r = call<number>('nad_intspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(box)]);
+export function nad_intspan_tbox(s: Ptr, bbox: Ptr): number {
+	const _r = call<number>('nad_intspan_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -9040,8 +9040,8 @@ export function nad_tfloat_tfloat(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function nad_tfloat_tbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('nad_tfloat_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function nad_tfloat_tbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('nad_tfloat_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -9058,8 +9058,8 @@ export function nad_tbigint_bigintspan(temp: Ptr, s: Ptr): bigint {
 	return _r;
 }
 
-export function nad_tbigint_tbox(temp: Ptr, box: Ptr): bigint {
-	const _r = call<bigint>('nad_tbigint_tbox_w', 'bigint', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function nad_tbigint_tbox(temp: Ptr, bbox: Ptr): bigint {
+	const _r = call<bigint>('nad_tbigint_tbox_w', 'bigint', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -9082,8 +9082,8 @@ export function nad_tint_intspan(temp: Ptr, s: Ptr): number {
 	return _r;
 }
 
-export function nad_tint_tbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('nad_tint_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function nad_tint_tbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('nad_tint_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -9310,8 +9310,8 @@ export function tint_wsum_transfn(state: Ptr, temp: Ptr, interv: Ptr): Ptr {
 	return _r;
 }
 
-export function tbox_extent_transfn(state: Ptr, box: Ptr): Ptr {
-	const _r = callPtr('tbox_extent_transfn_w', [ptrArgType(), ptrArgType()], [ptrArgVal(state), ptrArgVal(box)]);
+export function tbox_extent_transfn(state: Ptr, bbox: Ptr): Ptr {
+	const _r = callPtr('tbox_extent_transfn_w', [ptrArgType(), ptrArgType()], [ptrArgVal(state), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -9394,14 +9394,14 @@ export function ttext_tmin_transfn(state: Ptr, temp: Ptr): Ptr {
 	return _r;
 }
 
-export function temporal_simplify_dp(temp: Ptr, dist: number, synchronized: boolean): Ptr {
-	const _r = callPtr('temporal_simplify_dp_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), dist, synchronized ? 1 : 0]);
+export function temporal_simplify_dp(temp: Ptr, dist: number, syncdist: boolean): Ptr {
+	const _r = callPtr('temporal_simplify_dp_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), dist, syncdist ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function temporal_simplify_max_dist(temp: Ptr, dist: number, synchronized: boolean): Ptr {
-	const _r = callPtr('temporal_simplify_max_dist_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), dist, synchronized ? 1 : 0]);
+export function temporal_simplify_max_dist(temp: Ptr, dist: number, syncdist: boolean): Ptr {
+	const _r = callPtr('temporal_simplify_max_dist_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), dist, syncdist ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -9591,20 +9591,20 @@ export function tbigint_value_time_split(temp: Ptr, vsize: bigint, duration: Ptr
 	return _r;
 }
 
-export function tbigintbox_time_tiles(box: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tbigintbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(box), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tbigintbox_time_tiles(bbox: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
+	const _r = callPtr('tbigintbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbigintbox_value_tiles(box: Ptr, vsize: bigint, vorigin: bigint, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tbigintbox_value_tiles_w', [ptrArgType(), 'bigint', 'bigint', 'number', ptrArgType()], [ptrArgVal(box), vsize, vorigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tbigintbox_value_tiles(bbox: Ptr, vsize: bigint, vorigin: bigint, border_inc: boolean, count: Ptr): Ptr {
+	const _r = callPtr('tbigintbox_value_tiles_w', [ptrArgType(), 'bigint', 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), vsize, vorigin, border_inc ? 1 : 0, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbigintbox_value_time_tiles(box: Ptr, vsize: bigint, duration: Ptr, vorigin: bigint, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tbigintbox_value_time_tiles_w', [ptrArgType(), 'bigint', ptrArgType(), 'bigint', 'bigint', 'number', ptrArgType()], [ptrArgVal(box), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tbigintbox_value_time_tiles(bbox: Ptr, vsize: bigint, duration: Ptr, vorigin: bigint, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
+	const _r = callPtr('tbigintbox_value_time_tiles_w', [ptrArgType(), 'bigint', ptrArgType(), 'bigint', 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -9627,8 +9627,8 @@ export function tbox_get_value_time_tile(value: number, t: TimestampTz, vsize: n
 	return _r;
 }
 
-export function tbox_time_tiles(box: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(box), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tbox_time_tiles(bbox: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
+	const _r = callPtr('tbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -9669,20 +9669,20 @@ export function tfloat_value_time_split(temp: Ptr, vsize: number, duration: Ptr,
 	return _r;
 }
 
-export function tfloatbox_time_tiles(box: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tfloatbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(box), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tfloatbox_time_tiles(bbox: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
+	const _r = callPtr('tfloatbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tfloatbox_value_tiles(box: Ptr, vsize: number, vorigin: number, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tfloatbox_value_tiles_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType()], [ptrArgVal(box), vsize, vorigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tfloatbox_value_tiles(bbox: Ptr, vsize: number, vorigin: number, border_inc: boolean, count: Ptr): Ptr {
+	const _r = callPtr('tfloatbox_value_tiles_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType()], [ptrArgVal(bbox), vsize, vorigin, border_inc ? 1 : 0, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tfloatbox_value_time_tiles(box: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tfloatbox_value_time_tiles_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', ptrArgType()], [ptrArgVal(box), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tfloatbox_value_time_tiles(bbox: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
+	const _r = callPtr('tfloatbox_value_time_tiles_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -9723,20 +9723,20 @@ export function tint_value_time_split(temp: Ptr, vsize: number, duration: Ptr, v
 	return _r;
 }
 
-export function tintbox_time_tiles(box: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tintbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(box), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tintbox_time_tiles(bbox: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
+	const _r = callPtr('tintbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tintbox_value_tiles(box: Ptr, vsize: number, vorigin: number, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tintbox_value_tiles_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType()], [ptrArgVal(box), vsize, vorigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tintbox_value_tiles(bbox: Ptr, vsize: number, vorigin: number, border_inc: boolean, count: Ptr): Ptr {
+	const _r = callPtr('tintbox_value_tiles_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType()], [ptrArgVal(bbox), vsize, vorigin, border_inc ? 1 : 0, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tintbox_value_time_tiles(box: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tintbox_value_time_tiles_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', ptrArgType()], [ptrArgVal(box), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tintbox_value_time_tiles(bbox: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
+	const _r = callPtr('tintbox_value_time_tiles_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -9756,8 +9756,8 @@ export function box3d_in(str: string): Ptr {
 	return _r;
 }
 
-export function box3d_out(box: Ptr, maxdd: number): string {
-	return readString(_sizeOut => callPtr('box3d_out_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), maxdd, ptrArgVal(_sizeOut)]));
+export function box3d_out(bbox: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('box3d_out_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), maxdd, ptrArgVal(_sizeOut)]));
 }
 
 export function gbox_make(hasz: boolean, hasm: boolean, geodetic: boolean, xmin: number, xmax: number, ymin: number, ymax: number, zmin: number, zmax: number, mmin: number, mmax: number): Ptr {
@@ -9772,12 +9772,12 @@ export function gbox_in(str: string): Ptr {
 	return _r;
 }
 
-export function gbox_out(box: Ptr, maxdd: number): string {
-	return readString(_sizeOut => callPtr('gbox_out_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), maxdd, ptrArgVal(_sizeOut)]));
+export function gbox_out(bbox: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('gbox_out_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), maxdd, ptrArgVal(_sizeOut)]));
 }
 
-export function geo_as_ewkb(gs: Ptr, endian: string | null, size: Ptr): Ptr {
-	const _r = callPtr('geo_as_ewkb_w', [ptrArgType(), 'string', ptrArgType()], [ptrArgVal(gs), endian, ptrArgVal(size)]);
+export function geo_as_ewkb(gs: Ptr, variant: number, size: Ptr): Ptr {
+	const _r = callPtr('geo_as_ewkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), variant, ptrArgVal(size)]);
 	checkMeosError();
 	return _r;
 }
@@ -9802,20 +9802,20 @@ export function geo_as_geojson(gs: Ptr, option: number, precision: number, srs: 
 	return readString(_sizeOut => callPtr('geo_as_geojson_w', [ptrArgType(), 'number', 'number', 'string', ptrArgType()], [ptrArgVal(gs), option, precision, srs, ptrArgVal(_sizeOut)]));
 }
 
-export function geo_as_hexewkb(gs: Ptr, endian: string | null): string {
-	return readString(_sizeOut => callPtr('geo_as_hexewkb_w', [ptrArgType(), 'string', ptrArgType()], [ptrArgVal(gs), endian, ptrArgVal(_sizeOut)]));
+export function geo_as_hexewkb(gs: Ptr, variant: number): string {
+	return readString(_sizeOut => callPtr('geo_as_hexewkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), variant, ptrArgVal(_sizeOut)]));
 }
 
-export function geo_as_hexwkb(gs: Ptr, endian: string | null): string {
-	return readString(_sizeOut => callPtr('geo_as_hexwkb_w', [ptrArgType(), 'string', ptrArgType()], [ptrArgVal(gs), endian, ptrArgVal(_sizeOut)]));
+export function geo_as_hexwkb(gs: Ptr, variant: number): string {
+	return readString(_sizeOut => callPtr('geo_as_hexwkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), variant, ptrArgVal(_sizeOut)]));
 }
 
 export function geo_as_text(gs: Ptr, precision: number): string {
 	return readString(_sizeOut => callPtr('geo_as_text_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), precision, ptrArgVal(_sizeOut)]));
 }
 
-export function geo_as_wkb(gs: Ptr, endian: string | null, size: Ptr): Ptr {
-	const _r = callPtr('geo_as_wkb_w', [ptrArgType(), 'string', ptrArgType()], [ptrArgVal(gs), endian, ptrArgVal(size)]);
+export function geo_as_wkb(gs: Ptr, variant: number, size: Ptr): Ptr {
+	const _r = callPtr('geo_as_wkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), variant, ptrArgVal(size)]);
 	checkMeosError();
 	return _r;
 }
@@ -9974,8 +9974,8 @@ export function geo_perimeter(gs: Ptr, spheroid: boolean): number {
 	return _r;
 }
 
-export function geo_typename(type_: number): string {
-	const _r = call<string>('geo_typename_w', 'string', ['number'], [type_]);
+export function geo_typename(geotype: number): string {
+	const _r = call<string>('geo_typename_w', 'string', ['number'], [geotype]);
 	checkMeosError();
 	return _r;
 }
@@ -10166,8 +10166,8 @@ export function geom_boundary(gs: Ptr): Ptr {
 	return _r;
 }
 
-export function geom_buffer(gs: Ptr, size: number, params: string): Ptr {
-	const _r = callPtr('geom_buffer_w', [ptrArgType(), 'number', 'string'], [ptrArgVal(gs), size, params]);
+export function geom_buffer(gs: Ptr, size: number, options: string): Ptr {
+	const _r = callPtr('geom_buffer_w', [ptrArgType(), 'number', 'string'], [ptrArgVal(gs), size, options]);
 	checkMeosError();
 	return _r;
 }
@@ -10256,8 +10256,8 @@ export function line_locate_point(gs1: Ptr, gs2: Ptr): number {
 	return _r;
 }
 
-export function line_substring(gs: Ptr, from: number, to: number): Ptr {
-	const _r = callPtr('line_substring_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(gs), from, to]);
+export function line_substring(gs: Ptr, origin: number, to: number): Ptr {
+	const _r = callPtr('line_substring_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(gs), origin, to]);
 	checkMeosError();
 	return _r;
 }
@@ -10596,26 +10596,26 @@ export function spatialset_transform_pipeline(s: Ptr, pipelinestr: string, srid:
 	return _r;
 }
 
-export function stbox_as_ewkb(box: Ptr, variant: number, size_out: Ptr): Ptr {
-	const _r = callPtr('stbox_as_ewkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), variant, ptrArgVal(size_out)]);
+export function stbox_as_ewkb(bbox: Ptr, variant: number, size_out: Ptr): Ptr {
+	const _r = callPtr('stbox_as_ewkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), variant, ptrArgVal(size_out)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_as_hexewkb(box: Ptr, variant: number): string {
-	return readString(_sizeOut => callPtr('stbox_as_hexewkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), variant, ptrArgVal(_sizeOut)]));
+export function stbox_as_hexewkb(bbox: Ptr, variant: number): string {
+	return readString(_sizeOut => callPtr('stbox_as_hexewkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), variant, ptrArgVal(_sizeOut)]));
 }
 
-export function stbox_as_hexwkb(box: Ptr, variant: number): string {
-	return readString(_sizeOut => callPtr('stbox_as_hexwkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), variant, ptrArgVal(_sizeOut)]));
+export function stbox_as_hexwkb(bbox: Ptr, variant: number): string {
+	return readString(_sizeOut => callPtr('stbox_as_hexwkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), variant, ptrArgVal(_sizeOut)]));
 }
 
-export function stbox_as_text(box: Ptr, maxdd: number): string {
-	return readString(_sizeOut => callPtr('stbox_as_text_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), maxdd, ptrArgVal(_sizeOut)]));
+export function stbox_as_text(bbox: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('stbox_as_text_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), maxdd, ptrArgVal(_sizeOut)]));
 }
 
-export function stbox_as_wkb(box: Ptr, variant: number, size_out: Ptr): Ptr {
-	const _r = callPtr('stbox_as_wkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), variant, ptrArgVal(size_out)]);
+export function stbox_as_wkb(bbox: Ptr, variant: number, size_out: Ptr): Ptr {
+	const _r = callPtr('stbox_as_wkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), variant, ptrArgVal(size_out)]);
 	checkMeosError();
 	return _r;
 }
@@ -10638,8 +10638,8 @@ export function stbox_in(str: string): Ptr {
 	return _r;
 }
 
-export function stbox_out(box: Ptr, maxdd: number): string {
-	return readString(_sizeOut => callPtr('stbox_out_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), maxdd, ptrArgVal(_sizeOut)]));
+export function stbox_out(bbox: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('stbox_out_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), maxdd, ptrArgVal(_sizeOut)]));
 }
 
 export function geo_timestamptz_to_stbox(gs: Ptr, t: TimestampTz): Ptr {
@@ -10654,8 +10654,8 @@ export function geo_tstzspan_to_stbox(gs: Ptr, s: Ptr): Ptr {
 	return _r;
 }
 
-export function stbox_copy(box: Ptr): Ptr {
-	const _r = callPtr('stbox_copy_w', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_copy(bbox: Ptr): Ptr {
+	const _r = callPtr('stbox_copy_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -10678,38 +10678,38 @@ export function spatialset_to_stbox(s: Ptr): Ptr {
 	return _r;
 }
 
-export function stbox_to_box3d(box: Ptr): Ptr {
-	const _r = callPtr('stbox_to_box3d_w', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_to_box3d(bbox: Ptr): Ptr {
+	const _r = callPtr('stbox_to_box3d_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_to_gbox(box: Ptr): Ptr {
-	const _r = callPtr('stbox_to_gbox_w', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_to_gbox(bbox: Ptr): Ptr {
+	const _r = callPtr('stbox_to_gbox_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_to_geo(box: Ptr): Ptr {
-	const _r = callPtr('stbox_to_geo_w', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_to_geo(bbox: Ptr): Ptr {
+	const _r = callPtr('stbox_to_geo_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_to_geom(box: Ptr): Ptr {
-	const _r = callPtr('stbox_to_geom_w', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_to_geom(bbox: Ptr): Ptr {
+	const _r = callPtr('stbox_to_geom_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_to_geog(box: Ptr): Ptr {
-	const _r = callPtr('stbox_to_geog_w', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_to_geog(bbox: Ptr): Ptr {
+	const _r = callPtr('stbox_to_geog_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_to_tstzspan(box: Ptr): Ptr {
-	const _r = callPtr('stbox_to_tstzspan_w', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_to_tstzspan(bbox: Ptr): Ptr {
+	const _r = callPtr('stbox_to_tstzspan_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -10738,164 +10738,164 @@ export function tstzspanset_to_stbox(ss: Ptr): Ptr {
 	return _r;
 }
 
-export function stbox_area(box: Ptr, spheroid: boolean): number {
-	const _r = call<number>('stbox_area_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(box), spheroid ? 1 : 0]);
+export function stbox_area(bbox: Ptr, spheroid: boolean): number {
+	const _r = call<number>('stbox_area_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(bbox), spheroid ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_hash(box: Ptr): number {
-	const _r = (call<number>('stbox_hash_w', 'number', [ptrArgType()], [ptrArgVal(box)])) >>> 0;
+export function stbox_hash(bbox: Ptr): number {
+	const _r = (call<number>('stbox_hash_w', 'number', [ptrArgType()], [ptrArgVal(bbox)])) >>> 0;
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_hash_extended(box: Ptr, seed: bigint): bigint {
-	const _r = BigInt.asUintN(64, call<bigint>('stbox_hash_extended_w', 'bigint', [ptrArgType(), 'bigint'], [ptrArgVal(box), seed]));
+export function stbox_hash_extended(bbox: Ptr, seed: bigint): bigint {
+	const _r = BigInt.asUintN(64, call<bigint>('stbox_hash_extended_w', 'bigint', [ptrArgType(), 'bigint'], [ptrArgVal(bbox), seed]));
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_hast(box: Ptr): boolean {
-	const _r = call<number>('stbox_hast_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function stbox_hast(bbox: Ptr): boolean {
+	const _r = call<number>('stbox_hast_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_hasx(box: Ptr): boolean {
-	const _r = call<number>('stbox_hasx_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function stbox_hasx(bbox: Ptr): boolean {
+	const _r = call<number>('stbox_hasx_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_hasz(box: Ptr): boolean {
-	const _r = call<number>('stbox_hasz_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function stbox_hasz(bbox: Ptr): boolean {
+	const _r = call<number>('stbox_hasz_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_isgeodetic(box: Ptr): boolean {
-	const _r = call<number>('stbox_isgeodetic_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function stbox_isgeodetic(bbox: Ptr): boolean {
+	const _r = call<number>('stbox_isgeodetic_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_perimeter(box: Ptr, spheroid: boolean): number {
-	const _r = call<number>('stbox_perimeter_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(box), spheroid ? 1 : 0]);
+export function stbox_perimeter(bbox: Ptr, spheroid: boolean): number {
+	const _r = call<number>('stbox_perimeter_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(bbox), spheroid ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_tmax(box: Ptr): TimestampTz {
-	const _r = call<bigint>('stbox_tmax_w', 'bigint', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_tmax(bbox: Ptr): TimestampTz {
+	const _r = call<bigint>('stbox_tmax_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_tmax_inc(box: Ptr): boolean {
-	const _r = call<number>('stbox_tmax_inc_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function stbox_tmax_inc(bbox: Ptr): boolean {
+	const _r = call<number>('stbox_tmax_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_tmin(box: Ptr): TimestampTz {
-	const _r = call<bigint>('stbox_tmin_w', 'bigint', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_tmin(bbox: Ptr): TimestampTz {
+	const _r = call<bigint>('stbox_tmin_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_tmin_inc(box: Ptr): boolean {
-	const _r = call<number>('stbox_tmin_inc_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function stbox_tmin_inc(bbox: Ptr): boolean {
+	const _r = call<number>('stbox_tmin_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_volume(box: Ptr): number {
-	const _r = call<number>('stbox_volume_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_volume(bbox: Ptr): number {
+	const _r = call<number>('stbox_volume_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_xmax(box: Ptr): number {
-	const _r = call<number>('stbox_xmax_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_xmax(bbox: Ptr): number {
+	const _r = call<number>('stbox_xmax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_xmin(box: Ptr): number {
-	const _r = call<number>('stbox_xmin_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_xmin(bbox: Ptr): number {
+	const _r = call<number>('stbox_xmin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_ymax(box: Ptr): number {
-	const _r = call<number>('stbox_ymax_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_ymax(bbox: Ptr): number {
+	const _r = call<number>('stbox_ymax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_ymin(box: Ptr): number {
-	const _r = call<number>('stbox_ymin_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_ymin(bbox: Ptr): number {
+	const _r = call<number>('stbox_ymin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_zmax(box: Ptr): number {
-	const _r = call<number>('stbox_zmax_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_zmax(bbox: Ptr): number {
+	const _r = call<number>('stbox_zmax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_zmin(box: Ptr): number {
-	const _r = call<number>('stbox_zmin_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_zmin(bbox: Ptr): number {
+	const _r = call<number>('stbox_zmin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_expand_space(box: Ptr, d: number): Ptr {
-	const _r = callPtr('stbox_expand_space_w', [ptrArgType(), 'number'], [ptrArgVal(box), d]);
+export function stbox_expand_space(bbox: Ptr, d: number): Ptr {
+	const _r = callPtr('stbox_expand_space_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), d]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_expand_time(box: Ptr, interv: Ptr): Ptr {
-	const _r = callPtr('stbox_expand_time_w', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(interv)]);
+export function stbox_expand_time(bbox: Ptr, interv: Ptr): Ptr {
+	const _r = callPtr('stbox_expand_time_w', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(interv)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_get_space(box: Ptr): Ptr {
-	const _r = callPtr('stbox_get_space_w', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_get_space(bbox: Ptr): Ptr {
+	const _r = callPtr('stbox_get_space_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_quad_split(box: Ptr, count: Ptr): Ptr {
-	const _r = callPtr('stbox_quad_split_w', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(count)]);
+export function stbox_quad_split(bbox: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('stbox_quad_split_w', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_round(box: Ptr, maxdd: number): Ptr {
-	const _r = callPtr('stbox_round_w', [ptrArgType(), 'number'], [ptrArgVal(box), maxdd]);
+export function stbox_round(bbox: Ptr, maxdd: number): Ptr {
+	const _r = callPtr('stbox_round_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), maxdd]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_scale_time(box: Ptr, duration: Ptr): Ptr {
-	const _r = callPtr('stbox_scale_time_w', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(duration)]);
+export function stbox_scale_time(bbox: Ptr, duration: Ptr): Ptr {
+	const _r = callPtr('stbox_scale_time_w', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_shift_scale_time(box: Ptr, shift: Ptr, duration: Ptr): Ptr {
-	const _r = callPtr('stbox_shift_scale_time_w', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(shift), ptrArgVal(duration)]);
+export function stbox_shift_scale_time(bbox: Ptr, shift: Ptr, duration: Ptr): Ptr {
+	const _r = callPtr('stbox_shift_scale_time_w', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(shift), ptrArgVal(duration)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_shift_time(box: Ptr, shift: Ptr): Ptr {
-	const _r = callPtr('stbox_shift_time_w', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(shift)]);
+export function stbox_shift_time(bbox: Ptr, shift: Ptr): Ptr {
+	const _r = callPtr('stbox_shift_time_w', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(shift)]);
 	checkMeosError();
 	return _r;
 }
@@ -10906,26 +10906,26 @@ export function stboxarr_round(boxarr: Ptr, count: number, maxdd: number): Ptr {
 	return _r;
 }
 
-export function stbox_set_srid(box: Ptr, srid: number): Ptr {
-	const _r = callPtr('stbox_set_srid_w', [ptrArgType(), 'number'], [ptrArgVal(box), srid]);
+export function stbox_set_srid(bbox: Ptr, srid: number): Ptr {
+	const _r = callPtr('stbox_set_srid_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), srid]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_srid(box: Ptr): number {
-	const _r = call<number>('stbox_srid_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function stbox_srid(bbox: Ptr): number {
+	const _r = call<number>('stbox_srid_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_transform(box: Ptr, srid: number): Ptr {
-	const _r = callPtr('stbox_transform_w', [ptrArgType(), 'number'], [ptrArgVal(box), srid]);
+export function stbox_transform(bbox: Ptr, srid: number): Ptr {
+	const _r = callPtr('stbox_transform_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), srid]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_transform_pipeline(box: Ptr, pipelinestr: string, srid: number, is_forward: boolean): Ptr {
-	const _r = callPtr('stbox_transform_pipeline_w', [ptrArgType(), 'string', 'number', 'number'], [ptrArgVal(box), pipelinestr, srid, is_forward ? 1 : 0]);
+export function stbox_transform_pipeline(bbox: Ptr, pipelinestr: string, srid: number, is_forward: boolean): Ptr {
+	const _r = callPtr('stbox_transform_pipeline_w', [ptrArgType(), 'string', 'number', 'number'], [ptrArgVal(bbox), pipelinestr, srid, is_forward ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -11110,8 +11110,8 @@ export function stbox_ne(box1: Ptr, box2: Ptr): boolean {
 	return _r;
 }
 
-export function stbox_sortkey(box: Ptr, size: Ptr): Ptr {
-	const _r = callPtr('stbox_sortkey_w', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(size)]);
+export function stbox_sortkey(bbox: Ptr, size: Ptr): Ptr {
+	const _r = callPtr('stbox_sortkey_w', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(size)]);
 	checkMeosError();
 	return _r;
 }
@@ -11260,14 +11260,14 @@ export function tpointseqset_from_base_tstzspanset(gs: Ptr, ss: Ptr, interp: num
 	return _r;
 }
 
-export function box3d_to_stbox(box: Ptr): Ptr {
-	const _r = callPtr('box3d_to_stbox_w', [ptrArgType()], [ptrArgVal(box)]);
+export function box3d_to_stbox(bbox: Ptr): Ptr {
+	const _r = callPtr('box3d_to_stbox_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function gbox_to_stbox(box: Ptr): Ptr {
-	const _r = callPtr('gbox_to_stbox_w', [ptrArgType()], [ptrArgVal(box)]);
+export function gbox_to_stbox(bbox: Ptr): Ptr {
+	const _r = callPtr('gbox_to_stbox_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -11632,8 +11632,8 @@ export function tgeo_at_geom(temp: Ptr, gs: Ptr): Ptr {
 	return _r;
 }
 
-export function tgeo_at_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tgeo_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tgeo_at_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tgeo_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -11650,8 +11650,8 @@ export function tgeo_minus_geom(temp: Ptr, gs: Ptr): Ptr {
 	return _r;
 }
 
-export function tgeo_minus_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tgeo_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tgeo_minus_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tgeo_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -11710,14 +11710,14 @@ export function always_ne_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function always_overlaps_stbox_tgeo(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('always_overlaps_stbox_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function always_overlaps_stbox_tgeo(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('always_overlaps_stbox_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function always_overlaps_tgeo_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('always_overlaps_tgeo_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function always_overlaps_tgeo_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('always_overlaps_tgeo_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -11764,14 +11764,14 @@ export function ever_ne_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function ever_overlaps_stbox_tgeo(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('ever_overlaps_stbox_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function ever_overlaps_stbox_tgeo(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('ever_overlaps_stbox_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function ever_overlaps_tgeo_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('ever_overlaps_tgeo_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function ever_overlaps_tgeo_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('ever_overlaps_tgeo_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -11860,14 +11860,14 @@ export function tgeo_split_n_stboxes(temp: Ptr, box_count: number, count: Ptr): 
 	return _r;
 }
 
-export function adjacent_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('adjacent_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function adjacent_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('adjacent_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function adjacent_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('adjacent_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function adjacent_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('adjacent_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -11878,14 +11878,14 @@ export function adjacent_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function contained_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('contained_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function contained_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('contained_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function contained_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('contained_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function contained_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('contained_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -11896,14 +11896,14 @@ export function contained_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function contains_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('contains_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function contains_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('contains_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function contains_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('contains_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function contains_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('contains_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -11914,14 +11914,14 @@ export function contains_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overlaps_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overlaps_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overlaps_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overlaps_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overlaps_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overlaps_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overlaps_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overlaps_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -11932,14 +11932,14 @@ export function overlaps_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function same_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('same_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function same_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('same_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function same_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('same_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function same_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('same_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -11950,14 +11950,14 @@ export function same_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function above_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('above_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function above_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('above_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function above_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('above_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function above_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('above_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -11968,14 +11968,14 @@ export function above_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function after_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('after_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function after_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('after_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function after_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('after_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function after_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('after_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -11986,14 +11986,14 @@ export function after_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function back_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('back_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function back_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('back_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function back_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('back_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function back_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('back_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12004,14 +12004,14 @@ export function back_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function before_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('before_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function before_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('before_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function before_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('before_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function before_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('before_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12022,14 +12022,14 @@ export function before_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function below_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('below_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function below_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('below_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function below_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('below_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function below_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('below_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12040,14 +12040,14 @@ export function below_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function front_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('front_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function front_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('front_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function front_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('front_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function front_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('front_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12058,14 +12058,14 @@ export function front_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function left_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('left_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function left_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('left_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function left_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('left_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function left_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('left_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12076,14 +12076,14 @@ export function left_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overabove_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overabove_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overabove_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overabove_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overabove_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overabove_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overabove_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overabove_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12094,14 +12094,14 @@ export function overabove_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overafter_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overafter_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overafter_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overafter_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overafter_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overafter_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overafter_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overafter_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12112,14 +12112,14 @@ export function overafter_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overback_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overback_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overback_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overback_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overback_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overback_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overback_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overback_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12130,14 +12130,14 @@ export function overback_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overbefore_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overbefore_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overbefore_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overbefore_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overbefore_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overbefore_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overbefore_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overbefore_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12148,14 +12148,14 @@ export function overbefore_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overbelow_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overbelow_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overbelow_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overbelow_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overbelow_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overbelow_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overbelow_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overbelow_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12166,14 +12166,14 @@ export function overbelow_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overfront_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overfront_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overfront_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overfront_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overfront_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overfront_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overfront_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overfront_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12184,14 +12184,14 @@ export function overfront_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overleft_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overleft_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overleft_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overleft_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overleft_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overleft_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overleft_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overleft_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12202,14 +12202,14 @@ export function overleft_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overright_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overright_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overright_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overright_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overright_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overright_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overright_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overright_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12220,14 +12220,14 @@ export function overright_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function right_stbox_tspatial(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('right_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function right_stbox_tspatial(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('right_stbox_tspatial_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function right_tspatial_stbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('right_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function right_tspatial_stbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('right_tspatial_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -12706,8 +12706,8 @@ export function tdistance_tgeo_tgeo(temp1: Ptr, temp2: Ptr, spheroid: boolean): 
 	return _r;
 }
 
-export function nad_stbox_geo(box: Ptr, gs: Ptr, spheroid: boolean): number {
-	const _r = call<number>('nad_stbox_geo_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(box), ptrArgVal(gs), spheroid ? 1 : 0]);
+export function nad_stbox_geo(bbox: Ptr, gs: Ptr, spheroid: boolean): number {
+	const _r = call<number>('nad_stbox_geo_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(bbox), ptrArgVal(gs), spheroid ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -12730,8 +12730,8 @@ export function nad_tgeo_geo(temp: Ptr, gs: Ptr, spheroid: boolean): number {
 	return _r;
 }
 
-export function nad_tgeo_stbox(temp: Ptr, box: Ptr, spheroid: boolean): number {
-	const _r = call<number>('nad_tgeo_stbox_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), spheroid ? 1 : 0]);
+export function nad_tgeo_stbox(temp: Ptr, bbox: Ptr, spheroid: boolean): number {
+	const _r = call<number>('nad_tgeo_stbox_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), spheroid ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -12790,8 +12790,8 @@ export function tpoint_tcentroid_transfn(state: Ptr, temp: Ptr): Ptr {
 	return _r;
 }
 
-export function stbox_extent_transfn(state: Ptr, box: Ptr): Ptr {
-	const _r = callPtr('stbox_extent_transfn_w', [ptrArgType(), ptrArgType()], [ptrArgVal(state), ptrArgVal(box)]);
+export function stbox_extent_transfn(state: Ptr, bbox: Ptr): Ptr {
+	const _r = callPtr('stbox_extent_transfn_w', [ptrArgType(), ptrArgType()], [ptrArgVal(state), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -13107,14 +13107,14 @@ export function distance_cbuffer_geo(cb: Ptr, gs: Ptr): number {
 	return _r;
 }
 
-export function distance_cbuffer_stbox(cb: Ptr, box: Ptr): number {
-	const _r = call<number>('distance_cbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(box)]);
+export function distance_cbuffer_stbox(cb: Ptr, bbox: Ptr): number {
+	const _r = call<number>('distance_cbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function nad_cbuffer_stbox(cb: Ptr, box: Ptr): number {
-	const _r = call<number>('nad_cbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(box)]);
+export function nad_cbuffer_stbox(cb: Ptr, bbox: Ptr): number {
+	const _r = call<number>('nad_cbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -13443,8 +13443,8 @@ export function tcbuffer_at_geom(temp: Ptr, gs: Ptr): Ptr {
 	return _r;
 }
 
-export function tcbuffer_at_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tcbuffer_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tcbuffer_at_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tcbuffer_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -13461,8 +13461,8 @@ export function tcbuffer_minus_geom(temp: Ptr, gs: Ptr): Ptr {
 	return _r;
 }
 
-export function tcbuffer_minus_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tcbuffer_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tcbuffer_minus_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tcbuffer_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -13497,8 +13497,8 @@ export function nad_tcbuffer_geo(temp: Ptr, gs: Ptr): number {
 	return _r;
 }
 
-export function nad_tcbuffer_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('nad_tcbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function nad_tcbuffer_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('nad_tcbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -13593,14 +13593,14 @@ export function always_ne_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function always_overlaps_stbox_tcbuffer(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('always_overlaps_stbox_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function always_overlaps_stbox_tcbuffer(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('always_overlaps_stbox_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function always_overlaps_tcbuffer_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('always_overlaps_tcbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function always_overlaps_tcbuffer_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('always_overlaps_tcbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -13647,14 +13647,14 @@ export function ever_ne_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function ever_overlaps_stbox_tcbuffer(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('ever_overlaps_stbox_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function ever_overlaps_stbox_tcbuffer(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('ever_overlaps_stbox_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function ever_overlaps_tcbuffer_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('ever_overlaps_tcbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function ever_overlaps_tcbuffer_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('ever_overlaps_tcbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -14268,38 +14268,38 @@ export function tcellindex_cell_area(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tcellindex_at_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tcellindex_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tcellindex_at_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tcellindex_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function tcellindex_minus_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tcellindex_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tcellindex_minus_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tcellindex_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function ever_overlaps_tcellindex_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('ever_overlaps_tcellindex_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function ever_overlaps_tcellindex_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('ever_overlaps_tcellindex_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function always_overlaps_tcellindex_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('always_overlaps_tcellindex_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function always_overlaps_tcellindex_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('always_overlaps_tcellindex_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function ever_overlaps_stbox_tcellindex(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('ever_overlaps_stbox_tcellindex_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function ever_overlaps_stbox_tcellindex(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('ever_overlaps_stbox_tcellindex_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function always_overlaps_stbox_tcellindex(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('always_overlaps_stbox_tcellindex_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function always_overlaps_stbox_tcellindex(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('always_overlaps_stbox_tcellindex_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
@@ -14963,8 +14963,20 @@ export function ever_eq_h3indexset_th3index(cells: Ptr, th3idx: Ptr): number {
 	return _r;
 }
 
+export function always_eq_h3indexset_th3index(cells: Ptr, th3idx: Ptr): number {
+	const _r = call<number>('always_eq_h3indexset_th3index_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cells), ptrArgVal(th3idx)]);
+	checkMeosError();
+	return _r;
+}
+
 export function ever_eq_th3index_h3indexset(th3idx: Ptr, cells: Ptr): number {
 	const _r = call<number>('ever_eq_th3index_h3indexset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(th3idx), ptrArgVal(cells)]);
+	checkMeosError();
+	return _r;
+}
+
+export function always_eq_th3index_h3indexset(th3idx: Ptr, cells: Ptr): number {
+	const _r = call<number>('always_eq_th3index_h3indexset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(th3idx), ptrArgVal(cells)]);
 	checkMeosError();
 	return _r;
 }
@@ -15942,8 +15954,8 @@ export function contains_tjsonb_tjsonb(temp1: Ptr, temp2: Ptr): Ptr {
 	return _r;
 }
 
-export function nullhandletype_name(type_: number): string {
-	const _r = call<string>('nullhandletype_name_w', 'string', ['number'], [type_]);
+export function nullhandletype_name(handletype: number): string {
+	const _r = call<string>('nullhandletype_name_w', 'string', ['number'], [handletype]);
 	checkMeosError();
 	return _r;
 }
@@ -16951,8 +16963,8 @@ export function tnpoint_at_npointset(temp: Ptr, s: Ptr): Ptr {
 	return _r;
 }
 
-export function tnpoint_at_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tnpoint_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tnpoint_at_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tnpoint_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -16975,8 +16987,8 @@ export function tnpoint_minus_npointset(temp: Ptr, s: Ptr): Ptr {
 	return _r;
 }
 
-export function tnpoint_minus_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tnpoint_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tnpoint_minus_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tnpoint_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -17011,8 +17023,8 @@ export function nad_tnpoint_npoint(temp: Ptr, np: Ptr): number {
 	return _r;
 }
 
-export function nad_tnpoint_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('nad_tnpoint_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function nad_tnpoint_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('nad_tnpoint_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -17101,14 +17113,14 @@ export function always_ne_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function always_overlaps_stbox_tnpoint(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('always_overlaps_stbox_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function always_overlaps_stbox_tnpoint(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('always_overlaps_stbox_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function always_overlaps_tnpoint_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('always_overlaps_tnpoint_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function always_overlaps_tnpoint_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('always_overlaps_tnpoint_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -17155,14 +17167,14 @@ export function ever_ne_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function ever_overlaps_stbox_tnpoint(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('ever_overlaps_stbox_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function ever_overlaps_stbox_tnpoint(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('ever_overlaps_stbox_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function ever_overlaps_tnpoint_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('ever_overlaps_tnpoint_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function ever_overlaps_tnpoint_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('ever_overlaps_tnpoint_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -17376,26 +17388,26 @@ export function pcpoint_mem_size(pt: Ptr): number {
 	return _r;
 }
 
-export function pcpoint_get_x(pt: Ptr, out: Ptr): boolean {
-	const _r = call<number>('pcpoint_get_x_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(out)]) !== 0;
+export function pcpoint_get_x(pt: Ptr, output: Ptr): boolean {
+	const _r = call<number>('pcpoint_get_x_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(output)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function pcpoint_get_y(pt: Ptr, out: Ptr): boolean {
-	const _r = call<number>('pcpoint_get_y_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(out)]) !== 0;
+export function pcpoint_get_y(pt: Ptr, output: Ptr): boolean {
+	const _r = call<number>('pcpoint_get_y_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(output)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function pcpoint_get_z(pt: Ptr, out: Ptr): boolean {
-	const _r = call<number>('pcpoint_get_z_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(out)]) !== 0;
+export function pcpoint_get_z(pt: Ptr, output: Ptr): boolean {
+	const _r = call<number>('pcpoint_get_z_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(output)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function pcpoint_get_dim(pt: Ptr, name: string, out: Ptr): boolean {
-	const _r = call<number>('pcpoint_get_dim_w', 'number', [ptrArgType(), 'string', ptrArgType()], [ptrArgVal(pt), name, ptrArgVal(out)]) !== 0;
+export function pcpoint_get_dim(pt: Ptr, name: string, output: Ptr): boolean {
+	const _r = call<number>('pcpoint_get_dim_w', 'number', [ptrArgType(), 'string', ptrArgType()], [ptrArgVal(pt), name, ptrArgVal(output)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -17883,22 +17895,22 @@ export function pointcloudset_transform(s: Ptr, pcid: number): Ptr {
 	return _r;
 }
 
-export function tpcbox_as_ewkb(box: Ptr, variant: number, size_out: Ptr): Ptr {
-	const _r = callPtr('tpcbox_as_ewkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), variant, ptrArgVal(size_out)]);
+export function tpcbox_as_ewkb(bbox: Ptr, variant: number, size_out: Ptr): Ptr {
+	const _r = callPtr('tpcbox_as_ewkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), variant, ptrArgVal(size_out)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_as_hexewkb(box: Ptr, variant: number): string {
-	return readString(_sizeOut => callPtr('tpcbox_as_hexewkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), variant, ptrArgVal(_sizeOut)]));
+export function tpcbox_as_hexewkb(bbox: Ptr, variant: number): string {
+	return readString(_sizeOut => callPtr('tpcbox_as_hexewkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), variant, ptrArgVal(_sizeOut)]));
 }
 
-export function tpcbox_as_hexwkb(box: Ptr, variant: number): string {
-	return readString(_sizeOut => callPtr('tpcbox_as_hexwkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), variant, ptrArgVal(_sizeOut)]));
+export function tpcbox_as_hexwkb(bbox: Ptr, variant: number): string {
+	return readString(_sizeOut => callPtr('tpcbox_as_hexwkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), variant, ptrArgVal(_sizeOut)]));
 }
 
-export function tpcbox_as_wkb(box: Ptr, variant: number, size_out: Ptr): Ptr {
-	const _r = callPtr('tpcbox_as_wkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), variant, ptrArgVal(size_out)]);
+export function tpcbox_as_wkb(bbox: Ptr, variant: number, size_out: Ptr): Ptr {
+	const _r = callPtr('tpcbox_as_wkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), variant, ptrArgVal(size_out)]);
 	checkMeosError();
 	return _r;
 }
@@ -17915,8 +17927,8 @@ export function tpcbox_from_wkb(wkb: Ptr, size: bigint): Ptr {
 	return _r;
 }
 
-export function tpcbox_as_text(box: Ptr, maxdd: number): string {
-	return readString(_sizeOut => callPtr('tpcbox_as_text_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), maxdd, ptrArgVal(_sizeOut)]));
+export function tpcbox_as_text(bbox: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('tpcbox_as_text_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), maxdd, ptrArgVal(_sizeOut)]));
 }
 
 export function tpcbox_in(str: string): Ptr {
@@ -17925,8 +17937,8 @@ export function tpcbox_in(str: string): Ptr {
 	return _r;
 }
 
-export function tpcbox_out(box: Ptr, maxdd: number): string {
-	return readString(_sizeOut => callPtr('tpcbox_out_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(box), maxdd, ptrArgVal(_sizeOut)]));
+export function tpcbox_out(bbox: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('tpcbox_out_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(bbox), maxdd, ptrArgVal(_sizeOut)]));
 }
 
 export function tpcbox_make(hasx: boolean, hasz: boolean, geodetic: boolean, pcid: number, xmin: number, xmax: number, ymin: number, ymax: number, zmin: number, zmax: number, period: Ptr): Ptr {
@@ -17935,8 +17947,8 @@ export function tpcbox_make(hasx: boolean, hasz: boolean, geodetic: boolean, pci
 	return _r;
 }
 
-export function tpcbox_copy(box: Ptr): Ptr {
-	const _r = callPtr('tpcbox_copy_w', [ptrArgType()], [ptrArgVal(box)]);
+export function tpcbox_copy(bbox: Ptr): Ptr {
+	const _r = callPtr('tpcbox_copy_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -17995,116 +18007,116 @@ export function tpointcloud_merge_each_n_tpcboxes(temp: Ptr, elem_count: number,
 	return _r;
 }
 
-export function tpcbox_hasx(box: Ptr): boolean {
-	const _r = call<number>('tpcbox_hasx_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function tpcbox_hasx(bbox: Ptr): boolean {
+	const _r = call<number>('tpcbox_hasx_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_hasz(box: Ptr): boolean {
-	const _r = call<number>('tpcbox_hasz_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function tpcbox_hasz(bbox: Ptr): boolean {
+	const _r = call<number>('tpcbox_hasz_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_hast(box: Ptr): boolean {
-	const _r = call<number>('tpcbox_hast_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function tpcbox_hast(bbox: Ptr): boolean {
+	const _r = call<number>('tpcbox_hast_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_geodetic(box: Ptr): boolean {
-	const _r = call<number>('tpcbox_geodetic_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function tpcbox_geodetic(bbox: Ptr): boolean {
+	const _r = call<number>('tpcbox_geodetic_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_xmin(box: Ptr): number {
-	const _r = call<number>('tpcbox_xmin_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tpcbox_xmin(bbox: Ptr): number {
+	const _r = call<number>('tpcbox_xmin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_xmax(box: Ptr): number {
-	const _r = call<number>('tpcbox_xmax_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tpcbox_xmax(bbox: Ptr): number {
+	const _r = call<number>('tpcbox_xmax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_ymin(box: Ptr): number {
-	const _r = call<number>('tpcbox_ymin_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tpcbox_ymin(bbox: Ptr): number {
+	const _r = call<number>('tpcbox_ymin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_ymax(box: Ptr): number {
-	const _r = call<number>('tpcbox_ymax_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tpcbox_ymax(bbox: Ptr): number {
+	const _r = call<number>('tpcbox_ymax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_zmin(box: Ptr): number {
-	const _r = call<number>('tpcbox_zmin_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tpcbox_zmin(bbox: Ptr): number {
+	const _r = call<number>('tpcbox_zmin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_zmax(box: Ptr): number {
-	const _r = call<number>('tpcbox_zmax_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tpcbox_zmax(bbox: Ptr): number {
+	const _r = call<number>('tpcbox_zmax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_tmin(box: Ptr): TimestampTz {
-	const _r = call<bigint>('tpcbox_tmin_w', 'bigint', [ptrArgType()], [ptrArgVal(box)]);
+export function tpcbox_tmin(bbox: Ptr): TimestampTz {
+	const _r = call<bigint>('tpcbox_tmin_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_tmin_inc(box: Ptr): boolean {
-	const _r = call<number>('tpcbox_tmin_inc_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function tpcbox_tmin_inc(bbox: Ptr): boolean {
+	const _r = call<number>('tpcbox_tmin_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_tmax(box: Ptr): TimestampTz {
-	const _r = call<bigint>('tpcbox_tmax_w', 'bigint', [ptrArgType()], [ptrArgVal(box)]);
+export function tpcbox_tmax(bbox: Ptr): TimestampTz {
+	const _r = call<bigint>('tpcbox_tmax_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_tmax_inc(box: Ptr): boolean {
-	const _r = call<number>('tpcbox_tmax_inc_w', 'number', [ptrArgType()], [ptrArgVal(box)]) !== 0;
+export function tpcbox_tmax_inc(bbox: Ptr): boolean {
+	const _r = call<number>('tpcbox_tmax_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_srid(box: Ptr): number {
-	const _r = call<number>('tpcbox_srid_w', 'number', [ptrArgType()], [ptrArgVal(box)]);
+export function tpcbox_srid(bbox: Ptr): number {
+	const _r = call<number>('tpcbox_srid_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_pcid(box: Ptr): number {
-	const _r = (call<number>('tpcbox_pcid_w', 'number', [ptrArgType()], [ptrArgVal(box)])) >>> 0;
+export function tpcbox_pcid(bbox: Ptr): number {
+	const _r = (call<number>('tpcbox_pcid_w', 'number', [ptrArgType()], [ptrArgVal(bbox)])) >>> 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_to_stbox(box: Ptr): Ptr {
-	const _r = callPtr('tpcbox_to_stbox_w', [ptrArgType()], [ptrArgVal(box)]);
+export function tpcbox_to_stbox(bbox: Ptr): Ptr {
+	const _r = callPtr('tpcbox_to_stbox_w', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_round(box: Ptr, maxdd: number): Ptr {
-	const _r = callPtr('tpcbox_round_w', [ptrArgType(), 'number'], [ptrArgVal(box), maxdd]);
+export function tpcbox_round(bbox: Ptr, maxdd: number): Ptr {
+	const _r = callPtr('tpcbox_round_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), maxdd]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcbox_transform(box: Ptr, pcid: number): Ptr {
-	const _r = callPtr('tpcbox_transform_w', [ptrArgType(), 'number'], [ptrArgVal(box), pcid]);
+export function tpcbox_transform(bbox: Ptr, pcid: number): Ptr {
+	const _r = callPtr('tpcbox_transform_w', [ptrArgType(), 'number'], [ptrArgVal(bbox), pcid]);
 	checkMeosError();
 	return _r;
 }
@@ -18169,8 +18181,8 @@ export function tpcbox_ne(box1: Ptr, box2: Ptr): boolean {
 	return _r;
 }
 
-export function tpcbox_sortkey(box: Ptr, size: Ptr): Ptr {
-	const _r = callPtr('tpcbox_sortkey_w', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(size)]);
+export function tpcbox_sortkey(bbox: Ptr, size: Ptr): Ptr {
+	const _r = callPtr('tpcbox_sortkey_w', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(size)]);
 	checkMeosError();
 	return _r;
 }
@@ -18355,14 +18367,14 @@ export function tpcpointseq_from_base_tstzset(pt: Ptr, s: Ptr): Ptr {
 	return _r;
 }
 
-export function tpcpointseq_from_base_tstzspan(pt: Ptr, sp: Ptr): Ptr {
-	const _r = callPtr('tpcpointseq_from_base_tstzspan_w', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(sp)]);
+export function tpcpointseq_from_base_tstzspan(pt: Ptr, sp: Ptr, interp: number): Ptr {
+	const _r = callPtr('tpcpointseq_from_base_tstzspan_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(pt), ptrArgVal(sp), interp]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcpointseqset_from_base_tstzspanset(pt: Ptr, ss: Ptr): Ptr {
-	const _r = callPtr('tpcpointseqset_from_base_tstzspanset_w', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(ss)]);
+export function tpcpointseqset_from_base_tstzspanset(pt: Ptr, ss: Ptr, interp: number): Ptr {
+	const _r = callPtr('tpcpointseqset_from_base_tstzspanset_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(pt), ptrArgVal(ss), interp]);
 	checkMeosError();
 	return _r;
 }
@@ -18451,14 +18463,14 @@ export function tpcpoint_minus_value(temp: Ptr, pt: Ptr): Ptr {
 	return _r;
 }
 
-export function tpcpoint_at_tpcbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tpcpoint_at_tpcbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tpcpoint_at_tpcbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tpcpoint_at_tpcbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcpoint_minus_tpcbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tpcpoint_minus_tpcbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tpcpoint_minus_tpcbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tpcpoint_minus_tpcbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -18553,26 +18565,26 @@ export function tpcpatch_minus_value(temp: Ptr, pa: Ptr): Ptr {
 	return _r;
 }
 
-export function tpcpatch_at_tpcbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tpcpatch_at_tpcbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tpcpatch_at_tpcbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tpcpatch_at_tpcbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcpatch_minus_tpcbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tpcpatch_minus_tpcbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tpcpatch_minus_tpcbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tpcpatch_minus_tpcbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcpatch_at_tpcbox_fine(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tpcpatch_at_tpcbox_fine_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tpcpatch_at_tpcbox_fine(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tpcpatch_at_tpcbox_fine_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function tpcpatch_minus_tpcbox_fine(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tpcpatch_minus_tpcbox_fine_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tpcpatch_minus_tpcbox_fine(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tpcpatch_minus_tpcbox_fine_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -18679,26 +18691,26 @@ export function always_ne_tpcpoint_tpcpoint(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function ever_overlaps_tpcbox_tpcpoint(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('ever_overlaps_tpcbox_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function ever_overlaps_tpcbox_tpcpoint(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('ever_overlaps_tpcbox_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function ever_overlaps_tpcpoint_tpcbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('ever_overlaps_tpcpoint_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function ever_overlaps_tpcpoint_tpcbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('ever_overlaps_tpcpoint_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function always_overlaps_tpcbox_tpcpoint(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('always_overlaps_tpcbox_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function always_overlaps_tpcbox_tpcpoint(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('always_overlaps_tpcbox_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function always_overlaps_tpcpoint_tpcbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('always_overlaps_tpcpoint_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function always_overlaps_tpcpoint_tpcbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('always_overlaps_tpcpoint_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -18775,26 +18787,26 @@ export function always_ne_tpcpatch_tpcpatch(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function ever_overlaps_tpcbox_tpcpatch(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('ever_overlaps_tpcbox_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function ever_overlaps_tpcbox_tpcpatch(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('ever_overlaps_tpcbox_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function ever_overlaps_tpcpatch_tpcbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('ever_overlaps_tpcpatch_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function ever_overlaps_tpcpatch_tpcbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('ever_overlaps_tpcpatch_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
 
-export function always_overlaps_tpcbox_tpcpatch(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('always_overlaps_tpcbox_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function always_overlaps_tpcbox_tpcpatch(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('always_overlaps_tpcbox_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function always_overlaps_tpcpatch_tpcbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('always_overlaps_tpcpatch_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function always_overlaps_tpcpatch_tpcbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('always_overlaps_tpcpatch_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -18847,14 +18859,14 @@ export function tne_tpcpatch_pcpatch(temp: Ptr, pa: Ptr): Ptr {
 	return _r;
 }
 
-export function adjacent_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('adjacent_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function adjacent_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('adjacent_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function adjacent_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('adjacent_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function adjacent_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('adjacent_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -18865,14 +18877,14 @@ export function adjacent_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolea
 	return _r;
 }
 
-export function contained_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('contained_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function contained_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('contained_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function contained_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('contained_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function contained_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('contained_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -18883,14 +18895,14 @@ export function contained_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boole
 	return _r;
 }
 
-export function contains_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('contains_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function contains_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('contains_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function contains_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('contains_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function contains_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('contains_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -18901,14 +18913,14 @@ export function contains_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolea
 	return _r;
 }
 
-export function overlaps_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overlaps_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overlaps_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overlaps_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overlaps_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overlaps_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overlaps_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overlaps_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -18919,14 +18931,14 @@ export function overlaps_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolea
 	return _r;
 }
 
-export function same_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('same_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function same_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('same_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function same_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('same_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function same_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('same_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -18937,14 +18949,14 @@ export function same_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function left_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('left_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function left_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('left_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function left_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('left_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function left_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('left_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -18955,14 +18967,14 @@ export function left_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overleft_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overleft_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overleft_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overleft_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overleft_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overleft_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overleft_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overleft_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -18973,14 +18985,14 @@ export function overleft_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolea
 	return _r;
 }
 
-export function right_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('right_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function right_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('right_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function right_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('right_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function right_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('right_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -18991,14 +19003,14 @@ export function right_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overright_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overright_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overright_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overright_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overright_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overright_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overright_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overright_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19009,14 +19021,14 @@ export function overright_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boole
 	return _r;
 }
 
-export function below_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('below_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function below_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('below_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function below_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('below_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function below_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('below_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19027,14 +19039,14 @@ export function below_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overbelow_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overbelow_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overbelow_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overbelow_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overbelow_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overbelow_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overbelow_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overbelow_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19045,14 +19057,14 @@ export function overbelow_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boole
 	return _r;
 }
 
-export function above_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('above_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function above_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('above_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function above_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('above_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function above_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('above_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19063,14 +19075,14 @@ export function above_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overabove_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overabove_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overabove_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overabove_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overabove_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overabove_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overabove_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overabove_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19081,14 +19093,14 @@ export function overabove_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boole
 	return _r;
 }
 
-export function front_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('front_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function front_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('front_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function front_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('front_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function front_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('front_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19099,14 +19111,14 @@ export function front_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overfront_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overfront_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overfront_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overfront_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overfront_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overfront_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overfront_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overfront_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19117,14 +19129,14 @@ export function overfront_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boole
 	return _r;
 }
 
-export function back_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('back_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function back_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('back_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function back_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('back_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function back_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('back_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19135,14 +19147,14 @@ export function back_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overback_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overback_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overback_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overback_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overback_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overback_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overback_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overback_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19153,14 +19165,14 @@ export function overback_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolea
 	return _r;
 }
 
-export function before_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('before_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function before_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('before_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function before_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('before_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function before_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('before_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19171,14 +19183,14 @@ export function before_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolean 
 	return _r;
 }
 
-export function overbefore_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overbefore_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overbefore_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overbefore_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overbefore_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overbefore_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overbefore_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overbefore_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19189,14 +19201,14 @@ export function overbefore_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): bool
 	return _r;
 }
 
-export function after_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('after_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function after_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('after_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function after_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('after_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function after_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('after_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19207,14 +19219,14 @@ export function after_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function overafter_tpcbox_tpointcloud(box: Ptr, temp: Ptr): boolean {
-	const _r = call<number>('overafter_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]) !== 0;
+export function overafter_tpcbox_tpointcloud(bbox: Ptr, temp: Ptr): boolean {
+	const _r = call<number>('overafter_tpcbox_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function overafter_tpointcloud_tpcbox(temp: Ptr, box: Ptr): boolean {
-	const _r = call<number>('overafter_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]) !== 0;
+export function overafter_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): boolean {
+	const _r = call<number>('overafter_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -19231,8 +19243,8 @@ export function nad_tpcbox_tpcbox(box1: Ptr, box2: Ptr): number {
 	return _r;
 }
 
-export function nad_tpointcloud_tpcbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('nad_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function nad_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('nad_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -19249,8 +19261,8 @@ export function tpc_extent_transfn(state: Ptr, temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tpcbox_extent_transfn(state: Ptr, box: Ptr): Ptr {
-	const _r = callPtr('tpcbox_extent_transfn_w', [ptrArgType(), ptrArgType()], [ptrArgVal(state), ptrArgVal(box)]);
+export function tpcbox_extent_transfn(state: Ptr, bbox: Ptr): Ptr {
+	const _r = callPtr('tpcbox_extent_transfn_w', [ptrArgType(), ptrArgType()], [ptrArgVal(state), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -19668,8 +19680,8 @@ export function distance_pose_pose(pose1: Ptr, pose2: Ptr): number {
 	return _r;
 }
 
-export function distance_pose_stbox(pose: Ptr, box: Ptr): number {
-	const _r = call<number>('distance_pose_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pose), ptrArgVal(box)]);
+export function distance_pose_stbox(pose: Ptr, bbox: Ptr): number {
+	const _r = call<number>('distance_pose_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pose), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -19980,8 +19992,8 @@ export function tpose_at_geom(temp: Ptr, gs: Ptr): Ptr {
 	return _r;
 }
 
-export function tpose_at_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tpose_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tpose_at_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tpose_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -20010,8 +20022,8 @@ export function tpose_minus_pose(temp: Ptr, pose: Ptr): Ptr {
 	return _r;
 }
 
-export function tpose_minus_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tpose_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tpose_minus_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tpose_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -20046,8 +20058,8 @@ export function nad_tpose_pose(temp: Ptr, pose: Ptr): number {
 	return _r;
 }
 
-export function nad_tpose_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('nad_tpose_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function nad_tpose_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('nad_tpose_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -20130,14 +20142,14 @@ export function always_ne_tpose_tpose(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function always_overlaps_stbox_tpose(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('always_overlaps_stbox_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function always_overlaps_stbox_tpose(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('always_overlaps_stbox_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function always_overlaps_tpose_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('always_overlaps_tpose_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function always_overlaps_tpose_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('always_overlaps_tpose_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -20184,14 +20196,14 @@ export function ever_ne_tpose_tpose(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function ever_overlaps_stbox_tpose(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('ever_overlaps_stbox_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function ever_overlaps_stbox_tpose(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('ever_overlaps_stbox_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function ever_overlaps_tpose_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('ever_overlaps_tpose_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function ever_overlaps_tpose_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('ever_overlaps_tpose_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -20500,8 +20512,8 @@ export function distance_posechain_posechain(pc1: Ptr, pc2: Ptr): number {
 	return _r;
 }
 
-export function distance_posechain_stbox(pc: Ptr, box: Ptr): number {
-	const _r = call<number>('distance_posechain_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pc), ptrArgVal(box)]);
+export function distance_posechain_stbox(pc: Ptr, bbox: Ptr): number {
+	const _r = call<number>('distance_posechain_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pc), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -20746,8 +20758,8 @@ export function tposechain_translate(temp: Ptr, deltax: number, deltay: number, 
 	return _r;
 }
 
-export function tposechain_at_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tposechain_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tposechain_at_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tposechain_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -20758,8 +20770,8 @@ export function tposechain_at_value(temp: Ptr, pc: Ptr): Ptr {
 	return _r;
 }
 
-export function tposechain_minus_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('tposechain_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function tposechain_minus_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('tposechain_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -20800,8 +20812,8 @@ export function nad_tposechain_posechain(temp: Ptr, pc: Ptr): number {
 	return _r;
 }
 
-export function nad_tposechain_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('nad_tposechain_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function nad_tposechain_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('nad_tposechain_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -20884,14 +20896,14 @@ export function always_ne_tposechain_tposechain(temp1: Ptr, temp2: Ptr): number 
 	return _r;
 }
 
-export function always_overlaps_stbox_tposechain(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('always_overlaps_stbox_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function always_overlaps_stbox_tposechain(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('always_overlaps_stbox_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function always_overlaps_tposechain_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('always_overlaps_tposechain_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function always_overlaps_tposechain_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('always_overlaps_tposechain_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -20932,14 +20944,14 @@ export function ever_ne_tposechain_tposechain(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function ever_overlaps_stbox_tposechain(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('ever_overlaps_stbox_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function ever_overlaps_stbox_tposechain(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('ever_overlaps_stbox_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function ever_overlaps_tposechain_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('ever_overlaps_tposechain_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function ever_overlaps_tposechain_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('ever_overlaps_tposechain_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -21153,8 +21165,20 @@ export function ever_eq_quadbinset_tquadbin(cells: Ptr, tqb: Ptr): number {
 	return _r;
 }
 
+export function always_eq_quadbinset_tquadbin(cells: Ptr, tqb: Ptr): number {
+	const _r = call<number>('always_eq_quadbinset_tquadbin_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cells), ptrArgVal(tqb)]);
+	checkMeosError();
+	return _r;
+}
+
 export function ever_eq_tquadbin_quadbinset(tqb: Ptr, cells: Ptr): number {
 	const _r = call<number>('ever_eq_tquadbin_quadbinset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(tqb), ptrArgVal(cells)]);
+	checkMeosError();
+	return _r;
+}
+
+export function always_eq_tquadbin_quadbinset(tqb: Ptr, cells: Ptr): number {
+	const _r = call<number>('always_eq_tquadbin_quadbinset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(tqb), ptrArgVal(cells)]);
 	checkMeosError();
 	return _r;
 }
@@ -22867,14 +22891,14 @@ export function trgeometry_minus_geom(temp: Ptr, gs: Ptr): Ptr {
 	return _r;
 }
 
-export function trgeometry_at_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('trgeometry_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function trgeometry_at_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('trgeometry_at_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function trgeometry_minus_stbox(temp: Ptr, box: Ptr, border_inc: boolean): Ptr {
-	const _r = callPtr('trgeometry_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(box), border_inc ? 1 : 0]);
+export function trgeometry_minus_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean): Ptr {
+	const _r = callPtr('trgeometry_minus_stbox_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -22909,8 +22933,8 @@ export function tdistance_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): Ptr {
 	return _r;
 }
 
-export function nad_stbox_trgeometry(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('nad_stbox_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function nad_stbox_trgeometry(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('nad_stbox_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
@@ -22921,8 +22945,8 @@ export function nad_trgeometry_geo(temp: Ptr, gs: Ptr): number {
 	return _r;
 }
 
-export function nad_trgeometry_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('nad_trgeometry_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function nad_trgeometry_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('nad_trgeometry_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -23065,14 +23089,14 @@ export function always_ne_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number 
 	return _r;
 }
 
-export function always_overlaps_stbox_trgeometry(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('always_overlaps_stbox_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function always_overlaps_stbox_trgeometry(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('always_overlaps_stbox_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function always_overlaps_trgeometry_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('always_overlaps_trgeometry_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function always_overlaps_trgeometry_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('always_overlaps_trgeometry_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -23113,14 +23137,14 @@ export function ever_ne_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number {
 	return _r;
 }
 
-export function ever_overlaps_stbox_trgeometry(box: Ptr, temp: Ptr): number {
-	const _r = call<number>('ever_overlaps_stbox_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box), ptrArgVal(temp)]);
+export function ever_overlaps_stbox_trgeometry(bbox: Ptr, temp: Ptr): number {
+	const _r = call<number>('ever_overlaps_stbox_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
 
-export function ever_overlaps_trgeometry_stbox(temp: Ptr, box: Ptr): number {
-	const _r = call<number>('ever_overlaps_trgeometry_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(box)]);
+export function ever_overlaps_trgeometry_stbox(temp: Ptr, bbox: Ptr): number {
+	const _r = call<number>('ever_overlaps_trgeometry_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r;
 }
@@ -23488,8 +23512,20 @@ export function ever_eq_s2cellset_ts2cell(cells: Ptr, temp: Ptr): number {
 	return _r;
 }
 
+export function always_eq_s2cellset_ts2cell(cells: Ptr, temp: Ptr): number {
+	const _r = call<number>('always_eq_s2cellset_ts2cell_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cells), ptrArgVal(temp)]);
+	checkMeosError();
+	return _r;
+}
+
 export function ever_eq_ts2cell_s2cellset(temp: Ptr, cells: Ptr): number {
 	const _r = call<number>('ever_eq_ts2cell_s2cellset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cells)]);
+	checkMeosError();
+	return _r;
+}
+
+export function always_eq_ts2cell_s2cellset(temp: Ptr, cells: Ptr): number {
+	const _r = call<number>('always_eq_ts2cell_s2cellset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cells)]);
 	checkMeosError();
 	return _r;
 }
