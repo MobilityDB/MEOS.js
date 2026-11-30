@@ -421,10 +421,10 @@ describe('TGeomPoint - WKB', () => {
 
 	it('fromBinary round-trips through asBinary', () => {
 		const t1 = TGeomPoint.fromText(SEQ_WKT);
-		const wkb = t1.asWKB();
+		const wkb = t1.asBinary();
 		assert.ok(wkb instanceof Uint8Array && wkb.length > 0);
 		assert.equal(Buffer.from(wkb).toString('hex').toUpperCase(), t1.asHexWKB());
-		const t2 = (TGeomPoint.fromWKB(wkb) as TGeomPoint);
+		const t2 = (TGeomPoint.fromBinary(wkb) as TGeomPoint);
 		assert.equal(t2.toString(), t1.toString());
 		t1.free();
 		t2.free();
@@ -446,7 +446,7 @@ describe('TGeomPoint - WKB', () => {
 	it('fromHexWKB and fromBinary refuse the WKB of another temporal type', () => {
 		const o = TGeogPoint.fromText(SEQ_WKT);
 		assert.throws(() => TGeomPoint.fromHexWKB(o.asHexWKB()), TypeError);
-		assert.throws(() => (TGeomPoint.fromWKB(o.asWKB()) as TGeomPoint), TypeError);
+		assert.throws(() => (TGeomPoint.fromBinary(o.asBinary()) as TGeomPoint), TypeError);
 		o.free();
 	});
 

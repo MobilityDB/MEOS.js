@@ -404,12 +404,12 @@ interface Emitted {
 
 /**
  * The portable spelling of each encoding the catalog's `typeEncodings` names,
- * the SQL dialect's (asText, asEWKT, asWKB, asHexWKB, asEWKB, asHexEWKB,
+ * the SQL dialect's (asText, asEWKT, asBinary, asHexWKB, asEWKB, asHexEWKB,
  * asMFJSON and their `from` readers), in the order #portableFormat prefers
  * them, as #FORMAT_SPELLING of the siblings' tools/objectgen.py.
  */
 const FORMAT_SPELLING: Record<string, string> = {
-	text: 'Text', ewkt: 'EWKT', wkb: 'WKB', hexwkb: 'HexWKB', ewkb: 'EWKB', hexewkb: 'HexEWKB', mfjson: 'MFJSON',
+	text: 'Text', ewkt: 'EWKT', wkb: 'Binary', hexwkb: 'HexWKB', ewkb: 'EWKB', hexewkb: 'HexEWKB', mfjson: 'MFJSON',
 };
 
 /**

@@ -72,10 +72,10 @@ describe('TBox - Construction', () => {
 
 	it('fromBinary round-trips through asBinary', () => {
 		const b1 = TBox.fromText(WKT_XT);
-		const wkb = b1.asWKB();
+		const wkb = b1.asBinary();
 		assert.equal(Buffer.from(wkb).toString('hex').toUpperCase(), b1.asHexWKB());
 		assert.ok(wkb instanceof Uint8Array && wkb.length > 0);
-		const b2 = TBox.fromWKB(wkb);
+		const b2 = TBox.fromBinary(wkb);
 		assert.equal(b2.toString(), b1.toString());
 		b1.free();
 		b2.free();

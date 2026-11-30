@@ -39,10 +39,10 @@ describe('FloatSpan - Construction', () => {
 
 	it('fromBinary round-trips through asBinary', () => {
 		const s1 = FloatSpan.fromText('[1.5, 10.5)');
-		const wkb = s1.asWKB();
+		const wkb = s1.asBinary();
 		assert.equal(Buffer.from(wkb).toString('hex').toUpperCase(), s1.asHexWKB());
 		assert.ok(wkb instanceof Uint8Array && wkb.length > 0);
-		const s2 = FloatSpan.fromWKB(wkb);
+		const s2 = FloatSpan.fromBinary(wkb);
 		assert.equal(s2.toString(), s1.toString());
 		s1.free();
 		s2.free();

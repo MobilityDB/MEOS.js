@@ -22,7 +22,7 @@ describe('generated object layer: grid cells held by value', () => {
 		assert.equal(q.asText(), '48427fffffffffff');
 		assert.equal(q.asHexWKB(), '01470000FFFFFFFFFF7F4248');
 		assert.equal(Quadbin.fromHexWKB('01470000FFFFFFFFFF7F4248').eq(q), true);
-		assert.equal(Quadbin.fromWKB(q.asWKB()).eq(q), true);
+		assert.equal(Quadbin.fromBinary(q.asBinary()).eq(q), true);
 	});
 
 	it('reads and writes an S2Cell as text, WKB and hex WKB', () => {
@@ -31,7 +31,7 @@ describe('generated object layer: grid cells held by value', () => {
 		assert.equal(c.asText(), '47c3c444c');
 		assert.equal(c.asHexWKB(), '01550000000000C044C4C347');
 		assert.equal(S2Cell.fromHexWKB('01550000000000C044C4C347').eq(c), true);
-		assert.equal(S2Cell.fromWKB(c.asWKB()).eq(c), true);
+		assert.equal(S2Cell.fromBinary(c.asBinary()).eq(c), true);
 	});
 
 	it('reads and writes an H3Index as text, WKB and hex WKB', () => {
@@ -40,7 +40,7 @@ describe('generated object layer: grid cells held by value', () => {
 		assert.equal(h.toString(), '8a2a1072b59ffff');
 		assert.equal(h.asText(), '8a2a1072b59ffff');
 		assert.equal(H3Index.fromHexWKB(h.asHexWKB()).eq(h), true);
-		assert.equal(H3Index.fromWKB(h.asWKB()).eq(h), true);
+		assert.equal(H3Index.fromBinary(h.asBinary()).eq(h), true);
 		assert.equal(h.getResolution(), 10);
 		assert.equal(h.cellToParent(9).getResolution(), 9);
 	});

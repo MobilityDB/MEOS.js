@@ -35,7 +35,7 @@ const fetchJson: JsonGetter = async (url, accept) => {
 
 /** The member sequences of a temporal point read from its binary format, or the point whole when it has none */
 function members(bytes: Uint8Array): TGeomPoint[] {
-	const whole = TGeomPoint.fromWKB(bytes) as TGeomPoint;
+	const whole = TGeomPoint.fromBinary(bytes) as TGeomPoint;
 	const interp = whole.interp();
 	if (interp === 'None' || interp === 'Discrete') return [whole];
 	try {

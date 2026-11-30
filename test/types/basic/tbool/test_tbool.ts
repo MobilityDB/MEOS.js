@@ -542,10 +542,10 @@ describe('TBool - WKB', () => {
 
 	it('fromBinary round-trips through asBinary', () => {
 		const t1 = TBool.fromText(`[t@${T0}, f@${T1}]`);
-		const wkb = t1.asWKB();
+		const wkb = t1.asBinary();
 		assert.ok(wkb instanceof Uint8Array && wkb.length > 0);
 		assert.equal(Buffer.from(wkb).toString('hex').toUpperCase(), t1.asHexWKB());
-		const t2 = (TBool.fromWKB(wkb) as TBool);
+		const t2 = (TBool.fromBinary(wkb) as TBool);
 		assert.equal(t2.toString(), t1.toString());
 		t1.free();
 		t2.free();
@@ -567,7 +567,7 @@ describe('TBool - WKB', () => {
 	it('fromHexWKB and fromBinary refuse the WKB of another temporal type', () => {
 		const o = TInt.fromText(`[1@${T0}, 2@${T1}]`);
 		assert.throws(() => TBool.fromHexWKB(o.asHexWKB()), TypeError);
-		assert.throws(() => (TBool.fromWKB(o.asWKB()) as TBool), TypeError);
+		assert.throws(() => (TBool.fromBinary(o.asBinary()) as TBool), TypeError);
 		o.free();
 	});
 });

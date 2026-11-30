@@ -48,10 +48,10 @@ describe('TsTzSet - Construction', () => {
 
 	it('fromBinary round-trips through asBinary', () => {
 		const s1 = TsTzSet.fromText(`{${TS1}, ${TS2}, ${TS3}}`);
-		const wkb = s1.asWKB();
+		const wkb = s1.asBinary();
 		assert.equal(Buffer.from(wkb).toString('hex').toUpperCase(), s1.asHexWKB());
 		assert.ok(wkb instanceof Uint8Array && wkb.length > 0);
-		const s2 = TsTzSet.fromWKB(wkb);
+		const s2 = TsTzSet.fromBinary(wkb);
 		assert.equal(s2.toString(), s1.toString());
 		s1.free();
 		s2.free();

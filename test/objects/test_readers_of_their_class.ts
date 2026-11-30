@@ -18,7 +18,7 @@ describe('generated object layer: a reader answers a value of its class', () => 
 	it('refuses the WKB of a temporal geography point read as a temporal geometry point', () => {
 		using g = TGeogPoint.fromText('[POINT(0 0)@2001-01-01, POINT(1 1)@2001-01-02]');
 		assert.throws(() => TGeomPoint.fromHexWKB(g.asHexWKB()), TypeError);
-		assert.throws(() => TGeomPoint.fromWKB(g.asWKB()), TypeError);
+		assert.throws(() => TGeomPoint.fromBinary(g.asBinary()), TypeError);
 	});
 
 	it('refuses the EWKB of a temporal geography point read as a temporal geometry point', () => {

@@ -45,10 +45,10 @@ describe('BigIntSpan - Construction', () => {
 
 	it('fromBinary round-trips through asBinary', () => {
 		const s1 = BigIntSpan.fromText('[1, 10)');
-		const wkb = s1.asWKB();
+		const wkb = s1.asBinary();
 		assert.equal(Buffer.from(wkb).toString('hex').toUpperCase(), s1.asHexWKB());
 		assert.ok(wkb instanceof Uint8Array && wkb.length > 0);
-		const s2 = BigIntSpan.fromWKB(wkb);
+		const s2 = BigIntSpan.fromBinary(wkb);
 		assert.equal(s2.toString(), s1.toString());
 		s1.free();
 		s2.free();

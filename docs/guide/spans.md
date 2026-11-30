@@ -43,8 +43,8 @@ const s = IntSpan.make(1, 10);
 
 const hexwkb = s.asHexWKB();
 const copy = IntSpan.fromHexWKB(hexwkb);
-const bytes = s.asWKB();      // Uint8Array
-const again = IntSpan.fromWKB(bytes);
+const bytes = s.asBinary();      // Uint8Array
+const again = IntSpan.fromBinary(bytes);
 ```
 
 ## Reading bounds
