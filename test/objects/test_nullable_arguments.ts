@@ -17,7 +17,7 @@ describe('generated object layer: an argument MEOS takes as NULL', () => {
 	it('appends an instant across a gap of time when maxt is null', () => {
 		using seq = TFloat.fromText('[1@2001-01-01, 2@2001-01-02]');
 		using inst = TFloatInst.make(3, TFloat.fromText('3@2001-01-04').startTimestamptz());
-		using appended = seq.appendTinstant(inst, 'Linear', 0, null, false);
+		using appended = seq.appendTinstant(inst, 'Linear', 0, null);
 		assert.equal(appended.asText(), '[1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00, 3@2001-01-04 00:00:00+00]');
 		assert.equal(appended.numSequences(), 1);
 	});
@@ -25,7 +25,7 @@ describe('generated object layer: an argument MEOS takes as NULL', () => {
 	it('splits at a gap of time longer than maxt', () => {
 		using seq = TFloat.fromText('[1@2001-01-01, 2@2001-01-02]');
 		using inst = TFloatInst.make(3, TFloat.fromText('3@2001-01-04').startTimestamptz());
-		using appended = seq.appendTinstant(inst, 'Linear', 0, { time: 0n, day: 1, month: 0 }, false);
+		using appended = seq.appendTinstant(inst, 'Linear', 0, { time: 0n, day: 1, month: 0 });
 		assert.equal(appended.asText(), '{[1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00], [3@2001-01-04 00:00:00+00]}');
 		assert.equal(appended.numSequences(), 2);
 	});
@@ -33,7 +33,7 @@ describe('generated object layer: an argument MEOS takes as NULL', () => {
 	it('splits at every gap of time when maxt is a zero interval', () => {
 		using seq = TFloat.fromText('[1@2001-01-01, 2@2001-01-02]');
 		using inst = TFloatInst.make(3, TFloat.fromText('3@2001-01-03').startTimestamptz());
-		using appended = seq.appendTinstant(inst, 'Linear', 0, { time: 0n, day: 0, month: 0 }, false);
+		using appended = seq.appendTinstant(inst, 'Linear', 0, { time: 0n, day: 0, month: 0 });
 		assert.equal(appended.numSequences(), 2);
 	});
 });

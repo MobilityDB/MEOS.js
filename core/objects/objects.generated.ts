@@ -75,21 +75,152 @@ function _structArray(ptrs: Ptr[], size: number): Ptr {
 }
 
 /**
+ * What releasing one MEOS value takes: its pointer, 0 once it is released or
+ * handed to another owner (#_own), and the release of its class (#_releaseOf).
+ * #_registry holds it for an owner, so it refers to no object over the value.
+ */
+interface _Held {
+	ptr: Ptr;
+	readonly release: (ptr: Ptr) => void;
+}
+
+/**
+ * The one owner of a MEOS value, shared by every object over its pointer. It
+ * holds the objects of the values its value reads until it is released
+ * (#_keepAlive), so the collector cannot release them first.
+ */
+class _Owner {
+	kept?: MeosObject[];
+	constructor(readonly held: _Held) {}
+}
+
+/** The release of a value the catalog states no release of: it is left to MEOS. */
+function _leave(_ptr: Ptr): void {}
+
+/** The number of MEOS values the object layer has released, which #releaseCount answers. */
+let _released = 0;
+
+/** Releases the value once: a second call, or one for a value handed over, does nothing. */
+function _release(held: _Held): void {
+	const ptr = held.ptr;
+	if (!ptr) return;
+	held.ptr = 0 as Ptr;
+	if (_owners.get(ptr)?.held === held) _owners.delete(ptr);
+	if (held.release === _leave) return;
+	held.release(ptr);
+	_released++;
+}
+
+/** Releases the value of an owner no object refers to any more. */
+const _registry = new FinalizationRegistry<_Held>(_release);
+
+/** Pointer -> its owner, so every object over one pointer shares one owner (#_own). */
+const _owners = new Map<Ptr, { ref: WeakRef<_Owner>; held: _Held }>();
+
+/**
+ * The owner of the value at `ptr`: the owner an object over it already has,
+ * else a new one releasing it with `release` once no object refers to it. A
+ * value read as another class (the factory wrapping a pointer an object holds,
+ * a cast, a reader re-typing its answer) shares its owner, and is released
+ * once. An owner collected but not yet finalized hands its release over to the
+ * owner answered, since both release the one value at `ptr`.
+ */
+function _own(ptr: Ptr, release: (ptr: Ptr) => void): _Owner {
+	if (!ptr) return new _Owner({ ptr, release });
+	const known = _owners.get(ptr);
+	const live = known?.ref.deref();
+	if (live) return live;
+	if (known) known.held.ptr = 0 as Ptr;
+	const owner = new _Owner({ ptr, release });
+	_owners.set(ptr, { ref: new WeakRef(owner), held: owner.held });
+	_registry.register(owner, owner.held, owner);
+	return owner;
+}
+
+/** Class -> the release its value is freed with, where the object model states one. */
+const _releases = new Map<abstract new (...args: never[]) => MeosObject, (ptr: Ptr) => void>();
+
+/** The release of the class or of its nearest ancestor stating one, else _free. */
+function _releaseOf(cls: abstract new (...args: never[]) => MeosObject): (ptr: Ptr) => void {
+	for (let c: unknown = cls; c && c !== MeosObject; c = Object.getPrototypeOf(c)) {
+		const release = _releases.get(c as typeof cls);
+		if (release) return release;
+	}
+	return _free;
+}
+
+/** The number of MEOS values the object layer has released, freed or collected. */
+export function releaseCount(): number {
+	return _released;
+}
+
+/**
  * A handle on a value MEOS allocated. The pointer is what every generated
- * method forwards to the C API; `free()` (or `using`) releases it.
+ * method forwards to the C API. The value is released once: by `free()` (or
+ * `using`), else when no object over it is reachable any more (#_own).
  */
 export abstract class MeosObject {
-	/** Holds the pointer, as MEOSObject of MEOS.NET does. */
-	constructor(readonly ptr: Ptr) {}
+	readonly #owner: _Owner;
 
-	/** Releases the MEOS value; the object must not be used afterwards. */
+	/** Holds the pointer, as MEOSObject of MEOS.NET does, under its owner (#_own). */
+	constructor(ptr: Ptr) {
+		this.#owner = _own(ptr, _releaseOf(new.target));
+	}
+
+	/** The MEOS value, or 0 once it is released. */
+	get ptr(): Ptr {
+		return this.#owner.held.ptr;
+	}
+
+	/**
+	 * Releases the MEOS value now; every object over it is unusable afterwards,
+	 * and a second call does nothing.
+	 */
 	free(): void {
-		F.meos_free(this.ptr);
+		_registry.unregister(this.#owner);
+		_release(this.#owner.held);
+		// The values it read (#_keepAlive) are held no longer.
+		this.#owner.kept = undefined;
 	}
 
 	[Symbol.dispose](): void {
 		this.free();
 	}
+
+	/**
+	 * Gives the value up without releasing it: a MEOS call took it, freeing it
+	 * or answering it replaced (#_giveUp). Every object over it answers a ptr of
+	 * 0 afterwards.
+	 */
+	_giveUp(): void {
+		const held = this.#owner.held;
+		_registry.unregister(this.#owner);
+		if (held.ptr && _owners.get(held.ptr)?.held === held) _owners.delete(held.ptr);
+		held.ptr = 0 as Ptr;
+		this.#owner.kept = undefined;
+	}
+
+	/** Holds `others` until this value is released (#_keepAlive). */
+	_keep(others: MeosObject[]): void {
+		(this.#owner.kept ??= []).push(...others);
+	}
+}
+
+/**
+ * The owners of the arguments a MEOS call took give them up (`params[].ownership`
+ * freed or replaced), so none of them releases a value MEOS freed or answered.
+ */
+function _giveUp(...taken: MeosObject[]): void {
+	for (const v of taken) v._giveUp();
+}
+
+/**
+ * `answer`, its owner holding the objects of the arguments it reads until it is
+ * released (`params[].ownership` borrowed): a cursor holds the tree it walks.
+ */
+function _keepAlive<T>(answer: T, kept: MeosObject[]): T {
+	if (answer instanceof MeosObject) answer._keep(kept);
+	return answer;
 }
 
 /** The MEOS BOX3D struct, carried as a value. */
@@ -7921,11 +8052,13 @@ export class MeosArray extends Value {
 	/** MEOS: meos_array_destroy */
 	destroy(): void {
 		F.meos_array_destroy(this.ptr);
+		_giveUp(this);
 	}
 
 	/** MEOS: meos_array_destroy_free */
 	destroyFree(): void {
 		F.meos_array_destroy_free(this.ptr);
+		_giveUp(this);
 	}
 
 	/** MEOS: meos_array_get */
@@ -7948,6 +8081,9 @@ export class MeosArray extends Value {
 		return wrapMeosArray(F.meos_array_create(elem_size)) as MeosArray;
 	}
 }
+
+// The catalog states no release of a MeosArray: its values are left unreleased.
+_releases.set(MeosArray, _leave);
 
 /**
  * The NPoint class of the MEOS object model.
@@ -9304,6 +9440,9 @@ export class Pcschema extends Value {
 		return F.meos_pc_schema_xml(pcid);
 	}
 }
+
+// The catalog states no release of a Pcschema: its values are left unreleased.
+_releases.set(Pcschema, _leave);
 
 /**
  * The Pose class of the MEOS object model.
@@ -10722,11 +10861,6 @@ export class QuadbinSet extends SpatialSet {
  */
 export class RTree extends Value {
 
-	/** MEOS: rtree_free */
-	free(): void {
-		F.rtree_free(this.ptr);
-	}
-
 	/** MEOS: rtree_height */
 	height(): number {
 		return F.rtree_height(this.ptr);
@@ -10829,14 +10963,17 @@ export class RTree extends Value {
 	}
 }
 
+// A RTree is released with MEOS rtree_free.
+_releases.set(RTree, F.rtree_free);
+
 /**
  * A walk over an R-tree's entries in order of distance from a query. MEOS registers it in no enum, so it names no temptype.
  */
 export class RTreeNNCursor extends Value {
 
-	/** MEOS: rtree_nn_cursor_close */
+	/** MEOS: rtree_nn_cursor_close, releasing the value as #free does */
 	close(): void {
-		F.rtree_nn_cursor_close(this.ptr);
+		this.free();
 	}
 
 	/** MEOS: rtree_nn_cursor_next */
@@ -10854,9 +10991,14 @@ export class RTreeNNCursor extends Value {
 
 	/** MEOS: rtree_nn_cursor_open */
 	static open(rtree: RTree, query: Ptr): RTreeNNCursor {
-		return wrapRTreeNNCursor(F.rtree_nn_cursor_open(rtree.ptr, query)) as RTreeNNCursor;
+		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open(rtree.ptr, query)) as RTreeNNCursor;
+		_keepAlive(_answer, [rtree]);
+		return _answer;
 	}
 }
+
+// A RTreeNNCursor is released with MEOS rtree_nn_cursor_close.
+_releases.set(RTreeNNCursor, F.rtree_nn_cursor_close);
 
 /**
  * A raster tile. A MeosType no membership predicate admits, as NSegment is.
@@ -11778,6 +11920,9 @@ export class Raster extends Value {
 	}
 }
 
+// The catalog states no release of a Raster: its values are left unreleased.
+_releases.set(Raster, _leave);
+
 /**
  * A cell of the S2 grid, the base type of TS2Cell and S2CellSet, passed by value as H3Index is.
  */
@@ -12193,9 +12338,9 @@ export class S2CellSet extends SpatialSet {
  */
 export class SPNNCursor extends Value {
 
-	/** MEOS: sptree_nn_cursor_close */
+	/** MEOS: sptree_nn_cursor_close, releasing the value as #free does */
 	close(): void {
-		F.sptree_nn_cursor_close(this.ptr);
+		this.free();
 	}
 
 	/** MEOS: sptree_nn_cursor_next */
@@ -12213,19 +12358,19 @@ export class SPNNCursor extends Value {
 
 	/** MEOS: sptree_nn_cursor_open */
 	static open(sptree: SPTree, query: Ptr): SPNNCursor {
-		return wrapSPNNCursor(F.sptree_nn_cursor_open(sptree.ptr, query)) as SPNNCursor;
+		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open(sptree.ptr, query)) as SPNNCursor;
+		_keepAlive(_answer, [sptree]);
+		return _answer;
 	}
 }
+
+// A SPNNCursor is released with MEOS sptree_nn_cursor_close.
+_releases.set(SPNNCursor, F.sptree_nn_cursor_close);
 
 /**
  * MEOS's in-memory SP-tree, the R-tree's sibling over the same key types. MEOS registers it in no enum, so it names no temptype.
  */
 export class SPTree extends Value {
-
-	/** MEOS: sptree_free */
-	free(): void {
-		F.sptree_free(this.ptr);
-	}
 
 	/** MEOS: sptree_height */
 	height(): number {
@@ -12328,6 +12473,9 @@ export class SPTree extends Value {
 		return wrapSPTree(F.sptree_create_tstzspan(F.sptreekind_from_string(kind))) as SPTree;
 	}
 }
+
+// A SPTree is released with MEOS sptree_free.
+_releases.set(SPTree, F.sptree_free);
 
 /**
  * Space x time box (bbox of TSpatial).
@@ -13301,6 +13449,9 @@ export class SkipList extends Value {
 	}
 }
 
+// A SkipList is released with MEOS skiplist_free.
+_releases.set(SkipList, F.skiplist_free);
+
 /**
  * Superclass of every temporal type; temporal_* functions are late-bound over `subtype` and `temptype`.
  */
@@ -13360,7 +13511,9 @@ export class Temporal extends MeosObject {
 	appendTinstant(inst: Temporal, interp: string, maxdist: number, maxt: Interval | null, expand: boolean): this {
 		const _maxt = maxt === null ? 0 : _putInterval(maxt);
 		try {
-			return wrapTemporal(F.temporal_append_tinstant(this.ptr, inst.ptr, F.interptype_from_string(interp), maxdist, _maxt, expand)) as this;
+			const _answer = wrapTemporal(F.temporal_append_tinstant(this.ptr, inst.ptr, F.interptype_from_string(interp), maxdist, _maxt, expand)) as this;
+			_giveUp(this);
+			return _answer;
 		} finally {
 			if (_maxt) _free(_maxt);
 		}
@@ -13368,7 +13521,9 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_append_tsequence */
 	appendTsequence(seq: Temporal, expand: boolean): this {
-		return wrapTemporal(F.temporal_append_tsequence(this.ptr, seq.ptr, expand)) as this;
+		const _answer = wrapTemporal(F.temporal_append_tsequence(this.ptr, seq.ptr, expand)) as this;
+		_giveUp(this);
+		return _answer;
 	}
 
 	/** MEOS: temporal_as_wkb */

@@ -106,7 +106,22 @@ interface Shape {
 	nullableResult?: string;
 	/** The pointer parameters MEOS takes NULL for. */
 	nullable?: string[];
+	/** The value the SQL functions bind a C parameter to (`expand: "false"`). */
+	boundArgs?: Record<string, string>;
 }
+/**
+ * Who owns a pointer the catalog states (MEOS-API's parser/ownership.py): of a
+ * result, `ownership` caller or borrowed and the `release` freeing a value the
+ * caller owns (`free`, or the releaser taking the pointer alone); of a pointer
+ * parameter, `ownership` freed (the call frees it), replaced (the answer
+ * replaces it), mutated (the call modifies it) or borrowed (the answer reads it
+ * until it is released).
+ */
+type Owned = IdlFunction & {
+	ownership?: 'caller' | 'borrowed';
+	release?: string;
+	params: (IdlFunction['params'][number] & { ownership?: 'freed' | 'replaced' | 'mutated' | 'borrowed' })[];
+};
 /**
  * The layout of a block of rows a SQL signature takes (`sqlSignatures[].inputShape`):
  * the C parameters its elements, row by row, its rows, its columns and its count
@@ -285,6 +300,36 @@ class Model {
 		return ordered;
 	}
 
+	/**
+	 * The release the catalog states for a value of the class (#release_of of
+	 * MEOS.NET's tools/objectgen.py): the one `release` every function answering
+	 * one value of its C type the caller owns states (`free` or a releaser's
+	 * name), else undefined, where it states none or no single one. A
+	 * `shape.arrayReturn` answers views into one block and states none.
+	 */
+	releaseOf(cls: string): string | undefined {
+		let ct = this.ctype.get(cls);
+		if (!ct) return undefined;
+		if (TEMPORAL_STRUCTS.has(ct)) ct = 'Temporal';
+		if (!this.releaseByCtype) {
+			this.releaseByCtype = new Map();
+			for (const f of this.idl.functions as Owned[]) {
+				if (f.ownership !== 'caller' || (f as Owned & { shape?: Shape }).shape?.arrayReturn) continue;
+				const c = clean(f.returnType.canonical);
+				if (!c.endsWith('*') || c.endsWith('**')) continue;
+				let base = c.slice(0, -1).trim();
+				if (base === 'void') continue;
+				if (TEMPORAL_STRUCTS.has(base)) base = 'Temporal';
+				const set = this.releaseByCtype.get(base) ?? new Set<string | undefined>();
+				set.add(f.release);
+				this.releaseByCtype.set(base, set);
+			}
+		}
+		const stated = this.releaseByCtype.get(ct);
+		return stated?.size === 1 ? [...stated][0] : undefined;
+	}
+	private releaseByCtype?: Map<string, Set<string | undefined>>;
+
 	/** The class a single pointer to this C type is wrapped in (#class_for_ctype). */
 	classForCtype(cType: string): string | undefined {
 		const c = clean(cType);
@@ -369,6 +414,12 @@ const DEFERRAL_KINDS: Record<string, string> = {
 		'The transition and the final function of the aggregate do not pass one state pointer from call to call.',
 	'aggregate argument or result needs marshalling':
 		'An argument of the transition or the result of the final function has no rule of this generator.',
+	'takes the values of an array it is handed':
+		'The catalog states the function frees or replaces an array argument (`params[].ownership`), whose values are objects the caller still holds, each released by its owner (#_own), so it stays in the flat layer.',
+	'takes an argument, its answer read beside others':
+		'The catalog states the function frees, replaces or keeps an argument (`params[].ownership`), and its answer is read beside values it writes, which the body giving the argument up (#_giveUp) or keeping it (#_keepAlive) does not read, so it stays in the flat layer.',
+	'answers a value MEOS keeps':
+		'The catalog states MEOS keeps the answer (`ownership` borrowed), and a value of this layer is one its owner releases, so it stays in the flat layer.',
 };
 
 /** A struct carried as a value: its catalog size and each field's offset and reader. */
@@ -466,6 +517,41 @@ class Generator {
 		return undefined;
 	}
 
+	/**
+	 * The function releasing a value of the class where the catalog states one
+	 * other than `free` (#Model.releaseOf): rtree_free, sptree_free,
+	 * skiplist_free, a cursor's close, whose flat wrapper takes the pointer
+	 * alone. Undefined for a value released with _free and for one the catalog
+	 * states no release of (#unreleased).
+	 */
+	private classRelease(cls: string): string | undefined {
+		const release = this.m.releaseOf(cls);
+		return release && release !== 'free' && this.sigs.get(release)?.params.length === 1 ? release : undefined;
+	}
+
+	/**
+	 * Whether the catalog states no release of a value of the class whole (a
+	 * struct without a body, a value no single function frees), which its
+	 * owner then leaves unreleased (#_keepAlive), as MEOS.NET's #unreleased.
+	 */
+	private unreleased(cls: string): boolean {
+		return this.m.ctype.has(cls) && !this.m.byValue.has(cls) && this.m.releaseOf(cls) === undefined;
+	}
+
+	/**
+	 * The arguments a call takes, as the catalog states them
+	 * (`params[].ownership`): one it frees (`freed`) or that its answer
+	 * replaces (`replaced`), whose owner gives it up after the call (#_giveUp).
+	 */
+	private taken(f: Owned): string[] {
+		return f.params.filter(p => p.ownership === 'freed' || p.ownership === 'replaced').map(p => p.name);
+	}
+
+	/** The arguments the answer reads until it is released (`params[].ownership` borrowed). */
+	private borrowedArgs(f: Owned): string[] {
+		return f.params.filter(p => p.ownership === 'borrowed').map(p => p.name);
+	}
+
 	/** One method for one model entry, or a deferral: #method_for of MEOS.NET. */
 	method(cls: string, entry: MethodEntry): Emitted | undefined {
 		const oo = entry.ooName;
@@ -475,6 +561,15 @@ class Generator {
 		const sig = this.sigs.get(fname);
 		if (!sig) return this.defer(cls, oo, 'no emitted wrapper', `${fname} has no generated wrapper`);
 		const shape = (f as IdlFunction & { shape?: Shape }).shape ?? {};
+		// The arguments the call takes and those its answer reads (#taken,
+		// #borrowedArgs): a member taking the values of an array argument stays in
+		// the flat layer, those values being objects the caller still holds.
+		const owned = f as Owned;
+		const taken = this.taken(owned);
+		const kept = this.borrowedArgs(owned);
+		if (taken.some(n => (shape.inputArrays ?? []).some(a => a.param === n)))
+			return this.defer(cls, oo, 'takes the values of an array it is handed',
+				`${fname} frees or replaces the values of an array argument`);
 
 		let params = [...sig.params];
 		const recv = this.m.ctype.get(cls);
@@ -869,6 +964,11 @@ class Generator {
 			if (!r)
 				return this.defer(cls, oo, 'return needs a class', `return ${sig.retCanonical} needs wrapping`);
 			let { ts, wrap } = r;
+			// A result MEOS keeps (`ownership` borrowed) is a value no owner of this
+			// layer releases, so a member answering one as a class stays in the
+			// flat layer.
+			if (owned.ownership === 'borrowed' && /^wrap\w+\(/.test(wrap))
+				return this.defer(cls, oo, 'answers a value MEOS keeps', `${fname} answers a value MEOS keeps`);
 			// A constructor the model assigns to this class answers this class: the
 			// factory already wraps the pointer in the class its header names, so
 			// only the static type narrows from the struct's root to it.
@@ -894,8 +994,28 @@ class Generator {
 				ts = narrowed;
 			}
 			ret = ts;
-			body = [wrap === '$' ? (ret === 'void' ? `${call};` : `return ${call};`) : `return ${wrap.replace('$', call)};`];
+			const answer = wrap === '$' ? call : wrap.replace('$', call);
+			// The object each argument of the call is: the receiver is `this`.
+			const objectOf = (n: string) => {
+				const i = sig.params.findIndex(q => q.name === n);
+				return !isStatic && i === at ? 'this' : sig.params[i].tsName;
+			};
+			if (taken.length || kept.length) {
+				// The answer reads the borrowed arguments until it is released, so its
+				// owner holds theirs (#_keepAlive); the arguments the call takes are
+				// its after it, so their owners give them up (#_giveUp).
+				body = [ret === 'void' ? `${answer};` : `const _answer = ${answer};`];
+				if (kept.length)
+					body.push(`_keepAlive(_answer, [${kept.map(objectOf).join(', ')}]);`);
+				if (taken.length)
+					body.push(`_giveUp(${taken.map(objectOf).join(', ')});`);
+				if (ret !== 'void') body.push('return _answer;');
+			} else
+				body = [wrap === '$' ? (ret === 'void' ? `${call};` : `return ${call};`) : `return ${answer};`];
 		}
+		if ((taken.length || kept.length) && !body.some(l => l.includes('_giveUp') || l.includes('_keepAlive')))
+			return this.defer(cls, oo, 'takes an argument, its answer read beside others',
+				`${fname} takes or keeps an argument and its body reads more than one answer`);
 
 		if (teardown.length)
 			body = [...setup, 'try {', ...body.map(l => `\t${l}`), '} finally {', ...teardown.map(l => `\t${l}`), '}'];
@@ -1438,7 +1558,18 @@ class Generator {
 		const entries = (this.m.om.classes[cls]?.methods ?? []).filter(e => !e.ooExclude);
 		const own: Emitted[] = [];
 		const named = new Set(entries.filter(e => !ROLE_NAMES.has(e.ooName)).map(e => e.ooName));
+		const releaseFn = this.classRelease(cls);
+		const release = releaseFn ? entries.find(e => e.function === releaseFn) : undefined;
 		for (const e of entries) {
+			if (e === release) {
+				// The release the catalog states for the class, which the owner of a
+				// value calls (#_releaseOf): `free` is MeosObject's own, and any other
+				// name releases through it, so the value is released once.
+				if (e.ooName !== 'free')
+					own.push({ fn: e.function, name: e.ooName, isStatic: false, params: [], ret: 'void',
+						body: ['this.free();'], doc: `MEOS: ${e.function}, releasing the value as #free does` });
+				continue;
+			}
 			let m = this.method(cls, e);
 			if (!m) continue;
 			if (ROLE_NAMES.has(e.ooName)) {
@@ -1519,6 +1650,15 @@ class Generator {
 			lines.push('\t}');
 		}
 		lines.push('}', '');
+		// The release its owner frees a value of the class with, as the catalog
+		// states it (#classRelease); a value it states no release of is left
+		// unreleased (#unreleased); any other is released with _free (#_releaseOf).
+		if (releaseFn && !byValue)
+			lines.push(`// A ${cls} is released with MEOS ${releaseFn}.`,
+				`_releases.set(${cls}, F.${releaseFn});`, '');
+		else if (!byValue && this.unreleased(cls))
+			lines.push(`// The catalog states no release of a ${cls}: its values are left unreleased.`,
+				`_releases.set(${cls}, _leave);`, '');
 		this.memberSigs.set(cls, ownSigs);
 		this.staticSigs.set(cls, ownStatics);
 		return lines.join('\n');
@@ -2073,7 +2213,8 @@ const temp = (n: string) => (PRELUDE_HELPERS.has(`_${n}`) ? `_${n}_` : `_${n}`);
 /**
  * The runtime the classes stand on: the heap helpers ptr_array.ts and wkb.ts
  * already use, and the base class every handle extends — #base_file of MEOS.NET,
- * with the `free()` / `using` release the hand-written core/types classes give.
+ * whose value one owner per pointer releases (#_own), on `free()` / `using` or
+ * once no object over it is reachable.
  */
 const PRELUDE = `import { getModule } from '../runtime/meos.js';
 import * as F from '../functions/functions.generated.js';
@@ -2151,21 +2292,152 @@ function _structArray(ptrs: Ptr[], size: number): Ptr {
 }
 
 /**
+ * What releasing one MEOS value takes: its pointer, 0 once it is released or
+ * handed to another owner (#_own), and the release of its class (#_releaseOf).
+ * #_registry holds it for an owner, so it refers to no object over the value.
+ */
+interface _Held {
+	ptr: Ptr;
+	readonly release: (ptr: Ptr) => void;
+}
+
+/**
+ * The one owner of a MEOS value, shared by every object over its pointer. It
+ * holds the objects of the values its value reads until it is released
+ * (#_keepAlive), so the collector cannot release them first.
+ */
+class _Owner {
+	kept?: MeosObject[];
+	constructor(readonly held: _Held) {}
+}
+
+/** The release of a value the catalog states no release of: it is left to MEOS. */
+function _leave(_ptr: Ptr): void {}
+
+/** The number of MEOS values the object layer has released, which #releaseCount answers. */
+let _released = 0;
+
+/** Releases the value once: a second call, or one for a value handed over, does nothing. */
+function _release(held: _Held): void {
+	const ptr = held.ptr;
+	if (!ptr) return;
+	held.ptr = 0 as Ptr;
+	if (_owners.get(ptr)?.held === held) _owners.delete(ptr);
+	if (held.release === _leave) return;
+	held.release(ptr);
+	_released++;
+}
+
+/** Releases the value of an owner no object refers to any more. */
+const _registry = new FinalizationRegistry<_Held>(_release);
+
+/** Pointer -> its owner, so every object over one pointer shares one owner (#_own). */
+const _owners = new Map<Ptr, { ref: WeakRef<_Owner>; held: _Held }>();
+
+/**
+ * The owner of the value at \`ptr\`: the owner an object over it already has,
+ * else a new one releasing it with \`release\` once no object refers to it. A
+ * value read as another class (the factory wrapping a pointer an object holds,
+ * a cast, a reader re-typing its answer) shares its owner, and is released
+ * once. An owner collected but not yet finalized hands its release over to the
+ * owner answered, since both release the one value at \`ptr\`.
+ */
+function _own(ptr: Ptr, release: (ptr: Ptr) => void): _Owner {
+	if (!ptr) return new _Owner({ ptr, release });
+	const known = _owners.get(ptr);
+	const live = known?.ref.deref();
+	if (live) return live;
+	if (known) known.held.ptr = 0 as Ptr;
+	const owner = new _Owner({ ptr, release });
+	_owners.set(ptr, { ref: new WeakRef(owner), held: owner.held });
+	_registry.register(owner, owner.held, owner);
+	return owner;
+}
+
+/** Class -> the release its value is freed with, where the object model states one. */
+const _releases = new Map<abstract new (...args: never[]) => MeosObject, (ptr: Ptr) => void>();
+
+/** The release of the class or of its nearest ancestor stating one, else _free. */
+function _releaseOf(cls: abstract new (...args: never[]) => MeosObject): (ptr: Ptr) => void {
+	for (let c: unknown = cls; c && c !== MeosObject; c = Object.getPrototypeOf(c)) {
+		const release = _releases.get(c as typeof cls);
+		if (release) return release;
+	}
+	return _free;
+}
+
+/** The number of MEOS values the object layer has released, freed or collected. */
+export function releaseCount(): number {
+	return _released;
+}
+
+/**
  * A handle on a value MEOS allocated. The pointer is what every generated
- * method forwards to the C API; \`free()\` (or \`using\`) releases it.
+ * method forwards to the C API. The value is released once: by \`free()\` (or
+ * \`using\`), else when no object over it is reachable any more (#_own).
  */
 export abstract class MeosObject {
-	/** Holds the pointer, as MEOSObject of MEOS.NET does. */
-	constructor(readonly ptr: Ptr) {}
+	readonly #owner: _Owner;
 
-	/** Releases the MEOS value; the object must not be used afterwards. */
+	/** Holds the pointer, as MEOSObject of MEOS.NET does, under its owner (#_own). */
+	constructor(ptr: Ptr) {
+		this.#owner = _own(ptr, _releaseOf(new.target));
+	}
+
+	/** The MEOS value, or 0 once it is released. */
+	get ptr(): Ptr {
+		return this.#owner.held.ptr;
+	}
+
+	/**
+	 * Releases the MEOS value now; every object over it is unusable afterwards,
+	 * and a second call does nothing.
+	 */
 	free(): void {
-		F.meos_free(this.ptr);
+		_registry.unregister(this.#owner);
+		_release(this.#owner.held);
+		// The values it read (#_keepAlive) are held no longer.
+		this.#owner.kept = undefined;
 	}
 
 	[Symbol.dispose](): void {
 		this.free();
 	}
+
+	/**
+	 * Gives the value up without releasing it: a MEOS call took it, freeing it
+	 * or answering it replaced (#_giveUp). Every object over it answers a ptr of
+	 * 0 afterwards.
+	 */
+	_giveUp(): void {
+		const held = this.#owner.held;
+		_registry.unregister(this.#owner);
+		if (held.ptr && _owners.get(held.ptr)?.held === held) _owners.delete(held.ptr);
+		held.ptr = 0 as Ptr;
+		this.#owner.kept = undefined;
+	}
+
+	/** Holds \`others\` until this value is released (#_keepAlive). */
+	_keep(others: MeosObject[]): void {
+		(this.#owner.kept ??= []).push(...others);
+	}
+}
+
+/**
+ * The owners of the arguments a MEOS call took give them up (\`params[].ownership\`
+ * freed or replaced), so none of them releases a value MEOS freed or answered.
+ */
+function _giveUp(...taken: MeosObject[]): void {
+	for (const v of taken) v._giveUp();
+}
+
+/**
+ * \`answer\`, its owner holding the objects of the arguments it reads until it is
+ * released (\`params[].ownership\` borrowed): a cursor holds the tree it walks.
+ */
+function _keepAlive<T>(answer: T, kept: MeosObject[]): T {
+	if (answer instanceof MeosObject) answer._keep(kept);
+	return answer;
 }
 `;
 

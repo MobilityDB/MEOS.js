@@ -36,6 +36,35 @@ This document states the rule every MobilityDB binding follows, as MobilityDB's
    `objects.generated.ts` is the object model's projection, 155 classes, and the package's main
    export, `meos.js`, exports it whole, as the subpath `meos.js/objects` does.
 
+## Who releases a value
+
+MEOS allocates every value it answers in the WebAssembly heap, which the JavaScript collector does not
+see. Each pointer has one owner (`_own` in `objects.generated.ts`), which every object over that pointer
+shares: the factory wrapping a pointer an object already holds (`wrapTemporal(v.ptr)`), a reader
+re-typing its answer and a narrowing override all answer an object sharing the owner, so the value is
+released once. The owner releases it on `free()` or at the end of a `using` block, after which every
+object over it answers a `ptr` of 0, and otherwise once no object over it is reachable, through a
+`FinalizationRegistry`. A second `free()` does nothing.
+
+What the owner does is read from the catalog (MEOS-API's `parser/ownership.py`), never from a rule
+of this generator:
+
+- `release`: the releaser every function answering one value of a class's C type states. `free`
+  releases with `meos_free`; a named releaser (`rtree_free`, `sptree_free`, `skiplist_free`, a
+  cursor's `close`) is the class's release, and its method releases through the owner. A class the
+  catalog states no release of (`MeosArray`, `Pcschema`, `Raster`) is left unreleased.
+- `params[].ownership` `freed` or `replaced`: the call frees the argument or its answer replaces it
+  (`temporal_append_tinstant`'s `temp`), so after the call the argument's owner gives it up
+  (`_giveUp`) and its `ptr` reads 0. A member taking the values of an array argument stays in the
+  flat layer, listed in `GAP-LEDGER.md`.
+- `params[].ownership` `borrowed`: the answer reads the argument until it is released, so its owner
+  holds the argument's (`_keepAlive`): a cursor keeps the tree it walks.
+- `ownership` `borrowed` on a result: MEOS keeps it, so a member answering one as a class stays in
+  the flat layer.
+
+`releaseCount()` answers the number of values the layer has released, which
+`test/objects/test_release.ts` reads.
+
 ## What is written by hand
 
 `core/functions/errors.ts`, `ptr_array.ts`,
