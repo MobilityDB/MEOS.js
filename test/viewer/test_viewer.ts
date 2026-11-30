@@ -81,7 +81,7 @@ function binaryCollection(points: TGeomPoint[]): (url: string, accept?: string) 
 	const json = collection(points);
 	return async (url, accept) => {
 		const m = /^\/collections\/c\/items\/(\d+)\/tgsequence$/.exec(url);
-		if (m && accept?.startsWith('application/octet-stream')) return points[Number(m[1]) - 1].asWKB();
+		if (m && accept?.startsWith('application/octet-stream')) return points[Number(m[1]) - 1].asBinary();
 		return json(url);
 	};
 }

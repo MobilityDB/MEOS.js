@@ -203,11 +203,11 @@ const f = TFloat.fromText('[0.0@2024-01-01, 1.0@2024-01-31]');
 f.toString();    // WKT: "[0@2024-01-01 00:00:00+00, 1@2024-01-31 00:00:00+00]"
 f.asMFJSON();    // MF-JSON string
 f.asHexWKB();    // hex-encoded WKB
-f.asWKB();    // WKB bytes (Uint8Array)
+f.asBinary();    // WKB bytes (Uint8Array)
 
 TFloat.fromMFJSON(f.asMFJSON());   // each reader reads what its writer writes
 TFloat.fromHexWKB(f.asHexWKB());
-(TFloat.fromWKB(f.asWKB()) as TFloat);
+(TFloat.fromBinary(f.asBinary()) as TFloat);
 ```
 
 ## Conversions

@@ -97,18 +97,30 @@ jobs:
       - uses: docker/setup-buildx-action@v4
 
       # The MEOS the module embeds comes from a clone of MobilityDB master made
-      # inside the image, so the clone layer must not be served from the cache:
-      # a cached mobilitydb_src freezes MEOS at whatever commit first populated
-      # it, and the module would then be built against a MEOS nobody is running.
-      # The dependency stages (sqlite, proj, json-c, h3, zlib,
-      # libxml2, gdal) are pure builds of pinned releases, so they cache safely
-      # and carry the cost of this job.
+      # inside the image, so the commit of master is resolved here and passed as
+      # MOBILITYDB_COMMIT: the clone stage's cache key then changes whenever
+      # master moves. Excluding mobilitydb_src from the cache alone reruns the
+      # clone while the builder still copies an earlier clone's tree, and the
+      # module is built against a MEOS older than the wrappers it compiles
+      # (`always_eq_h3indexset_th3index` undeclared, master declaring it). The
+      # dependency stages (sqlite, proj, json-c, h3, zlib, libxml2, gdal) are
+      # pure builds of pinned releases, so they cache safely and carry the cost
+      # of this job.
+      - name: Resolve the commit of MobilityDB master
+        id: mobilitydb
+        run: |
+          sha=$(git ls-remote https://github.com/MobilityDB/MobilityDB.git refs/heads/master | cut -f1)
+          test -n "$sha"
+          echo "commit=$sha" >> "$GITHUB_OUTPUT"
+          echo "MobilityDB master: $sha"
+
       - name: Build the WebAssembly module
         uses: docker/build-push-action@v7
         with:
           context: .
           target: wasm
           outputs: type=local,dest=./wasm
+          build-args: MOBILITYDB_COMMIT=${{ steps.mobilitydb.outputs.commit }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           no-cache-filters: mobilitydb_src

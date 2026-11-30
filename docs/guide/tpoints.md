@@ -86,7 +86,7 @@ t.toString();    // "POINT(1 1)@2024-01-01 00:00:00+00"
 t.asText();      // WKT string (alias)
 t.asEWKT();      // WKT with the SRID
 t.asHexWKB();    // hex-encoded WKB
-t.asWKB();       // WKB bytes (Uint8Array)
+t.asBinary();       // WKB bytes (Uint8Array)
 t.asHexEWKB();   // hex-encoded EWKB, with the SRID
 t.asEWKB();      // EWKB bytes, with the SRID
 t.asMFJSON();    // MF-JSON string

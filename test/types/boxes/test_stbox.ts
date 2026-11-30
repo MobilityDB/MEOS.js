@@ -61,9 +61,9 @@ describe('STBox - Construction', () => {
 
 	it('fromBinary round-trips through asBinary', () => {
 		const b1 = STBox.fromText(WKT_XT);
-		const wkb = b1.asWKB();
+		const wkb = b1.asBinary();
 		assert.equal(Buffer.from(wkb).toString('hex').toUpperCase(), b1.asHexWKB());
-		const b2 = STBox.fromWKB(wkb);
+		const b2 = STBox.fromBinary(wkb);
 		assert.equal(b1.eq(b2), true);
 		b1.free();
 		b2.free();

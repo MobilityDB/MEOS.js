@@ -113,7 +113,7 @@ describe('generated object layer: values and buffers', () => {
 
 	it('answers a byte buffer for the size MEOS writes', () => {
 		using t = TFloat.fromText(`1@${T0}`);
-		const wkb = t.asWKB(0);
+		const wkb = t.asBinary(0);
 		assert.ok(wkb instanceof Uint8Array && wkb.length > 0);
 	});
 
@@ -143,9 +143,9 @@ describe('generated object layer: operators', () => {
 		assert.equal(sum!.toString(), `[11@${T0}, 13@${T2}]`);
 	});
 
-	it('names a reflected operator apart from its mirror', () => {
+	it('takes a number minus a temporal value as a static member', () => {
 		using t = TFloat.fromText(`[1@${T0}, 3@${T2}]`);
-		using diff = t.rsub(10);
+		using diff = TFloat.sub(10, t);
 		assert.equal(diff.toString(), `[9@${T0}, 7@${T2}]`);
 	});
 
@@ -176,11 +176,11 @@ describe('generated object layer: operators', () => {
 describe('generated object layer: byte arrays, scalar arrays and out-parameters', () => {
 	it('reads a value back from the WKB it writes', () => {
 		using t = TFloat.fromText(`[1@${T0}, 3@${T2}]`);
-		using back = Temporal.fromWKB(t.asWKB(0));
+		using back = Temporal.fromBinary(t.asBinary(0));
 		assert.ok(back instanceof TFloatSeq);
 		assert.equal(back.toString(), t.toString());
 		using s = IntSpan.make(1, 5, true, false);
-		using sback = IntSpan.fromWKB(s.asWKB(0));
+		using sback = IntSpan.fromBinary(s.asBinary(0));
 		assert.equal(sback.toString(), '[1, 5)');
 	});
 

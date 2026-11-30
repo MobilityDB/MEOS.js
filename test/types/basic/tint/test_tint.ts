@@ -101,7 +101,7 @@ describe('TInt - Arithmetic', () => {
 	});
 
 	it('add(10) shifts all values by 10', () => {
-		const r = t.add(10);
+		const r = t.add(10)!;
 		assert.equal(r!.startValue(), 11);
 		assert.equal(r!.endValue(), 13);
 		r!.free();
@@ -115,7 +115,7 @@ describe('TInt - Arithmetic', () => {
 	});
 
 	it('mult(3) multiplies all values', () => {
-		const r = t.mul(3);
+		const r = t.mul(3)!;
 		assert.equal(r!.startValue(), 3);
 		assert.equal(r!.endValue(), 9);
 		r!.free();
@@ -398,31 +398,31 @@ describe('TNumber - addTemporal / subTemporal / multTemporal / divTemporal', () 
 	});
 });
 
-describe('TNumber - radd / rsub / rmul / rdiv (commuted scalar ops)', () => {
-	it('radd(10): 10 + t', () => {
+describe('TNumber - a number on the left of + - * /', () => {
+	it('10 + t through t.add(10)', () => {
 		const t = TInt.fromText(`{2@${T1}, 3@${T2}}`);
-		const r = t.radd(10);
+		const r = t.add(10)!;
 		assert.equal(r.startValue(), 12);
 		t.free(); r.free();
 	});
 
-	it('rsub(10): 10 - t', () => {
+	it('10 - t through TInt.sub(10, t)', () => {
 		const t = TInt.fromText(`{2@${T1}, 3@${T2}}`);
-		const r = t.rsub(10);
+		const r = TInt.sub(10, t) as TInt;
 		assert.equal(r.startValue(), 8);
 		t.free(); r.free();
 	});
 
-	it('rmul(3): 3 * t', () => {
+	it('3 * t through t.mul(3)', () => {
 		const t = TInt.fromText(`{2@${T1}, 4@${T2}}`);
-		const r = t.rmul(3);
+		const r = t.mul(3)!;
 		assert.equal(r.startValue(), 6);
 		t.free(); r.free();
 	});
 
-	it('rdiv(12): 12 / t', () => {
+	it('12 / t through TInt.div(12, t)', () => {
 		const t = TInt.fromText(`{3@${T1}, 4@${T2}}`);
-		const r = t.rdiv(12);
+		const r = TInt.div(12, t) as TInt;
 		assert.equal(r.startValue(), 4);
 		t.free(); r.free();
 	});
@@ -551,10 +551,10 @@ describe('TInt - WKB', () => {
 
 	it('fromBinary round-trips through asBinary', () => {
 		const t1 = TInt.fromText(`[1@${T0}, 2@${T1}, 2@${T2}]`);
-		const wkb = t1.asWKB();
+		const wkb = t1.asBinary();
 		assert.ok(wkb instanceof Uint8Array && wkb.length > 0);
 		assert.equal(Buffer.from(wkb).toString('hex').toUpperCase(), t1.asHexWKB());
-		const t2 = (TInt.fromWKB(wkb) as TInt);
+		const t2 = (TInt.fromBinary(wkb) as TInt);
 		assert.equal(t2.toString(), t1.toString());
 		t1.free();
 		t2.free();
@@ -576,7 +576,7 @@ describe('TInt - WKB', () => {
 	it('fromHexWKB and fromBinary refuse the WKB of another temporal type', () => {
 		const o = TBool.fromText(`[t@${T0}, f@${T1}]`);
 		assert.throws(() => TInt.fromHexWKB(o.asHexWKB()), TypeError);
-		assert.throws(() => (TInt.fromWKB(o.asWKB()) as TInt), TypeError);
+		assert.throws(() => (TInt.fromBinary(o.asBinary()) as TInt), TypeError);
 		o.free();
 	});
 });

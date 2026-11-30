@@ -39,8 +39,8 @@ const ss = IntSpanSet.fromText('{[1, 5), [8, 12)}');
 
 const hexwkb = ss.asHexWKB();
 const copy   = IntSpanSet.fromHexWKB(hexwkb);
-const bytes  = ss.asWKB();      // Uint8Array
-const again  = IntSpanSet.fromWKB(bytes);
+const bytes  = ss.asBinary();      // Uint8Array
+const again  = IntSpanSet.fromBinary(bytes);
 ```
 
 ## Navigating the spans

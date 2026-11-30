@@ -35,8 +35,8 @@ const a = IntSet.fromText('{1, 3, 7, 15}');
 
 const hexwkb = a.asHexWKB();
 const copy   = IntSet.fromHexWKB(hexwkb);
-const bytes  = a.asWKB();      // Uint8Array
-const again  = IntSet.fromWKB(bytes);
+const bytes  = a.asBinary();      // Uint8Array
+const again  = IntSet.fromBinary(bytes);
 ```
 
 ## Navigating values
