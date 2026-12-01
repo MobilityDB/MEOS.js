@@ -1,0 +1,41 @@
+name: Refresh the generated sources from MobilityDB master
+
+# On a schedule (and on demand) MEOS-API's refresh-binding action derives the MEOS catalog at
+# MobilityDB master, regenerates the bindings and the classes by tools/refresh.conf's GEN_CMD, and
+# opens a pull request adding GEN_PATHS when they drifted, so a MEOS change reaches MEOS.js as a
+# pull request rather than as a build that breaks. The generators run on Node 20, as build.yml runs
+# them; every other fact is the recipe's.
+
+on:
+  schedule:
+    # Daily, after the MobilityDB master of the night.
+    - cron: '35 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: meos-surface-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      # A pull request opened with GITHUB_TOKEN starts no workflow, so MEOS_AUTOBUMP_TOKEN, a
+      # personal access token, gives the refresh its CI; without it the pull request opens and its
+      # CI is started by hand.
+      - name: Refresh from MobilityDB master
+        uses: MobilityDB/MEOS-API/.github/actions/refresh-binding@master
+        with:
+          token: ${{ secrets.MEOS_AUTOBUMP_TOKEN || secrets.GITHUB_TOKEN }}
+          title: Regenerate the bindings and classes from the catalog of MobilityDB master
