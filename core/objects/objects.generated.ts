@@ -2157,6 +2157,13 @@ export class SpanSet extends Collection {
 		return wrapSpanSetOrNull(F.spanset_union_finalfn(_state)) as SpanSet | null;
 	}
 
+	/** Aggregate spanUnionAgg: MEOS spanset_union_transfn over the values, then spanset_union_finalfn */
+	static spanUnionAgg(values: SpanSet[]): SpanSet | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.spanset_union_transfn(_state, _v.ptr);
+		return wrapSpanSetOrNull(F.spanset_union_finalfn(_state)) as SpanSet | null;
+	}
+
 	/** Aggregate tCount: MEOS tstzspanset_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: SpanSet[]): Temporal | null {
 		let _state: Ptr = 0;
