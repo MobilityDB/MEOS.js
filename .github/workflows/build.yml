@@ -72,18 +72,20 @@ jobs:
       - name: Regenerate the bindings
         run: npm run generate
 
-      - name: Report drift between the committed and freshly derived sources
+      # The committed sources are what the catalog of MobilityDB master declares, in
+      # every path tools/refresh.conf's GEN_PATHS names: meos-surface-refresh.yml
+      # opens the pull request that brings them there each day MobilityDB moves, so
+      # a difference here fails rather than lets the snapshot fall behind MEOS.
+      - name: The committed sources are what the catalog declares
         run: |
-          # Informational, and deliberately so: MobilityDB master moves independently
-          # of this repository, so a difference between the committed projection and a
-          # freshly derived one is ordinary and a contributor cannot act on it.
-          # Refresh it by running the chain and committing the result.
-          if ! git diff --quiet -- core/functions/functions.generated.ts core/c-src/bindings.c core/objects/objects.generated.ts GAP-LEDGER.md; then
-            echo "::notice::the committed sources differ from the freshly derived catalog (snapshot lags MobilityDB master):"
-            git diff --stat -- core/functions/functions.generated.ts core/c-src/bindings.c core/objects/objects.generated.ts GAP-LEDGER.md
-          else
-            echo "the committed sources are in sync with the derived catalog."
+          paths="core/c-src/bindings.c core/functions/functions.generated.ts core/objects/objects.generated.ts GAP-LEDGER.md"
+          if [ -n "$(git status --porcelain -- $paths)" ]; then
+            echo "::error::the committed sources are not what the catalog of MobilityDB master declares. Regenerate them: tools/refresh-from-master.sh"
+            git status --short -- $paths
+            git --no-pager diff --stat -- $paths
+            exit 1
           fi
+          echo "the committed sources are what the catalog of MobilityDB master declares"
 
       - name: Type-check
         run: npx tsc --noEmit
