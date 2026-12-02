@@ -194,7 +194,7 @@ tools/refresh-from-master.sh
 
 It runs the shared `refresh-binding.sh` in [MEOS-API](https://github.com/MobilityDB/MEOS-API) — the same recipe CI's `provision-meos` action runs, so the by-hand path and the CI path cannot drift. The per-binding last leg is in `tools/refresh.conf`. Pass `--mdb <path>` to refresh against a local MobilityDB branch instead of master.
 
-CI derives the catalog the same way on every push, then reports (without failing) any difference between the committed projection and the freshly derived one: MobilityDB master moves independently of this repository, so such a difference is ordinary.
+CI derives the catalog the same way on every push and fails when the committed projection differs from the freshly derived one. Each day MobilityDB master moves, `meos-surface-refresh.yml` opens the pull request that regenerates the projection.
 
 ## Tests
 
