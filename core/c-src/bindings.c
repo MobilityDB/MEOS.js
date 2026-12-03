@@ -945,6 +945,11 @@ Span * datespan_to_tstzspan_w(const Span * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+Set * datespan_weekdays_w(const Span * s, int weekdays) {
+  return datespan_weekdays(s, weekdays);
+}
+
+EMSCRIPTEN_KEEPALIVE
 SpanSet * datespanset_to_tstzspanset_w(const SpanSet * ss) {
   return datespanset_to_tstzspanset(ss);
 }
@@ -5190,8 +5195,13 @@ int temporal_num_timestamps_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TSequenceSet * temporal_segm_duration_w(const Temporal * temp, const Interval * duration, int atleast, int strict) {
-  return temporal_segm_duration(temp, duration, (bool) atleast, (bool) strict);
+TSequenceSet * temporal_segment_max_duration_w(const Temporal * temp, const Interval * duration, int strict) {
+  return temporal_segment_max_duration(temp, duration, (bool) strict);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * temporal_segment_min_duration_w(const Temporal * temp, const Interval * duration, int strict) {
+  return temporal_segment_min_duration(temp, duration, (bool) strict);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7902,23 +7912,23 @@ SkipList * ttext_tmin_transfn_w(SkipList * state, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * temporal_simplify_dp_w(const Temporal * temp, double dist, int syncdist) {
-  return temporal_simplify_dp(temp, dist, (bool) syncdist);
+Temporal * temporal_douglas_peucker_simplify_w(const Temporal * temp, double dist, int syncdist) {
+  return temporal_douglas_peucker_simplify(temp, dist, (bool) syncdist);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * temporal_simplify_max_dist_w(const Temporal * temp, double dist, int syncdist) {
-  return temporal_simplify_max_dist(temp, dist, (bool) syncdist);
+Temporal * temporal_max_dist_simplify_w(const Temporal * temp, double dist, int syncdist) {
+  return temporal_max_dist_simplify(temp, dist, (bool) syncdist);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * temporal_simplify_min_dist_w(const Temporal * temp, double dist) {
-  return temporal_simplify_min_dist(temp, dist);
+Temporal * temporal_min_dist_simplify_w(const Temporal * temp, double dist) {
+  return temporal_min_dist_simplify(temp, dist);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * temporal_simplify_min_tdelta_w(const Temporal * temp, const Interval * mint) {
-  return temporal_simplify_min_tdelta(temp, mint);
+Temporal * temporal_min_time_delta_simplify_w(const Temporal * temp, const Interval * mint) {
+  return temporal_min_time_delta_simplify(temp, mint);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7932,13 +7942,13 @@ Temporal * temporal_tsample_w(const Temporal * temp, const Interval * duration, 
 }
 
 EMSCRIPTEN_KEEPALIVE
-double temporal_dyntimewarp_distance_w(const Temporal * temp1, const Temporal * temp2, int spheroid) {
-  return temporal_dyntimewarp_distance(temp1, temp2, (bool) spheroid);
+double temporal_dyn_time_warp_distance_w(const Temporal * temp1, const Temporal * temp2, int spheroid) {
+  return temporal_dyn_time_warp_distance(temp1, temp2, (bool) spheroid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Match * temporal_dyntimewarp_path_w(const Temporal * temp1, const Temporal * temp2, int spheroid, int * count) {
-  return temporal_dyntimewarp_path(temp1, temp2, (bool) spheroid, count);
+Match * temporal_dyn_time_warp_path_w(const Temporal * temp1, const Temporal * temp2, int spheroid, int * count) {
+  return temporal_dyn_time_warp_path(temp1, temp2, (bool) spheroid, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7947,8 +7957,8 @@ double temporal_frechet_distance_w(const Temporal * temp1, const Temporal * temp
 }
 
 EMSCRIPTEN_KEEPALIVE
-Match * temporal_frechet_path_w(const Temporal * temp1, const Temporal * temp2, int spheroid, int * count) {
-  return temporal_frechet_path(temp1, temp2, (bool) spheroid, count);
+Match * temporal_frechet_distance_path_w(const Temporal * temp1, const Temporal * temp2, int spheroid, int * count) {
+  return temporal_frechet_distance_path(temp1, temp2, (bool) spheroid, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7967,8 +7977,8 @@ double temporal_lcss_distance_w(const Temporal * temp1, const Temporal * temp2, 
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * temporal_ext_kalman_filter_w(const Temporal * temp, double gate, double q, double variance, int to_drop) {
-  return temporal_ext_kalman_filter(temp, gate, q, variance, (bool) to_drop);
+Temporal * temporal_extended_kalman_filter_w(const Temporal * temp, double gate, double q, double variance, int to_drop) {
+  return temporal_extended_kalman_filter(temp, gate, q, variance, (bool) to_drop);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8437,8 +8447,8 @@ GSERIALIZED * geo_rotate_w(const GSERIALIZED * gs, double angle, double x0, doub
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geo_rotate_geo_w(const GSERIALIZED * gs, double angle, const GSERIALIZED * origin) {
-  return geo_rotate_geo(gs, angle, origin);
+GSERIALIZED * geo_rotate_origin_w(const GSERIALIZED * gs, double angle, const GSERIALIZED * origin) {
+  return geo_rotate_origin(gs, angle, origin);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -9759,8 +9769,8 @@ Temporal * tgeo_rotate_w(const Temporal * temp, double angle, double x0, double 
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tgeo_rotate_geo_w(const Temporal * temp, double angle, const GSERIALIZED * origin) {
-  return tgeo_rotate_geo(temp, angle, origin);
+Temporal * tgeo_rotate_origin_w(const Temporal * temp, double angle, const GSERIALIZED * origin) {
+  return tgeo_rotate_origin(temp, angle, origin);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -14913,8 +14923,8 @@ uint32_t pcpatch_get_pcid_w(const Pcpatch * pa) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t pcpatch_npoints_w(const Pcpatch * pa) {
-  return pcpatch_npoints(pa);
+uint32_t pcpatch_num_points_w(const Pcpatch * pa) {
+  return pcpatch_num_points(pa);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -15780,18 +15790,18 @@ uint32_t tpcpatch_pcid_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t tpcpatch_start_npoints_w(const Temporal * temp) {
-  return tpcpatch_start_npoints(temp);
+uint32_t tpcpatch_start_num_points_w(const Temporal * temp) {
+  return tpcpatch_start_num_points(temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t tpcpatch_end_npoints_w(const Temporal * temp) {
-  return tpcpatch_end_npoints(temp);
+uint32_t tpcpatch_end_num_points_w(const Temporal * temp) {
+  return tpcpatch_end_num_points(temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t tpcpatch_npoints_w(const Temporal * temp) {
-  return tpcpatch_npoints(temp);
+int64_t tpcpatch_num_points_w(const Temporal * temp) {
+  return tpcpatch_num_points(temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -16345,8 +16355,8 @@ SkipList * tpcpatch_tdensity_transfn_w(SkipList * state, const Temporal * temp) 
 }
 
 EMSCRIPTEN_KEEPALIVE
-SkipList * tpcpatch_tnpoints_transfn_w(SkipList * state, const Temporal * temp) {
-  return tpcpatch_tnpoints_transfn(state, temp);
+SkipList * tpcpatch_tnum_points_transfn_w(SkipList * state, const Temporal * temp) {
+  return tpcpatch_tnum_points_transfn(state, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
