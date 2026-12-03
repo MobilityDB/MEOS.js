@@ -125,9 +125,10 @@ npm test
 npm pack
 ```
 
-| Release | MobilityDB commit |
-|---|---|
-| 2.0.0 | `a21783c36f1d0d3113d0447529fe2383abfac52d` |
+The commit is the one `GAP-LEDGER.md` records, which the committed wrappers are generated from, and
+the version is the one `package.json` states, the only place it is written. `npm version <version>
+--no-git-tag-version` writes it there and in `package-lock.json`, and `npm pack` writes it into the
+module that answers it (`MEOSJS_VERSION`).
 
 ## Using from JavaScript
 

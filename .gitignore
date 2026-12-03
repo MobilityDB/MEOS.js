@@ -2,6 +2,8 @@
 _prebuilt_wasm
 node_modules
 dist
+# written from package.json by tools/write-version.mjs (npm's prepare script)
+core/functions/package-version.generated.ts
 
 # WASM BUILD, REGENERATE WITH: npm run build:wasm
 # meos.d.ts is hand-written and should be commited!
