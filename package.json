@@ -31,6 +31,7 @@
     "dist"
   ],
   "scripts": {
+    "prepare": "node tools/write-version.mjs",
     "generate": "npx tsx codegen/FunctionsGenerator.ts && npx tsx codegen/ObjectGenerator.ts",
     "build:wasm": "docker build --output type=local,dest=./wasm --target wasm .",
     "build:ts": "tsc",
