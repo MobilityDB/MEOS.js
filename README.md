@@ -127,7 +127,7 @@ npm pack
 
 | Release | MobilityDB commit |
 |---|---|
-| 2.0.0 | `a21783c36f1d0d3113d0447529fe2383abfac52d` |
+| 2.0.0 | `3b3c7e39a6aca698f80d777abf1bc3f814d2bd22` |
 
 ## Using from JavaScript
 
