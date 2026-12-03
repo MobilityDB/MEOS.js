@@ -3374,8 +3374,8 @@ export class DateSpan extends Span {
 	}
 
 	/** MEOS: datespan_weekdays */
-	weekdays(weekdays: number): Set {
-		return wrapSet(F.datespan_weekdays(this.ptr, weekdays)) as Set;
+	weekdays(weekdays: number): Set | null {
+		return wrapSetOrNull(F.datespan_weekdays(this.ptr, weekdays)) as Set | null;
 	}
 
 	/** MEOS: span_from_wkb, refusing a value of another class than DateSpan */
@@ -26570,8 +26570,8 @@ export class TPCPatch extends TSpatial {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
-	/** Aggregate tdensity: MEOS tpcpatch_tdensity_transfn over the values, then temporal_tagg_finalfn */
-	static tdensity(values: TPCPatch[]): Temporal | null {
+	/** Aggregate tDensity: MEOS tpcpatch_tdensity_transfn over the values, then temporal_tagg_finalfn */
+	static tDensity(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.tpcpatch_tdensity_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
