@@ -5532,6 +5532,11 @@ Temporal ** temporal_occurrences_w(const Temporal * temp, long long reference, c
 }
 
 EMSCRIPTEN_KEEPALIVE
+double temporal_occurrences_rows_w(double origins, double origins_length, double duration, const Span * s) {
+  return temporal_occurrences_rows(origins, origins_length, duration, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Temporal * temporal_round_w(const Temporal * temp, int maxdd) {
   return temporal_round(temp, maxdd);
 }
@@ -8422,8 +8427,8 @@ double geom_azimuth_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int line_numpoints_w(const GSERIALIZED * gs) {
-  return line_numpoints(gs);
+int line_num_points_w(const GSERIALIZED * gs) {
+  return line_num_points(gs);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8537,13 +8542,13 @@ int geo_num_points_w(const GSERIALIZED * gs) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int geo_num_geos_w(const GSERIALIZED * gs) {
-  return geo_num_geos(gs);
+int geo_num_geometries_w(const GSERIALIZED * gs) {
+  return geo_num_geometries(gs);
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geo_geo_n_w(const GSERIALIZED * geom, int n) {
-  return geo_geo_n(geom, n);
+GSERIALIZED * geo_geometry_n_w(const GSERIALIZED * geom, int n) {
+  return geo_geometry_n(geom, n);
 }
 
 EMSCRIPTEN_KEEPALIVE
