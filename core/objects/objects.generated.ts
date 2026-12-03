@@ -3373,6 +3373,11 @@ export class DateSpan extends Span {
 		return F.datespan_upper(this.ptr);
 	}
 
+	/** MEOS: datespan_weekdays */
+	weekdays(weekdays: number): Set {
+		return wrapSet(F.datespan_weekdays(this.ptr, weekdays)) as Set;
+	}
+
 	/** MEOS: span_from_wkb, refusing a value of another class than DateSpan */
 	static fromBinary(wkb: Uint8Array): DateSpan {
 		return _ofClass(super.fromBinary(wkb), DateSpan);
@@ -4734,9 +4739,9 @@ export class Geo extends Value {
 		return wrapGeo(F.geo_rotate(this.ptr, angle, x0, y0)) as this;
 	}
 
-	/** MEOS: geo_rotate_geo */
-	rotateGeo(angle: number, origin: Geo): this {
-		return wrapGeo(F.geo_rotate_geo(this.ptr, angle, origin.ptr)) as this;
+	/** MEOS: geo_rotate_origin */
+	rotateOrigin(angle: number, origin: Geo): this {
+		return wrapGeo(F.geo_rotate_origin(this.ptr, angle, origin.ptr)) as this;
 	}
 
 	/** MEOS: geo_rotate_x */
@@ -8759,9 +8764,9 @@ export class PCPatch extends Value {
 		return F.pcpatch_ne(this.ptr, pa2.ptr);
 	}
 
-	/** MEOS: pcpatch_npoints */
-	npoints(): number {
-		return F.pcpatch_npoints(this.ptr);
+	/** MEOS: pcpatch_num_points */
+	numPoints(): number {
+		return F.pcpatch_num_points(this.ptr);
 	}
 
 	/** MEOS: pcpatch_point_n */
@@ -13661,21 +13666,26 @@ export class Temporal extends MeosObject {
 		return wrapTemporalOrNull(F.temporal_derivative(this.ptr)) as this | null;
 	}
 
+	/** MEOS: temporal_douglas_peucker_simplify */
+	douglasPeuckerSimplify(dist: number, syncdist: boolean = true): this {
+		return wrapTemporal(F.temporal_douglas_peucker_simplify(this.ptr, dist, syncdist)) as this;
+	}
+
 	/** MEOS: temporal_duration */
 	duration(boundspan: boolean = false): Interval {
 		return _takeInterval(F.temporal_duration(this.ptr, boundspan))!;
 	}
 
-	/** MEOS: temporal_dyntimewarp_distance */
+	/** MEOS: temporal_dyn_time_warp_distance */
 	dynTimeWarpDistance(temp2: Temporal, spheroid: boolean): number {
-		return F.temporal_dyntimewarp_distance(this.ptr, temp2.ptr, spheroid);
+		return F.temporal_dyn_time_warp_distance(this.ptr, temp2.ptr, spheroid);
 	}
 
-	/** MEOS: temporal_dyntimewarp_path */
+	/** MEOS: temporal_dyn_time_warp_path */
 	dynTimeWarpPath(temp2: Temporal, spheroid: boolean): Match[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.temporal_dyntimewarp_path(this.ptr, temp2.ptr, spheroid, _count);
+			const _arr = F.temporal_dyn_time_warp_path(this.ptr, temp2.ptr, spheroid, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -13746,9 +13756,9 @@ export class Temporal extends MeosObject {
 		return F.ever_overlaps_temporal_temporal(this.ptr, temp2.ptr);
 	}
 
-	/** MEOS: temporal_ext_kalman_filter */
-	extKalmanFilter(gate: number, q: number, variance: number, to_drop: boolean = true): this {
-		return wrapTemporal(F.temporal_ext_kalman_filter(this.ptr, gate, q, variance, to_drop)) as this;
+	/** MEOS: temporal_extended_kalman_filter */
+	extendedKalmanFilter(gate: number, q: number, variance: number, to_drop: boolean = true): this {
+		return wrapTemporal(F.temporal_extended_kalman_filter(this.ptr, gate, q, variance, to_drop)) as this;
 	}
 
 	/** MEOS: temporal_frechet_distance */
@@ -13756,11 +13766,11 @@ export class Temporal extends MeosObject {
 		return F.temporal_frechet_distance(this.ptr, temp2.ptr, spheroid);
 	}
 
-	/** MEOS: temporal_frechet_path */
-	frechetPath(temp2: Temporal, spheroid: boolean): Match[] {
+	/** MEOS: temporal_frechet_distance_path */
+	frechetDistancePath(temp2: Temporal, spheroid: boolean): Match[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.temporal_frechet_path(this.ptr, temp2.ptr, spheroid, _count);
+			const _arr = F.temporal_frechet_distance_path(this.ptr, temp2.ptr, spheroid, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -13856,6 +13866,11 @@ export class Temporal extends MeosObject {
 		return F.temporal_lt(this.ptr, temp2.ptr);
 	}
 
+	/** MEOS: temporal_max_dist_simplify */
+	maxDistSimplify(dist: number, syncdist: boolean = true): this {
+		return wrapTemporal(F.temporal_max_dist_simplify(this.ptr, dist, syncdist)) as this;
+	}
+
 	/** MEOS: temporal_max_instant */
 	maxInstant(): this {
 		return wrapTemporal(F.temporal_max_instant(this.ptr)) as this;
@@ -13931,9 +13946,24 @@ export class Temporal extends MeosObject {
 		}
 	}
 
+	/** MEOS: temporal_min_dist_simplify */
+	minDistSimplify(dist: number): this {
+		return wrapTemporal(F.temporal_min_dist_simplify(this.ptr, dist)) as this;
+	}
+
 	/** MEOS: temporal_min_instant */
 	minInstant(): this {
 		return wrapTemporal(F.temporal_min_instant(this.ptr)) as this;
+	}
+
+	/** MEOS: temporal_min_time_delta_simplify */
+	minTimeDeltaSimplify(mint: Interval): this {
+		const _mint = _putInterval(mint);
+		try {
+			return wrapTemporal(F.temporal_min_time_delta_simplify(this.ptr, _mint)) as this;
+		} finally {
+			_free(_mint);
+		}
 	}
 
 	/** MEOS: temporal_minus_max */
@@ -14066,11 +14096,21 @@ export class Temporal extends MeosObject {
 		}
 	}
 
-	/** MEOS: temporal_segm_duration */
-	segmDuration(duration: Interval, atleast: boolean, strict: boolean): Temporal | null {
+	/** MEOS: temporal_segment_max_duration */
+	segmentMaxDuration(duration: Interval, strict: boolean = true): Temporal | null {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapTemporalOrNull(F.temporal_segm_duration(this.ptr, _duration, atleast, strict)) as Temporal | null;
+			return wrapTemporalOrNull(F.temporal_segment_max_duration(this.ptr, _duration, strict)) as Temporal | null;
+		} finally {
+			_free(_duration);
+		}
+	}
+
+	/** MEOS: temporal_segment_min_duration */
+	segmentMinDuration(duration: Interval, strict: boolean = true): Temporal | null {
+		const _duration = _putInterval(duration);
+		try {
+			return wrapTemporalOrNull(F.temporal_segment_min_duration(this.ptr, _duration, strict)) as Temporal | null;
 		} finally {
 			_free(_duration);
 		}
@@ -14145,31 +14185,6 @@ export class Temporal extends MeosObject {
 			return wrapTemporal(F.temporal_shift_time(this.ptr, _shift)) as this;
 		} finally {
 			_free(_shift);
-		}
-	}
-
-	/** MEOS: temporal_simplify_dp */
-	simplifyDp(dist: number, syncdist: boolean = true): this {
-		return wrapTemporal(F.temporal_simplify_dp(this.ptr, dist, syncdist)) as this;
-	}
-
-	/** MEOS: temporal_simplify_max_dist */
-	simplifyMaxDist(dist: number, syncdist: boolean = true): this {
-		return wrapTemporal(F.temporal_simplify_max_dist(this.ptr, dist, syncdist)) as this;
-	}
-
-	/** MEOS: temporal_simplify_min_dist */
-	simplifyMinDist(dist: number): this {
-		return wrapTemporal(F.temporal_simplify_min_dist(this.ptr, dist)) as this;
-	}
-
-	/** MEOS: temporal_simplify_min_tdelta */
-	simplifyMinTdelta(mint: Interval): this {
-		const _mint = _putInterval(mint);
-		try {
-			return wrapTemporal(F.temporal_simplify_min_tdelta(this.ptr, _mint)) as this;
-		} finally {
-			_free(_mint);
 		}
 	}
 
@@ -15397,9 +15412,14 @@ export class TBigInt extends TNumber {
 		return wrapTemporal(F.tbigint_scale_value(this.ptr, width)) as this;
 	}
 
-	/** MEOS: temporal_segm_duration, which answers a TBool for a TBigInt */
-	override segmDuration(duration: Interval, atleast: boolean, strict: boolean): TBool | null {
-		return super.segmDuration(duration, atleast, strict) as TBool | null;
+	/** MEOS: temporal_segment_max_duration, which answers a TBool for a TBigInt */
+	override segmentMaxDuration(duration: Interval, strict: boolean = true): TBool | null {
+		return super.segmentMaxDuration(duration, strict) as TBool | null;
+	}
+
+	/** MEOS: temporal_segment_min_duration, which answers a TBool for a TBigInt */
+	override segmentMinDuration(duration: Interval, strict: boolean = true): TBool | null {
+		return super.segmentMinDuration(duration, strict) as TBool | null;
 	}
 
 	/** MEOS: tbigint_shift_scale_value */
@@ -16091,9 +16111,14 @@ export class TBool extends TAlpha {
 		return super.occurrenceOrigins(reference, origins, s) as TsTzSet | null;
 	}
 
-	/** MEOS: temporal_segm_duration, which answers a TBool for a TBool */
-	override segmDuration(duration: Interval, atleast: boolean, strict: boolean): TBool | null {
-		return super.segmDuration(duration, atleast, strict) as TBool | null;
+	/** MEOS: temporal_segment_max_duration, which answers a TBool for a TBool */
+	override segmentMaxDuration(duration: Interval, strict: boolean = true): TBool | null {
+		return super.segmentMaxDuration(duration, strict) as TBool | null;
+	}
+
+	/** MEOS: temporal_segment_min_duration, which answers a TBool for a TBool */
+	override segmentMinDuration(duration: Interval, strict: boolean = true): TBool | null {
+		return super.segmentMinDuration(duration, strict) as TBool | null;
 	}
 
 	/** MEOS: tbool_start_value */
@@ -19203,9 +19228,14 @@ export class TFloat extends TNumber {
 		return wrapTemporal(F.tfloat_scale_value(this.ptr, width)) as this;
 	}
 
-	/** MEOS: temporal_segm_duration, which answers a TBool for a TFloat */
-	override segmDuration(duration: Interval, atleast: boolean, strict: boolean): TBool | null {
-		return super.segmDuration(duration, atleast, strict) as TBool | null;
+	/** MEOS: temporal_segment_max_duration, which answers a TBool for a TFloat */
+	override segmentMaxDuration(duration: Interval, strict: boolean = true): TBool | null {
+		return super.segmentMaxDuration(duration, strict) as TBool | null;
+	}
+
+	/** MEOS: temporal_segment_min_duration, which answers a TBool for a TFloat */
+	override segmentMinDuration(duration: Interval, strict: boolean = true): TBool | null {
+		return super.segmentMinDuration(duration, strict) as TBool | null;
 	}
 
 	/** MEOS: tfloat_shift_scale_value */
@@ -20235,9 +20265,9 @@ export class TGeo extends TSpatial {
 		return wrapTemporal(F.tgeo_rotate(this.ptr, angle, x0, y0)) as this;
 	}
 
-	/** MEOS: tgeo_rotate_geo */
-	rotateGeo(angle: number, origin: Geo): this {
-		return wrapTemporal(F.tgeo_rotate_geo(this.ptr, angle, origin.ptr)) as this;
+	/** MEOS: tgeo_rotate_origin */
+	rotateOrigin(angle: number, origin: Geo): this {
+		return wrapTemporal(F.tgeo_rotate_origin(this.ptr, angle, origin.ptr)) as this;
 	}
 
 	/** MEOS: tgeo_rotate_x */
@@ -23567,9 +23597,14 @@ export class TInt extends TNumber {
 		return wrapTemporal(F.tint_scale_value(this.ptr, width)) as this;
 	}
 
-	/** MEOS: temporal_segm_duration, which answers a TBool for a TInt */
-	override segmDuration(duration: Interval, atleast: boolean, strict: boolean): TBool | null {
-		return super.segmDuration(duration, atleast, strict) as TBool | null;
+	/** MEOS: temporal_segment_max_duration, which answers a TBool for a TInt */
+	override segmentMaxDuration(duration: Interval, strict: boolean = true): TBool | null {
+		return super.segmentMaxDuration(duration, strict) as TBool | null;
+	}
+
+	/** MEOS: temporal_segment_min_duration, which answers a TBool for a TInt */
+	override segmentMinDuration(duration: Interval, strict: boolean = true): TBool | null {
+		return super.segmentMinDuration(duration, strict) as TBool | null;
 	}
 
 	/** MEOS: tint_shift_scale_value */
@@ -26280,9 +26315,9 @@ export class TPCPatch extends TSpatial {
 		return wrapTemporalOrNull(F.tpcpatch_at_value(this.ptr, pa.ptr)) as this | null;
 	}
 
-	/** MEOS: tpcpatch_end_npoints */
-	endNpoints(): number {
-		return F.tpcpatch_end_npoints(this.ptr);
+	/** MEOS: tpcpatch_end_num_points */
+	endNumPoints(): number {
+		return F.tpcpatch_end_num_points(this.ptr);
 	}
 
 	/** MEOS: tpcpatch_end_value */
@@ -26325,9 +26360,9 @@ export class TPCPatch extends TSpatial {
 		return wrapTemporalOrNull(F.tpcpatch_minus_value(this.ptr, pa.ptr)) as this | null;
 	}
 
-	/** MEOS: tpcpatch_npoints */
-	npoints(): bigint {
-		return F.tpcpatch_npoints(this.ptr);
+	/** MEOS: tpcpatch_num_points */
+	numPoints(): bigint {
+		return F.tpcpatch_num_points(this.ptr);
 	}
 
 	/** MEOS: temporal_occurrence_origins, which answers a TsTzSet for a TPCPatch */
@@ -26340,9 +26375,9 @@ export class TPCPatch extends TSpatial {
 		return F.tpcpatch_pcid(this.ptr);
 	}
 
-	/** MEOS: tpcpatch_start_npoints */
-	startNpoints(): number {
-		return F.tpcpatch_start_npoints(this.ptr);
+	/** MEOS: tpcpatch_start_num_points */
+	startNumPoints(): number {
+		return F.tpcpatch_start_num_points(this.ptr);
 	}
 
 	/** MEOS: tpcpatch_start_value */
@@ -26537,10 +26572,10 @@ export class TPCPatch extends TSpatial {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
-	/** Aggregate tnpoints: MEOS tpcpatch_tnpoints_transfn over the values, then temporal_tagg_finalfn */
-	static tnpoints(values: TPCPatch[]): Temporal | null {
+	/** Aggregate tNumPoints: MEOS tpcpatch_tnum_points_transfn over the values, then temporal_tagg_finalfn */
+	static tNumPoints(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tpcpatch_tnpoints_transfn(_state, _v.ptr);
+		for (const _v of values) _state = F.tpcpatch_tnum_points_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -31046,9 +31081,14 @@ export class TText extends TAlpha {
 		return super.occurrenceOrigins(reference, origins, s) as TsTzSet | null;
 	}
 
-	/** MEOS: temporal_segm_duration, which answers a TBool for a TText */
-	override segmDuration(duration: Interval, atleast: boolean, strict: boolean): TBool | null {
-		return super.segmDuration(duration, atleast, strict) as TBool | null;
+	/** MEOS: temporal_segment_max_duration, which answers a TBool for a TText */
+	override segmentMaxDuration(duration: Interval, strict: boolean = true): TBool | null {
+		return super.segmentMaxDuration(duration, strict) as TBool | null;
+	}
+
+	/** MEOS: temporal_segment_min_duration, which answers a TBool for a TText */
+	override segmentMinDuration(duration: Interval, strict: boolean = true): TBool | null {
+		return super.segmentMinDuration(duration, strict) as TBool | null;
 	}
 
 	/** MEOS: ttext_start_value */

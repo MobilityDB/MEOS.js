@@ -1148,6 +1148,12 @@ export function datespan_to_tstzspan(s: Ptr): Ptr {
 	return _r;
 }
 
+export function datespan_weekdays(s: Ptr, weekdays: number): Ptr {
+	const _r = callPtr('datespan_weekdays_w', [ptrArgType(), 'number'], [ptrArgVal(s), weekdays]);
+	checkMeosError();
+	return _r;
+}
+
 export function datespanset_to_tstzspanset(ss: Ptr): Ptr {
 	const _r = callPtr('datespanset_to_tstzspanset_w', [ptrArgType()], [ptrArgVal(ss)]);
 	checkMeosError();
@@ -6172,8 +6178,14 @@ export function temporal_num_timestamps(temp: Ptr): number {
 	return _r;
 }
 
-export function temporal_segm_duration(temp: Ptr, duration: Ptr, atleast: boolean, strict: boolean): Ptr {
-	const _r = callPtr('temporal_segm_duration_w', [ptrArgType(), ptrArgType(), 'number', 'number'], [ptrArgVal(temp), ptrArgVal(duration), atleast ? 1 : 0, strict ? 1 : 0]);
+export function temporal_segment_max_duration(temp: Ptr, duration: Ptr, strict: boolean): Ptr {
+	const _r = callPtr('temporal_segment_max_duration_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(duration), strict ? 1 : 0]);
+	checkMeosError();
+	return _r;
+}
+
+export function temporal_segment_min_duration(temp: Ptr, duration: Ptr, strict: boolean): Ptr {
+	const _r = callPtr('temporal_segment_min_duration_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(duration), strict ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -9399,26 +9411,26 @@ export function ttext_tmin_transfn(state: Ptr, temp: Ptr): Ptr {
 	return _r;
 }
 
-export function temporal_simplify_dp(temp: Ptr, dist: number, syncdist: boolean): Ptr {
-	const _r = callPtr('temporal_simplify_dp_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), dist, syncdist ? 1 : 0]);
+export function temporal_douglas_peucker_simplify(temp: Ptr, dist: number, syncdist: boolean): Ptr {
+	const _r = callPtr('temporal_douglas_peucker_simplify_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), dist, syncdist ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function temporal_simplify_max_dist(temp: Ptr, dist: number, syncdist: boolean): Ptr {
-	const _r = callPtr('temporal_simplify_max_dist_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), dist, syncdist ? 1 : 0]);
+export function temporal_max_dist_simplify(temp: Ptr, dist: number, syncdist: boolean): Ptr {
+	const _r = callPtr('temporal_max_dist_simplify_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), dist, syncdist ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function temporal_simplify_min_dist(temp: Ptr, dist: number): Ptr {
-	const _r = callPtr('temporal_simplify_min_dist_w', [ptrArgType(), 'number'], [ptrArgVal(temp), dist]);
+export function temporal_min_dist_simplify(temp: Ptr, dist: number): Ptr {
+	const _r = callPtr('temporal_min_dist_simplify_w', [ptrArgType(), 'number'], [ptrArgVal(temp), dist]);
 	checkMeosError();
 	return _r;
 }
 
-export function temporal_simplify_min_tdelta(temp: Ptr, mint: Ptr): Ptr {
-	const _r = callPtr('temporal_simplify_min_tdelta_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(mint)]);
+export function temporal_min_time_delta_simplify(temp: Ptr, mint: Ptr): Ptr {
+	const _r = callPtr('temporal_min_time_delta_simplify_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(mint)]);
 	checkMeosError();
 	return _r;
 }
@@ -9435,14 +9447,14 @@ export function temporal_tsample(temp: Ptr, duration: Ptr, torigin: TimestampTz,
 	return _r;
 }
 
-export function temporal_dyntimewarp_distance(temp1: Ptr, temp2: Ptr, spheroid: boolean): number {
-	const _r = call<number>('temporal_dyntimewarp_distance_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), spheroid ? 1 : 0]);
+export function temporal_dyn_time_warp_distance(temp1: Ptr, temp2: Ptr, spheroid: boolean): number {
+	const _r = call<number>('temporal_dyn_time_warp_distance_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), spheroid ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function temporal_dyntimewarp_path(temp1: Ptr, temp2: Ptr, spheroid: boolean, count: Ptr): Ptr {
-	const _r = callPtr('temporal_dyntimewarp_path_w', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2), spheroid ? 1 : 0, ptrArgVal(count)]);
+export function temporal_dyn_time_warp_path(temp1: Ptr, temp2: Ptr, spheroid: boolean, count: Ptr): Ptr {
+	const _r = callPtr('temporal_dyn_time_warp_path_w', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2), spheroid ? 1 : 0, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -9453,8 +9465,8 @@ export function temporal_frechet_distance(temp1: Ptr, temp2: Ptr, spheroid: bool
 	return _r;
 }
 
-export function temporal_frechet_path(temp1: Ptr, temp2: Ptr, spheroid: boolean, count: Ptr): Ptr {
-	const _r = callPtr('temporal_frechet_path_w', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2), spheroid ? 1 : 0, ptrArgVal(count)]);
+export function temporal_frechet_distance_path(temp1: Ptr, temp2: Ptr, spheroid: boolean, count: Ptr): Ptr {
+	const _r = callPtr('temporal_frechet_distance_path_w', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2), spheroid ? 1 : 0, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -9477,8 +9489,8 @@ export function temporal_lcss_distance(temp1: Ptr, temp2: Ptr, epsilon: number, 
 	return _r;
 }
 
-export function temporal_ext_kalman_filter(temp: Ptr, gate: number, q: number, variance: number, to_drop: boolean): Ptr {
-	const _r = callPtr('temporal_ext_kalman_filter_w', [ptrArgType(), 'number', 'number', 'number', 'number'], [ptrArgVal(temp), gate, q, variance, to_drop ? 1 : 0]);
+export function temporal_extended_kalman_filter(temp: Ptr, gate: number, q: number, variance: number, to_drop: boolean): Ptr {
+	const _r = callPtr('temporal_extended_kalman_filter_w', [ptrArgType(), 'number', 'number', 'number', 'number'], [ptrArgVal(temp), gate, q, variance, to_drop ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
@@ -10021,8 +10033,8 @@ export function geo_rotate(gs: Ptr, angle: number, x0: number, y0: number): Ptr 
 	return _r;
 }
 
-export function geo_rotate_geo(gs: Ptr, angle: number, origin: Ptr): Ptr {
-	const _r = callPtr('geo_rotate_geo_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), angle, ptrArgVal(origin)]);
+export function geo_rotate_origin(gs: Ptr, angle: number, origin: Ptr): Ptr {
+	const _r = callPtr('geo_rotate_origin_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), angle, ptrArgVal(origin)]);
 	checkMeosError();
 	return _r;
 }
@@ -11547,8 +11559,8 @@ export function tgeo_rotate(temp: Ptr, angle: number, x0: number, y0: number): P
 	return _r;
 }
 
-export function tgeo_rotate_geo(temp: Ptr, angle: number, origin: Ptr): Ptr {
-	const _r = callPtr('tgeo_rotate_geo_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), angle, ptrArgVal(origin)]);
+export function tgeo_rotate_origin(temp: Ptr, angle: number, origin: Ptr): Ptr {
+	const _r = callPtr('tgeo_rotate_origin_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), angle, ptrArgVal(origin)]);
 	checkMeosError();
 	return _r;
 }
@@ -17606,8 +17618,8 @@ export function pcpatch_get_pcid(pa: Ptr): number {
 	return _r;
 }
 
-export function pcpatch_npoints(pa: Ptr): number {
-	const _r = (call<number>('pcpatch_npoints_w', 'number', [ptrArgType()], [ptrArgVal(pa)])) >>> 0;
+export function pcpatch_num_points(pa: Ptr): number {
+	const _r = (call<number>('pcpatch_num_points_w', 'number', [ptrArgType()], [ptrArgVal(pa)])) >>> 0;
 	checkMeosError();
 	return _r;
 }
@@ -18600,20 +18612,20 @@ export function tpcpatch_pcid(temp: Ptr): number {
 	return _r;
 }
 
-export function tpcpatch_start_npoints(temp: Ptr): number {
-	const _r = (call<number>('tpcpatch_start_npoints_w', 'number', [ptrArgType()], [ptrArgVal(temp)])) >>> 0;
+export function tpcpatch_start_num_points(temp: Ptr): number {
+	const _r = (call<number>('tpcpatch_start_num_points_w', 'number', [ptrArgType()], [ptrArgVal(temp)])) >>> 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tpcpatch_end_npoints(temp: Ptr): number {
-	const _r = (call<number>('tpcpatch_end_npoints_w', 'number', [ptrArgType()], [ptrArgVal(temp)])) >>> 0;
+export function tpcpatch_end_num_points(temp: Ptr): number {
+	const _r = (call<number>('tpcpatch_end_num_points_w', 'number', [ptrArgType()], [ptrArgVal(temp)])) >>> 0;
 	checkMeosError();
 	return _r;
 }
 
-export function tpcpatch_npoints(temp: Ptr): bigint {
-	const _r = call<bigint>('tpcpatch_npoints_w', 'bigint', [ptrArgType()], [ptrArgVal(temp)]);
+export function tpcpatch_num_points(temp: Ptr): bigint {
+	const _r = call<bigint>('tpcpatch_num_points_w', 'bigint', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
@@ -19278,8 +19290,8 @@ export function tpcpatch_tdensity_transfn(state: Ptr, temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tpcpatch_tnpoints_transfn(state: Ptr, temp: Ptr): Ptr {
-	const _r = callPtr('tpcpatch_tnpoints_transfn_w', [ptrArgType(), ptrArgType()], [ptrArgVal(state), ptrArgVal(temp)]);
+export function tpcpatch_tnum_points_transfn(state: Ptr, temp: Ptr): Ptr {
+	const _r = callPtr('tpcpatch_tnum_points_transfn_w', [ptrArgType(), ptrArgType()], [ptrArgVal(state), ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
