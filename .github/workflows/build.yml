@@ -35,19 +35,33 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The catalog is derived here rather than read from the tree. The Dockerfile
-      # clones MobilityDB at master, so a committed catalog names a different commit
-      # than the library the module links against; deriving both from master is what
-      # keeps the surface the generator projects and the surface the build links
-      # against the same one. It is parsed from the installed headers of a libmeos
-      # build: the source tree's headers state no Interval struct, which only
-      # postgres_ext_defs.in.h, spliced in at install, defines, so a catalog read from
-      # them leaves the generator every member taking or answering an Interval to defer.
+      # THE COMMITTED SOURCES NAME THE MOBILITYDB COMMIT THEY WERE GENERATED FROM, in
+      # GAP-LEDGER.md, and both jobs build at that commit rather than at the tip of
+      # master: master renames MEOS functions several times a day, so a tip-keyed
+      # build fails every pull request for drift no pull request introduced. Drift is
+      # caught where it is fixed: meos-surface-refresh.yml derives from master each
+      # day and opens the pull request that moves this commit, and that pull
+      # request's own run builds at the commit it records.
+      - name: Read the MobilityDB commit of the committed sources
+        id: mobilitydb
+        run: |
+          sha=$(grep -o -E '`[0-9a-f]{40}`' GAP-LEDGER.md | tr -d '`')
+          test "$(printf '%s\n' "$sha" | wc -l)" = 1 && test -n "$sha"
+          echo "commit=$sha" >> "$GITHUB_OUTPUT"
+          echo "MobilityDB commit of the committed sources: $sha"
+
+      # The catalog is derived here rather than read from the tree, from the same
+      # commit the module links against, so the surface the generator projects and the
+      # surface the build links against are one. It is parsed from the installed
+      # headers of a libmeos build: the source tree's headers state no Interval struct,
+      # which only postgres_ext_defs.in.h, spliced in at install, defines, so a catalog
+      # read from them leaves the generator every member taking or answering an
+      # Interval to defer.
       - name: Provision MEOS (catalog)
         id: provision
         uses: MobilityDB/MEOS-API/.github/actions/provision-meos@master
         with:
-          mobilitydb-ref: master
+          mobilitydb-ref: ${{ steps.mobilitydb.outputs.commit }}
           build-libmeos: 'true'
 
       - uses: actions/setup-node@v7
@@ -58,8 +72,8 @@ jobs:
       - run: npm ci
 
       # The guide's code is compiled against the package it documents, the
-      # committed classes, before the steps below regenerate them from MobilityDB
-      # master: a page naming a member the committed classes do not have fails here.
+      # committed classes, before the steps below regenerate them from the catalog:
+      # a page naming a member the committed classes do not have fails here.
       - name: Type-check the guide's code
         run: node tools/check-guide.mjs
 
@@ -72,20 +86,21 @@ jobs:
       - name: Regenerate the bindings
         run: npm run generate
 
-      # The committed sources are what the catalog of MobilityDB master declares, in
-      # every path tools/refresh.conf's GEN_PATHS names: meos-surface-refresh.yml
-      # opens the pull request that brings them there each day MobilityDB moves, so
-      # a difference here fails rather than lets the snapshot fall behind MEOS.
+      # The committed sources are what the catalog of their own commit declares, in
+      # every path tools/refresh.conf's GEN_PATHS names: a hand edit to a generated
+      # file, or a generator change committed without its output, differs here.
       - name: The committed sources are what the catalog declares
+        env:
+          COMMIT: ${{ steps.mobilitydb.outputs.commit }}
         run: |
           paths="core/c-src/bindings.c core/functions/functions.generated.ts core/objects/objects.generated.ts GAP-LEDGER.md"
           if [ -n "$(git status --porcelain -- $paths)" ]; then
-            echo "::error::the committed sources are not what the catalog of MobilityDB master declares. Regenerate them: tools/refresh-from-master.sh"
+            echo "::error::the committed sources are not what the catalog of MobilityDB $COMMIT declares. Regenerate them: tools/refresh-from-master.sh"
             git status --short -- $paths
             git --no-pager diff --stat -- $paths
             exit 1
           fi
-          echo "the committed sources are what the catalog of MobilityDB master declares"
+          echo "the committed sources are what the catalog of MobilityDB $COMMIT declares"
 
       - name: Type-check
         run: npx tsc --noEmit
@@ -98,23 +113,22 @@ jobs:
 
       - uses: docker/setup-buildx-action@v4
 
-      # The MEOS the module embeds comes from a clone of MobilityDB master made
-      # inside the image, so the commit of master is resolved here and passed as
-      # MOBILITYDB_COMMIT: the clone stage's cache key then changes whenever
-      # master moves. Excluding mobilitydb_src from the cache alone reruns the
-      # clone while the builder still copies an earlier clone's tree, and the
-      # module is built against a MEOS older than the wrappers it compiles
-      # (`always_eq_h3indexset_th3index` undeclared, master declaring it). The
-      # dependency stages (sqlite, proj, json-c, h3, zlib, libxml2, gdal) are
-      # pure builds of pinned releases, so they cache safely and carry the cost
-      # of this job.
-      - name: Resolve the commit of MobilityDB master
+      # The MEOS the module embeds is built at the commit the committed wrappers
+      # were generated from, read from GAP-LEDGER.md as the job above reads it, and
+      # passed as MOBILITYDB_COMMIT: the clone stage's cache key then changes
+      # whenever that commit does. Excluding mobilitydb_src from the cache alone
+      # reruns the clone while the builder still copies an earlier clone's tree,
+      # and the module is built against a MEOS other than the one its wrappers
+      # describe. The dependency stages (sqlite, proj, json-c, h3, zlib, libxml2,
+      # gdal) are pure builds of pinned releases, so they cache safely and carry
+      # the cost of this job.
+      - name: Read the MobilityDB commit of the committed sources
         id: mobilitydb
         run: |
-          sha=$(git ls-remote https://github.com/MobilityDB/MobilityDB.git refs/heads/master | cut -f1)
-          test -n "$sha"
+          sha=$(grep -o -E '`[0-9a-f]{40}`' GAP-LEDGER.md | tr -d '`')
+          test "$(printf '%s\n' "$sha" | wc -l)" = 1 && test -n "$sha"
           echo "commit=$sha" >> "$GITHUB_OUTPUT"
-          echo "MobilityDB master: $sha"
+          echo "MobilityDB commit of the committed sources: $sha"
 
       - name: Build the WebAssembly module
         uses: docker/build-push-action@v7
