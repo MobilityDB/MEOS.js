@@ -4594,9 +4594,9 @@ export class Geo extends Value {
 		return F.ever_ne_geo_tgeo(this.ptr, temp.ptr);
 	}
 
-	/** MEOS: geo_geo_n */
-	geoN(n: number): this | null {
-		return wrapGeoOrNull(F.geo_geo_n(this.ptr, n)) as this | null;
+	/** MEOS: geo_geometry_n */
+	geometryN(n: number): this | null {
+		return wrapGeoOrNull(F.geo_geometry_n(this.ptr, n)) as this | null;
 	}
 
 	/** MEOS: intersection_geo_set */
@@ -4689,9 +4689,9 @@ export class Geo extends Value {
 		return wrapSetOrNull(F.minus_geo_set(this.ptr, s.ptr)) as Set | null;
 	}
 
-	/** MEOS: geo_num_geos */
-	numGeos(): number {
-		return F.geo_num_geos(this.ptr);
+	/** MEOS: geo_num_geometries */
+	numGeometries(): number {
+		return F.geo_num_geometries(this.ptr);
 	}
 
 	/** MEOS: geo_num_points */
@@ -14460,6 +14460,11 @@ export class Temporal extends MeosObject {
 		} finally {
 			_free(_temparr);
 		}
+	}
+
+	/** MEOS: temporal_occurrences_rows */
+	static occurrencesRows(origins: number, origins_length: number, duration: number, s: Span): number {
+		return F.temporal_occurrences_rows(origins, origins_length, duration, s.ptr);
 	}
 }
 

@@ -6556,6 +6556,12 @@ export function temporal_occurrences(temp: Ptr, reference: TimestampTz, origins:
 	return _r;
 }
 
+export function temporal_occurrences_rows(origins: number, origins_length: number, duration: number, s: Ptr): number {
+	const _r = call<number>('temporal_occurrences_rows_w', 'number', ['number', 'number', 'number', ptrArgType()], [origins, origins_length, duration, ptrArgVal(s)]);
+	checkMeosError();
+	return _r;
+}
+
 export function temporal_round(temp: Ptr, maxdd: number): Ptr {
 	const _r = callPtr('temporal_round_w', [ptrArgType(), 'number'], [ptrArgVal(temp), maxdd]);
 	checkMeosError();
@@ -10003,8 +10009,8 @@ export function geom_azimuth(gs1: Ptr, gs2: Ptr): number {
 	return _r;
 }
 
-export function line_numpoints(gs: Ptr): number {
-	const _r = call<number>('line_numpoints_w', 'number', [ptrArgType()], [ptrArgVal(gs)]);
+export function line_num_points(gs: Ptr): number {
+	const _r = call<number>('line_num_points_w', 'number', [ptrArgType()], [ptrArgVal(gs)]);
 	checkMeosError();
 	return _r;
 }
@@ -10141,14 +10147,14 @@ export function geo_num_points(gs: Ptr): number {
 	return _r;
 }
 
-export function geo_num_geos(gs: Ptr): number {
-	const _r = call<number>('geo_num_geos_w', 'number', [ptrArgType()], [ptrArgVal(gs)]);
+export function geo_num_geometries(gs: Ptr): number {
+	const _r = call<number>('geo_num_geometries_w', 'number', [ptrArgType()], [ptrArgVal(gs)]);
 	checkMeosError();
 	return _r;
 }
 
-export function geo_geo_n(geom: Ptr, n: number): Ptr {
-	const _r = callPtr('geo_geo_n_w', [ptrArgType(), 'number'], [ptrArgVal(geom), n]);
+export function geo_geometry_n(geom: Ptr, n: number): Ptr {
+	const _r = callPtr('geo_geometry_n_w', [ptrArgType(), 'number'], [ptrArgVal(geom), n]);
 	checkMeosError();
 	return _r;
 }
