@@ -11,6 +11,11 @@
 #   emsdk 5.0.6       |  MobilityDB master
 #   PROJ 9.8.1        |  SQLite 3.46.1      |  JSON-C 0.18
 #   H3, the release MobilityDB names (H3_REQUIRED_VERSION)
+#
+# Warnings: each third-party library (SQLite, PROJ, JSON-C, zlib, libxml2, GDAL,
+# H3) compiles with -w, since a warning in a pinned release of another project is
+# not one MEOS.js can fix; MEOS and the bindings compile with their warnings on, so
+# the build prints a warning only where the code is the ecosystem's own.
 
 # Track upstream MobilityDB master. The committed codegen/res/meos-idl.json is a
 # snapshot of the MEOS-API catalog for that surface; refresh it (see README) when
@@ -23,9 +28,10 @@ ARG MOBILITYDB_COMMIT=
 # EMSCRIPTEN & EVERY NEEDED TOOL
 FROM emscripten/emsdk:5.0.6 AS base
 
+# The image carries ca-certificates already: naming it upgrades it, and the
+# upgrade's rehash warns about the bundle file. Nothing here runs autotools.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        cmake ninja-build pkg-config git curl unzip ca-certificates tzdata \
-        sqlite3 automake \
+        cmake ninja-build pkg-config git curl unzip tzdata sqlite3 \
     && rm -rf /var/lib/apt/lists/*
 
 # COMPILING SQLite WITH EMSCRIPTEN (needed to compile PROJ)
@@ -36,7 +42,7 @@ RUN curl -fL "https://www.sqlite.org/2024/sqlite-amalgamation-3460100.zip" -o /t
     && mkdir -p /root/sqlite3
 
 WORKDIR /tmp/sqlite-amalgamation-3460100
-RUN emcc -sMEMORY64=1 -O2 -c sqlite3.c -o sqlite3.o \
+RUN emcc -sMEMORY64=1 -O2 -w -c sqlite3.c -o sqlite3.o \
     && emar rcs /root/sqlite3/libsqlite3.a sqlite3.o \
     && cp sqlite3.h /root/sqlite3/
 
@@ -50,8 +56,9 @@ RUN curl -fL "https://download.osgeo.org/proj/proj-9.8.1.tar.gz" \
     && mv /root/proj-9.8.1 /root/PROJ
 
 WORKDIR /root/PROJ
+# --log-level=ERROR: PROJ states as a WARNING that TIFF is off, which it is here
 RUN mkdir -p build && cd build \
-    && emcmake cmake .. \
+    && emcmake cmake .. --log-level=ERROR \
         -DCMAKE_BUILD_TYPE=Release \
         -DBUILD_SHARED_LIBS=OFF \
         -DBUILD_APPS=OFF \
@@ -59,12 +66,11 @@ RUN mkdir -p build && cd build \
         -DBUILD_PROJSYNC=OFF \
         -DENABLE_TIFF=OFF \
         -DENABLE_CURL=OFF \
-        -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
         -DEMBED_RESOURCE_FILES=OFF \
         -DSQLITE3_INCLUDE_DIR=/root/sqlite3 \
         -DSQLITE3_LIBRARY=/root/sqlite3/libsqlite3.a \
-        -DCMAKE_C_FLAGS=-sMEMORY64=1 \
-        -DCMAKE_CXX_FLAGS=-sMEMORY64=1 \
+        "-DCMAKE_C_FLAGS=-sMEMORY64=1 -w" \
+        "-DCMAKE_CXX_FLAGS=-sMEMORY64=1 -w" \
     && emmake make -j"$(nproc)"
 
 # COMPILING JSON-C WITH EMSCRIPTEN
@@ -75,12 +81,14 @@ RUN curl -fL "https://github.com/json-c/json-c/archive/refs/tags/json-c-0.18-202
     && mv /root/json-c-json-c-0.18-20240915 /root/json-c
 
 WORKDIR /root/json-c
+# --log-level=WARNING: json-c always adds doc/, which notes that doxygen is absent;
+# -Wno-deprecated: its apps/ asks for a CMake older than 3.5
 RUN mkdir -p build && cd build \
-    && emcmake cmake .. \
+    && emcmake cmake .. --log-level=WARNING -Wno-deprecated \
         -DCMAKE_BUILD_TYPE=Release \
         -DBUILD_SHARED_LIBS=OFF \
         -DBUILD_TESTING=OFF \
-        -DCMAKE_C_FLAGS=-sMEMORY64=1 \
+        "-DCMAKE_C_FLAGS=-sMEMORY64=1 -w" \
     && emmake make -j"$(nproc)" json-c \
     && mkdir -p /root/json-c-install/include/json-c /root/json-c-install/lib \
     && cp /root/json-c/*.h       /root/json-c-install/include/json-c/ \
@@ -100,13 +108,14 @@ RUN curl -fL "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1
     && mv /root/zlib-1.3.1 /root/zlib
 
 WORKDIR /root/zlib
+# -Wno-dev: zlib's CMakeLists asks for a shared library, which wasm builds as static
 RUN mkdir -p build && cd build \
-    && emcmake cmake .. \
+    && emcmake cmake .. -Wno-dev \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/root/zlib-install \
         -DBUILD_SHARED_LIBS=OFF \
         -DZLIB_BUILD_EXAMPLES=OFF \
-        -DCMAKE_C_FLAGS=-sMEMORY64=1 \
+        "-DCMAKE_C_FLAGS=-sMEMORY64=1 -w" \
     && emmake make -j"$(nproc)" zlibstatic \
     && emmake make install
 
@@ -139,7 +148,7 @@ RUN mkdir -p build && cd build \
         -DLIBXML2_WITH_ZLIB=ON \
         -DLIBXML2_WITH_PROGRAMS=OFF \
         -DLIBXML2_WITH_TESTS=OFF \
-        -DCMAKE_C_FLAGS=-sMEMORY64=1 \
+        "-DCMAKE_C_FLAGS=-sMEMORY64=1 -w" \
     && emmake make -j"$(nproc)" \
     && emmake make install
 
@@ -178,8 +187,6 @@ RUN mkdir -p build && cd build \
         -DBUILD_TESTING=OFF \
         -DBUILD_DOCS=OFF \
         -DBUILD_PYTHON_BINDINGS=OFF \
-        -DBUILD_JAVA_BINDINGS=OFF \
-        -DBUILD_CSHARP_BINDINGS=OFF \
         -DGDAL_BUILD_OPTIONAL_DRIVERS=OFF \
         -DOGR_BUILD_OPTIONAL_DRIVERS=OFF \
         -DGDAL_USE_EXTERNAL_LIBS=OFF \
@@ -194,8 +201,8 @@ RUN mkdir -p build && cd build \
         -DGDAL_USE_ZLIB=ON \
         -DZLIB_INCLUDE_DIR=/root/zlib-install/include \
         -DZLIB_LIBRARY=/root/zlib-install/lib/libz.a \
-        -DCMAKE_C_FLAGS=-sMEMORY64=1 \
-        -DCMAKE_CXX_FLAGS=-sMEMORY64=1 \
+        "-DCMAKE_C_FLAGS=-sMEMORY64=1 -w" \
+        "-DCMAKE_CXX_FLAGS=-sMEMORY64=1 -w" \
     && emmake make -j"$(nproc)" \
     && emmake make install
 
@@ -243,7 +250,7 @@ RUN mkdir -p build && cd build \
         -DENABLE_DOCS=OFF \
         -DENABLE_FORMAT=OFF \
         -DENABLE_LINTING=OFF \
-        -DCMAKE_C_FLAGS=-sMEMORY64=1 \
+        "-DCMAKE_C_FLAGS=-sMEMORY64=1 -w" \
     && emmake make -j"$(nproc)" h3 \
     && mkdir -p /root/h3-install/lib /root/h3-install/include/h3 \
     && cp /root/h3/build/lib/libh3.a /root/h3-install/lib/ \
@@ -297,8 +304,7 @@ RUN INCLUDES="-I/root/json-c-install/include -I/root/json-c-install/include/json
         -DLIBXML2_LIBRARY=/root/libxml2-install/lib/libxml2.a \
         -DGDAL_INCLUDE_DIR=/root/gdal-install/include \
         -DGDAL_LIBRARY=/root/gdal-install/lib/libgdal.a \
-        "-DCMAKE_C_FLAGS=-sMEMORY64=1 $INCLUDES" \
-        "-DCMAKE_CXX_FLAGS=-sMEMORY64=1 $INCLUDES"
+        "-DCMAKE_C_FLAGS=-sMEMORY64=1 $INCLUDES"
 
 # PATCHING: fix pg_config.h type sizes for wasm64
 #   SIZEOF_LONG is always 4 in Emscripten (ILP32 model, even in wasm64)
