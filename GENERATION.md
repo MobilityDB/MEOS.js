@@ -8,7 +8,9 @@ This document states the rule every MobilityDB binding follows, as MobilityDB's
 
 - `codegen/FunctionsGenerator.ts` writes the flat layer: the C wrappers of `core/c-src/bindings.c`,
   which the WebAssembly module exports, and their TypeScript calls in
-  `core/functions/functions.generated.ts`.
+  `core/functions/functions.generated.ts`; and, in `core/functions/constants.generated.ts`, a
+  constant for each macro of a MEOS header the catalog states a value for, named as MEOS names it
+  (`WKB_XDR`), which the package exports beside the classes.
 - `codegen/ObjectGenerator.ts` writes the object layer, `core/objects/objects.generated.ts`, from the
   catalog's `objectModel`; the package exports it as `meos.js/objects`.
 - `npm run generate` runs both over `codegen/res/meos-idl.json`; `npm run build:wasm` builds the

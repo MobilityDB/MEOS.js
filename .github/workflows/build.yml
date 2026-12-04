@@ -93,7 +93,7 @@ jobs:
         env:
           COMMIT: ${{ steps.mobilitydb.outputs.commit }}
         run: |
-          paths="core/c-src/bindings.c core/functions/functions.generated.ts core/objects/objects.generated.ts GAP-LEDGER.md"
+          paths="core/c-src/bindings.c core/functions/functions.generated.ts core/functions/constants.generated.ts core/objects/objects.generated.ts GAP-LEDGER.md"
           if [ -n "$(git status --porcelain -- $paths)" ]; then
             echo "::error::the committed sources are not what the catalog of MobilityDB $COMMIT declares. Regenerate them: tools/refresh-from-master.sh"
             git status --short -- $paths
