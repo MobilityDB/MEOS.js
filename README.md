@@ -59,6 +59,7 @@ MEOS.js/
 │   │   └── bindings.c               ← Generated C glue
 │   ├── functions/
 │   │   ├── functions.generated.ts   ← Generated TS bindings
+│   │   ├── constants.generated.ts   ← Generated constants of the MEOS macros
 │   │   ├── errors.ts                ← MEOS error code handling
 │   │   └── ptr_array.ts             ← Pointer-array marshalling helpers
 │   ├── objects/
@@ -75,7 +76,7 @@ MEOS.js/
 ```
 
 The two-layer architecture consists of:
-- **`codegen/`**: reads `codegen/res/meos-idl.json` and generates `core/c-src/bindings.c` and `core/functions/functions.generated.ts`, then `core/objects/objects.generated.ts` from the catalog's `objectModel`.
+- **`codegen/`**: reads `codegen/res/meos-idl.json` and generates `core/c-src/bindings.c`, `core/functions/functions.generated.ts` and `core/functions/constants.generated.ts`, then `core/objects/objects.generated.ts` from the catalog's `objectModel`.
 - **`core/`**: implements the high-level typed wrappers on top of the generated bindings, plus the runtime that loads the WASM module.
 
 ## Installation
@@ -183,7 +184,7 @@ npm run generate
 
 This reads `codegen/res/meos-idl.json`, applies the templates in `codegen/res/`, and overwrites the generated files.
 
-> **Do not edit `bindings.c`, `functions.generated.ts`, `objects.generated.ts` or `GAP-LEDGER.md` manually**: any change will be lost the next time the generator runs. Manual overrides live in the templates (`codegen/res/*_header.*.template`).
+> **Do not edit `bindings.c`, `functions.generated.ts`, `constants.generated.ts`, `objects.generated.ts` or `GAP-LEDGER.md` manually**: any change will be lost the next time the generator runs. Manual overrides live in the templates (`codegen/res/*_header.*.template`).
 
 ### Deriving the catalog
 

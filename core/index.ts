@@ -10,3 +10,6 @@ export { MEOSJS_VERSION, meosjs_version, meosjs_full_version } from './functions
 // its subtypes, wrapTemporal answering a MEOS pointer in the class of its type and subtype. The
 // subpath meos.js/objects answers the same module.
 export * from './objects/objects.generated.js';
+// The constants of the macros of the MEOS headers (codegen/FunctionsGenerator.ts), such as the
+// WKB_XDR a writer of WKB takes, named as MEOS names them.
+export * from './functions/constants.generated.js';

@@ -1,5 +1,5 @@
 /**
- * Generates two output files from src/builder/res/meos-idl.json:
+ * Generates three output files from src/builder/res/meos-idl.json:
  *
  *   c-src/bindings.c       — EMSCRIPTEN_KEEPALIVE wrapper functions compiled into
  *                            the WASM module.  Each wrapper adapts the MEOS C ABI
@@ -7,6 +7,9 @@
  *
  *   src/core/functions.ts  — TypeScript functions that call their C counterpart
  *                            via Emscripten's Module.ccall().
+ *
+ *   core/functions/constants.generated.ts — a constant for each macro the
+ *                            catalog states a value for (generateConstants).
  *
  * The IDL (meos-idl.json) is the MEOS-API catalog (produced by MEOS-API's run.py
  * from the MEOS C headers); this binding is a projection of it. Each "functions"
@@ -63,8 +66,15 @@ interface IdlTypedef {
 	name: string;
 	canonical: string;
 }
+interface IdlMacro {
+	name: string;
+	file: string;
+	value: unknown;
+	vendored?: boolean;
+}
 interface Idl {
 	functions: IdlFunction[];
+	macros?: IdlMacro[];
 	enums?: IdlEnum[];
 	structs?: IdlNamed[];
 	callbacks?: IdlNamed[];
@@ -1028,6 +1038,7 @@ function main(): void {
 	const idlPath = IDL_PATH;
 	const bindingsPath = path.resolve(__dirname, '../core/c-src/bindings.c');
 	const functionsPath = path.resolve(__dirname, '../core/functions/functions.generated.ts');
+	const constantsPath = path.resolve(__dirname, '../core/functions/constants.generated.ts');
 
 	console.log('Reading IDL:', idlPath);
 	const idl: Idl = JSON.parse(fs.readFileSync(idlPath, 'utf-8'));
@@ -1107,12 +1118,53 @@ function main(): void {
 
 	fs.writeFileSync(bindingsPath, cOut);
 	fs.writeFileSync(functionsPath, tsOut);
+	fs.writeFileSync(constantsPath, BANNER + generateConstants(idl));
 
 	console.log(
 		`Done.  Generated: ${stats.generated}  Skipped: ${stats.skipped}  Manual: ${stats.manual}  Duplicates: ${stats.duplicates}`
 	);
 	console.log('  ->', bindingsPath);
 	console.log('  ->', functionsPath);
+	console.log('  ->', constantsPath);
+}
+
+/**
+ * The constant of each macro the catalog states a value for, named as MEOS
+ * names it, in the order of the headers and, within one, of the definitions: a
+ * value MEOS names, such as the WKB_XDR geo_as_hexewkb takes, is passed by its
+ * name rather than by a number copied out of a header. A macro of a vendored
+ * header, as the PostgreSQL macros of pg_numeric.h are, is not MEOS's surface,
+ * the vendored functions not being either. A value of 64 bits past the integers
+ * a number holds exactly is a bigint; one of a kind no constant states stops
+ * the run.
+ */
+function generateConstants(idl: Idl): string {
+	const macros = (idl.macros ?? []).filter(m => !m.vendored);
+	const seen = new Set<string>();
+	const files = [...new Set(macros.map(m => m.file))].sort();
+	let out = '//\n// The macros of the MEOS headers whose value the catalog states.\n';
+	for (const file of files) {
+		out += `\n// === ${file} ===\n\n`;
+		for (const m of macros.filter(m => m.file === file)) {
+			if (seen.has(m.name)) {
+				console.error(`\nERROR: the catalog states the macro ${m.name} twice\n`);
+				process.exit(1);
+			}
+			seen.add(m.name);
+			out += `/** The C macro ${m.name} of ${m.file} */\nexport const ${m.name} = ${constantValue(m)};\n`;
+		}
+	}
+	return out;
+}
+
+function constantValue(m: IdlMacro): string {
+	const v = m.value;
+	if (typeof v === 'boolean') return String(v);
+	if (typeof v === 'number' && Number.isInteger(v)) {
+		return Number.isSafeInteger(v) ? String(v) : `${BigInt(v)}n`;
+	}
+	console.error(`\nERROR: the macro ${m.name} of ${m.file} has the value ${JSON.stringify(v)}, which no constant states\n`);
+	process.exit(1);
 }
 
 /**
