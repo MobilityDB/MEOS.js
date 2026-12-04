@@ -336,6 +336,23 @@ See the [DeckGL guide](https://mobilitydb.github.io/MEOS.js/guide/deckgl) for th
 
 A complete, animated end-to-end demo (MEOS.js → adapter → `TripsLayer` interleaved over MapLibre, with in-browser zone/time/speed controls) lives in the [MEOS.js-examples](https://github.com/MobilityDB/MEOS.js-examples) repository.
 
+### Ports of the MEOS examples
+
+`examples/` ports the C programs of MobilityDB's `meos/examples`, each file named after the program it ports, which it mirrors step by step and whose output it prints. Run one from a `meos/examples` directory, whose `data/` the programs read and write:
+
+```bash
+cd <MobilityDB>/meos/examples
+node --import <MEOS.js>/node_modules/tsx/dist/esm/index.mjs <MEOS.js>/examples/run.ts 06_berlinmod_clip
+```
+
+`tools/compare-examples.mjs` builds each C program against the installed libmeos (found through `pkg-config`), runs it and its port in UTC from one copy of `meos/examples`, and fails when the two print anything different; CI runs it on every push:
+
+```bash
+node tools/compare-examples.mjs <MobilityDB>
+```
+
+The module computes in WebAssembly with the libm of Emscripten, whose `sin`, `cos` and `atan2` differ in their last bit from those of glibc on some arguments, so a geodesic length summed over thousands of segments can print its sixth decimal one unit apart from the native program's. The comparison reports such a line and accepts it; any other difference fails.
+
 [Span]: https://mobilitydb.github.io/MEOS.js/api/classes/Span
 [SpanSet]: https://mobilitydb.github.io/MEOS.js/api/classes/SpanSet
 [IntSpan]: https://mobilitydb.github.io/MEOS.js/api/classes/IntSpan
