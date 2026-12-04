@@ -105,6 +105,9 @@ jobs:
       - name: Type-check
         run: npx tsc --noEmit
 
+      - name: Type-check the example ports
+        run: npx tsc --noEmit -p examples
+
   wasm:
     name: Build the WebAssembly module
     runs-on: ubuntu-latest
@@ -170,3 +173,21 @@ jobs:
         run: |
           set -o pipefail
           npm test 2>&1 | tee test.log
+
+      # The C programs the ports under examples/ port are built against a native
+      # libmeos of the commit the module embeds, which provision-meos builds and
+      # caches per commit, and run from that commit's meos/examples.
+      - name: Provision MEOS (native libmeos for the C examples)
+        id: provision
+        uses: MobilityDB/MEOS-API/.github/actions/provision-meos@master
+        with:
+          mobilitydb-ref: ${{ steps.mobilitydb.outputs.commit }}
+          build-libmeos: 'true'
+
+      # Each port under examples/ prints what the MEOS example of MobilityDB it
+      # ports prints.
+      - name: The example ports print what their C programs print
+        run: node tools/compare-examples.mjs "${{ steps.provision.outputs.mobilitydb-src }}"
+        env:
+          PKG_CONFIG_PATH: ${{ steps.provision.outputs.libmeos-prefix }}/lib/pkgconfig
+          LD_LIBRARY_PATH: ${{ steps.provision.outputs.libmeos-prefix }}/lib
