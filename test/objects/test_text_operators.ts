@@ -17,9 +17,9 @@ before(async () => {
 describe('generated object layer: operators on a text', () => {
 	it('compares a text with every value of a temporal text', () => {
 		using t = TText.fromText('["a"@2000-01-01, "b"@2000-01-02]');
-		assert.equal(Text.everEq('a', t), 1);
-		assert.equal(Text.everEq('c', t), 0);
-		assert.equal(Text.alwaysEq('a', t), 0);
+		assert.equal(Text.eEqual('a', t), 1);
+		assert.equal(Text.eEqual('c', t), 0);
+		assert.equal(Text.aEqual('a', t), 0);
 	});
 
 	it('answers the union of a text and a set of texts', () => {
@@ -34,7 +34,7 @@ describe('generated object layer: operators on a text', () => {
 		using cs = Text.textcat('a', s) as TextSet;
 		assert.equal(cs.toString(), '{"ax", "ay"}');
 		using t = TText.fromText('["x"@2000-01-01, "y"@2000-01-02]');
-		using ct = Text.textcat('a', t) as TText;
+		using ct = Text.tConcat('a', t) as TText;
 		assert.equal(ct.toString(), '["ax"@2000-01-01 00:00:00+00, "ay"@2000-01-02 00:00:00+00]');
 	});
 });

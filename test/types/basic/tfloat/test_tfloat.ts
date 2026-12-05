@@ -125,28 +125,28 @@ describe('TFloat - Arithmetic', () => {
 	});
 
 	it('add(10.0) shifts all values by 10', () => {
-		const r = t.add(10.0)!;
+		const r = t.tAdd(10.0)!;
 		assert.equal(r!.startValue(), 11.5);
 		assert.equal(r!.endValue(), 13.5);
 		r!.free();
 	});
 
 	it('sub(1.0) shifts all values by -1', () => {
-		const r = t.sub(1.0);
+		const r = t.tSub(1.0);
 		assert.equal(r!.startValue(), 0.5);
 		assert.equal(r!.endValue(), 2.5);
 		r!.free();
 	});
 
 	it('mult(2.0) multiplies all values', () => {
-		const r = t.mul(2.0);
+		const r = t.tMul(2.0);
 		assert.equal(r!.startValue(), 3.0);
 		assert.equal(r!.endValue(), 7.0);
 		r!.free();
 	});
 
 	it('div(2.0) divides all values', () => {
-		const r = t.div(2.0);
+		const r = t.tDiv(2.0);
 		assert.equal(r!.startValue(), 0.75);
 		assert.equal(r!.endValue(), 1.75);
 		r!.free();
@@ -180,15 +180,15 @@ describe('TFloat - Ever / always', () => {
 		t = TFloat.fromText(`{1.5@${T1}, 2.5@${T2}, 3.5@${T3}}`);
 	});
 
-	it('everEq(2.5) = true', () => assert.equal(t.everEq(2.5), 1));
-	it('everEq(9.0) = false', () => assert.equal(t.everEq(9.0), 0));
-	it('alwaysEq(2.5) = false', () => assert.equal(t.alwaysEq(2.5), 0));
-	it('everLt(3.5) = true', () => assert.equal(t.everLt(3.5), 1));
-	it('everGt(1.5) = true', () => assert.equal(t.everGt(1.5), 1));
-	it('alwaysLt(4.0) = true', () => assert.equal(t.alwaysLt(4.0), 1));
-	it('alwaysGe(1.5) = true', () => assert.equal(t.alwaysGe(1.5), 1));
-	it('everNe(5.0) = true', () => assert.equal(t.everNe(5.0), 1));
-	it('alwaysNe(9.0) = true', () => assert.equal(t.alwaysNe(9.0), 1));
+	it('eEqual(2.5) = true', () => assert.equal(t.eEqual(2.5), 1));
+	it('eEqual(9.0) = false', () => assert.equal(t.eEqual(9.0), 0));
+	it('aEqual(2.5) = false', () => assert.equal(t.aEqual(2.5), 0));
+	it('eLessThan(3.5) = true', () => assert.equal(t.eLessThan(3.5), 1));
+	it('eGreaterThan(1.5) = true', () => assert.equal(t.eGreaterThan(1.5), 1));
+	it('aLessThan(4.0) = true', () => assert.equal(t.aLessThan(4.0), 1));
+	it('aGreaterEqual(1.5) = true', () => assert.equal(t.aGreaterEqual(1.5), 1));
+	it('eNotEqual(5.0) = true', () => assert.equal(t.eNotEqual(5.0), 1));
+	it('aNotEqual(9.0) = true', () => assert.equal(t.aNotEqual(9.0), 1));
 });
 
 describe('TFloat - Temporal comparisons', () => {
@@ -199,7 +199,7 @@ describe('TFloat - Temporal comparisons', () => {
 	});
 
 	it('temporalEq(2.5) returns a TBool', () => {
-		const r = t.teq(2.5);
+		const r = t.tEqual(2.5);
 		assert.ok(r instanceof TBool);
 		assert.ok(r.ptr !== 0);
 		assert.equal(r.startValue(), false);
@@ -207,14 +207,14 @@ describe('TFloat - Temporal comparisons', () => {
 	});
 
 	it('temporalLt(3.5) returns a TBool (T1 and T2 are < 3.5)', () => {
-		const r = t.tlt(3.5) as TBool;
+		const r = t.tLessThan(3.5) as TBool;
 		assert.ok(r.ptr !== 0);
 		assert.equal(r.startValue(), true);
 		r!.free();
 	});
 
 	it('temporalGe(2.5) returns a TBool', () => {
-		const r = t.tge(2.5) as TBool;
+		const r = t.tGreaterEqual(2.5) as TBool;
 		assert.ok(r.ptr !== 0);
 		assert.equal(r.endValue(), true);
 		r!.free();
@@ -386,30 +386,30 @@ describe('TFloat - shiftValue / scaleValue / shiftScaleValue', () => {
 // ─── TNumber methods (TFloat-specific hooks) ────────────────────────────────
 
 describe('TNumber on TFloat - a number on the left of + - * /', () => {
-	it('10 + t through t.add(10.0)', () => {
+	it('10 + t through t.tAdd(10.0)', () => {
 		const t = TFloat.fromText(`{2.0@${T1}, 3.0@${T2}}`);
-		const r = t.add(10.0)!;
+		const r = t.tAdd(10.0)!;
 		assert.ok(Math.abs(r.startValue() - 12.0) < 1e-9);
 		t.free(); r.free();
 	});
 
-	it('10 - t through TFloat.sub(10.0, t)', () => {
+	it('10 - t through TFloat.tSub(10.0, t)', () => {
 		const t = TFloat.fromText(`{2.0@${T1}, 3.0@${T2}}`);
-		const r = TFloat.sub(10.0, t) as TFloat;
+		const r = TFloat.tSub(10.0, t) as TFloat;
 		assert.ok(Math.abs(r.startValue() - 8.0) < 1e-9);
 		t.free(); r.free();
 	});
 
-	it('3 * t through t.mul(3.0)', () => {
+	it('3 * t through t.tMul(3.0)', () => {
 		const t = TFloat.fromText(`{2.0@${T1}, 4.0@${T2}}`);
-		const r = t.mul(3.0)!;
+		const r = t.tMul(3.0)!;
 		assert.ok(Math.abs(r.startValue() - 6.0) < 1e-9);
 		t.free(); r.free();
 	});
 
-	it('12 / t through TFloat.div(12.0, t)', () => {
+	it('12 / t through TFloat.tDiv(12.0, t)', () => {
 		const t = TFloat.fromText(`{3.0@${T1}, 4.0@${T2}}`);
-		const r = TFloat.div(12.0, t) as TFloat;
+		const r = TFloat.tDiv(12.0, t) as TFloat;
 		assert.ok(Math.abs(r.startValue() - 4.0) < 1e-9);
 		t.free(); r.free();
 	});

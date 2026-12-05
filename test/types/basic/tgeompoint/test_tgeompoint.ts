@@ -247,14 +247,14 @@ describe('TGeomPoint - Ever/Always comparisons', () => {
 	it('everEq returns true for matching point', () => {
 		const t = TGeomPoint.fromText(INST_WKT);
 		using p = geom('POINT(1 1)');
-		assert.equal(t.everEq(p), 1);
+		assert.equal(t.eEqual(p), 1);
 		t.free();
 	});
 
 	it('everEq returns false for non-matching point', () => {
 		const t = TGeomPoint.fromText(INST_WKT);
 		using p = geom('POINT(9 9)');
-		assert.equal(t.everEq(p), 0);
+		assert.equal(t.eEqual(p), 0);
 		t.free();
 	});
 

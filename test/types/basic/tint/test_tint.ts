@@ -101,28 +101,28 @@ describe('TInt - Arithmetic', () => {
 	});
 
 	it('add(10) shifts all values by 10', () => {
-		const r = t.add(10)!;
+		const r = t.tAdd(10)!;
 		assert.equal(r!.startValue(), 11);
 		assert.equal(r!.endValue(), 13);
 		r!.free();
 	});
 
 	it('sub(1) shifts all values by -1', () => {
-		const r = t.sub(1);
+		const r = t.tSub(1);
 		assert.equal(r!.startValue(), 0);
 		assert.equal(r!.endValue(), 2);
 		r!.free();
 	});
 
 	it('mult(3) multiplies all values', () => {
-		const r = t.mul(3)!;
+		const r = t.tMul(3)!;
 		assert.equal(r!.startValue(), 3);
 		assert.equal(r!.endValue(), 9);
 		r!.free();
 	});
 
 	it('div(2) integer-divides all values (1÷2=0, 2÷2=1, 3÷2=1)', () => {
-		const r = t.div(2);
+		const r = t.tDiv(2);
 		assert.equal(r!.startValue(), 0);
 		assert.equal(r!.endValue(), 1);
 		r!.free();
@@ -156,15 +156,15 @@ describe('TInt - Ever / always', () => {
 		t = TInt.fromText(`{1@${T1}, 2@${T2}, 3@${T3}}`);
 	});
 
-	it('everEq(2) = true', () => assert.equal(t.everEq(2), 1));
-	it('everEq(9) = false', () => assert.equal(t.everEq(9), 0));
-	it('alwaysEq(2) = false', () => assert.equal(t.alwaysEq(2), 0));
-	it('everLt(3) = true', () => assert.equal(t.everLt(3), 1));
-	it('everGt(1) = true', () => assert.equal(t.everGt(1), 1));
-	it('alwaysLt(4) = true', () => assert.equal(t.alwaysLt(4), 1));
-	it('alwaysGe(1) = true', () => assert.equal(t.alwaysGe(1), 1));
-	it('everNe(5) = true', () => assert.equal(t.everNe(5), 1));
-	it('alwaysNe(9) = true', () => assert.equal(t.alwaysNe(9), 1));
+	it('eEqual(2) = true', () => assert.equal(t.eEqual(2), 1));
+	it('eEqual(9) = false', () => assert.equal(t.eEqual(9), 0));
+	it('aEqual(2) = false', () => assert.equal(t.aEqual(2), 0));
+	it('eLessThan(3) = true', () => assert.equal(t.eLessThan(3), 1));
+	it('eGreaterThan(1) = true', () => assert.equal(t.eGreaterThan(1), 1));
+	it('aLessThan(4) = true', () => assert.equal(t.aLessThan(4), 1));
+	it('aGreaterEqual(1) = true', () => assert.equal(t.aGreaterEqual(1), 1));
+	it('eNotEqual(5) = true', () => assert.equal(t.eNotEqual(5), 1));
+	it('aNotEqual(9) = true', () => assert.equal(t.aNotEqual(9), 1));
 });
 
 describe('TInt - Temporal comparisons', () => {
@@ -175,7 +175,7 @@ describe('TInt - Temporal comparisons', () => {
 	});
 
 	it('temporalEq(2) returns a TBool', () => {
-		const r = t.teq(2);
+		const r = t.tEqual(2);
 		assert.ok(r instanceof TBool);
 		assert.ok(r.ptr !== 0);
 		assert.equal(r.startValue(), false);
@@ -183,14 +183,14 @@ describe('TInt - Temporal comparisons', () => {
 	});
 
 	it('temporalLt(3) returns a TBool (T1 and T2 are < 3)', () => {
-		const r = t.tlt(3) as TBool;
+		const r = t.tLessThan(3) as TBool;
 		assert.ok(r.ptr !== 0);
 		assert.equal(r.startValue(), true);
 		r!.free();
 	});
 
 	it('temporalGe(2) returns a TBool (T2 and T3 are >= 2)', () => {
-		const r = t.tge(2) as TBool;
+		const r = t.tGreaterEqual(2) as TBool;
 		assert.ok(r.ptr !== 0);
 		assert.equal(r.endValue(), true);
 		r!.free();
@@ -368,7 +368,7 @@ describe('TNumber - addTemporal / subTemporal / multTemporal / divTemporal', () 
 	it('addTemporal returns non-zero pointer', () => {
 		const a = TInt.fromText(`{1@${T1}, 2@${T2}}`);
 		const b = TInt.fromText(`{3@${T1}, 4@${T2}}`);
-		const r = a.add(b);
+		const r = a.tAdd(b);
 		assert.ok(r!.ptr !== 0);
 		a.free(); b.free(); r!.free();
 	});
@@ -376,7 +376,7 @@ describe('TNumber - addTemporal / subTemporal / multTemporal / divTemporal', () 
 	it('subTemporal returns non-zero pointer', () => {
 		const a = TInt.fromText(`{5@${T1}, 6@${T2}}`);
 		const b = TInt.fromText(`{1@${T1}, 2@${T2}}`);
-		const r = a.sub(b);
+		const r = a.tSub(b);
 		assert.ok(r!.ptr !== 0);
 		a.free(); b.free(); r!.free();
 	});
@@ -384,7 +384,7 @@ describe('TNumber - addTemporal / subTemporal / multTemporal / divTemporal', () 
 	it('multTemporal returns non-zero pointer', () => {
 		const a = TInt.fromText(`{2@${T1}, 3@${T2}}`);
 		const b = TInt.fromText(`{4@${T1}, 5@${T2}}`);
-		const r = a.mul(b);
+		const r = a.tMul(b);
 		assert.ok(r!.ptr !== 0);
 		a.free(); b.free(); r!.free();
 	});
@@ -392,37 +392,37 @@ describe('TNumber - addTemporal / subTemporal / multTemporal / divTemporal', () 
 	it('divTemporal returns non-zero pointer', () => {
 		const a = TInt.fromText(`{10@${T1}, 20@${T2}}`);
 		const b = TInt.fromText(`{2@${T1}, 4@${T2}}`);
-		const r = a.div(b);
+		const r = a.tDiv(b);
 		assert.ok(r!.ptr !== 0);
 		a.free(); b.free(); r!.free();
 	});
 });
 
 describe('TNumber - a number on the left of + - * /', () => {
-	it('10 + t through t.add(10)', () => {
+	it('10 + t through t.tAdd(10)', () => {
 		const t = TInt.fromText(`{2@${T1}, 3@${T2}}`);
-		const r = t.add(10)!;
+		const r = t.tAdd(10)!;
 		assert.equal(r.startValue(), 12);
 		t.free(); r.free();
 	});
 
-	it('10 - t through TInt.sub(10, t)', () => {
+	it('10 - t through TInt.tSub(10, t)', () => {
 		const t = TInt.fromText(`{2@${T1}, 3@${T2}}`);
-		const r = TInt.sub(10, t) as TInt;
+		const r = TInt.tSub(10, t) as TInt;
 		assert.equal(r.startValue(), 8);
 		t.free(); r.free();
 	});
 
-	it('3 * t through t.mul(3)', () => {
+	it('3 * t through t.tMul(3)', () => {
 		const t = TInt.fromText(`{2@${T1}, 4@${T2}}`);
-		const r = t.mul(3)!;
+		const r = t.tMul(3)!;
 		assert.equal(r.startValue(), 6);
 		t.free(); r.free();
 	});
 
-	it('12 / t through TInt.div(12, t)', () => {
+	it('12 / t through TInt.tDiv(12, t)', () => {
 		const t = TInt.fromText(`{3@${T1}, 4@${T2}}`);
-		const r = TInt.div(12, t) as TInt;
+		const r = TInt.tDiv(12, t) as TInt;
 		assert.equal(r.startValue(), 4);
 		t.free(); r.free();
 	});

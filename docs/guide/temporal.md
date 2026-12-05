@@ -139,10 +139,10 @@ whenTrue.free(); whenFalse.free();
 const a = TFloat.fromText('[1.0@2024-01-01, 5.0@2024-01-05]');
 const b = TFloat.fromText('[2.0@2024-01-01, 2.0@2024-01-05]');
 
-const sum  = a.add(b);       // temporal addition
-const diff = a.sub(b);       // temporal subtraction
-const prod = a.mul(2.0);     // multiply by constant
-const quot = a.div(2.0);     // divide by constant
+const sum  = a.tAdd(b);       // temporal addition
+const diff = a.tSub(b);       // temporal subtraction
+const prod = a.tMul(2.0);     // multiply by constant
+const quot = a.tDiv(2.0);     // divide by constant
 
 sum?.free(); diff?.free(); prod?.free(); quot?.free();
 ```
@@ -179,8 +179,8 @@ at3?.free(); not3?.free(); atVals?.free();
 ```ts
 const b = TBool.fromText('{true@2024-01-01, false@2024-01-02}');
 
-b.everEq(true);    // 1 (value is true at some point)
-b.alwaysEq(true);  // 0 (value is not always true)
+b.eEqual(true);    // 1 (value is true at some point)
+b.aEqual(true);  // 0 (value is not always true)
 ```
 
 ## Temporal comparisons
@@ -189,8 +189,8 @@ b.alwaysEq(true);  // 0 (value is not always true)
 const i = TInt.fromText('[1@2024-01-01, 5@2024-01-05]');
 
 // Returns a TBool that is true at each instant where the condition holds
-const gt3 = i.tgt(3) as TBool;
-const eq5 = i.teq(5) as TBool;
+const gt3 = i.tGreaterThan(3) as TBool;
+const eq5 = i.tEqual(5) as TBool;
 
 gt3.free(); eq5.free();
 ```

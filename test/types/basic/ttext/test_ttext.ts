@@ -116,7 +116,7 @@ describe('TText - text operations', () => {
 
 	it('concat(string) appends a suffix', () => {
 		const t = TText.fromText(`hello@${TS1}`);
-		const r = t.textcat('!');
+		const r = t.tConcat('!');
 		assert.equal(r!.startValue(), 'hello!');
 		t.free(); r!.free();
 	});
@@ -124,14 +124,14 @@ describe('TText - text operations', () => {
 	it('concat(TText) concatenates two temporals', () => {
 		const a = TText.fromText(`foo@${TS1}`);
 		const b = TText.fromText(`bar@${TS1}`);
-		const r = a.textcat(b);
+		const r = a.tConcat(b);
 		assert.equal(r!.startValue(), 'foobar');
 		a.free(); b.free(); r!.free();
 	});
 
 	it('prepend(string) prepends a prefix', () => {
 		const t = TText.fromText(`world@${TS1}`);
-		const r = Text.textcat('hello ', t) as TText;
+		const r = Text.tConcat('hello ', t) as TText;
 		assert.equal(r.startValue(), 'hello world');
 		t.free(); r.free();
 	});
@@ -169,30 +169,30 @@ describe('TText - restrictions', () => {
 describe('TText - ever/always comparisons', () => {
 	it('everEq returns true when value exists', () => {
 		const t = TText.fromText(`[hello@${TS1}, world@${TS2}]`);
-		assert.ok(t.everEq('hello'));
-		assert.ok(!t.everEq('missing'));
+		assert.ok(t.eEqual('hello'));
+		assert.ok(!t.eEqual('missing'));
 		t.free();
 	});
 
 	it('alwaysEq returns true only when all values match', () => {
 		const t = TText.fromText(`hello@${TS1}`);
-		assert.ok(t.alwaysEq('hello'));
-		assert.ok(!t.alwaysEq('world'));
+		assert.ok(t.aEqual('hello'));
+		assert.ok(!t.aEqual('world'));
 		t.free();
 	});
 
 	it('neverEq is complement of everEq', () => {
 		const t = TText.fromText(`hello@${TS1}`);
-		assert.ok(!t.everEq('world'));
-		assert.ok(!!t.everEq('hello'));
+		assert.ok(!t.eEqual('world'));
+		assert.ok(!!t.eEqual('hello'));
 		t.free();
 	});
 
 	it('everLt / alwaysLt (lexicographic)', () => {
 		const t = TText.fromText(`apple@${TS1}`);
-		assert.ok(t.everLt('zebra'));
-		assert.ok(t.alwaysLt('zebra'));
-		assert.ok(!t.everLt('aaa'));
+		assert.ok(t.eLessThan('zebra'));
+		assert.ok(t.aLessThan('zebra'));
+		assert.ok(!t.eLessThan('aaa'));
 		t.free();
 	});
 });
