@@ -39,7 +39,7 @@ function matrixPrint(allCommunes: boolean): void {
 
 	buf += '\n                --';
 	rule(1, NUM_COMMUNES + 2);
-	buf += '\n                | Commmunes';
+	buf += '\n                | Communes';
 	buf += '\n    --------------';
 	rule(1, NUM_COMMUNES + 2);
 	buf += '\nVeh | Distance | ';
