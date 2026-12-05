@@ -31404,16 +31404,6 @@ export class TTextSeqSet extends TText {
  */
 export class Text extends Value {
 
-	/** MEOS: textcat_text_text */
-	private static _textcat_text_text(txt1: string, txt2: string): string {
-		return F.textcat_text_text(txt1, txt2);
-	}
-
-	/** MEOS: textcat_text_textset */
-	private static _textcat_text_textset(txt: string, s: TextSet): Set {
-		return wrapSet(F.textcat_text_textset(txt, s.ptr)) as Set;
-	}
-
 	/** MEOS: always_eq_text_ttext */
 	static aEqual(txt: string, temp: TText): number {
 		return F.always_eq_text_ttext(txt, temp.ptr);
@@ -31442,6 +31432,11 @@ export class Text extends Value {
 	/** MEOS: always_ne_text_ttext */
 	static aNotEqual(txt: string, temp: TText): number {
 		return F.always_ne_text_ttext(txt, temp.ptr);
+	}
+
+	/** MEOS: textcat_text_textset */
+	static concat(txt: string, s: TextSet): Set {
+		return wrapSet(F.textcat_text_textset(txt, s.ptr)) as Set;
 	}
 
 	/** MEOS: contained_text_set */
@@ -31556,11 +31551,9 @@ export class Text extends Value {
 		return wrapTemporal(F.teq_text_ttext(txt, temp.ptr)) as Temporal;
 	}
 
-	/** MEOS: textcat_text_text, textcat_text_textset, chosen by the arguments' types */
-	static textcat(txt1: string, txt2: string | TextSet): string | Set {
-		if (typeof txt1 === 'string' && txt2 instanceof TextSet) return this._textcat_text_textset(txt1 as string, txt2 as TextSet);
-		if (typeof txt1 === 'string' && typeof txt2 === 'string') return this._textcat_text_text(txt1 as string, txt2 as string);
-		throw new TypeError(`Text.textcat: no overload takes these arguments`);
+	/** MEOS: textcat_text_text */
+	static textcat(txt1: string, txt2: string): string {
+		return F.textcat_text_text(txt1, txt2);
 	}
 
 	/** MEOS: tge_text_ttext */
@@ -31654,6 +31647,11 @@ export class TextSet extends Set {
 		return wrapSetOrNull(F.union_set_text(this.ptr, txt)) as this | null;
 	}
 
+	/** MEOS: textcat_textset_text */
+	concat(txt: string): this {
+		return wrapSet(F.textcat_textset_text(this.ptr, txt)) as this;
+	}
+
 	/** MEOS: contains_set_text, chosen by the arguments' types */
 	override contains(t: string | Set): boolean {
 		if (typeof t === 'string') return this._contains_set_text(t as string);
@@ -31714,11 +31712,6 @@ export class TextSet extends Set {
 	/** MEOS: textset_start_value */
 	startValue(): string {
 		return F.textset_start_value(this.ptr);
-	}
-
-	/** MEOS: textcat_textset_text */
-	textcat(txt: string): this {
-		return wrapSet(F.textcat_textset_text(this.ptr, txt)) as this;
 	}
 
 	/** MEOS: textset_to_jsonbset */
