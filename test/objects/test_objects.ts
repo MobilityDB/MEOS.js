@@ -131,7 +131,7 @@ describe('generated object layer: operators', () => {
 	// one method per name that chooses the overload by its arguments.
 	it('chooses the overload a scalar argument fits', () => {
 		using t = TFloat.fromText(`[1@${T0}, 3@${T2}]`);
-		using plus = t.add(1);
+		using plus = t.tAdd(1);
 		assert.equal(plus!.toString(), `[2@${T0}, 4@${T2}]`);
 		assert.equal(t.nad(5), 2);
 	});
@@ -139,20 +139,20 @@ describe('generated object layer: operators', () => {
 	it('passes an argument no overload of the class takes to the inherited operator', () => {
 		using t = TFloat.fromText(`[1@${T0}, 3@${T2}]`);
 		using u = TFloat.fromText(`[10@${T0}, 10@${T2}]`);
-		using sum = t.add(u);
+		using sum = t.tAdd(u);
 		assert.equal(sum!.toString(), `[11@${T0}, 13@${T2}]`);
 	});
 
 	it('takes a number minus a temporal value as a static member', () => {
 		using t = TFloat.fromText(`[1@${T0}, 3@${T2}]`);
-		using diff = TFloat.sub(10, t);
+		using diff = TFloat.tSub(10, t);
 		assert.equal(diff.toString(), `[9@${T0}, 7@${T2}]`);
 	});
 
 	it('answers the ever comparison MEOS answers', () => {
 		using t = TFloat.fromText(`[1@${T0}, 3@${T2}]`);
-		assert.equal(t.everEq(3), 1);
-		assert.equal(t.everEq(5), 0);
+		assert.equal(t.eEqual(3), 1);
+		assert.equal(t.eEqual(5), 0);
 	});
 
 	it('is a member of the instantiation its SQL signatures name', () => {

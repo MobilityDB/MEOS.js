@@ -146,12 +146,12 @@ describe('TBool - Ever / always', () => {
 		t = TBool.fromText(`{t@${T1}, f@${T2}}`);
 	});
 
-	it('everEq(true)  = true', () => assert.equal(t.everEq(true), 1));
-	it('everEq(false) = true', () => assert.equal(t.everEq(false), 1));
-	it('alwaysEq(true)  = false', () => assert.equal(t.alwaysEq(true), 0));
-	it('alwaysEq(false) = false', () => assert.equal(t.alwaysEq(false), 0));
-	it('neverEq(true)  = false', () => assert.equal(!t.everEq(true), false));
-	it('neverEq(false) = false', () => assert.equal(!t.everEq(false), false));
+	it('eEqual(true)  = true', () => assert.equal(t.eEqual(true), 1));
+	it('eEqual(false) = true', () => assert.equal(t.eEqual(false), 1));
+	it('aEqual(true)  = false', () => assert.equal(t.aEqual(true), 0));
+	it('aEqual(false) = false', () => assert.equal(t.aEqual(false), 0));
+	it('neverEq(true)  = false', () => assert.equal(!t.eEqual(true), false));
+	it('neverEq(false) = false', () => assert.equal(!t.eEqual(false), false));
 });
 
 describe('TBool - Temporal comparisons', () => {
@@ -162,13 +162,13 @@ describe('TBool - Temporal comparisons', () => {
 	});
 
 	it('temporalEq(true) returns a TBool with non-zero pointer', () => {
-		const r = t.teq(true);
+		const r = t.tEqual(true);
 		assert.ok(r!.ptr !== 0);
 		r!.free();
 	});
 
 	it('temporalNe(true) returns a TBool with non-zero pointer', () => {
-		const r = t.tne(true);
+		const r = t.tNotEqual(true);
 		assert.ok(r!.ptr !== 0);
 		r!.free();
 	});

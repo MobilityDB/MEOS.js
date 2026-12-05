@@ -226,8 +226,8 @@ const t = TGeomPoint.fromText('POINT(1 1)@2024-01-01');
 using p = Geometry.fromEWKT('POINT(1 1)');
 using q = Geometry.fromEWKT('POINT(9 9)');
 
-t.everEq(p);       // 1
-t.everEq(q);       // 0
+t.eEqual(p);       // 1
+t.eEqual(q);       // 0
 t.eIntersects(p);  // 1
 
 t.free();
