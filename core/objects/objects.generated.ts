@@ -22740,9 +22740,19 @@ export class TH3Index extends TCellIndex {
 		return wrapTemporal(F.teq_th3index_h3index(this.ptr, cell.value)) as Temporal;
 	}
 
+	/** MEOS: teq_th3index_th3index */
+	private _teq_th3index_th3index(temp2: TH3Index): Temporal | null {
+		return wrapTemporalOrNull(F.teq_th3index_th3index(this.ptr, temp2.ptr)) as Temporal | null;
+	}
+
 	/** MEOS: tne_th3index_h3index */
 	private _tne_th3index_h3index(cell: H3Index): Temporal {
 		return wrapTemporal(F.tne_th3index_h3index(this.ptr, cell.value)) as Temporal;
+	}
+
+	/** MEOS: tne_th3index_th3index */
+	private _tne_th3index_th3index(temp2: TH3Index): Temporal | null {
+		return wrapTemporalOrNull(F.tne_th3index_th3index(this.ptr, temp2.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: always_eq_th3index_h3index, always_eq_th3index_th3index, always_eq_th3index_h3indexset, chosen by the arguments' types */
@@ -22920,13 +22930,9 @@ export class TH3Index extends TCellIndex {
 		return new H3Index(F.th3index_start_value(this.ptr));
 	}
 
-	/** MEOS: teq_th3index_th3index */
-	teq(temp2: TH3Index): Temporal {
-		return wrapTemporal(F.teq_th3index_th3index(this.ptr, temp2.ptr)) as Temporal;
-	}
-
-	/** MEOS: teq_th3index_h3index, chosen by the arguments' types */
-	override tEqual(cell: H3Index | Temporal): Temporal | null {
+	/** MEOS: teq_th3index_h3index, teq_th3index_th3index, chosen by the arguments' types */
+	override tEqual(cell: H3Index | TH3Index | Temporal): Temporal | null {
+		if (cell instanceof TH3Index) return this._teq_th3index_th3index(cell as TH3Index);
 		if (cell instanceof H3Index) return this._teq_th3index_h3index(cell as H3Index);
 		return super.tEqual(cell as Temporal);
 	}
@@ -22936,13 +22942,9 @@ export class TH3Index extends TCellIndex {
 		return super.time() as TsTzSpanSet;
 	}
 
-	/** MEOS: tne_th3index_th3index */
-	tne(temp2: TH3Index): Temporal {
-		return wrapTemporal(F.tne_th3index_th3index(this.ptr, temp2.ptr)) as Temporal;
-	}
-
-	/** MEOS: tne_th3index_h3index, chosen by the arguments' types */
-	override tNotEqual(cell: H3Index | Temporal): Temporal | null {
+	/** MEOS: tne_th3index_h3index, tne_th3index_th3index, chosen by the arguments' types */
+	override tNotEqual(cell: H3Index | TH3Index | Temporal): Temporal | null {
+		if (cell instanceof TH3Index) return this._tne_th3index_th3index(cell as TH3Index);
 		if (cell instanceof H3Index) return this._tne_th3index_h3index(cell as H3Index);
 		return super.tNotEqual(cell as Temporal);
 	}
@@ -28684,9 +28686,19 @@ export class TQuadbin extends TCellIndex {
 		return wrapTemporal(F.teq_tquadbin_quadbin(this.ptr, cell.value)) as Temporal;
 	}
 
+	/** MEOS: teq_tquadbin_tquadbin */
+	private _teq_tquadbin_tquadbin(temp2: TQuadbin): Temporal | null {
+		return wrapTemporalOrNull(F.teq_tquadbin_tquadbin(this.ptr, temp2.ptr)) as Temporal | null;
+	}
+
 	/** MEOS: tne_tquadbin_quadbin */
 	private _tne_tquadbin_quadbin(cell: Quadbin): Temporal {
 		return wrapTemporal(F.tne_tquadbin_quadbin(this.ptr, cell.value)) as Temporal;
+	}
+
+	/** MEOS: tne_tquadbin_tquadbin */
+	private _tne_tquadbin_tquadbin(temp2: TQuadbin): Temporal | null {
+		return wrapTemporalOrNull(F.tne_tquadbin_tquadbin(this.ptr, temp2.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: always_eq_tquadbin_quadbinset, always_eq_tquadbin_quadbin, always_eq_tquadbin_tquadbin, chosen by the arguments' types */
@@ -28791,13 +28803,9 @@ export class TQuadbin extends TCellIndex {
 		return new Quadbin(F.tquadbin_start_value(this.ptr));
 	}
 
-	/** MEOS: teq_tquadbin_tquadbin */
-	teq(temp2: TQuadbin): Temporal {
-		return wrapTemporal(F.teq_tquadbin_tquadbin(this.ptr, temp2.ptr)) as Temporal;
-	}
-
-	/** MEOS: teq_tquadbin_quadbin, chosen by the arguments' types */
-	override tEqual(cell: Quadbin | Temporal): Temporal | null {
+	/** MEOS: teq_tquadbin_quadbin, teq_tquadbin_tquadbin, chosen by the arguments' types */
+	override tEqual(cell: Quadbin | TQuadbin | Temporal): Temporal | null {
+		if (cell instanceof TQuadbin) return this._teq_tquadbin_tquadbin(cell as TQuadbin);
 		if (cell instanceof Quadbin) return this._teq_tquadbin_quadbin(cell as Quadbin);
 		return super.tEqual(cell as Temporal);
 	}
@@ -28807,13 +28815,9 @@ export class TQuadbin extends TCellIndex {
 		return super.time() as TsTzSpanSet;
 	}
 
-	/** MEOS: tne_tquadbin_tquadbin */
-	tne(temp2: TQuadbin): Temporal {
-		return wrapTemporal(F.tne_tquadbin_tquadbin(this.ptr, temp2.ptr)) as Temporal;
-	}
-
-	/** MEOS: tne_tquadbin_quadbin, chosen by the arguments' types */
-	override tNotEqual(cell: Quadbin | Temporal): Temporal | null {
+	/** MEOS: tne_tquadbin_quadbin, tne_tquadbin_tquadbin, chosen by the arguments' types */
+	override tNotEqual(cell: Quadbin | TQuadbin | Temporal): Temporal | null {
+		if (cell instanceof TQuadbin) return this._tne_tquadbin_tquadbin(cell as TQuadbin);
 		if (cell instanceof Quadbin) return this._tne_tquadbin_quadbin(cell as Quadbin);
 		return super.tNotEqual(cell as Temporal);
 	}
@@ -30329,9 +30333,19 @@ export class TS2Cell extends TCellIndex {
 		return wrapTemporal(F.teq_ts2cell_s2cell(this.ptr, cell.value)) as Temporal;
 	}
 
+	/** MEOS: teq_ts2cell_ts2cell */
+	private _teq_ts2cell_ts2cell(temp2: TS2Cell): Temporal | null {
+		return wrapTemporalOrNull(F.teq_ts2cell_ts2cell(this.ptr, temp2.ptr)) as Temporal | null;
+	}
+
 	/** MEOS: tne_ts2cell_s2cell */
 	private _tne_ts2cell_s2cell(cell: S2Cell): Temporal {
 		return wrapTemporal(F.tne_ts2cell_s2cell(this.ptr, cell.value)) as Temporal;
+	}
+
+	/** MEOS: tne_ts2cell_ts2cell */
+	private _tne_ts2cell_ts2cell(temp2: TS2Cell): Temporal | null {
+		return wrapTemporalOrNull(F.tne_ts2cell_ts2cell(this.ptr, temp2.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: always_eq_ts2cell_s2cellset, always_eq_ts2cell_s2cell, always_eq_ts2cell_ts2cell, chosen by the arguments' types */
@@ -30424,13 +30438,9 @@ export class TS2Cell extends TCellIndex {
 		return new S2Cell(F.ts2cell_start_value(this.ptr));
 	}
 
-	/** MEOS: teq_ts2cell_ts2cell */
-	teq(temp2: TS2Cell): Temporal {
-		return wrapTemporal(F.teq_ts2cell_ts2cell(this.ptr, temp2.ptr)) as Temporal;
-	}
-
-	/** MEOS: teq_ts2cell_s2cell, chosen by the arguments' types */
-	override tEqual(cell: S2Cell | Temporal): Temporal | null {
+	/** MEOS: teq_ts2cell_s2cell, teq_ts2cell_ts2cell, chosen by the arguments' types */
+	override tEqual(cell: S2Cell | TS2Cell | Temporal): Temporal | null {
+		if (cell instanceof TS2Cell) return this._teq_ts2cell_ts2cell(cell as TS2Cell);
 		if (cell instanceof S2Cell) return this._teq_ts2cell_s2cell(cell as S2Cell);
 		return super.tEqual(cell as Temporal);
 	}
@@ -30440,13 +30450,9 @@ export class TS2Cell extends TCellIndex {
 		return super.time() as TsTzSpanSet;
 	}
 
-	/** MEOS: tne_ts2cell_ts2cell */
-	tne(temp2: TS2Cell): Temporal {
-		return wrapTemporal(F.tne_ts2cell_ts2cell(this.ptr, temp2.ptr)) as Temporal;
-	}
-
-	/** MEOS: tne_ts2cell_s2cell, chosen by the arguments' types */
-	override tNotEqual(cell: S2Cell | Temporal): Temporal | null {
+	/** MEOS: tne_ts2cell_s2cell, tne_ts2cell_ts2cell, chosen by the arguments' types */
+	override tNotEqual(cell: S2Cell | TS2Cell | Temporal): Temporal | null {
+		if (cell instanceof TS2Cell) return this._tne_ts2cell_ts2cell(cell as TS2Cell);
 		if (cell instanceof S2Cell) return this._tne_ts2cell_s2cell(cell as S2Cell);
 		return super.tNotEqual(cell as Temporal);
 	}
