@@ -2449,18 +2449,18 @@ export class CBuffer extends Value {
 		return F.adwithin_cbuffer_tcbuffer(this.ptr, temp.ptr, dist);
 	}
 
+	/** MEOS: always_eq_cbuffer_tcbuffer */
+	aEqual(temp: TCBuffer): number {
+		return F.always_eq_cbuffer_tcbuffer(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: aintersects_cbuffer_tcbuffer */
 	aIntersects(temp: TCBuffer): number {
 		return F.aintersects_cbuffer_tcbuffer(this.ptr, temp.ptr);
 	}
 
-	/** MEOS: always_eq_cbuffer_tcbuffer */
-	alwaysEq(temp: TCBuffer): number {
-		return F.always_eq_cbuffer_tcbuffer(this.ptr, temp.ptr);
-	}
-
 	/** MEOS: always_ne_cbuffer_tcbuffer */
-	alwaysNe(temp: TCBuffer): number {
+	aNotEqual(temp: TCBuffer): number {
 		return F.always_ne_cbuffer_tcbuffer(this.ptr, temp.ptr);
 	}
 
@@ -2562,9 +2562,19 @@ export class CBuffer extends Value {
 		return F.edwithin_cbuffer_tcbuffer(this.ptr, temp.ptr, dist);
 	}
 
+	/** MEOS: ever_eq_cbuffer_tcbuffer */
+	eEqual(temp: TCBuffer): number {
+		return F.ever_eq_cbuffer_tcbuffer(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: eintersects_cbuffer_tcbuffer */
 	eIntersects(temp: TCBuffer): number {
 		return F.eintersects_cbuffer_tcbuffer(this.ptr, temp.ptr);
+	}
+
+	/** MEOS: ever_ne_cbuffer_tcbuffer */
+	eNotEqual(temp: TCBuffer): number {
+		return F.ever_ne_cbuffer_tcbuffer(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: cbuffer_eq */
@@ -2575,16 +2585,6 @@ export class CBuffer extends Value {
 	/** MEOS: etouches_cbuffer_tcbuffer */
 	eTouches(temp: TCBuffer): number {
 		return F.etouches_cbuffer_tcbuffer(this.ptr, temp.ptr);
-	}
-
-	/** MEOS: ever_eq_cbuffer_tcbuffer */
-	everEq(temp: TCBuffer): number {
-		return F.ever_eq_cbuffer_tcbuffer(this.ptr, temp.ptr);
-	}
-
-	/** MEOS: ever_ne_cbuffer_tcbuffer */
-	everNe(temp: TCBuffer): number {
-		return F.ever_ne_cbuffer_tcbuffer(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: cbuffer_ge */
@@ -2693,7 +2693,7 @@ export class CBuffer extends Value {
 	}
 
 	/** MEOS: teq_cbuffer_tcbuffer */
-	teq(temp: TCBuffer): Temporal | null {
+	tEqual(temp: TCBuffer): Temporal | null {
 		return wrapTemporalOrNull(F.teq_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
@@ -2708,7 +2708,7 @@ export class CBuffer extends Value {
 	}
 
 	/** MEOS: tne_cbuffer_tcbuffer */
-	tne(temp: TCBuffer): Temporal | null {
+	tNotEqual(temp: TCBuffer): Temporal | null {
 		return wrapTemporalOrNull(F.tne_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
@@ -4477,6 +4477,11 @@ export class Geo extends Value {
 		return F.adwithin_geo_tgeo(this.ptr, temp.ptr, dist, spheroid);
 	}
 
+	/** MEOS: always_eq_geo_tgeo */
+	aEqual(temp: TGeo): number {
+		return F.always_eq_geo_tgeo(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: geo_affine */
 	affine(a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, xoff: number, yoff: number, zoff: number): this {
 		return wrapGeo(F.geo_affine(this.ptr, a, b, c, d, e, f, g, h, i, xoff, yoff, zoff)) as this;
@@ -4487,13 +4492,8 @@ export class Geo extends Value {
 		return F.aintersects_geo_tgeo(this.ptr, temp.ptr);
 	}
 
-	/** MEOS: always_eq_geo_tgeo */
-	alwaysEq(temp: TGeo): number {
-		return F.always_eq_geo_tgeo(this.ptr, temp.ptr);
-	}
-
 	/** MEOS: always_ne_geo_tgeo */
-	alwaysNe(temp: TGeo): number {
+	aNotEqual(temp: TGeo): number {
 		return F.always_ne_geo_tgeo(this.ptr, temp.ptr);
 	}
 
@@ -4574,24 +4574,24 @@ export class Geo extends Value {
 		return F.edwithin_geo_tgeo(this.ptr, temp.ptr, dist, spheroid);
 	}
 
+	/** MEOS: ever_eq_geo_tgeo */
+	eEqual(temp: TGeo): number {
+		return F.ever_eq_geo_tgeo(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: eintersects_geo_tgeo */
 	eIntersects(temp: TSpatial): number {
 		return F.eintersects_geo_tgeo(this.ptr, temp.ptr);
 	}
 
+	/** MEOS: ever_ne_geo_tgeo */
+	eNotEqual(temp: TGeo): number {
+		return F.ever_ne_geo_tgeo(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: geo_equals */
 	equals(gs2: Geo): number {
 		return F.geo_equals(this.ptr, gs2.ptr);
-	}
-
-	/** MEOS: ever_eq_geo_tgeo */
-	everEq(temp: TGeo): number {
-		return F.ever_eq_geo_tgeo(this.ptr, temp.ptr);
-	}
-
-	/** MEOS: ever_ne_geo_tgeo */
-	everNe(temp: TGeo): number {
-		return F.ever_ne_geo_tgeo(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: geo_geometry_n */
@@ -4875,7 +4875,7 @@ export class Geo extends Value {
 	}
 
 	/** MEOS: teq_geo_tgeo */
-	teq(temp: TGeo): Temporal | null {
+	tEqual(temp: TGeo): Temporal | null {
 		return wrapTemporalOrNull(F.teq_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
@@ -4890,7 +4890,7 @@ export class Geo extends Value {
 	}
 
 	/** MEOS: tne_geo_tgeo */
-	tne(temp: TGeo): Temporal | null {
+	tNotEqual(temp: TGeo): Temporal | null {
 		return wrapTemporalOrNull(F.tne_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
@@ -5349,8 +5349,8 @@ export class Geography extends Geo {
 	}
 
 	/** MEOS: teq_geo_tgeo, which answers a TBool for a Geography */
-	override teq(temp: TGeo): TBool | null {
-		return super.teq(temp) as TBool | null;
+	override tEqual(temp: TGeo): TBool | null {
+		return super.tEqual(temp) as TBool | null;
 	}
 
 	/** MEOS: tintersects_geo_tgeo, which answers a TBool for a Geography */
@@ -5359,8 +5359,8 @@ export class Geography extends Geo {
 	}
 
 	/** MEOS: tne_geo_tgeo, which answers a TBool for a Geography */
-	override tne(temp: TGeo): TBool | null {
-		return super.tne(temp) as TBool | null;
+	override tNotEqual(temp: TGeo): TBool | null {
+		return super.tNotEqual(temp) as TBool | null;
 	}
 
 	/** MEOS: geog_to_geom */
@@ -5743,22 +5743,22 @@ export class Geometry extends Geo {
 		return super.aDwithin(temp as TGeo, dist as number, arg2 as boolean);
 	}
 
+	/** MEOS: always_eq_geo_trgeometry, chosen by the arguments' types */
+	override aEqual(temp: TRGeometry | TGeo): number {
+		if (temp instanceof TRGeometry) return this._always_eq_geo_trgeometry(temp as TRGeometry);
+		return super.aEqual(temp as TGeo);
+	}
+
 	/** MEOS: aintersects_geo_tcbuffer, chosen by the arguments' types */
 	override aIntersects(temp: TCBuffer | TGeo): number {
 		if (temp instanceof TCBuffer) return this._aintersects_geo_tcbuffer(temp as TCBuffer);
 		return super.aIntersects(temp as TGeo);
 	}
 
-	/** MEOS: always_eq_geo_trgeometry, chosen by the arguments' types */
-	override alwaysEq(temp: TRGeometry | TGeo): number {
-		if (temp instanceof TRGeometry) return this._always_eq_geo_trgeometry(temp as TRGeometry);
-		return super.alwaysEq(temp as TGeo);
-	}
-
 	/** MEOS: always_ne_geo_trgeometry, chosen by the arguments' types */
-	override alwaysNe(temp: TRGeometry | TGeo): number {
+	override aNotEqual(temp: TRGeometry | TGeo): number {
 		if (temp instanceof TRGeometry) return this._always_ne_geo_trgeometry(temp as TRGeometry);
-		return super.alwaysNe(temp as TGeo);
+		return super.aNotEqual(temp as TGeo);
 	}
 
 	/** MEOS: geo_as_geojson */
@@ -5867,10 +5867,22 @@ export class Geometry extends Geo {
 		return super.eDwithin(temp as TSpatial, dist as number, arg2 as boolean);
 	}
 
+	/** MEOS: ever_eq_geo_trgeometry, chosen by the arguments' types */
+	override eEqual(temp: TRGeometry | TGeo): number {
+		if (temp instanceof TRGeometry) return this._ever_eq_geo_trgeometry(temp as TRGeometry);
+		return super.eEqual(temp as TGeo);
+	}
+
 	/** MEOS: eintersects_geo_tcbuffer, chosen by the arguments' types */
 	override eIntersects(temp: TCBuffer | TSpatial): number {
 		if (temp instanceof TCBuffer) return this._eintersects_geo_tcbuffer(temp as TCBuffer);
 		return super.eIntersects(temp as TSpatial);
+	}
+
+	/** MEOS: ever_ne_geo_trgeometry, chosen by the arguments' types */
+	override eNotEqual(temp: TRGeometry | TGeo): number {
+		if (temp instanceof TRGeometry) return this._ever_ne_geo_trgeometry(temp as TRGeometry);
+		return super.eNotEqual(temp as TGeo);
 	}
 
 	/** MEOS: etouches_geo_tgeo, etouches_geo_tpoint, etouches_geo_tcbuffer, chosen by the arguments' types */
@@ -5879,18 +5891,6 @@ export class Geometry extends Geo {
 		if (temp instanceof TGeometry) return this._etouches_geo_tgeo(temp as TGeometry);
 		if (temp instanceof TCBuffer) return this._etouches_geo_tcbuffer(temp as TCBuffer);
 		throw new TypeError(`Geometry.eTouches: no overload takes these arguments`);
-	}
-
-	/** MEOS: ever_eq_geo_trgeometry, chosen by the arguments' types */
-	override everEq(temp: TRGeometry | TGeo): number {
-		if (temp instanceof TRGeometry) return this._ever_eq_geo_trgeometry(temp as TRGeometry);
-		return super.everEq(temp as TGeo);
-	}
-
-	/** MEOS: ever_ne_geo_trgeometry, chosen by the arguments' types */
-	override everNe(temp: TRGeometry | TGeo): number {
-		if (temp instanceof TRGeometry) return this._ever_ne_geo_trgeometry(temp as TRGeometry);
-		return super.everNe(temp as TGeo);
 	}
 
 	/** MEOS: intersection_geo_set, which answers a GeomSet for a Geometry */
@@ -5998,9 +5998,9 @@ export class Geometry extends Geo {
 	}
 
 	/** MEOS: teq_geo_trgeometry, chosen by the arguments' types */
-	override teq(temp: TRGeometry | TGeo): Temporal | null {
+	override tEqual(temp: TRGeometry | TGeo): Temporal | null {
 		if (temp instanceof TRGeometry) return this._teq_geo_trgeometry(temp as TRGeometry);
-		return super.teq(temp as TGeo);
+		return super.tEqual(temp as TGeo);
 	}
 
 	/** MEOS: tintersects_geo_tcbuffer, tintersects_geo_trgeometry, chosen by the arguments' types */
@@ -6011,9 +6011,9 @@ export class Geometry extends Geo {
 	}
 
 	/** MEOS: tne_geo_trgeometry, chosen by the arguments' types */
-	override tne(temp: TRGeometry | TGeo): Temporal | null {
+	override tNotEqual(temp: TRGeometry | TGeo): Temporal | null {
 		if (temp instanceof TRGeometry) return this._tne_geo_trgeometry(temp as TRGeometry);
-		return super.tne(temp as TGeo);
+		return super.tNotEqual(temp as TGeo);
 	}
 
 	/** MEOS: geom_to_cbuffer */
@@ -6309,7 +6309,7 @@ export class H3IndexSet extends SpatialSet {
 	}
 
 	/** MEOS: always_eq_h3indexset_th3index */
-	alwaysEq(th3idx: TH3Index): number {
+	aEqual(th3idx: TH3Index): number {
 		return F.always_eq_h3indexset_th3index(this.ptr, th3idx.ptr);
 	}
 
@@ -6324,14 +6324,14 @@ export class H3IndexSet extends SpatialSet {
 		return wrapSetOrNull(F.h3indexset_cover_cells(this.ptr, resolution)) as this | null;
 	}
 
+	/** MEOS: ever_eq_h3indexset_th3index */
+	eEqual(th3idx: TH3Index): number {
+		return F.ever_eq_h3indexset_th3index(this.ptr, th3idx.ptr);
+	}
+
 	/** MEOS: h3indexset_end_value */
 	endValue(): H3Index {
 		return new H3Index(F.h3indexset_end_value(this.ptr));
-	}
-
-	/** MEOS: ever_eq_h3indexset_th3index */
-	everEq(th3idx: TH3Index): number {
-		return F.ever_eq_h3indexset_th3index(this.ptr, th3idx.ptr);
 	}
 
 	/** MEOS: h3indexset_grid_disk */
@@ -7183,12 +7183,12 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: always_eq_jsonb_tjsonb */
-	alwaysEq(temp: TJsonb): number {
+	aEqual(temp: TJsonb): number {
 		return F.always_eq_jsonb_tjsonb(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: always_ne_jsonb_tjsonb */
-	alwaysNe(temp: TJsonb): number {
+	aNotEqual(temp: TJsonb): number {
 		return F.always_ne_jsonb_tjsonb(this.ptr, temp.ptr);
 	}
 
@@ -7357,19 +7357,19 @@ export class Jsonb extends Value {
 		}
 	}
 
-	/** MEOS: jsonb_eq */
-	eq(jb2: Jsonb): boolean {
-		return F.jsonb_eq(this.ptr, jb2.ptr);
-	}
-
 	/** MEOS: ever_eq_jsonb_tjsonb */
-	everEq(temp: TJsonb): number {
+	eEqual(temp: TJsonb): number {
 		return F.ever_eq_jsonb_tjsonb(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: ever_ne_jsonb_tjsonb */
-	everNe(temp: TJsonb): number {
+	eNotEqual(temp: TJsonb): number {
 		return F.ever_ne_jsonb_tjsonb(this.ptr, temp.ptr);
+	}
+
+	/** MEOS: jsonb_eq */
+	eq(jb2: Jsonb): boolean {
+		return F.jsonb_eq(this.ptr, jb2.ptr);
 	}
 
 	/** MEOS: jsonb_exists */
@@ -7578,7 +7578,7 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: teq_jsonb_tjsonb */
-	teq(temp: TJsonb): Temporal | null {
+	tEqual(temp: TJsonb): Temporal | null {
 		return wrapTemporalOrNull(F.teq_jsonb_tjsonb(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
@@ -7593,7 +7593,7 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: tne_jsonb_tjsonb */
-	tne(temp: TJsonb): Temporal | null {
+	tNotEqual(temp: TJsonb): Temporal | null {
 		return wrapTemporalOrNull(F.tne_jsonb_tjsonb(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
@@ -8101,12 +8101,12 @@ export class NPoint extends Value {
 	}
 
 	/** MEOS: always_eq_npoint_tnpoint */
-	alwaysEq(temp: TNPoint): number {
+	aEqual(temp: TNPoint): number {
 		return F.always_eq_npoint_tnpoint(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: always_ne_npoint_tnpoint */
-	alwaysNe(temp: TNPoint): number {
+	aNotEqual(temp: TNPoint): number {
 		return F.always_ne_npoint_tnpoint(this.ptr, temp.ptr);
 	}
 
@@ -8160,19 +8160,19 @@ export class NPoint extends Value {
 		return wrapNPoint(F.npoint_copy(this.ptr)) as NPoint;
 	}
 
-	/** MEOS: npoint_eq */
-	eq(np2: NPoint): boolean {
-		return F.npoint_eq(this.ptr, np2.ptr);
-	}
-
 	/** MEOS: ever_eq_npoint_tnpoint */
-	everEq(temp: TNPoint): number {
+	eEqual(temp: TNPoint): number {
 		return F.ever_eq_npoint_tnpoint(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: ever_ne_npoint_tnpoint */
-	everNe(temp: TNPoint): number {
+	eNotEqual(temp: TNPoint): number {
 		return F.ever_ne_npoint_tnpoint(this.ptr, temp.ptr);
+	}
+
+	/** MEOS: npoint_eq */
+	eq(np2: NPoint): boolean {
+		return F.npoint_eq(this.ptr, np2.ptr);
 	}
 
 	/** MEOS: npoint_ge */
@@ -8655,12 +8655,12 @@ export class PCPatch extends Value {
 	}
 
 	/** MEOS: always_eq_pcpatch_tpcpatch */
-	alwaysEq(temp: TPCPatch): number {
+	aEqual(temp: TPCPatch): number {
 		return F.always_eq_pcpatch_tpcpatch(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: always_ne_pcpatch_tpcpatch */
-	alwaysNe(temp: TPCPatch): number {
+	aNotEqual(temp: TPCPatch): number {
 		return F.always_ne_pcpatch_tpcpatch(this.ptr, temp.ptr);
 	}
 
@@ -8694,19 +8694,19 @@ export class PCPatch extends Value {
 		return wrapPCPatch(F.pcpatch_copy(this.ptr)) as PCPatch;
 	}
 
-	/** MEOS: pcpatch_eq */
-	eq(pa2: PCPatch): boolean {
-		return F.pcpatch_eq(this.ptr, pa2.ptr);
-	}
-
 	/** MEOS: ever_eq_pcpatch_tpcpatch */
-	everEq(temp: TPCPatch): number {
+	eEqual(temp: TPCPatch): number {
 		return F.ever_eq_pcpatch_tpcpatch(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: ever_ne_pcpatch_tpcpatch */
-	everNe(temp: TPCPatch): number {
+	eNotEqual(temp: TPCPatch): number {
 		return F.ever_ne_pcpatch_tpcpatch(this.ptr, temp.ptr);
+	}
+
+	/** MEOS: pcpatch_eq */
+	eq(pa2: PCPatch): boolean {
+		return F.pcpatch_eq(this.ptr, pa2.ptr);
 	}
 
 	/** MEOS: pcpatch_ge */
@@ -8795,12 +8795,12 @@ export class PCPatch extends Value {
 	}
 
 	/** MEOS: teq_pcpatch_tpcpatch */
-	teq(temp: TPCPatch): Temporal | null {
+	tEqual(temp: TPCPatch): Temporal | null {
 		return wrapTemporalOrNull(F.teq_pcpatch_tpcpatch(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: tne_pcpatch_tpcpatch */
-	tne(temp: TPCPatch): Temporal | null {
+	tNotEqual(temp: TPCPatch): Temporal | null {
 		return wrapTemporalOrNull(F.tne_pcpatch_tpcpatch(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
@@ -9024,12 +9024,12 @@ export class PCPoint extends Value {
 	}
 
 	/** MEOS: always_eq_pcpoint_tpcpoint */
-	alwaysEq(temp: TPCPoint): number {
+	aEqual(temp: TPCPoint): number {
 		return F.always_eq_pcpoint_tpcpoint(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: always_ne_pcpoint_tpcpoint */
-	alwaysNe(temp: TPCPoint): number {
+	aNotEqual(temp: TPCPoint): number {
 		return F.always_ne_pcpoint_tpcpoint(this.ptr, temp.ptr);
 	}
 
@@ -9063,19 +9063,19 @@ export class PCPoint extends Value {
 		return wrapPCPoint(F.pcpoint_copy(this.ptr)) as PCPoint;
 	}
 
-	/** MEOS: pcpoint_eq */
-	eq(pt2: PCPoint): boolean {
-		return F.pcpoint_eq(this.ptr, pt2.ptr);
-	}
-
 	/** MEOS: ever_eq_pcpoint_tpcpoint */
-	everEq(temp: TPCPoint): number {
+	eEqual(temp: TPCPoint): number {
 		return F.ever_eq_pcpoint_tpcpoint(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: ever_ne_pcpoint_tpcpoint */
-	everNe(temp: TPCPoint): number {
+	eNotEqual(temp: TPCPoint): number {
 		return F.ever_ne_pcpoint_tpcpoint(this.ptr, temp.ptr);
+	}
+
+	/** MEOS: pcpoint_eq */
+	eq(pt2: PCPoint): boolean {
+		return F.pcpoint_eq(this.ptr, pt2.ptr);
 	}
 
 	/** MEOS: pcpoint_ge */
@@ -9178,12 +9178,12 @@ export class PCPoint extends Value {
 	}
 
 	/** MEOS: teq_pcpoint_tpcpoint */
-	teq(temp: TPCPoint): Temporal | null {
+	tEqual(temp: TPCPoint): Temporal | null {
 		return wrapTemporalOrNull(F.teq_pcpoint_tpcpoint(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: tne_pcpoint_tpcpoint */
-	tne(temp: TPCPoint): Temporal | null {
+	tNotEqual(temp: TPCPoint): Temporal | null {
 		return wrapTemporalOrNull(F.tne_pcpoint_tpcpoint(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
@@ -9475,18 +9475,18 @@ export class Pose extends Value {
 	}
 
 	/** MEOS: always_eq_pose_tpose */
-	alwaysEq(temp: TPose): number {
+	aEqual(temp: TPose): number {
 		return F.always_eq_pose_tpose(this.ptr, temp.ptr);
-	}
-
-	/** MEOS: always_ne_pose_tpose */
-	alwaysNe(temp: TPose): number {
-		return F.always_ne_pose_tpose(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: pose_angular_distance */
 	angularDistance(pose2: Pose): number {
 		return F.pose_angular_distance(this.ptr, pose2.ptr);
+	}
+
+	/** MEOS: always_ne_pose_tpose */
+	aNotEqual(temp: TPose): number {
+		return F.always_ne_pose_tpose(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: pose_apply_geo */
@@ -9562,19 +9562,19 @@ export class Pose extends Value {
 		throw new TypeError(`Pose.distance: no overload takes these arguments`);
 	}
 
-	/** MEOS: pose_eq */
-	eq(pose2: Pose): boolean {
-		return F.pose_eq(this.ptr, pose2.ptr);
-	}
-
 	/** MEOS: ever_eq_pose_tpose */
-	everEq(temp: TPose): number {
+	eEqual(temp: TPose): number {
 		return F.ever_eq_pose_tpose(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: ever_ne_pose_tpose */
-	everNe(temp: TPose): number {
+	eNotEqual(temp: TPose): number {
 		return F.ever_ne_pose_tpose(this.ptr, temp.ptr);
+	}
+
+	/** MEOS: pose_eq */
+	eq(pose2: Pose): boolean {
+		return F.pose_eq(this.ptr, pose2.ptr);
 	}
 
 	/** MEOS: pose_ge */
@@ -9683,7 +9683,7 @@ export class Pose extends Value {
 	}
 
 	/** MEOS: teq_pose_tpose */
-	teq(temp: TPose): Temporal | null {
+	tEqual(temp: TPose): Temporal | null {
 		return wrapTemporalOrNull(F.teq_pose_tpose(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
@@ -9693,7 +9693,7 @@ export class Pose extends Value {
 	}
 
 	/** MEOS: tne_pose_tpose */
-	tne(temp: TPose): Temporal | null {
+	tNotEqual(temp: TPose): Temporal | null {
 		return wrapTemporalOrNull(F.tne_pose_tpose(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
@@ -9866,12 +9866,12 @@ export class PoseChain extends Value {
 	}
 
 	/** MEOS: always_eq_posechain_tposechain */
-	alwaysEq(temp: TPoseChain): number {
+	aEqual(temp: TPoseChain): number {
 		return F.always_eq_posechain_tposechain(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: always_ne_posechain_tposechain */
-	alwaysNe(temp: TPoseChain): number {
+	aNotEqual(temp: TPoseChain): number {
 		return F.always_ne_posechain_tposechain(this.ptr, temp.ptr);
 	}
 
@@ -9933,24 +9933,24 @@ export class PoseChain extends Value {
 		throw new TypeError(`PoseChain.distance: no overload takes these arguments`);
 	}
 
+	/** MEOS: ever_eq_posechain_tposechain */
+	eEqual(temp: TPoseChain): number {
+		return F.ever_eq_posechain_tposechain(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: posechain_end_pose */
 	endPose(): Pose {
 		return wrapPose(F.posechain_end_pose(this.ptr)) as Pose;
 	}
 
+	/** MEOS: ever_ne_posechain_tposechain */
+	eNotEqual(temp: TPoseChain): number {
+		return F.ever_ne_posechain_tposechain(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: posechain_eq */
 	eq(pc2: PoseChain): boolean {
 		return F.posechain_eq(this.ptr, pc2.ptr);
-	}
-
-	/** MEOS: ever_eq_posechain_tposechain */
-	everEq(temp: TPoseChain): number {
-		return F.ever_eq_posechain_tposechain(this.ptr, temp.ptr);
-	}
-
-	/** MEOS: ever_ne_posechain_tposechain */
-	everNe(temp: TPoseChain): number {
-		return F.ever_ne_posechain_tposechain(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: posechain_ge */
@@ -10059,7 +10059,7 @@ export class PoseChain extends Value {
 	}
 
 	/** MEOS: teq_posechain_tposechain */
-	teq(temp: TPoseChain): Temporal | null {
+	tEqual(temp: TPoseChain): Temporal | null {
 		return wrapTemporalOrNull(F.teq_posechain_tposechain(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
@@ -10069,7 +10069,7 @@ export class PoseChain extends Value {
 	}
 
 	/** MEOS: tne_posechain_tposechain */
-	tne(temp: TPoseChain): Temporal | null {
+	tNotEqual(temp: TPoseChain): Temporal | null {
 		return wrapTemporalOrNull(F.tne_posechain_tposechain(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
@@ -10726,7 +10726,7 @@ export class QuadbinSet extends SpatialSet {
 	}
 
 	/** MEOS: always_eq_quadbinset_tquadbin */
-	alwaysEq(tqb: TQuadbin): number {
+	aEqual(tqb: TQuadbin): number {
 		return F.always_eq_quadbinset_tquadbin(this.ptr, tqb.ptr);
 	}
 
@@ -10746,14 +10746,14 @@ export class QuadbinSet extends SpatialSet {
 		return wrapSetOrNull(F.quadbinset_cover_cells(this.ptr, resolution)) as this | null;
 	}
 
+	/** MEOS: ever_eq_quadbinset_tquadbin */
+	eEqual(tqb: TQuadbin): number {
+		return F.ever_eq_quadbinset_tquadbin(this.ptr, tqb.ptr);
+	}
+
 	/** MEOS: quadbinset_end_value */
 	endValue(): Quadbin {
 		return new Quadbin(F.quadbinset_end_value(this.ptr));
-	}
-
-	/** MEOS: ever_eq_quadbinset_tquadbin */
-	everEq(tqb: TQuadbin): number {
-		return F.ever_eq_quadbinset_tquadbin(this.ptr, tqb.ptr);
 	}
 
 	/** MEOS: quadbinset_grid_disk */
@@ -12208,7 +12208,7 @@ export class S2CellSet extends SpatialSet {
 	}
 
 	/** MEOS: always_eq_s2cellset_ts2cell */
-	alwaysEq(temp: TS2Cell): number {
+	aEqual(temp: TS2Cell): number {
 		return F.always_eq_s2cellset_ts2cell(this.ptr, temp.ptr);
 	}
 
@@ -12228,14 +12228,14 @@ export class S2CellSet extends SpatialSet {
 		return wrapSetOrNull(F.s2cellset_cover_cells(this.ptr, resolution)) as this | null;
 	}
 
+	/** MEOS: ever_eq_s2cellset_ts2cell */
+	eEqual(temp: TS2Cell): number {
+		return F.ever_eq_s2cellset_ts2cell(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: s2cellset_end_value */
 	endValue(): S2Cell {
 		return new S2Cell(F.s2cellset_end_value(this.ptr));
-	}
-
-	/** MEOS: ever_eq_s2cellset_ts2cell */
-	everEq(temp: TS2Cell): number {
-		return F.ever_eq_s2cellset_ts2cell(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: intersection_set_s2cell, chosen by the arguments' types */
@@ -12809,7 +12809,7 @@ export class STBox extends Box {
 	}
 
 	/** MEOS: always_overlaps_stbox_tgeo, always_overlaps_stbox_tcbuffer, always_overlaps_stbox_tcellindex, always_overlaps_stbox_tnpoint, always_overlaps_stbox_tpose, always_overlaps_stbox_tposechain, always_overlaps_stbox_trgeometry, chosen by the arguments' types */
-	alwaysOverlaps(temp: TGeo | TCBuffer | TQuadbin | TNPoint | TPose | TPoseChain | TRGeometry): number {
+	aOverlaps(temp: TGeo | TCBuffer | TQuadbin | TNPoint | TPose | TPoseChain | TRGeometry): number {
 		if (temp instanceof TQuadbin) return this._always_overlaps_stbox_tcellindex(temp as TQuadbin);
 		if (temp instanceof TGeo) return this._always_overlaps_stbox_tgeo(temp as TGeo);
 		if (temp instanceof TCBuffer) return this._always_overlaps_stbox_tcbuffer(temp as TCBuffer);
@@ -12817,7 +12817,7 @@ export class STBox extends Box {
 		if (temp instanceof TPose) return this._always_overlaps_stbox_tpose(temp as TPose);
 		if (temp instanceof TPoseChain) return this._always_overlaps_stbox_tposechain(temp as TPoseChain);
 		if (temp instanceof TRGeometry) return this._always_overlaps_stbox_trgeometry(temp as TRGeometry);
-		throw new TypeError(`STBox.alwaysOverlaps: no overload takes these arguments`);
+		throw new TypeError(`STBox.aOverlaps: no overload takes these arguments`);
 	}
 
 	/** MEOS: stbox_area */
@@ -12900,13 +12900,8 @@ export class STBox extends Box {
 		return wrapSTBox(F.stbox_copy(this.ptr)) as STBox;
 	}
 
-	/** MEOS: stbox_eq */
-	eq(box2: STBox): boolean {
-		return F.stbox_eq(this.ptr, box2.ptr);
-	}
-
 	/** MEOS: ever_overlaps_stbox_tgeo, ever_overlaps_stbox_tcbuffer, ever_overlaps_stbox_tcellindex, ever_overlaps_stbox_tnpoint, ever_overlaps_stbox_tpose, ever_overlaps_stbox_tposechain, ever_overlaps_stbox_trgeometry, chosen by the arguments' types */
-	everOverlaps(temp: TGeo | TCBuffer | TQuadbin | TNPoint | TPose | TPoseChain | TRGeometry): number {
+	eOverlaps(temp: TGeo | TCBuffer | TQuadbin | TNPoint | TPose | TPoseChain | TRGeometry): number {
 		if (temp instanceof TQuadbin) return this._ever_overlaps_stbox_tcellindex(temp as TQuadbin);
 		if (temp instanceof TGeo) return this._ever_overlaps_stbox_tgeo(temp as TGeo);
 		if (temp instanceof TCBuffer) return this._ever_overlaps_stbox_tcbuffer(temp as TCBuffer);
@@ -12914,7 +12909,12 @@ export class STBox extends Box {
 		if (temp instanceof TPose) return this._ever_overlaps_stbox_tpose(temp as TPose);
 		if (temp instanceof TPoseChain) return this._ever_overlaps_stbox_tposechain(temp as TPoseChain);
 		if (temp instanceof TRGeometry) return this._ever_overlaps_stbox_trgeometry(temp as TRGeometry);
-		throw new TypeError(`STBox.everOverlaps: no overload takes these arguments`);
+		throw new TypeError(`STBox.eOverlaps: no overload takes these arguments`);
+	}
+
+	/** MEOS: stbox_eq */
+	eq(box2: STBox): boolean {
+		return F.stbox_eq(this.ptr, box2.ptr);
 	}
 
 	/** MEOS: stbox_expand_space */
@@ -13467,6 +13467,11 @@ export class Temporal extends MeosObject {
 		return F.adjacent_temporal_tstzspan(this.ptr, s.ptr);
 	}
 
+	/** MEOS: always_eq_temporal_temporal */
+	aEqual(temp2: Temporal): number {
+		return F.always_eq_temporal_temporal(this.ptr, temp2.ptr);
+	}
+
 	/** MEOS: after_temporal_tstzspan */
 	after(s: TsTzSpan): boolean {
 		return F.after_temporal_tstzspan(this.ptr, s.ptr);
@@ -13477,38 +13482,33 @@ export class Temporal extends MeosObject {
 		return wrapTemporalOrNull(F.temporal_after_timestamptz(this.ptr, t, strict)) as this | null;
 	}
 
-	/** MEOS: always_eq_temporal_temporal */
-	alwaysEq(temp2: Temporal): number {
-		return F.always_eq_temporal_temporal(this.ptr, temp2.ptr);
-	}
-
 	/** MEOS: always_ge_temporal_temporal */
-	alwaysGe(temp2: Temporal): number {
+	aGreaterEqual(temp2: Temporal): number {
 		return F.always_ge_temporal_temporal(this.ptr, temp2.ptr);
 	}
 
 	/** MEOS: always_gt_temporal_temporal */
-	alwaysGt(temp2: Temporal): number {
+	aGreaterThan(temp2: Temporal): number {
 		return F.always_gt_temporal_temporal(this.ptr, temp2.ptr);
 	}
 
 	/** MEOS: always_le_temporal_temporal */
-	alwaysLe(temp2: Temporal): number {
+	aLessEqual(temp2: Temporal): number {
 		return F.always_le_temporal_temporal(this.ptr, temp2.ptr);
 	}
 
 	/** MEOS: always_lt_temporal_temporal */
-	alwaysLt(temp2: Temporal): number {
+	aLessThan(temp2: Temporal): number {
 		return F.always_lt_temporal_temporal(this.ptr, temp2.ptr);
 	}
 
 	/** MEOS: always_ne_temporal_temporal */
-	alwaysNe(temp2: Temporal): number {
+	aNotEqual(temp2: Temporal): number {
 		return F.always_ne_temporal_temporal(this.ptr, temp2.ptr);
 	}
 
 	/** MEOS: always_overlaps_temporal_temporal */
-	alwaysOverlaps(temp2: Temporal): number {
+	aOverlaps(temp2: Temporal): number {
 		return F.always_overlaps_temporal_temporal(this.ptr, temp2.ptr);
 	}
 
@@ -13701,6 +13701,31 @@ export class Temporal extends MeosObject {
 		}
 	}
 
+	/** MEOS: ever_eq_temporal_temporal */
+	eEqual(temp2: Temporal): number {
+		return F.ever_eq_temporal_temporal(this.ptr, temp2.ptr);
+	}
+
+	/** MEOS: ever_ge_temporal_temporal */
+	eGreaterEqual(temp2: Temporal): number {
+		return F.ever_ge_temporal_temporal(this.ptr, temp2.ptr);
+	}
+
+	/** MEOS: ever_gt_temporal_temporal */
+	eGreaterThan(temp2: Temporal): number {
+		return F.ever_gt_temporal_temporal(this.ptr, temp2.ptr);
+	}
+
+	/** MEOS: ever_le_temporal_temporal */
+	eLessEqual(temp2: Temporal): number {
+		return F.ever_le_temporal_temporal(this.ptr, temp2.ptr);
+	}
+
+	/** MEOS: ever_lt_temporal_temporal */
+	eLessThan(temp2: Temporal): number {
+		return F.ever_lt_temporal_temporal(this.ptr, temp2.ptr);
+	}
+
 	/** MEOS: temporal_end_instant */
 	endInstant(): this {
 		return wrapTemporal(F.temporal_end_instant(this.ptr)) as this;
@@ -13716,44 +13741,19 @@ export class Temporal extends MeosObject {
 		return F.temporal_end_timestamptz(this.ptr);
 	}
 
-	/** MEOS: temporal_eq */
-	eq(temp2: Temporal): boolean {
-		return F.temporal_eq(this.ptr, temp2.ptr);
-	}
-
-	/** MEOS: ever_eq_temporal_temporal */
-	everEq(temp2: Temporal): number {
-		return F.ever_eq_temporal_temporal(this.ptr, temp2.ptr);
-	}
-
-	/** MEOS: ever_ge_temporal_temporal */
-	everGe(temp2: Temporal): number {
-		return F.ever_ge_temporal_temporal(this.ptr, temp2.ptr);
-	}
-
-	/** MEOS: ever_gt_temporal_temporal */
-	everGt(temp2: Temporal): number {
-		return F.ever_gt_temporal_temporal(this.ptr, temp2.ptr);
-	}
-
-	/** MEOS: ever_le_temporal_temporal */
-	everLe(temp2: Temporal): number {
-		return F.ever_le_temporal_temporal(this.ptr, temp2.ptr);
-	}
-
-	/** MEOS: ever_lt_temporal_temporal */
-	everLt(temp2: Temporal): number {
-		return F.ever_lt_temporal_temporal(this.ptr, temp2.ptr);
-	}
-
 	/** MEOS: ever_ne_temporal_temporal */
-	everNe(temp2: Temporal): number {
+	eNotEqual(temp2: Temporal): number {
 		return F.ever_ne_temporal_temporal(this.ptr, temp2.ptr);
 	}
 
 	/** MEOS: ever_overlaps_temporal_temporal */
-	everOverlaps(temp2: Temporal): number {
+	eOverlaps(temp2: Temporal): number {
 		return F.ever_overlaps_temporal_temporal(this.ptr, temp2.ptr);
+	}
+
+	/** MEOS: temporal_eq */
+	eq(temp2: Temporal): boolean {
+		return F.temporal_eq(this.ptr, temp2.ptr);
 	}
 
 	/** MEOS: temporal_extended_kalman_filter */
@@ -14284,17 +14284,17 @@ export class Temporal extends MeosObject {
 	}
 
 	/** MEOS: teq_temporal_temporal */
-	teq(temp2: Temporal): Temporal | null {
+	tEqual(temp2: Temporal): Temporal | null {
 		return wrapTemporalOrNull(F.teq_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: tge_temporal_temporal */
-	tge(temp2: Temporal): Temporal | null {
+	tGreaterEqual(temp2: Temporal): Temporal | null {
 		return wrapTemporalOrNull(F.tge_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: tgt_temporal_temporal */
-	tgt(temp2: Temporal): Temporal | null {
+	tGreaterThan(temp2: Temporal): Temporal | null {
 		return wrapTemporalOrNull(F.tgt_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
 	}
 
@@ -14378,17 +14378,17 @@ export class Temporal extends MeosObject {
 	}
 
 	/** MEOS: tle_temporal_temporal */
-	tle(temp2: Temporal): Temporal | null {
+	tLessEqual(temp2: Temporal): Temporal | null {
 		return wrapTemporalOrNull(F.tle_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: tlt_temporal_temporal */
-	tlt(temp2: Temporal): Temporal | null {
+	tLessThan(temp2: Temporal): Temporal | null {
 		return wrapTemporalOrNull(F.tlt_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: tne_temporal_temporal */
-	tne(temp2: Temporal): Temporal | null {
+	tNotEqual(temp2: Temporal): Temporal | null {
 		return wrapTemporalOrNull(F.tne_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
 	}
 
@@ -14541,9 +14541,9 @@ export class TAlpha extends Temporal {
 	}
 
 	/** MEOS: always_overlaps_temporal_tstzspan, chosen by the arguments' types */
-	override alwaysOverlaps(s: TsTzSpan | Temporal): number {
+	override aOverlaps(s: TsTzSpan | Temporal): number {
 		if (s instanceof TsTzSpan) return this._always_overlaps_temporal_tstzspan(s as TsTzSpan);
-		return super.alwaysOverlaps(s as Temporal);
+		return super.aOverlaps(s as Temporal);
 	}
 
 	/** MEOS: before_temporal_temporal, chosen by the arguments' types */
@@ -14565,9 +14565,9 @@ export class TAlpha extends Temporal {
 	}
 
 	/** MEOS: ever_overlaps_temporal_tstzspan, chosen by the arguments' types */
-	override everOverlaps(s: TsTzSpan | Temporal): number {
+	override eOverlaps(s: TsTzSpan | Temporal): number {
 		if (s instanceof TsTzSpan) return this._ever_overlaps_temporal_tstzspan(s as TsTzSpan);
-		return super.everOverlaps(s as Temporal);
+		return super.eOverlaps(s as Temporal);
 	}
 
 	/** MEOS: overafter_temporal_temporal, chosen by the arguments' types */
@@ -14800,11 +14800,6 @@ export class TNumber extends Temporal {
 		return wrapTemporal(F.tnumber_abs(this.ptr)) as this;
 	}
 
-	/** MEOS: add_tnumber_tnumber */
-	add(tnumber2: TNumber): this | null {
-		return wrapTemporalOrNull(F.add_tnumber_tnumber(this.ptr, tnumber2.ptr)) as this | null;
-	}
-
 	/** MEOS: adjacent_tnumber_numspan, adjacent_tnumber_tbox, adjacent_tnumber_tnumber, chosen by the arguments' types */
 	override adjacent(s: Span | TBox | TNumber | TsTzSpan): boolean {
 		if (s instanceof Span) return this._adjacent_tnumber_numspan(s as Span);
@@ -14820,15 +14815,15 @@ export class TNumber extends Temporal {
 		return super.after(bbox as TsTzSpan);
 	}
 
-	/** MEOS: always_overlaps_tnumber_tbox, chosen by the arguments' types */
-	override alwaysOverlaps(bbox: TBox | Temporal): number {
-		if (bbox instanceof TBox) return this._always_overlaps_tnumber_tbox(bbox as TBox);
-		return super.alwaysOverlaps(bbox as Temporal);
-	}
-
 	/** MEOS: tnumber_angular_difference */
 	angularDifference(): Temporal {
 		return wrapTemporal(F.tnumber_angular_difference(this.ptr)) as Temporal;
+	}
+
+	/** MEOS: always_overlaps_tnumber_tbox, chosen by the arguments' types */
+	override aOverlaps(bbox: TBox | Temporal): number {
+		if (bbox instanceof TBox) return this._always_overlaps_tnumber_tbox(bbox as TBox);
+		return super.aOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tnumber_at_span */
@@ -14879,15 +14874,10 @@ export class TNumber extends Temporal {
 		return wrapTemporalOrNull(F.tnumber_delta_value(this.ptr)) as this | null;
 	}
 
-	/** MEOS: div_tnumber_tnumber */
-	div(tnumber2: TNumber): this | null {
-		return wrapTemporalOrNull(F.div_tnumber_tnumber(this.ptr, tnumber2.ptr)) as this | null;
-	}
-
 	/** MEOS: ever_overlaps_tnumber_tbox, chosen by the arguments' types */
-	override everOverlaps(bbox: TBox | Temporal): number {
+	override eOverlaps(bbox: TBox | Temporal): number {
 		if (bbox instanceof TBox) return this._ever_overlaps_tnumber_tbox(bbox as TBox);
-		return super.everOverlaps(bbox as Temporal);
+		return super.eOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tnumber_integral */
@@ -14976,11 +14966,6 @@ export class TNumber extends Temporal {
 	/** MEOS: tnumber_minus_tbox */
 	minusTbox(bbox: TBox): this | null {
 		return wrapTemporalOrNull(F.tnumber_minus_tbox(this.ptr, bbox.ptr)) as this | null;
-	}
-
-	/** MEOS: mul_tnumber_tnumber */
-	mul(tnumber2: TNumber): this | null {
-		return wrapTemporalOrNull(F.mul_tnumber_tnumber(this.ptr, tnumber2.ptr)) as this | null;
 	}
 
 	/** MEOS: overafter_tnumber_tbox, overafter_tnumber_tnumber, chosen by the arguments' types */
@@ -15077,9 +15062,9 @@ export class TNumber extends Temporal {
 		}
 	}
 
-	/** MEOS: sub_tnumber_tnumber */
-	sub(tnumber2: TNumber): this | null {
-		return wrapTemporalOrNull(F.sub_tnumber_tnumber(this.ptr, tnumber2.ptr)) as this | null;
+	/** MEOS: add_tnumber_tnumber */
+	tAdd(tnumber2: TNumber): this | null {
+		return wrapTemporalOrNull(F.add_tnumber_tnumber(this.ptr, tnumber2.ptr)) as this | null;
 	}
 
 	/** MEOS: tnumber_tboxes */
@@ -15107,6 +15092,16 @@ export class TNumber extends Temporal {
 		return wrapTemporalOrNull(F.tdistance_tnumber_tnumber(this.ptr, temp2.ptr)) as this | null;
 	}
 
+	/** MEOS: div_tnumber_tnumber */
+	tDiv(tnumber2: TNumber): this | null {
+		return wrapTemporalOrNull(F.div_tnumber_tnumber(this.ptr, tnumber2.ptr)) as this | null;
+	}
+
+	/** MEOS: mul_tnumber_tnumber */
+	tMul(tnumber2: TNumber): this | null {
+		return wrapTemporalOrNull(F.mul_tnumber_tnumber(this.ptr, tnumber2.ptr)) as this | null;
+	}
+
 	/** MEOS: tnumber_to_span */
 	toSpan(): Span {
 		return wrapSpan(F.tnumber_to_span(this.ptr)) as Span;
@@ -15120,6 +15115,11 @@ export class TNumber extends Temporal {
 	/** MEOS: tnumber_trend */
 	trend(): Temporal | null {
 		return wrapTemporalOrNull(F.tnumber_trend(this.ptr)) as Temporal | null;
+	}
+
+	/** MEOS: sub_tnumber_tnumber */
+	tSub(tnumber2: TNumber): this | null {
+		return wrapTemporalOrNull(F.sub_tnumber_tnumber(this.ptr, tnumber2.ptr)) as this | null;
 	}
 
 	/** MEOS: tnumber_twavg */
@@ -15283,46 +15283,40 @@ export class TBigInt extends TNumber {
 		return wrapTemporal(F.tne_tbigint_bigint(this.ptr, i)) as Temporal;
 	}
 
-	/** MEOS: add_tbigint_bigint, chosen by the arguments' types */
-	override add(i: bigint | TNumber): this | null {
-		if (typeof i === 'bigint') return this._add_tbigint_bigint(i as bigint);
-		return super.add(i as TNumber);
-	}
-
 	/** MEOS: always_eq_tbigint_bigint, chosen by the arguments' types */
-	override alwaysEq(i: bigint | Temporal): number {
+	override aEqual(i: bigint | Temporal): number {
 		if (typeof i === 'bigint') return this._always_eq_tbigint_bigint(i as bigint);
-		return super.alwaysEq(i as Temporal);
+		return super.aEqual(i as Temporal);
 	}
 
 	/** MEOS: always_ge_tbigint_bigint, chosen by the arguments' types */
-	override alwaysGe(i: bigint | Temporal): number {
+	override aGreaterEqual(i: bigint | Temporal): number {
 		if (typeof i === 'bigint') return this._always_ge_tbigint_bigint(i as bigint);
-		return super.alwaysGe(i as Temporal);
+		return super.aGreaterEqual(i as Temporal);
 	}
 
 	/** MEOS: always_gt_tbigint_bigint, chosen by the arguments' types */
-	override alwaysGt(i: bigint | Temporal): number {
+	override aGreaterThan(i: bigint | Temporal): number {
 		if (typeof i === 'bigint') return this._always_gt_tbigint_bigint(i as bigint);
-		return super.alwaysGt(i as Temporal);
+		return super.aGreaterThan(i as Temporal);
 	}
 
 	/** MEOS: always_le_tbigint_bigint, chosen by the arguments' types */
-	override alwaysLe(i: bigint | Temporal): number {
+	override aLessEqual(i: bigint | Temporal): number {
 		if (typeof i === 'bigint') return this._always_le_tbigint_bigint(i as bigint);
-		return super.alwaysLe(i as Temporal);
+		return super.aLessEqual(i as Temporal);
 	}
 
 	/** MEOS: always_lt_tbigint_bigint, chosen by the arguments' types */
-	override alwaysLt(i: bigint | Temporal): number {
+	override aLessThan(i: bigint | Temporal): number {
 		if (typeof i === 'bigint') return this._always_lt_tbigint_bigint(i as bigint);
-		return super.alwaysLt(i as Temporal);
+		return super.aLessThan(i as Temporal);
 	}
 
 	/** MEOS: always_ne_tbigint_bigint, chosen by the arguments' types */
-	override alwaysNe(i: bigint | Temporal): number {
+	override aNotEqual(i: bigint | Temporal): number {
 		if (typeof i === 'bigint') return this._always_ne_tbigint_bigint(i as bigint);
-		return super.alwaysNe(i as Temporal);
+		return super.aNotEqual(i as Temporal);
 	}
 
 	/** MEOS: tbigint_at_value */
@@ -15330,10 +15324,34 @@ export class TBigInt extends TNumber {
 		return wrapTemporalOrNull(F.tbigint_at_value(this.ptr, i)) as this | null;
 	}
 
-	/** MEOS: div_tbigint_bigint, chosen by the arguments' types */
-	override div(i: bigint | TNumber): this | null {
-		if (typeof i === 'bigint') return this._div_tbigint_bigint(i as bigint);
-		return super.div(i as TNumber);
+	/** MEOS: ever_eq_tbigint_bigint, chosen by the arguments' types */
+	override eEqual(i: bigint | Temporal): number {
+		if (typeof i === 'bigint') return this._ever_eq_tbigint_bigint(i as bigint);
+		return super.eEqual(i as Temporal);
+	}
+
+	/** MEOS: ever_ge_tbigint_bigint, chosen by the arguments' types */
+	override eGreaterEqual(i: bigint | Temporal): number {
+		if (typeof i === 'bigint') return this._ever_ge_tbigint_bigint(i as bigint);
+		return super.eGreaterEqual(i as Temporal);
+	}
+
+	/** MEOS: ever_gt_tbigint_bigint, chosen by the arguments' types */
+	override eGreaterThan(i: bigint | Temporal): number {
+		if (typeof i === 'bigint') return this._ever_gt_tbigint_bigint(i as bigint);
+		return super.eGreaterThan(i as Temporal);
+	}
+
+	/** MEOS: ever_le_tbigint_bigint, chosen by the arguments' types */
+	override eLessEqual(i: bigint | Temporal): number {
+		if (typeof i === 'bigint') return this._ever_le_tbigint_bigint(i as bigint);
+		return super.eLessEqual(i as Temporal);
+	}
+
+	/** MEOS: ever_lt_tbigint_bigint, chosen by the arguments' types */
+	override eLessThan(i: bigint | Temporal): number {
+		if (typeof i === 'bigint') return this._ever_lt_tbigint_bigint(i as bigint);
+		return super.eLessThan(i as Temporal);
 	}
 
 	/** MEOS: tbigint_end_value */
@@ -15341,40 +15359,10 @@ export class TBigInt extends TNumber {
 		return F.tbigint_end_value(this.ptr);
 	}
 
-	/** MEOS: ever_eq_tbigint_bigint, chosen by the arguments' types */
-	override everEq(i: bigint | Temporal): number {
-		if (typeof i === 'bigint') return this._ever_eq_tbigint_bigint(i as bigint);
-		return super.everEq(i as Temporal);
-	}
-
-	/** MEOS: ever_ge_tbigint_bigint, chosen by the arguments' types */
-	override everGe(i: bigint | Temporal): number {
-		if (typeof i === 'bigint') return this._ever_ge_tbigint_bigint(i as bigint);
-		return super.everGe(i as Temporal);
-	}
-
-	/** MEOS: ever_gt_tbigint_bigint, chosen by the arguments' types */
-	override everGt(i: bigint | Temporal): number {
-		if (typeof i === 'bigint') return this._ever_gt_tbigint_bigint(i as bigint);
-		return super.everGt(i as Temporal);
-	}
-
-	/** MEOS: ever_le_tbigint_bigint, chosen by the arguments' types */
-	override everLe(i: bigint | Temporal): number {
-		if (typeof i === 'bigint') return this._ever_le_tbigint_bigint(i as bigint);
-		return super.everLe(i as Temporal);
-	}
-
-	/** MEOS: ever_lt_tbigint_bigint, chosen by the arguments' types */
-	override everLt(i: bigint | Temporal): number {
-		if (typeof i === 'bigint') return this._ever_lt_tbigint_bigint(i as bigint);
-		return super.everLt(i as Temporal);
-	}
-
 	/** MEOS: ever_ne_tbigint_bigint, chosen by the arguments' types */
-	override everNe(i: bigint | Temporal): number {
+	override eNotEqual(i: bigint | Temporal): number {
 		if (typeof i === 'bigint') return this._ever_ne_tbigint_bigint(i as bigint);
-		return super.everNe(i as Temporal);
+		return super.eNotEqual(i as Temporal);
 	}
 
 	/** MEOS: tbigint_max_value */
@@ -15390,12 +15378,6 @@ export class TBigInt extends TNumber {
 	/** MEOS: tbigint_min_value */
 	minValue(): bigint {
 		return F.tbigint_min_value(this.ptr);
-	}
-
-	/** MEOS: mul_tbigint_bigint, chosen by the arguments' types */
-	override mul(i: bigint | TNumber): this | null {
-		if (typeof i === 'bigint') return this._mul_tbigint_bigint(i as bigint);
-		return super.mul(i as TNumber);
 	}
 
 	/** MEOS: nad_tbigint_bigint, nad_tbigint_bigintspan, nad_tbigint_tbox, nad_tbigint_tbigint, chosen by the arguments' types */
@@ -15442,28 +15424,34 @@ export class TBigInt extends TNumber {
 		return F.tbigint_start_value(this.ptr);
 	}
 
-	/** MEOS: sub_tbigint_bigint, chosen by the arguments' types */
-	override sub(i: bigint | TNumber): this | null {
-		if (typeof i === 'bigint') return this._sub_tbigint_bigint(i as bigint);
-		return super.sub(i as TNumber);
+	/** MEOS: add_tbigint_bigint, chosen by the arguments' types */
+	override tAdd(i: bigint | TNumber): this | null {
+		if (typeof i === 'bigint') return this._add_tbigint_bigint(i as bigint);
+		return super.tAdd(i as TNumber);
+	}
+
+	/** MEOS: div_tbigint_bigint, chosen by the arguments' types */
+	override tDiv(i: bigint | TNumber): this | null {
+		if (typeof i === 'bigint') return this._div_tbigint_bigint(i as bigint);
+		return super.tDiv(i as TNumber);
 	}
 
 	/** MEOS: teq_tbigint_bigint, chosen by the arguments' types */
-	override teq(i: bigint | Temporal): Temporal | null {
+	override tEqual(i: bigint | Temporal): Temporal | null {
 		if (typeof i === 'bigint') return this._teq_tbigint_bigint(i as bigint);
-		return super.teq(i as Temporal);
+		return super.tEqual(i as Temporal);
 	}
 
 	/** MEOS: tge_tbigint_bigint, chosen by the arguments' types */
-	override tge(i: bigint | Temporal): Temporal | null {
+	override tGreaterEqual(i: bigint | Temporal): Temporal | null {
 		if (typeof i === 'bigint') return this._tge_tbigint_bigint(i as bigint);
-		return super.tge(i as Temporal);
+		return super.tGreaterEqual(i as Temporal);
 	}
 
 	/** MEOS: tgt_tbigint_bigint, chosen by the arguments' types */
-	override tgt(i: bigint | Temporal): Temporal | null {
+	override tGreaterThan(i: bigint | Temporal): Temporal | null {
 		if (typeof i === 'bigint') return this._tgt_tbigint_bigint(i as bigint);
-		return super.tgt(i as Temporal);
+		return super.tGreaterThan(i as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TBigInt */
@@ -15494,21 +15482,27 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: tle_tbigint_bigint, chosen by the arguments' types */
-	override tle(i: bigint | Temporal): Temporal | null {
+	override tLessEqual(i: bigint | Temporal): Temporal | null {
 		if (typeof i === 'bigint') return this._tle_tbigint_bigint(i as bigint);
-		return super.tle(i as Temporal);
+		return super.tLessEqual(i as Temporal);
 	}
 
 	/** MEOS: tlt_tbigint_bigint, chosen by the arguments' types */
-	override tlt(i: bigint | Temporal): Temporal | null {
+	override tLessThan(i: bigint | Temporal): Temporal | null {
 		if (typeof i === 'bigint') return this._tlt_tbigint_bigint(i as bigint);
-		return super.tlt(i as Temporal);
+		return super.tLessThan(i as Temporal);
+	}
+
+	/** MEOS: mul_tbigint_bigint, chosen by the arguments' types */
+	override tMul(i: bigint | TNumber): this | null {
+		if (typeof i === 'bigint') return this._mul_tbigint_bigint(i as bigint);
+		return super.tMul(i as TNumber);
 	}
 
 	/** MEOS: tne_tbigint_bigint, chosen by the arguments' types */
-	override tne(i: bigint | Temporal): Temporal | null {
+	override tNotEqual(i: bigint | Temporal): Temporal | null {
 		if (typeof i === 'bigint') return this._tne_tbigint_bigint(i as bigint);
-		return super.tne(i as Temporal);
+		return super.tNotEqual(i as Temporal);
 	}
 
 	/** MEOS: tnumber_to_span, which answers a BigIntSpan for a TBigInt */
@@ -15554,6 +15548,12 @@ export class TBigInt extends TNumber {
 	/** MEOS: tnumber_trend, which answers a TInt for a TBigInt */
 	override trend(): TInt | null {
 		return super.trend() as TInt | null;
+	}
+
+	/** MEOS: sub_tbigint_bigint, chosen by the arguments' types */
+	override tSub(i: bigint | TNumber): this | null {
+		if (typeof i === 'bigint') return this._sub_tbigint_bigint(i as bigint);
+		return super.tSub(i as TNumber);
 	}
 
 	/** MEOS: tbigint_unnest */
@@ -15771,11 +15771,6 @@ export class TBigInt extends TNumber {
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
-	/** MEOS: div_bigint_tbigint */
-	static div(i: bigint, tnumber: Temporal): Temporal {
-		return wrapTemporal(F.div_bigint_tbigint(i, tnumber.ptr)) as Temporal;
-	}
-
 	/** MEOS: tbigint_from_base_temp */
 	static fromBaseTemp(i: bigint, temp: Temporal): TBigInt {
 		return wrapTemporal(F.tbigint_from_base_temp(i, temp.ptr)) as TBigInt;
@@ -15808,11 +15803,6 @@ export class TBigInt extends TNumber {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
-	/** MEOS: sub_bigint_tbigint */
-	static sub(i: bigint, tnumber: Temporal): Temporal {
-		return wrapTemporal(F.sub_bigint_tbigint(i, tnumber.ptr)) as Temporal;
-	}
-
 	/** Aggregate tAvg: MEOS tnumber_tavg_transfn over the values, then tnumber_tavg_finalfn */
 	static tAvg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
@@ -15827,6 +15817,11 @@ export class TBigInt extends TNumber {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
+	/** MEOS: div_bigint_tbigint */
+	static tDiv(i: bigint, tnumber: Temporal): Temporal {
+		return wrapTemporal(F.div_bigint_tbigint(i, tnumber.ptr)) as Temporal;
+	}
+
 	/** Aggregate tMaxAgg: MEOS tbigint_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
@@ -15839,6 +15834,11 @@ export class TBigInt extends TNumber {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.tbigint_tmin_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** MEOS: sub_bigint_tbigint */
+	static tSub(i: bigint, tnumber: Temporal): Temporal {
+		return wrapTemporal(F.sub_bigint_tbigint(i, tnumber.ptr)) as Temporal;
 	}
 
 	/** Aggregate tSum: MEOS tbigint_tsum_transfn over the values, then temporal_tagg_finalfn */
@@ -16073,15 +16073,15 @@ export class TBool extends TAlpha {
 	}
 
 	/** MEOS: always_eq_tbool_bool, chosen by the arguments' types */
-	override alwaysEq(b: boolean | Temporal): number {
+	override aEqual(b: boolean | Temporal): number {
 		if (typeof b === 'boolean') return this._always_eq_tbool_bool(b as boolean);
-		return super.alwaysEq(b as Temporal);
+		return super.aEqual(b as Temporal);
 	}
 
 	/** MEOS: always_ne_tbool_bool, chosen by the arguments' types */
-	override alwaysNe(b: boolean | Temporal): number {
+	override aNotEqual(b: boolean | Temporal): number {
 		if (typeof b === 'boolean') return this._always_ne_tbool_bool(b as boolean);
-		return super.alwaysNe(b as Temporal);
+		return super.aNotEqual(b as Temporal);
 	}
 
 	/** MEOS: tbool_at_value */
@@ -16089,21 +16089,21 @@ export class TBool extends TAlpha {
 		return wrapTemporalOrNull(F.tbool_at_value(this.ptr, b)) as this | null;
 	}
 
+	/** MEOS: ever_eq_tbool_bool, chosen by the arguments' types */
+	override eEqual(b: boolean | Temporal): number {
+		if (typeof b === 'boolean') return this._ever_eq_tbool_bool(b as boolean);
+		return super.eEqual(b as Temporal);
+	}
+
 	/** MEOS: tbool_end_value */
 	endValue(): boolean {
 		return F.tbool_end_value(this.ptr);
 	}
 
-	/** MEOS: ever_eq_tbool_bool, chosen by the arguments' types */
-	override everEq(b: boolean | Temporal): number {
-		if (typeof b === 'boolean') return this._ever_eq_tbool_bool(b as boolean);
-		return super.everEq(b as Temporal);
-	}
-
 	/** MEOS: ever_ne_tbool_bool, chosen by the arguments' types */
-	override everNe(b: boolean | Temporal): number {
+	override eNotEqual(b: boolean | Temporal): number {
 		if (typeof b === 'boolean') return this._ever_ne_tbool_bool(b as boolean);
-		return super.everNe(b as Temporal);
+		return super.eNotEqual(b as Temporal);
 	}
 
 	/** MEOS: tbool_minus_value */
@@ -16139,9 +16139,9 @@ export class TBool extends TAlpha {
 	}
 
 	/** MEOS: teq_tbool_bool, chosen by the arguments' types */
-	override teq(b: boolean | Temporal): Temporal | null {
+	override tEqual(b: boolean | Temporal): Temporal | null {
 		if (typeof b === 'boolean') return this._teq_tbool_bool(b as boolean);
-		return super.teq(b as Temporal);
+		return super.tEqual(b as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TBool */
@@ -16149,15 +16149,15 @@ export class TBool extends TAlpha {
 		return super.time() as TsTzSpanSet;
 	}
 
-	/** MEOS: tne_tbool_bool, chosen by the arguments' types */
-	override tne(b: boolean | Temporal): Temporal | null {
-		if (typeof b === 'boolean') return this._tne_tbool_bool(b as boolean);
-		return super.tne(b as Temporal);
-	}
-
 	/** MEOS: tnot_tbool */
 	tNot(): this {
 		return wrapTemporal(F.tnot_tbool(this.ptr)) as this;
+	}
+
+	/** MEOS: tne_tbool_bool, chosen by the arguments' types */
+	override tNotEqual(b: boolean | Temporal): Temporal | null {
+		if (typeof b === 'boolean') return this._tne_tbool_bool(b as boolean);
+		return super.tNotEqual(b as Temporal);
 	}
 
 	/** MEOS: tor_tbool_bool, tor_tbool_tbool, chosen by the arguments' types */
@@ -16672,7 +16672,7 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: always_overlaps_tbox_tnumber */
-	alwaysOverlaps(temp: TNumber): number {
+	aOverlaps(temp: TNumber): number {
 		return F.always_overlaps_tbox_tnumber(this.ptr, temp.ptr);
 	}
 
@@ -16727,14 +16727,14 @@ export class TBox extends Box {
 		return wrapTBox(F.tbox_copy(this.ptr)) as TBox;
 	}
 
+	/** MEOS: ever_overlaps_tbox_tnumber */
+	eOverlaps(temp: TNumber): number {
+		return F.ever_overlaps_tbox_tnumber(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: tbox_eq */
 	eq(box2: TBox): boolean {
 		return F.tbox_eq(this.ptr, box2.ptr);
-	}
-
-	/** MEOS: ever_overlaps_tbox_tnumber */
-	everOverlaps(temp: TNumber): number {
-		return F.ever_overlaps_tbox_tnumber(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: tbigintbox_expand */
@@ -18225,6 +18225,13 @@ export class TCBuffer extends TSpatial {
 		throw new TypeError(`TCBuffer.aDwithin: no overload takes these arguments`);
 	}
 
+	/** MEOS: always_eq_tcbuffer_cbuffer, always_eq_tcbuffer_tcbuffer, chosen by the arguments' types */
+	override aEqual(cb: CBuffer | TCBuffer | Temporal): number {
+		if (cb instanceof TCBuffer) return this._always_eq_tcbuffer_tcbuffer(cb as TCBuffer);
+		if (cb instanceof CBuffer) return this._always_eq_tcbuffer_cbuffer(cb as CBuffer);
+		return super.aEqual(cb as Temporal);
+	}
+
 	/** MEOS: aintersects_tcbuffer_geo, aintersects_tcbuffer_cbuffer, aintersects_tcbuffer_tcbuffer, chosen by the arguments' types */
 	aIntersects(gs: Geometry | CBuffer | TCBuffer): number {
 		if (gs instanceof Geometry) return this._aintersects_tcbuffer_geo(gs as Geometry);
@@ -18233,25 +18240,18 @@ export class TCBuffer extends TSpatial {
 		throw new TypeError(`TCBuffer.aIntersects: no overload takes these arguments`);
 	}
 
-	/** MEOS: always_eq_tcbuffer_cbuffer, always_eq_tcbuffer_tcbuffer, chosen by the arguments' types */
-	override alwaysEq(cb: CBuffer | TCBuffer | Temporal): number {
-		if (cb instanceof TCBuffer) return this._always_eq_tcbuffer_tcbuffer(cb as TCBuffer);
-		if (cb instanceof CBuffer) return this._always_eq_tcbuffer_cbuffer(cb as CBuffer);
-		return super.alwaysEq(cb as Temporal);
-	}
-
 	/** MEOS: always_ne_tcbuffer_cbuffer, always_ne_tcbuffer_tcbuffer, chosen by the arguments' types */
-	override alwaysNe(cb: CBuffer | TCBuffer | Temporal): number {
+	override aNotEqual(cb: CBuffer | TCBuffer | Temporal): number {
 		if (cb instanceof TCBuffer) return this._always_ne_tcbuffer_tcbuffer(cb as TCBuffer);
 		if (cb instanceof CBuffer) return this._always_ne_tcbuffer_cbuffer(cb as CBuffer);
-		return super.alwaysNe(cb as Temporal);
+		return super.aNotEqual(cb as Temporal);
 	}
 
 	/** MEOS: always_overlaps_tcbuffer_stbox, always_overlaps_tcbuffer_tcbuffer, chosen by the arguments' types */
-	override alwaysOverlaps(bbox: STBox | TCBuffer | Temporal): number {
+	override aOverlaps(bbox: STBox | TCBuffer | Temporal): number {
 		if (bbox instanceof TCBuffer) return this._always_overlaps_tcbuffer_tcbuffer(bbox as TCBuffer);
 		if (bbox instanceof STBox) return this._always_overlaps_tcbuffer_stbox(bbox as STBox);
-		return super.alwaysOverlaps(bbox as Temporal);
+		return super.aOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tcbuffer_at_cbuffer */
@@ -18314,6 +18314,13 @@ export class TCBuffer extends TSpatial {
 		throw new TypeError(`TCBuffer.eDwithin: no overload takes these arguments`);
 	}
 
+	/** MEOS: ever_eq_tcbuffer_cbuffer, ever_eq_tcbuffer_tcbuffer, chosen by the arguments' types */
+	override eEqual(cb: CBuffer | TCBuffer | Temporal): number {
+		if (cb instanceof TCBuffer) return this._ever_eq_tcbuffer_tcbuffer(cb as TCBuffer);
+		if (cb instanceof CBuffer) return this._ever_eq_tcbuffer_cbuffer(cb as CBuffer);
+		return super.eEqual(cb as Temporal);
+	}
+
 	/** MEOS: eintersects_tcbuffer_geo, eintersects_tcbuffer_cbuffer, eintersects_tcbuffer_tcbuffer, chosen by the arguments' types */
 	eIntersects(gs: Geometry | CBuffer | TCBuffer): number {
 		if (gs instanceof Geometry) return this._eintersects_tcbuffer_geo(gs as Geometry);
@@ -18327,33 +18334,26 @@ export class TCBuffer extends TSpatial {
 		return wrapCBuffer(F.tcbuffer_end_value(this.ptr)) as CBuffer;
 	}
 
+	/** MEOS: ever_ne_tcbuffer_cbuffer, ever_ne_tcbuffer_tcbuffer, chosen by the arguments' types */
+	override eNotEqual(cb: CBuffer | TCBuffer | Temporal): number {
+		if (cb instanceof TCBuffer) return this._ever_ne_tcbuffer_tcbuffer(cb as TCBuffer);
+		if (cb instanceof CBuffer) return this._ever_ne_tcbuffer_cbuffer(cb as CBuffer);
+		return super.eNotEqual(cb as Temporal);
+	}
+
+	/** MEOS: ever_overlaps_tcbuffer_stbox, ever_overlaps_tcbuffer_tcbuffer, chosen by the arguments' types */
+	override eOverlaps(bbox: STBox | TCBuffer | Temporal): number {
+		if (bbox instanceof TCBuffer) return this._ever_overlaps_tcbuffer_tcbuffer(bbox as TCBuffer);
+		if (bbox instanceof STBox) return this._ever_overlaps_tcbuffer_stbox(bbox as STBox);
+		return super.eOverlaps(bbox as Temporal);
+	}
+
 	/** MEOS: etouches_tcbuffer_geo, etouches_tcbuffer_cbuffer, etouches_tcbuffer_tcbuffer, chosen by the arguments' types */
 	eTouches(gs: Geometry | CBuffer | TCBuffer): number {
 		if (gs instanceof Geometry) return this._etouches_tcbuffer_geo(gs as Geometry);
 		if (gs instanceof TCBuffer) return this._etouches_tcbuffer_tcbuffer(gs as TCBuffer);
 		if (gs instanceof CBuffer) return this._etouches_tcbuffer_cbuffer(gs as CBuffer);
 		throw new TypeError(`TCBuffer.eTouches: no overload takes these arguments`);
-	}
-
-	/** MEOS: ever_eq_tcbuffer_cbuffer, ever_eq_tcbuffer_tcbuffer, chosen by the arguments' types */
-	override everEq(cb: CBuffer | TCBuffer | Temporal): number {
-		if (cb instanceof TCBuffer) return this._ever_eq_tcbuffer_tcbuffer(cb as TCBuffer);
-		if (cb instanceof CBuffer) return this._ever_eq_tcbuffer_cbuffer(cb as CBuffer);
-		return super.everEq(cb as Temporal);
-	}
-
-	/** MEOS: ever_ne_tcbuffer_cbuffer, ever_ne_tcbuffer_tcbuffer, chosen by the arguments' types */
-	override everNe(cb: CBuffer | TCBuffer | Temporal): number {
-		if (cb instanceof TCBuffer) return this._ever_ne_tcbuffer_tcbuffer(cb as TCBuffer);
-		if (cb instanceof CBuffer) return this._ever_ne_tcbuffer_cbuffer(cb as CBuffer);
-		return super.everNe(cb as Temporal);
-	}
-
-	/** MEOS: ever_overlaps_tcbuffer_stbox, ever_overlaps_tcbuffer_tcbuffer, chosen by the arguments' types */
-	override everOverlaps(bbox: STBox | TCBuffer | Temporal): number {
-		if (bbox instanceof TCBuffer) return this._ever_overlaps_tcbuffer_tcbuffer(bbox as TCBuffer);
-		if (bbox instanceof STBox) return this._ever_overlaps_tcbuffer_stbox(bbox as STBox);
-		return super.everOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tcbuffer_expand */
@@ -18487,9 +18487,9 @@ export class TCBuffer extends TSpatial {
 	}
 
 	/** MEOS: teq_tcbuffer_cbuffer, chosen by the arguments' types */
-	override teq(cb: CBuffer | Temporal): Temporal | null {
+	override tEqual(cb: CBuffer | Temporal): Temporal | null {
 		if (cb instanceof CBuffer) return this._teq_tcbuffer_cbuffer(cb as CBuffer);
-		return super.teq(cb as Temporal);
+		return super.tEqual(cb as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TCBuffer */
@@ -18506,9 +18506,9 @@ export class TCBuffer extends TSpatial {
 	}
 
 	/** MEOS: tne_tcbuffer_cbuffer, chosen by the arguments' types */
-	override tne(cb: CBuffer | Temporal): Temporal | null {
+	override tNotEqual(cb: CBuffer | Temporal): Temporal | null {
 		if (cb instanceof CBuffer) return this._tne_tcbuffer_cbuffer(cb as CBuffer);
-		return super.tne(cb as Temporal);
+		return super.tNotEqual(cb as Temporal);
 	}
 
 	/** MEOS: tcbuffer_to_tfloat */
@@ -19054,46 +19054,40 @@ export class TFloat extends TNumber {
 		return wrapTemporal(F.tne_tfloat_float(this.ptr, d)) as Temporal;
 	}
 
-	/** MEOS: add_tfloat_float, chosen by the arguments' types */
-	override add(d: number | TNumber): this | null {
-		if (typeof d === 'number') return this._add_tfloat_float(d as number);
-		return super.add(d as TNumber);
-	}
-
 	/** MEOS: always_eq_tfloat_float, chosen by the arguments' types */
-	override alwaysEq(d: number | Temporal): number {
+	override aEqual(d: number | Temporal): number {
 		if (typeof d === 'number') return this._always_eq_tfloat_float(d as number);
-		return super.alwaysEq(d as Temporal);
+		return super.aEqual(d as Temporal);
 	}
 
 	/** MEOS: always_ge_tfloat_float, chosen by the arguments' types */
-	override alwaysGe(d: number | Temporal): number {
+	override aGreaterEqual(d: number | Temporal): number {
 		if (typeof d === 'number') return this._always_ge_tfloat_float(d as number);
-		return super.alwaysGe(d as Temporal);
+		return super.aGreaterEqual(d as Temporal);
 	}
 
 	/** MEOS: always_gt_tfloat_float, chosen by the arguments' types */
-	override alwaysGt(d: number | Temporal): number {
+	override aGreaterThan(d: number | Temporal): number {
 		if (typeof d === 'number') return this._always_gt_tfloat_float(d as number);
-		return super.alwaysGt(d as Temporal);
+		return super.aGreaterThan(d as Temporal);
 	}
 
 	/** MEOS: always_le_tfloat_float, chosen by the arguments' types */
-	override alwaysLe(d: number | Temporal): number {
+	override aLessEqual(d: number | Temporal): number {
 		if (typeof d === 'number') return this._always_le_tfloat_float(d as number);
-		return super.alwaysLe(d as Temporal);
+		return super.aLessEqual(d as Temporal);
 	}
 
 	/** MEOS: always_lt_tfloat_float, chosen by the arguments' types */
-	override alwaysLt(d: number | Temporal): number {
+	override aLessThan(d: number | Temporal): number {
 		if (typeof d === 'number') return this._always_lt_tfloat_float(d as number);
-		return super.alwaysLt(d as Temporal);
+		return super.aLessThan(d as Temporal);
 	}
 
 	/** MEOS: always_ne_tfloat_float, chosen by the arguments' types */
-	override alwaysNe(d: number | Temporal): number {
+	override aNotEqual(d: number | Temporal): number {
 		if (typeof d === 'number') return this._always_ne_tfloat_float(d as number);
-		return super.alwaysNe(d as Temporal);
+		return super.aNotEqual(d as Temporal);
 	}
 
 	/** MEOS: tfloat_as_coveragejson */
@@ -19121,10 +19115,34 @@ export class TFloat extends TNumber {
 		return wrapTemporal(F.tfloat_degrees(this.ptr, normalize)) as this;
 	}
 
-	/** MEOS: div_tfloat_float, chosen by the arguments' types */
-	override div(d: number | TNumber): this | null {
-		if (typeof d === 'number') return this._div_tfloat_float(d as number);
-		return super.div(d as TNumber);
+	/** MEOS: ever_eq_tfloat_float, chosen by the arguments' types */
+	override eEqual(d: number | Temporal): number {
+		if (typeof d === 'number') return this._ever_eq_tfloat_float(d as number);
+		return super.eEqual(d as Temporal);
+	}
+
+	/** MEOS: ever_ge_tfloat_float, chosen by the arguments' types */
+	override eGreaterEqual(d: number | Temporal): number {
+		if (typeof d === 'number') return this._ever_ge_tfloat_float(d as number);
+		return super.eGreaterEqual(d as Temporal);
+	}
+
+	/** MEOS: ever_gt_tfloat_float, chosen by the arguments' types */
+	override eGreaterThan(d: number | Temporal): number {
+		if (typeof d === 'number') return this._ever_gt_tfloat_float(d as number);
+		return super.eGreaterThan(d as Temporal);
+	}
+
+	/** MEOS: ever_le_tfloat_float, chosen by the arguments' types */
+	override eLessEqual(d: number | Temporal): number {
+		if (typeof d === 'number') return this._ever_le_tfloat_float(d as number);
+		return super.eLessEqual(d as Temporal);
+	}
+
+	/** MEOS: ever_lt_tfloat_float, chosen by the arguments' types */
+	override eLessThan(d: number | Temporal): number {
+		if (typeof d === 'number') return this._ever_lt_tfloat_float(d as number);
+		return super.eLessThan(d as Temporal);
 	}
 
 	/** MEOS: tfloat_end_value */
@@ -19132,40 +19150,10 @@ export class TFloat extends TNumber {
 		return F.tfloat_end_value(this.ptr);
 	}
 
-	/** MEOS: ever_eq_tfloat_float, chosen by the arguments' types */
-	override everEq(d: number | Temporal): number {
-		if (typeof d === 'number') return this._ever_eq_tfloat_float(d as number);
-		return super.everEq(d as Temporal);
-	}
-
-	/** MEOS: ever_ge_tfloat_float, chosen by the arguments' types */
-	override everGe(d: number | Temporal): number {
-		if (typeof d === 'number') return this._ever_ge_tfloat_float(d as number);
-		return super.everGe(d as Temporal);
-	}
-
-	/** MEOS: ever_gt_tfloat_float, chosen by the arguments' types */
-	override everGt(d: number | Temporal): number {
-		if (typeof d === 'number') return this._ever_gt_tfloat_float(d as number);
-		return super.everGt(d as Temporal);
-	}
-
-	/** MEOS: ever_le_tfloat_float, chosen by the arguments' types */
-	override everLe(d: number | Temporal): number {
-		if (typeof d === 'number') return this._ever_le_tfloat_float(d as number);
-		return super.everLe(d as Temporal);
-	}
-
-	/** MEOS: ever_lt_tfloat_float, chosen by the arguments' types */
-	override everLt(d: number | Temporal): number {
-		if (typeof d === 'number') return this._ever_lt_tfloat_float(d as number);
-		return super.everLt(d as Temporal);
-	}
-
 	/** MEOS: ever_ne_tfloat_float, chosen by the arguments' types */
-	override everNe(d: number | Temporal): number {
+	override eNotEqual(d: number | Temporal): number {
 		if (typeof d === 'number') return this._ever_ne_tfloat_float(d as number);
-		return super.everNe(d as Temporal);
+		return super.eNotEqual(d as Temporal);
 	}
 
 	/** MEOS: tfloat_exp */
@@ -19201,12 +19189,6 @@ export class TFloat extends TNumber {
 	/** MEOS: tfloat_min_value */
 	minValue(): number {
 		return F.tfloat_min_value(this.ptr);
-	}
-
-	/** MEOS: mul_tfloat_float, chosen by the arguments' types */
-	override mul(d: number | TNumber): this | null {
-		if (typeof d === 'number') return this._mul_tfloat_float(d as number);
-		return super.mul(d as TNumber);
 	}
 
 	/** MEOS: nad_tfloat_float, nad_tfloat_floatspan, nad_tfloat_tfloat, nad_tfloat_tbox, chosen by the arguments' types */
@@ -19263,10 +19245,10 @@ export class TFloat extends TNumber {
 		return F.tfloat_start_value(this.ptr);
 	}
 
-	/** MEOS: sub_tfloat_float, chosen by the arguments' types */
-	override sub(d: number | TNumber): this | null {
-		if (typeof d === 'number') return this._sub_tfloat_float(d as number);
-		return super.sub(d as TNumber);
+	/** MEOS: add_tfloat_float, chosen by the arguments' types */
+	override tAdd(d: number | TNumber): this | null {
+		if (typeof d === 'number') return this._add_tfloat_float(d as number);
+		return super.tAdd(d as TNumber);
 	}
 
 	/** MEOS: tfloat_tan */
@@ -19280,22 +19262,28 @@ export class TFloat extends TNumber {
 		return super.tDistance(d as TNumber);
 	}
 
+	/** MEOS: div_tfloat_float, chosen by the arguments' types */
+	override tDiv(d: number | TNumber): this | null {
+		if (typeof d === 'number') return this._div_tfloat_float(d as number);
+		return super.tDiv(d as TNumber);
+	}
+
 	/** MEOS: teq_tfloat_float, chosen by the arguments' types */
-	override teq(d: number | Temporal): Temporal | null {
+	override tEqual(d: number | Temporal): Temporal | null {
 		if (typeof d === 'number') return this._teq_tfloat_float(d as number);
-		return super.teq(d as Temporal);
+		return super.tEqual(d as Temporal);
 	}
 
 	/** MEOS: tge_tfloat_float, chosen by the arguments' types */
-	override tge(d: number | Temporal): Temporal | null {
+	override tGreaterEqual(d: number | Temporal): Temporal | null {
 		if (typeof d === 'number') return this._tge_tfloat_float(d as number);
-		return super.tge(d as Temporal);
+		return super.tGreaterEqual(d as Temporal);
 	}
 
 	/** MEOS: tgt_tfloat_float, chosen by the arguments' types */
-	override tgt(d: number | Temporal): Temporal | null {
+	override tGreaterThan(d: number | Temporal): Temporal | null {
 		if (typeof d === 'number') return this._tgt_tfloat_float(d as number);
-		return super.tgt(d as Temporal);
+		return super.tGreaterThan(d as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TFloat */
@@ -19326,21 +19314,27 @@ export class TFloat extends TNumber {
 	}
 
 	/** MEOS: tle_tfloat_float, chosen by the arguments' types */
-	override tle(d: number | Temporal): Temporal | null {
+	override tLessEqual(d: number | Temporal): Temporal | null {
 		if (typeof d === 'number') return this._tle_tfloat_float(d as number);
-		return super.tle(d as Temporal);
+		return super.tLessEqual(d as Temporal);
 	}
 
 	/** MEOS: tlt_tfloat_float, chosen by the arguments' types */
-	override tlt(d: number | Temporal): Temporal | null {
+	override tLessThan(d: number | Temporal): Temporal | null {
 		if (typeof d === 'number') return this._tlt_tfloat_float(d as number);
-		return super.tlt(d as Temporal);
+		return super.tLessThan(d as Temporal);
+	}
+
+	/** MEOS: mul_tfloat_float, chosen by the arguments' types */
+	override tMul(d: number | TNumber): this | null {
+		if (typeof d === 'number') return this._mul_tfloat_float(d as number);
+		return super.tMul(d as TNumber);
 	}
 
 	/** MEOS: tne_tfloat_float, chosen by the arguments' types */
-	override tne(d: number | Temporal): Temporal | null {
+	override tNotEqual(d: number | Temporal): Temporal | null {
 		if (typeof d === 'number') return this._tne_tfloat_float(d as number);
-		return super.tne(d as Temporal);
+		return super.tNotEqual(d as Temporal);
 	}
 
 	/** MEOS: tnumber_to_span, which answers a FloatSpan for a TFloat */
@@ -19371,6 +19365,12 @@ export class TFloat extends TNumber {
 	/** MEOS: tnumber_trend, which answers a TInt for a TFloat */
 	override trend(): TInt | null {
 		return super.trend() as TInt | null;
+	}
+
+	/** MEOS: sub_tfloat_float, chosen by the arguments' types */
+	override tSub(d: number | TNumber): this | null {
+		if (typeof d === 'number') return this._sub_tfloat_float(d as number);
+		return super.tSub(d as TNumber);
 	}
 
 	/** MEOS: tfloat_unnest */
@@ -19588,11 +19588,6 @@ export class TFloat extends TNumber {
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
-	/** MEOS: div_float_tfloat */
-	static div(d: number, tnumber: Temporal): Temporal {
-		return wrapTemporal(F.div_float_tfloat(d, tnumber.ptr)) as Temporal;
-	}
-
 	/** MEOS: tfloat_from_base_temp */
 	static fromBaseTemp(d: number, temp: Temporal): TFloat {
 		return wrapTemporal(F.tfloat_from_base_temp(d, temp.ptr)) as TFloat;
@@ -19632,11 +19627,6 @@ export class TFloat extends TNumber {
 		return wrapTemporalOrNull(F.temporal_reachability_filter_finalfn(_state)) as Temporal | null;
 	}
 
-	/** MEOS: sub_float_tfloat */
-	static sub(d: number, tnumber: Temporal): Temporal {
-		return wrapTemporal(F.sub_float_tfloat(d, tnumber.ptr)) as Temporal;
-	}
-
 	/** Aggregate tAvg: MEOS tnumber_tavg_transfn over the values, then tnumber_tavg_finalfn */
 	static tAvg(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
@@ -19651,6 +19641,11 @@ export class TFloat extends TNumber {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
+	/** MEOS: div_float_tfloat */
+	static tDiv(d: number, tnumber: Temporal): Temporal {
+		return wrapTemporal(F.div_float_tfloat(d, tnumber.ptr)) as Temporal;
+	}
+
 	/** Aggregate tMaxAgg: MEOS tfloat_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
@@ -19663,6 +19658,11 @@ export class TFloat extends TNumber {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.tfloat_tmin_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** MEOS: sub_float_tfloat */
+	static tSub(d: number, tnumber: Temporal): Temporal {
+		return wrapTemporal(F.sub_float_tfloat(d, tnumber.ptr)) as Temporal;
 	}
 
 	/** Aggregate tSum: MEOS tfloat_tsum_transfn over the values, then temporal_tagg_finalfn */
@@ -20060,6 +20060,13 @@ export class TGeo extends TSpatial {
 		throw new TypeError(`TGeo.aDwithin: no overload takes these arguments`);
 	}
 
+	/** MEOS: always_eq_tgeo_geo, always_eq_tgeo_tgeo, chosen by the arguments' types */
+	override aEqual(gs: Geo | TGeo | Temporal): number {
+		if (gs instanceof TGeo) return this._always_eq_tgeo_tgeo(gs as TGeo);
+		if (gs instanceof Geo) return this._always_eq_tgeo_geo(gs as Geo);
+		return super.aEqual(gs as Temporal);
+	}
+
 	/** MEOS: tgeo_affine */
 	affine(a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, xoff: number, yoff: number, zoff: number): this {
 		return wrapTemporal(F.tgeo_affine(this.ptr, a, b, c, d, e, f, g, h, i, xoff, yoff, zoff)) as this;
@@ -20072,25 +20079,18 @@ export class TGeo extends TSpatial {
 		throw new TypeError(`TGeo.aIntersects: no overload takes these arguments`);
 	}
 
-	/** MEOS: always_eq_tgeo_geo, always_eq_tgeo_tgeo, chosen by the arguments' types */
-	override alwaysEq(gs: Geo | TGeo | Temporal): number {
-		if (gs instanceof TGeo) return this._always_eq_tgeo_tgeo(gs as TGeo);
-		if (gs instanceof Geo) return this._always_eq_tgeo_geo(gs as Geo);
-		return super.alwaysEq(gs as Temporal);
-	}
-
 	/** MEOS: always_ne_tgeo_geo, always_ne_tgeo_tgeo, chosen by the arguments' types */
-	override alwaysNe(gs: Geo | TGeo | Temporal): number {
+	override aNotEqual(gs: Geo | TGeo | Temporal): number {
 		if (gs instanceof TGeo) return this._always_ne_tgeo_tgeo(gs as TGeo);
 		if (gs instanceof Geo) return this._always_ne_tgeo_geo(gs as Geo);
-		return super.alwaysNe(gs as Temporal);
+		return super.aNotEqual(gs as Temporal);
 	}
 
 	/** MEOS: always_overlaps_tgeo_stbox, always_overlaps_tgeo_tgeo, chosen by the arguments' types */
-	override alwaysOverlaps(bbox: STBox | TGeo | Temporal): number {
+	override aOverlaps(bbox: STBox | TGeo | Temporal): number {
 		if (bbox instanceof TGeo) return this._always_overlaps_tgeo_tgeo(bbox as TGeo);
 		if (bbox instanceof STBox) return this._always_overlaps_tgeo_stbox(bbox as STBox);
-		return super.alwaysOverlaps(bbox as Temporal);
+		return super.aOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tgeo_at_geom */
@@ -20132,6 +20132,13 @@ export class TGeo extends TSpatial {
 		throw new TypeError(`TGeo.eDwithin: no overload takes these arguments`);
 	}
 
+	/** MEOS: ever_eq_tgeo_geo, ever_eq_tgeo_tgeo, chosen by the arguments' types */
+	override eEqual(gs: Geo | TGeo | Temporal): number {
+		if (gs instanceof TGeo) return this._ever_eq_tgeo_tgeo(gs as TGeo);
+		if (gs instanceof Geo) return this._ever_eq_tgeo_geo(gs as Geo);
+		return super.eEqual(gs as Temporal);
+	}
+
 	/** MEOS: eintersects_tgeo_geo, eintersects_tgeo_tgeo, chosen by the arguments' types */
 	eIntersects(gs: Geo | TSpatial): number {
 		if (gs instanceof Geo) return this._eintersects_tgeo_geo(gs as Geo);
@@ -20144,25 +20151,18 @@ export class TGeo extends TSpatial {
 		return wrapGeo(F.tgeo_end_value(this.ptr)) as Geo;
 	}
 
-	/** MEOS: ever_eq_tgeo_geo, ever_eq_tgeo_tgeo, chosen by the arguments' types */
-	override everEq(gs: Geo | TGeo | Temporal): number {
-		if (gs instanceof TGeo) return this._ever_eq_tgeo_tgeo(gs as TGeo);
-		if (gs instanceof Geo) return this._ever_eq_tgeo_geo(gs as Geo);
-		return super.everEq(gs as Temporal);
-	}
-
 	/** MEOS: ever_ne_tgeo_geo, ever_ne_tgeo_tgeo, chosen by the arguments' types */
-	override everNe(gs: Geo | TGeo | Temporal): number {
+	override eNotEqual(gs: Geo | TGeo | Temporal): number {
 		if (gs instanceof TGeo) return this._ever_ne_tgeo_tgeo(gs as TGeo);
 		if (gs instanceof Geo) return this._ever_ne_tgeo_geo(gs as Geo);
-		return super.everNe(gs as Temporal);
+		return super.eNotEqual(gs as Temporal);
 	}
 
 	/** MEOS: ever_overlaps_tgeo_stbox, ever_overlaps_tgeo_tgeo, chosen by the arguments' types */
-	override everOverlaps(bbox: STBox | TGeo | Temporal): number {
+	override eOverlaps(bbox: STBox | TGeo | Temporal): number {
 		if (bbox instanceof TGeo) return this._ever_overlaps_tgeo_tgeo(bbox as TGeo);
 		if (bbox instanceof STBox) return this._ever_overlaps_tgeo_stbox(bbox as STBox);
-		return super.everOverlaps(bbox as Temporal);
+		return super.eOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tgeo_force2d */
@@ -20504,9 +20504,9 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: teq_tgeo_geo, chosen by the arguments' types */
-	override teq(gs: Geo | Temporal): Temporal | null {
+	override tEqual(gs: Geo | Temporal): Temporal | null {
 		if (gs instanceof Geo) return this._teq_tgeo_geo(gs as Geo);
-		return super.teq(gs as Temporal);
+		return super.tEqual(gs as Temporal);
 	}
 
 	/** MEOS: tgeo_time_boxes */
@@ -20539,9 +20539,9 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: tne_tgeo_geo, chosen by the arguments' types */
-	override tne(gs: Geo | Temporal): Temporal | null {
+	override tNotEqual(gs: Geo | Temporal): Temporal | null {
 		if (gs instanceof Geo) return this._tne_tgeo_geo(gs as Geo);
-		return super.tne(gs as Temporal);
+		return super.tNotEqual(gs as Temporal);
 	}
 
 	/** MEOS: tgeo_translate */
@@ -21056,8 +21056,8 @@ export class TGeogPoint extends TPoint {
 	}
 
 	/** MEOS: teq_tgeo_geo, which answers a TBool for a TGeogPoint */
-	override teq(gs: Geo | Temporal): TBool | null {
-		return super.teq(gs) as TBool | null;
+	override tEqual(gs: Geo | Temporal): TBool | null {
+		return super.tEqual(gs) as TBool | null;
 	}
 
 	/** MEOS: tpoint_tfloat_to_geomeas, which answers a Geography for a TGeogPoint */
@@ -21076,8 +21076,8 @@ export class TGeogPoint extends TPoint {
 	}
 
 	/** MEOS: tne_tgeo_geo, which answers a TBool for a TGeogPoint */
-	override tne(gs: Geo | Temporal): TBool | null {
-		return super.tne(gs) as TBool | null;
+	override tNotEqual(gs: Geo | Temporal): TBool | null {
+		return super.tNotEqual(gs) as TBool | null;
 	}
 
 	/** MEOS: tpoint_to_geomeas, which answers a Geography for a TGeogPoint */
@@ -21412,8 +21412,8 @@ export class TGeography extends TGeo {
 	}
 
 	/** MEOS: teq_tgeo_geo, which answers a TBool for a TGeography */
-	override teq(gs: Geo | Temporal): TBool | null {
-		return super.teq(gs) as TBool | null;
+	override tEqual(gs: Geo | Temporal): TBool | null {
+		return super.tEqual(gs) as TBool | null;
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TGeography */
@@ -21427,8 +21427,8 @@ export class TGeography extends TGeo {
 	}
 
 	/** MEOS: tne_tgeo_geo, which answers a TBool for a TGeography */
-	override tne(gs: Geo | Temporal): TBool | null {
-		return super.tne(gs) as TBool | null;
+	override tNotEqual(gs: Geo | Temporal): TBool | null {
+		return super.tNotEqual(gs) as TBool | null;
 	}
 
 	/** MEOS: tgeography_to_tgeogpoint */
@@ -21867,8 +21867,8 @@ export class TGeomPoint extends TPoint {
 	}
 
 	/** MEOS: teq_tgeo_geo, which answers a TBool for a TGeomPoint */
-	override teq(gs: Geo | Temporal): TBool | null {
-		return super.teq(gs) as TBool | null;
+	override tEqual(gs: Geo | Temporal): TBool | null {
+		return super.tEqual(gs) as TBool | null;
 	}
 
 	/** MEOS: tpoint_tfloat_to_geomeas, which answers a Geometry for a TGeomPoint */
@@ -21887,8 +21887,8 @@ export class TGeomPoint extends TPoint {
 	}
 
 	/** MEOS: tne_tgeo_geo, which answers a TBool for a TGeomPoint */
-	override tne(gs: Geo | Temporal): TBool | null {
-		return super.tne(gs) as TBool | null;
+	override tNotEqual(gs: Geo | Temporal): TBool | null {
+		return super.tNotEqual(gs) as TBool | null;
 	}
 
 	/** MEOS: tpoint_to_geomeas, which answers a Geometry for a TGeomPoint */
@@ -22391,8 +22391,8 @@ export class TGeometry extends TGeo {
 	}
 
 	/** MEOS: teq_tgeo_geo, which answers a TBool for a TGeometry */
-	override teq(gs: Geo | Temporal): TBool | null {
-		return super.teq(gs) as TBool | null;
+	override tEqual(gs: Geo | Temporal): TBool | null {
+		return super.tEqual(gs) as TBool | null;
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TGeometry */
@@ -22406,8 +22406,8 @@ export class TGeometry extends TGeo {
 	}
 
 	/** MEOS: tne_tgeo_geo, which answers a TBool for a TGeometry */
-	override tne(gs: Geo | Temporal): TBool | null {
-		return super.tne(gs) as TBool | null;
+	override tNotEqual(gs: Geo | Temporal): TBool | null {
+		return super.tNotEqual(gs) as TBool | null;
 	}
 
 	/** MEOS: tgeometry_to_tcbuffer */
@@ -22740,34 +22740,24 @@ export class TH3Index extends TCellIndex {
 		return wrapTemporal(F.teq_th3index_h3index(this.ptr, cell.value)) as Temporal;
 	}
 
-	/** MEOS: teq_th3index_th3index */
-	private _teq_th3index_th3index(temp2: TH3Index): Temporal {
-		return wrapTemporal(F.teq_th3index_th3index(this.ptr, temp2.ptr)) as Temporal;
-	}
-
 	/** MEOS: tne_th3index_h3index */
 	private _tne_th3index_h3index(cell: H3Index): Temporal {
 		return wrapTemporal(F.tne_th3index_h3index(this.ptr, cell.value)) as Temporal;
 	}
 
-	/** MEOS: tne_th3index_th3index */
-	private _tne_th3index_th3index(temp2: TH3Index): Temporal {
-		return wrapTemporal(F.tne_th3index_th3index(this.ptr, temp2.ptr)) as Temporal;
-	}
-
 	/** MEOS: always_eq_th3index_h3index, always_eq_th3index_th3index, always_eq_th3index_h3indexset, chosen by the arguments' types */
-	override alwaysEq(cell: H3Index | TH3Index | H3IndexSet | Temporal): number {
+	override aEqual(cell: H3Index | TH3Index | H3IndexSet | Temporal): number {
 		if (cell instanceof TH3Index) return this._always_eq_th3index_th3index(cell as TH3Index);
 		if (cell instanceof H3IndexSet) return this._always_eq_th3index_h3indexset(cell as H3IndexSet);
 		if (cell instanceof H3Index) return this._always_eq_th3index_h3index(cell as H3Index);
-		return super.alwaysEq(cell as Temporal);
+		return super.aEqual(cell as Temporal);
 	}
 
 	/** MEOS: always_ne_th3index_h3index, always_ne_th3index_th3index, chosen by the arguments' types */
-	override alwaysNe(cell: H3Index | TH3Index | Temporal): number {
+	override aNotEqual(cell: H3Index | TH3Index | Temporal): number {
 		if (cell instanceof TH3Index) return this._always_ne_th3index_th3index(cell as TH3Index);
 		if (cell instanceof H3Index) return this._always_ne_th3index_h3index(cell as H3Index);
-		return super.alwaysNe(cell as Temporal);
+		return super.aNotEqual(cell as Temporal);
 	}
 
 	/** MEOS: th3index_are_neighbor_cells */
@@ -22840,24 +22830,24 @@ export class TH3Index extends TCellIndex {
 		return wrapTemporal(F.th3index_edge_length(this.ptr)) as Temporal;
 	}
 
+	/** MEOS: ever_eq_th3index_h3index, ever_eq_th3index_th3index, ever_eq_th3index_h3indexset, chosen by the arguments' types */
+	override eEqual(cell: H3Index | TH3Index | H3IndexSet | Temporal): number {
+		if (cell instanceof TH3Index) return this._ever_eq_th3index_th3index(cell as TH3Index);
+		if (cell instanceof H3IndexSet) return this._ever_eq_th3index_h3indexset(cell as H3IndexSet);
+		if (cell instanceof H3Index) return this._ever_eq_th3index_h3index(cell as H3Index);
+		return super.eEqual(cell as Temporal);
+	}
+
 	/** MEOS: th3index_end_value */
 	endValue(): H3Index {
 		return new H3Index(F.th3index_end_value(this.ptr));
 	}
 
-	/** MEOS: ever_eq_th3index_h3index, ever_eq_th3index_th3index, ever_eq_th3index_h3indexset, chosen by the arguments' types */
-	override everEq(cell: H3Index | TH3Index | H3IndexSet | Temporal): number {
-		if (cell instanceof TH3Index) return this._ever_eq_th3index_th3index(cell as TH3Index);
-		if (cell instanceof H3IndexSet) return this._ever_eq_th3index_h3indexset(cell as H3IndexSet);
-		if (cell instanceof H3Index) return this._ever_eq_th3index_h3index(cell as H3Index);
-		return super.everEq(cell as Temporal);
-	}
-
 	/** MEOS: ever_ne_th3index_h3index, ever_ne_th3index_th3index, chosen by the arguments' types */
-	override everNe(cell: H3Index | TH3Index | Temporal): number {
+	override eNotEqual(cell: H3Index | TH3Index | Temporal): number {
 		if (cell instanceof TH3Index) return this._ever_ne_th3index_th3index(cell as TH3Index);
 		if (cell instanceof H3Index) return this._ever_ne_th3index_h3index(cell as H3Index);
-		return super.everNe(cell as Temporal);
+		return super.eNotEqual(cell as Temporal);
 	}
 
 	/** MEOS: th3index_get_base_cell_number */
@@ -22930,11 +22920,15 @@ export class TH3Index extends TCellIndex {
 		return new H3Index(F.th3index_start_value(this.ptr));
 	}
 
-	/** MEOS: teq_th3index_h3index, teq_th3index_th3index, chosen by the arguments' types */
-	override teq(cell: H3Index | TH3Index | Temporal): Temporal | null {
-		if (cell instanceof TH3Index) return this._teq_th3index_th3index(cell as TH3Index);
+	/** MEOS: teq_th3index_th3index */
+	teq(temp2: TH3Index): Temporal {
+		return wrapTemporal(F.teq_th3index_th3index(this.ptr, temp2.ptr)) as Temporal;
+	}
+
+	/** MEOS: teq_th3index_h3index, chosen by the arguments' types */
+	override tEqual(cell: H3Index | Temporal): Temporal | null {
 		if (cell instanceof H3Index) return this._teq_th3index_h3index(cell as H3Index);
-		return super.teq(cell as Temporal);
+		return super.tEqual(cell as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TH3Index */
@@ -22942,11 +22936,15 @@ export class TH3Index extends TCellIndex {
 		return super.time() as TsTzSpanSet;
 	}
 
-	/** MEOS: tne_th3index_h3index, tne_th3index_th3index, chosen by the arguments' types */
-	override tne(cell: H3Index | TH3Index | Temporal): Temporal | null {
-		if (cell instanceof TH3Index) return this._tne_th3index_th3index(cell as TH3Index);
+	/** MEOS: tne_th3index_th3index */
+	tne(temp2: TH3Index): Temporal {
+		return wrapTemporal(F.tne_th3index_th3index(this.ptr, temp2.ptr)) as Temporal;
+	}
+
+	/** MEOS: tne_th3index_h3index, chosen by the arguments' types */
+	override tNotEqual(cell: H3Index | Temporal): Temporal | null {
 		if (cell instanceof H3Index) return this._tne_th3index_h3index(cell as H3Index);
-		return super.tne(cell as Temporal);
+		return super.tNotEqual(cell as Temporal);
 	}
 
 	/** MEOS: th3index_to_tbigint */
@@ -23468,46 +23466,40 @@ export class TInt extends TNumber {
 		return wrapTemporal(F.tne_tint_int(this.ptr, i)) as Temporal;
 	}
 
-	/** MEOS: add_tint_int, chosen by the arguments' types */
-	override add(i: number | TNumber): this | null {
-		if (typeof i === 'number') return this._add_tint_int(i as number);
-		return super.add(i as TNumber);
-	}
-
 	/** MEOS: always_eq_tint_int, chosen by the arguments' types */
-	override alwaysEq(i: number | Temporal): number {
+	override aEqual(i: number | Temporal): number {
 		if (typeof i === 'number') return this._always_eq_tint_int(i as number);
-		return super.alwaysEq(i as Temporal);
+		return super.aEqual(i as Temporal);
 	}
 
 	/** MEOS: always_ge_tint_int, chosen by the arguments' types */
-	override alwaysGe(i: number | Temporal): number {
+	override aGreaterEqual(i: number | Temporal): number {
 		if (typeof i === 'number') return this._always_ge_tint_int(i as number);
-		return super.alwaysGe(i as Temporal);
+		return super.aGreaterEqual(i as Temporal);
 	}
 
 	/** MEOS: always_gt_tint_int, chosen by the arguments' types */
-	override alwaysGt(i: number | Temporal): number {
+	override aGreaterThan(i: number | Temporal): number {
 		if (typeof i === 'number') return this._always_gt_tint_int(i as number);
-		return super.alwaysGt(i as Temporal);
+		return super.aGreaterThan(i as Temporal);
 	}
 
 	/** MEOS: always_le_tint_int, chosen by the arguments' types */
-	override alwaysLe(i: number | Temporal): number {
+	override aLessEqual(i: number | Temporal): number {
 		if (typeof i === 'number') return this._always_le_tint_int(i as number);
-		return super.alwaysLe(i as Temporal);
+		return super.aLessEqual(i as Temporal);
 	}
 
 	/** MEOS: always_lt_tint_int, chosen by the arguments' types */
-	override alwaysLt(i: number | Temporal): number {
+	override aLessThan(i: number | Temporal): number {
 		if (typeof i === 'number') return this._always_lt_tint_int(i as number);
-		return super.alwaysLt(i as Temporal);
+		return super.aLessThan(i as Temporal);
 	}
 
 	/** MEOS: always_ne_tint_int, chosen by the arguments' types */
-	override alwaysNe(i: number | Temporal): number {
+	override aNotEqual(i: number | Temporal): number {
 		if (typeof i === 'number') return this._always_ne_tint_int(i as number);
-		return super.alwaysNe(i as Temporal);
+		return super.aNotEqual(i as Temporal);
 	}
 
 	/** MEOS: tint_at_value */
@@ -23515,10 +23507,34 @@ export class TInt extends TNumber {
 		return wrapTemporalOrNull(F.tint_at_value(this.ptr, i)) as this | null;
 	}
 
-	/** MEOS: div_tint_int, chosen by the arguments' types */
-	override div(i: number | TNumber): this | null {
-		if (typeof i === 'number') return this._div_tint_int(i as number);
-		return super.div(i as TNumber);
+	/** MEOS: ever_eq_tint_int, chosen by the arguments' types */
+	override eEqual(i: number | Temporal): number {
+		if (typeof i === 'number') return this._ever_eq_tint_int(i as number);
+		return super.eEqual(i as Temporal);
+	}
+
+	/** MEOS: ever_ge_tint_int, chosen by the arguments' types */
+	override eGreaterEqual(i: number | Temporal): number {
+		if (typeof i === 'number') return this._ever_ge_tint_int(i as number);
+		return super.eGreaterEqual(i as Temporal);
+	}
+
+	/** MEOS: ever_gt_tint_int, chosen by the arguments' types */
+	override eGreaterThan(i: number | Temporal): number {
+		if (typeof i === 'number') return this._ever_gt_tint_int(i as number);
+		return super.eGreaterThan(i as Temporal);
+	}
+
+	/** MEOS: ever_le_tint_int, chosen by the arguments' types */
+	override eLessEqual(i: number | Temporal): number {
+		if (typeof i === 'number') return this._ever_le_tint_int(i as number);
+		return super.eLessEqual(i as Temporal);
+	}
+
+	/** MEOS: ever_lt_tint_int, chosen by the arguments' types */
+	override eLessThan(i: number | Temporal): number {
+		if (typeof i === 'number') return this._ever_lt_tint_int(i as number);
+		return super.eLessThan(i as Temporal);
 	}
 
 	/** MEOS: tint_end_value */
@@ -23526,40 +23542,10 @@ export class TInt extends TNumber {
 		return F.tint_end_value(this.ptr);
 	}
 
-	/** MEOS: ever_eq_tint_int, chosen by the arguments' types */
-	override everEq(i: number | Temporal): number {
-		if (typeof i === 'number') return this._ever_eq_tint_int(i as number);
-		return super.everEq(i as Temporal);
-	}
-
-	/** MEOS: ever_ge_tint_int, chosen by the arguments' types */
-	override everGe(i: number | Temporal): number {
-		if (typeof i === 'number') return this._ever_ge_tint_int(i as number);
-		return super.everGe(i as Temporal);
-	}
-
-	/** MEOS: ever_gt_tint_int, chosen by the arguments' types */
-	override everGt(i: number | Temporal): number {
-		if (typeof i === 'number') return this._ever_gt_tint_int(i as number);
-		return super.everGt(i as Temporal);
-	}
-
-	/** MEOS: ever_le_tint_int, chosen by the arguments' types */
-	override everLe(i: number | Temporal): number {
-		if (typeof i === 'number') return this._ever_le_tint_int(i as number);
-		return super.everLe(i as Temporal);
-	}
-
-	/** MEOS: ever_lt_tint_int, chosen by the arguments' types */
-	override everLt(i: number | Temporal): number {
-		if (typeof i === 'number') return this._ever_lt_tint_int(i as number);
-		return super.everLt(i as Temporal);
-	}
-
 	/** MEOS: ever_ne_tint_int, chosen by the arguments' types */
-	override everNe(i: number | Temporal): number {
+	override eNotEqual(i: number | Temporal): number {
 		if (typeof i === 'number') return this._ever_ne_tint_int(i as number);
-		return super.everNe(i as Temporal);
+		return super.eNotEqual(i as Temporal);
 	}
 
 	/** MEOS: tint_max_value */
@@ -23575,12 +23561,6 @@ export class TInt extends TNumber {
 	/** MEOS: tint_min_value */
 	minValue(): number {
 		return F.tint_min_value(this.ptr);
-	}
-
-	/** MEOS: mul_tint_int, chosen by the arguments' types */
-	override mul(i: number | TNumber): this | null {
-		if (typeof i === 'number') return this._mul_tint_int(i as number);
-		return super.mul(i as TNumber);
 	}
 
 	/** MEOS: nad_tint_int, nad_tint_intspan, nad_tint_tbox, nad_tint_tint, chosen by the arguments' types */
@@ -23627,10 +23607,10 @@ export class TInt extends TNumber {
 		return F.tint_start_value(this.ptr);
 	}
 
-	/** MEOS: sub_tint_int, chosen by the arguments' types */
-	override sub(i: number | TNumber): this | null {
-		if (typeof i === 'number') return this._sub_tint_int(i as number);
-		return super.sub(i as TNumber);
+	/** MEOS: add_tint_int, chosen by the arguments' types */
+	override tAdd(i: number | TNumber): this | null {
+		if (typeof i === 'number') return this._add_tint_int(i as number);
+		return super.tAdd(i as TNumber);
 	}
 
 	/** MEOS: tdistance_tint_int, chosen by the arguments' types */
@@ -23639,22 +23619,28 @@ export class TInt extends TNumber {
 		return super.tDistance(i as TNumber);
 	}
 
+	/** MEOS: div_tint_int, chosen by the arguments' types */
+	override tDiv(i: number | TNumber): this | null {
+		if (typeof i === 'number') return this._div_tint_int(i as number);
+		return super.tDiv(i as TNumber);
+	}
+
 	/** MEOS: teq_tint_int, chosen by the arguments' types */
-	override teq(i: number | Temporal): Temporal | null {
+	override tEqual(i: number | Temporal): Temporal | null {
 		if (typeof i === 'number') return this._teq_tint_int(i as number);
-		return super.teq(i as Temporal);
+		return super.tEqual(i as Temporal);
 	}
 
 	/** MEOS: tge_tint_int, chosen by the arguments' types */
-	override tge(i: number | Temporal): Temporal | null {
+	override tGreaterEqual(i: number | Temporal): Temporal | null {
 		if (typeof i === 'number') return this._tge_tint_int(i as number);
-		return super.tge(i as Temporal);
+		return super.tGreaterEqual(i as Temporal);
 	}
 
 	/** MEOS: tgt_tint_int, chosen by the arguments' types */
-	override tgt(i: number | Temporal): Temporal | null {
+	override tGreaterThan(i: number | Temporal): Temporal | null {
 		if (typeof i === 'number') return this._tgt_tint_int(i as number);
-		return super.tgt(i as Temporal);
+		return super.tGreaterThan(i as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TInt */
@@ -23685,21 +23671,27 @@ export class TInt extends TNumber {
 	}
 
 	/** MEOS: tle_tint_int, chosen by the arguments' types */
-	override tle(i: number | Temporal): Temporal | null {
+	override tLessEqual(i: number | Temporal): Temporal | null {
 		if (typeof i === 'number') return this._tle_tint_int(i as number);
-		return super.tle(i as Temporal);
+		return super.tLessEqual(i as Temporal);
 	}
 
 	/** MEOS: tlt_tint_int, chosen by the arguments' types */
-	override tlt(i: number | Temporal): Temporal | null {
+	override tLessThan(i: number | Temporal): Temporal | null {
 		if (typeof i === 'number') return this._tlt_tint_int(i as number);
-		return super.tlt(i as Temporal);
+		return super.tLessThan(i as Temporal);
+	}
+
+	/** MEOS: mul_tint_int, chosen by the arguments' types */
+	override tMul(i: number | TNumber): this | null {
+		if (typeof i === 'number') return this._mul_tint_int(i as number);
+		return super.tMul(i as TNumber);
 	}
 
 	/** MEOS: tne_tint_int, chosen by the arguments' types */
-	override tne(i: number | Temporal): Temporal | null {
+	override tNotEqual(i: number | Temporal): Temporal | null {
 		if (typeof i === 'number') return this._tne_tint_int(i as number);
-		return super.tne(i as Temporal);
+		return super.tNotEqual(i as Temporal);
 	}
 
 	/** MEOS: tnumber_to_span, which answers a IntSpan for a TInt */
@@ -23730,6 +23722,12 @@ export class TInt extends TNumber {
 	/** MEOS: tnumber_trend, which answers a TInt for a TInt */
 	override trend(): TInt | null {
 		return super.trend() as TInt | null;
+	}
+
+	/** MEOS: sub_tint_int, chosen by the arguments' types */
+	override tSub(i: number | TNumber): this | null {
+		if (typeof i === 'number') return this._sub_tint_int(i as number);
+		return super.tSub(i as TNumber);
 	}
 
 	/** MEOS: tint_unnest */
@@ -23947,11 +23945,6 @@ export class TInt extends TNumber {
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
-	/** MEOS: div_int_tint */
-	static div(i: number, tnumber: Temporal): Temporal {
-		return wrapTemporal(F.div_int_tint(i, tnumber.ptr)) as Temporal;
-	}
-
 	/** MEOS: tint_from_base_temp */
 	static fromBaseTemp(i: number, temp: Temporal): TInt {
 		return wrapTemporal(F.tint_from_base_temp(i, temp.ptr)) as TInt;
@@ -23984,11 +23977,6 @@ export class TInt extends TNumber {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
-	/** MEOS: sub_int_tint */
-	static sub(i: number, tnumber: Temporal): Temporal {
-		return wrapTemporal(F.sub_int_tint(i, tnumber.ptr)) as Temporal;
-	}
-
 	/** Aggregate tAvg: MEOS tnumber_tavg_transfn over the values, then tnumber_tavg_finalfn */
 	static tAvg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
@@ -24003,6 +23991,11 @@ export class TInt extends TNumber {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
+	/** MEOS: div_int_tint */
+	static tDiv(i: number, tnumber: Temporal): Temporal {
+		return wrapTemporal(F.div_int_tint(i, tnumber.ptr)) as Temporal;
+	}
+
 	/** Aggregate tMaxAgg: MEOS tint_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
@@ -24015,6 +24008,11 @@ export class TInt extends TNumber {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.tint_tmin_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** MEOS: sub_int_tint */
+	static tSub(i: number, tnumber: Temporal): Temporal {
+		return wrapTemporal(F.sub_int_tint(i, tnumber.ptr)) as Temporal;
 	}
 
 	/** Aggregate tSum: MEOS tint_tsum_transfn over the values, then temporal_tagg_finalfn */
@@ -24279,17 +24277,17 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: always_eq_tjsonb_jsonb, always_eq_tjsonb_tjsonb, chosen by the arguments' types */
-	override alwaysEq(jb: Jsonb | TJsonb | Temporal): number {
+	override aEqual(jb: Jsonb | TJsonb | Temporal): number {
 		if (jb instanceof TJsonb) return this._always_eq_tjsonb_tjsonb(jb as TJsonb);
 		if (jb instanceof Jsonb) return this._always_eq_tjsonb_jsonb(jb as Jsonb);
-		return super.alwaysEq(jb as Temporal);
+		return super.aEqual(jb as Temporal);
 	}
 
 	/** MEOS: always_ne_tjsonb_jsonb, always_ne_tjsonb_tjsonb, chosen by the arguments' types */
-	override alwaysNe(jb: Jsonb | TJsonb | Temporal): number {
+	override aNotEqual(jb: Jsonb | TJsonb | Temporal): number {
 		if (jb instanceof TJsonb) return this._always_ne_tjsonb_tjsonb(jb as TJsonb);
 		if (jb instanceof Jsonb) return this._always_ne_tjsonb_jsonb(jb as Jsonb);
-		return super.alwaysNe(jb as Temporal);
+		return super.aNotEqual(jb as Temporal);
 	}
 
 	/** MEOS: tjsonb_array_element */
@@ -24310,13 +24308,6 @@ export class TJsonb extends TAlpha {
 	/** MEOS: tjsonb_at_value */
 	atValue(jsb: Jsonb): this | null {
 		return wrapTemporalOrNull(F.tjsonb_at_value(this.ptr, jsb.ptr)) as this | null;
-	}
-
-	/** MEOS: concat_tjsonb_jsonb, concat_tjsonb_tjsonb, chosen by the arguments' types */
-	concat(jb: Jsonb | TJsonb): this | null {
-		if (jb instanceof TJsonb) return this._concat_tjsonb_tjsonb(jb as TJsonb);
-		if (jb instanceof Jsonb) return this._concat_tjsonb_jsonb(jb as Jsonb);
-		throw new TypeError(`TJsonb.concat: no overload takes these arguments`);
 	}
 
 	/** MEOS: tjsonb_delete */
@@ -24349,23 +24340,23 @@ export class TJsonb extends TAlpha {
 		}
 	}
 
+	/** MEOS: ever_eq_tjsonb_jsonb, ever_eq_tjsonb_tjsonb, chosen by the arguments' types */
+	override eEqual(jb: Jsonb | TJsonb | Temporal): number {
+		if (jb instanceof TJsonb) return this._ever_eq_tjsonb_tjsonb(jb as TJsonb);
+		if (jb instanceof Jsonb) return this._ever_eq_tjsonb_jsonb(jb as Jsonb);
+		return super.eEqual(jb as Temporal);
+	}
+
 	/** MEOS: tjsonb_end_value */
 	endValue(): Jsonb {
 		return wrapJsonb(F.tjsonb_end_value(this.ptr)) as Jsonb;
 	}
 
-	/** MEOS: ever_eq_tjsonb_jsonb, ever_eq_tjsonb_tjsonb, chosen by the arguments' types */
-	override everEq(jb: Jsonb | TJsonb | Temporal): number {
-		if (jb instanceof TJsonb) return this._ever_eq_tjsonb_tjsonb(jb as TJsonb);
-		if (jb instanceof Jsonb) return this._ever_eq_tjsonb_jsonb(jb as Jsonb);
-		return super.everEq(jb as Temporal);
-	}
-
 	/** MEOS: ever_ne_tjsonb_jsonb, ever_ne_tjsonb_tjsonb, chosen by the arguments' types */
-	override everNe(jb: Jsonb | TJsonb | Temporal): number {
+	override eNotEqual(jb: Jsonb | TJsonb | Temporal): number {
 		if (jb instanceof TJsonb) return this._ever_ne_tjsonb_tjsonb(jb as TJsonb);
 		if (jb instanceof Jsonb) return this._ever_ne_tjsonb_jsonb(jb as Jsonb);
-		return super.everNe(jb as Temporal);
+		return super.eNotEqual(jb as Temporal);
 	}
 
 	/** MEOS: tjsonb_exists */
@@ -24498,10 +24489,17 @@ export class TJsonb extends TAlpha {
 		return wrapTemporal(F.tjsonb_strip_nulls(this.ptr, strip_in_arrays)) as this;
 	}
 
+	/** MEOS: concat_tjsonb_jsonb, concat_tjsonb_tjsonb, chosen by the arguments' types */
+	tConcat(jb: Jsonb | TJsonb): this | null {
+		if (jb instanceof TJsonb) return this._concat_tjsonb_tjsonb(jb as TJsonb);
+		if (jb instanceof Jsonb) return this._concat_tjsonb_jsonb(jb as Jsonb);
+		throw new TypeError(`TJsonb.tConcat: no overload takes these arguments`);
+	}
+
 	/** MEOS: teq_tjsonb_jsonb, chosen by the arguments' types */
-	override teq(jb: Jsonb | Temporal): Temporal | null {
+	override tEqual(jb: Jsonb | Temporal): Temporal | null {
 		if (jb instanceof Jsonb) return this._teq_tjsonb_jsonb(jb as Jsonb);
-		return super.teq(jb as Temporal);
+		return super.tEqual(jb as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TJsonb */
@@ -24524,9 +24522,9 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tne_tjsonb_jsonb, chosen by the arguments' types */
-	override tne(jb: Jsonb | Temporal): Temporal | null {
+	override tNotEqual(jb: Jsonb | Temporal): Temporal | null {
 		if (jb instanceof Jsonb) return this._tne_tjsonb_jsonb(jb as Jsonb);
-		return super.tne(jb as Temporal);
+		return super.tNotEqual(jb as Temporal);
 	}
 
 	/** MEOS: tjsonb_to_tbigint */
@@ -25029,24 +25027,24 @@ export class TNPoint extends TSpatial {
 	}
 
 	/** MEOS: always_eq_tnpoint_npoint, always_eq_tnpoint_tnpoint, chosen by the arguments' types */
-	override alwaysEq(np: NPoint | TNPoint | Temporal): number {
+	override aEqual(np: NPoint | TNPoint | Temporal): number {
 		if (np instanceof TNPoint) return this._always_eq_tnpoint_tnpoint(np as TNPoint);
 		if (np instanceof NPoint) return this._always_eq_tnpoint_npoint(np as NPoint);
-		return super.alwaysEq(np as Temporal);
+		return super.aEqual(np as Temporal);
 	}
 
 	/** MEOS: always_ne_tnpoint_npoint, always_ne_tnpoint_tnpoint, chosen by the arguments' types */
-	override alwaysNe(np: NPoint | TNPoint | Temporal): number {
+	override aNotEqual(np: NPoint | TNPoint | Temporal): number {
 		if (np instanceof TNPoint) return this._always_ne_tnpoint_tnpoint(np as TNPoint);
 		if (np instanceof NPoint) return this._always_ne_tnpoint_npoint(np as NPoint);
-		return super.alwaysNe(np as Temporal);
+		return super.aNotEqual(np as Temporal);
 	}
 
 	/** MEOS: always_overlaps_tnpoint_stbox, always_overlaps_tnpoint_tnpoint, chosen by the arguments' types */
-	override alwaysOverlaps(bbox: STBox | TNPoint | Temporal): number {
+	override aOverlaps(bbox: STBox | TNPoint | Temporal): number {
 		if (bbox instanceof TNPoint) return this._always_overlaps_tnpoint_tnpoint(bbox as TNPoint);
 		if (bbox instanceof STBox) return this._always_overlaps_tnpoint_stbox(bbox as STBox);
-		return super.alwaysOverlaps(bbox as Temporal);
+		return super.aOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tnpoint_at_geom */
@@ -25090,30 +25088,30 @@ export class TNPoint extends TSpatial {
 		return wrapTemporal(F.tnpoint_cumulative_length(this.ptr)) as Temporal;
 	}
 
+	/** MEOS: ever_eq_tnpoint_npoint, ever_eq_tnpoint_tnpoint, chosen by the arguments' types */
+	override eEqual(np: NPoint | TNPoint | Temporal): number {
+		if (np instanceof TNPoint) return this._ever_eq_tnpoint_tnpoint(np as TNPoint);
+		if (np instanceof NPoint) return this._ever_eq_tnpoint_npoint(np as NPoint);
+		return super.eEqual(np as Temporal);
+	}
+
 	/** MEOS: tnpoint_end_value */
 	endValue(): NPoint {
 		return wrapNPoint(F.tnpoint_end_value(this.ptr)) as NPoint;
 	}
 
-	/** MEOS: ever_eq_tnpoint_npoint, ever_eq_tnpoint_tnpoint, chosen by the arguments' types */
-	override everEq(np: NPoint | TNPoint | Temporal): number {
-		if (np instanceof TNPoint) return this._ever_eq_tnpoint_tnpoint(np as TNPoint);
-		if (np instanceof NPoint) return this._ever_eq_tnpoint_npoint(np as NPoint);
-		return super.everEq(np as Temporal);
-	}
-
 	/** MEOS: ever_ne_tnpoint_npoint, ever_ne_tnpoint_tnpoint, chosen by the arguments' types */
-	override everNe(np: NPoint | TNPoint | Temporal): number {
+	override eNotEqual(np: NPoint | TNPoint | Temporal): number {
 		if (np instanceof TNPoint) return this._ever_ne_tnpoint_tnpoint(np as TNPoint);
 		if (np instanceof NPoint) return this._ever_ne_tnpoint_npoint(np as NPoint);
-		return super.everNe(np as Temporal);
+		return super.eNotEqual(np as Temporal);
 	}
 
 	/** MEOS: ever_overlaps_tnpoint_stbox, ever_overlaps_tnpoint_tnpoint, chosen by the arguments' types */
-	override everOverlaps(bbox: STBox | TNPoint | Temporal): number {
+	override eOverlaps(bbox: STBox | TNPoint | Temporal): number {
 		if (bbox instanceof TNPoint) return this._ever_overlaps_tnpoint_tnpoint(bbox as TNPoint);
 		if (bbox instanceof STBox) return this._ever_overlaps_tnpoint_stbox(bbox as STBox);
-		return super.everOverlaps(bbox as Temporal);
+		return super.eOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tnpoint_length */
@@ -25236,9 +25234,9 @@ export class TNPoint extends TSpatial {
 	}
 
 	/** MEOS: teq_tnpoint_npoint, chosen by the arguments' types */
-	override teq(np: NPoint | Temporal): Temporal | null {
+	override tEqual(np: NPoint | Temporal): Temporal | null {
 		if (np instanceof NPoint) return this._teq_tnpoint_npoint(np as NPoint);
-		return super.teq(np as Temporal);
+		return super.tEqual(np as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TNPoint */
@@ -25247,9 +25245,9 @@ export class TNPoint extends TSpatial {
 	}
 
 	/** MEOS: tne_tnpoint_npoint, chosen by the arguments' types */
-	override tne(np: NPoint | Temporal): Temporal | null {
+	override tNotEqual(np: NPoint | Temporal): Temporal | null {
 		if (np instanceof NPoint) return this._tne_tnpoint_npoint(np as NPoint);
-		return super.tne(np as Temporal);
+		return super.tNotEqual(np as Temporal);
 	}
 
 	/** MEOS: tnpoint_to_tgeogpoint */
@@ -25845,10 +25843,10 @@ export class TPCBox extends Box {
 	}
 
 	/** MEOS: always_overlaps_tpcbox_tpcpoint, always_overlaps_tpcbox_tpcpatch, chosen by the arguments' types */
-	alwaysOverlaps(temp: TPCPoint | TPCPatch): number {
+	aOverlaps(temp: TPCPoint | TPCPatch): number {
 		if (temp instanceof TPCPoint) return this._always_overlaps_tpcbox_tpcpoint(temp as TPCPoint);
 		if (temp instanceof TPCPatch) return this._always_overlaps_tpcbox_tpcpatch(temp as TPCPatch);
-		throw new TypeError(`TPCBox.alwaysOverlaps: no overload takes these arguments`);
+		throw new TypeError(`TPCBox.aOverlaps: no overload takes these arguments`);
 	}
 
 	/** MEOS: tpcbox_as_wkb */
@@ -25926,16 +25924,16 @@ export class TPCBox extends Box {
 		return wrapTPCBox(F.tpcbox_copy(this.ptr)) as TPCBox;
 	}
 
+	/** MEOS: ever_overlaps_tpcbox_tpcpoint, ever_overlaps_tpcbox_tpcpatch, chosen by the arguments' types */
+	eOverlaps(temp: TPCPoint | TPCPatch): number {
+		if (temp instanceof TPCPoint) return this._ever_overlaps_tpcbox_tpcpoint(temp as TPCPoint);
+		if (temp instanceof TPCPatch) return this._ever_overlaps_tpcbox_tpcpatch(temp as TPCPatch);
+		throw new TypeError(`TPCBox.eOverlaps: no overload takes these arguments`);
+	}
+
 	/** MEOS: tpcbox_eq */
 	eq(box2: TPCBox): boolean {
 		return F.tpcbox_eq(this.ptr, box2.ptr);
-	}
-
-	/** MEOS: ever_overlaps_tpcbox_tpcpoint, ever_overlaps_tpcbox_tpcpatch, chosen by the arguments' types */
-	everOverlaps(temp: TPCPoint | TPCPatch): number {
-		if (temp instanceof TPCPoint) return this._ever_overlaps_tpcbox_tpcpoint(temp as TPCPoint);
-		if (temp instanceof TPCPatch) return this._ever_overlaps_tpcbox_tpcpatch(temp as TPCPatch);
-		throw new TypeError(`TPCBox.everOverlaps: no overload takes these arguments`);
 	}
 
 	/** MEOS: front_tpcbox_tpcbox, front_tpcbox_tpointcloud, chosen by the arguments' types */
@@ -26286,23 +26284,23 @@ export class TPCPatch extends TSpatial {
 	}
 
 	/** MEOS: always_eq_tpcpatch_pcpatch, always_eq_tpcpatch_tpcpatch, chosen by the arguments' types */
-	override alwaysEq(pa: PCPatch | TPCPatch | Temporal): number {
+	override aEqual(pa: PCPatch | TPCPatch | Temporal): number {
 		if (pa instanceof TPCPatch) return this._always_eq_tpcpatch_tpcpatch(pa as TPCPatch);
 		if (pa instanceof PCPatch) return this._always_eq_tpcpatch_pcpatch(pa as PCPatch);
-		return super.alwaysEq(pa as Temporal);
+		return super.aEqual(pa as Temporal);
 	}
 
 	/** MEOS: always_ne_tpcpatch_pcpatch, always_ne_tpcpatch_tpcpatch, chosen by the arguments' types */
-	override alwaysNe(pa: PCPatch | TPCPatch | Temporal): number {
+	override aNotEqual(pa: PCPatch | TPCPatch | Temporal): number {
 		if (pa instanceof TPCPatch) return this._always_ne_tpcpatch_tpcpatch(pa as TPCPatch);
 		if (pa instanceof PCPatch) return this._always_ne_tpcpatch_pcpatch(pa as PCPatch);
-		return super.alwaysNe(pa as Temporal);
+		return super.aNotEqual(pa as Temporal);
 	}
 
 	/** MEOS: always_overlaps_tpcpatch_tpcbox, chosen by the arguments' types */
-	override alwaysOverlaps(bbox: TPCBox | Temporal): number {
+	override aOverlaps(bbox: TPCBox | Temporal): number {
 		if (bbox instanceof TPCBox) return this._always_overlaps_tpcpatch_tpcbox(bbox as TPCBox);
-		return super.alwaysOverlaps(bbox as Temporal);
+		return super.aOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tpcpatch_at_tpcbox */
@@ -26320,6 +26318,13 @@ export class TPCPatch extends TSpatial {
 		return wrapTemporalOrNull(F.tpcpatch_at_value(this.ptr, pa.ptr)) as this | null;
 	}
 
+	/** MEOS: ever_eq_tpcpatch_pcpatch, ever_eq_tpcpatch_tpcpatch, chosen by the arguments' types */
+	override eEqual(pa: PCPatch | TPCPatch | Temporal): number {
+		if (pa instanceof TPCPatch) return this._ever_eq_tpcpatch_tpcpatch(pa as TPCPatch);
+		if (pa instanceof PCPatch) return this._ever_eq_tpcpatch_pcpatch(pa as PCPatch);
+		return super.eEqual(pa as Temporal);
+	}
+
 	/** MEOS: tpcpatch_end_num_points */
 	endNumPoints(): number {
 		return F.tpcpatch_end_num_points(this.ptr);
@@ -26330,24 +26335,17 @@ export class TPCPatch extends TSpatial {
 		return wrapPCPatch(F.tpcpatch_end_value(this.ptr)) as PCPatch;
 	}
 
-	/** MEOS: ever_eq_tpcpatch_pcpatch, ever_eq_tpcpatch_tpcpatch, chosen by the arguments' types */
-	override everEq(pa: PCPatch | TPCPatch | Temporal): number {
-		if (pa instanceof TPCPatch) return this._ever_eq_tpcpatch_tpcpatch(pa as TPCPatch);
-		if (pa instanceof PCPatch) return this._ever_eq_tpcpatch_pcpatch(pa as PCPatch);
-		return super.everEq(pa as Temporal);
-	}
-
 	/** MEOS: ever_ne_tpcpatch_pcpatch, ever_ne_tpcpatch_tpcpatch, chosen by the arguments' types */
-	override everNe(pa: PCPatch | TPCPatch | Temporal): number {
+	override eNotEqual(pa: PCPatch | TPCPatch | Temporal): number {
 		if (pa instanceof TPCPatch) return this._ever_ne_tpcpatch_tpcpatch(pa as TPCPatch);
 		if (pa instanceof PCPatch) return this._ever_ne_tpcpatch_pcpatch(pa as PCPatch);
-		return super.everNe(pa as Temporal);
+		return super.eNotEqual(pa as Temporal);
 	}
 
 	/** MEOS: ever_overlaps_tpcpatch_tpcbox, chosen by the arguments' types */
-	override everOverlaps(bbox: TPCBox | Temporal): number {
+	override eOverlaps(bbox: TPCBox | Temporal): number {
 		if (bbox instanceof TPCBox) return this._ever_overlaps_tpcpatch_tpcbox(bbox as TPCBox);
-		return super.everOverlaps(bbox as Temporal);
+		return super.eOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tpcpatch_minus_tpcbox */
@@ -26401,9 +26399,9 @@ export class TPCPatch extends TSpatial {
 	}
 
 	/** MEOS: teq_tpcpatch_pcpatch, chosen by the arguments' types */
-	override teq(pa: PCPatch | Temporal): Temporal | null {
+	override tEqual(pa: PCPatch | Temporal): Temporal | null {
 		if (pa instanceof PCPatch) return this._teq_tpcpatch_pcpatch(pa as PCPatch);
-		return super.teq(pa as Temporal);
+		return super.tEqual(pa as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TPCPatch */
@@ -26412,9 +26410,9 @@ export class TPCPatch extends TSpatial {
 	}
 
 	/** MEOS: tne_tpcpatch_pcpatch, chosen by the arguments' types */
-	override tne(pa: PCPatch | Temporal): Temporal | null {
+	override tNotEqual(pa: PCPatch | Temporal): Temporal | null {
 		if (pa instanceof PCPatch) return this._tne_tpcpatch_pcpatch(pa as PCPatch);
-		return super.tne(pa as Temporal);
+		return super.tNotEqual(pa as Temporal);
 	}
 
 	/** MEOS: tpcpatch_to_tgeography */
@@ -26816,23 +26814,23 @@ export class TPCPoint extends TSpatial {
 	}
 
 	/** MEOS: always_eq_tpcpoint_pcpoint, always_eq_tpcpoint_tpcpoint, chosen by the arguments' types */
-	override alwaysEq(pt: PCPoint | TPCPoint | Temporal): number {
+	override aEqual(pt: PCPoint | TPCPoint | Temporal): number {
 		if (pt instanceof TPCPoint) return this._always_eq_tpcpoint_tpcpoint(pt as TPCPoint);
 		if (pt instanceof PCPoint) return this._always_eq_tpcpoint_pcpoint(pt as PCPoint);
-		return super.alwaysEq(pt as Temporal);
+		return super.aEqual(pt as Temporal);
 	}
 
 	/** MEOS: always_ne_tpcpoint_pcpoint, always_ne_tpcpoint_tpcpoint, chosen by the arguments' types */
-	override alwaysNe(pt: PCPoint | TPCPoint | Temporal): number {
+	override aNotEqual(pt: PCPoint | TPCPoint | Temporal): number {
 		if (pt instanceof TPCPoint) return this._always_ne_tpcpoint_tpcpoint(pt as TPCPoint);
 		if (pt instanceof PCPoint) return this._always_ne_tpcpoint_pcpoint(pt as PCPoint);
-		return super.alwaysNe(pt as Temporal);
+		return super.aNotEqual(pt as Temporal);
 	}
 
 	/** MEOS: always_overlaps_tpcpoint_tpcbox, chosen by the arguments' types */
-	override alwaysOverlaps(bbox: TPCBox | Temporal): number {
+	override aOverlaps(bbox: TPCBox | Temporal): number {
 		if (bbox instanceof TPCBox) return this._always_overlaps_tpcpoint_tpcbox(bbox as TPCBox);
-		return super.alwaysOverlaps(bbox as Temporal);
+		return super.aOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tpcpoint_at_tpcbox */
@@ -26845,6 +26843,13 @@ export class TPCPoint extends TSpatial {
 		return wrapTemporalOrNull(F.tpcpoint_at_value(this.ptr, pt.ptr)) as this | null;
 	}
 
+	/** MEOS: ever_eq_tpcpoint_pcpoint, ever_eq_tpcpoint_tpcpoint, chosen by the arguments' types */
+	override eEqual(pt: PCPoint | TPCPoint | Temporal): number {
+		if (pt instanceof TPCPoint) return this._ever_eq_tpcpoint_tpcpoint(pt as TPCPoint);
+		if (pt instanceof PCPoint) return this._ever_eq_tpcpoint_pcpoint(pt as PCPoint);
+		return super.eEqual(pt as Temporal);
+	}
+
 	/** MEOS: eintersects_tpcpoint_geo */
 	eIntersects(gs: Geometry): boolean {
 		return F.eintersects_tpcpoint_geo(this.ptr, gs.ptr);
@@ -26855,24 +26860,17 @@ export class TPCPoint extends TSpatial {
 		return wrapPCPoint(F.tpcpoint_end_value(this.ptr)) as PCPoint;
 	}
 
-	/** MEOS: ever_eq_tpcpoint_pcpoint, ever_eq_tpcpoint_tpcpoint, chosen by the arguments' types */
-	override everEq(pt: PCPoint | TPCPoint | Temporal): number {
-		if (pt instanceof TPCPoint) return this._ever_eq_tpcpoint_tpcpoint(pt as TPCPoint);
-		if (pt instanceof PCPoint) return this._ever_eq_tpcpoint_pcpoint(pt as PCPoint);
-		return super.everEq(pt as Temporal);
-	}
-
 	/** MEOS: ever_ne_tpcpoint_pcpoint, ever_ne_tpcpoint_tpcpoint, chosen by the arguments' types */
-	override everNe(pt: PCPoint | TPCPoint | Temporal): number {
+	override eNotEqual(pt: PCPoint | TPCPoint | Temporal): number {
 		if (pt instanceof TPCPoint) return this._ever_ne_tpcpoint_tpcpoint(pt as TPCPoint);
 		if (pt instanceof PCPoint) return this._ever_ne_tpcpoint_pcpoint(pt as PCPoint);
-		return super.everNe(pt as Temporal);
+		return super.eNotEqual(pt as Temporal);
 	}
 
 	/** MEOS: ever_overlaps_tpcpoint_tpcbox, chosen by the arguments' types */
-	override everOverlaps(bbox: TPCBox | Temporal): number {
+	override eOverlaps(bbox: TPCBox | Temporal): number {
 		if (bbox instanceof TPCBox) return this._ever_overlaps_tpcpoint_tpcbox(bbox as TPCBox);
-		return super.everOverlaps(bbox as Temporal);
+		return super.eOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tpcpoint_get_dim */
@@ -26926,9 +26924,9 @@ export class TPCPoint extends TSpatial {
 	}
 
 	/** MEOS: teq_tpcpoint_pcpoint, chosen by the arguments' types */
-	override teq(pt: PCPoint | Temporal): Temporal | null {
+	override tEqual(pt: PCPoint | Temporal): Temporal | null {
 		if (pt instanceof PCPoint) return this._teq_tpcpoint_pcpoint(pt as PCPoint);
-		return super.teq(pt as Temporal);
+		return super.tEqual(pt as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TPCPoint */
@@ -26937,9 +26935,9 @@ export class TPCPoint extends TSpatial {
 	}
 
 	/** MEOS: tne_tpcpoint_pcpoint, chosen by the arguments' types */
-	override tne(pt: PCPoint | Temporal): Temporal | null {
+	override tNotEqual(pt: PCPoint | Temporal): Temporal | null {
 		if (pt instanceof PCPoint) return this._tne_tpcpoint_pcpoint(pt as PCPoint);
-		return super.tne(pt as Temporal);
+		return super.tNotEqual(pt as Temporal);
 	}
 
 	/** MEOS: tpcpoint_to_tgeogpoint */
@@ -27402,29 +27400,29 @@ export class TPose extends TSpatial {
 	}
 
 	/** MEOS: always_eq_tpose_pose, always_eq_tpose_tpose, chosen by the arguments' types */
-	override alwaysEq(pose: Pose | TPose | Temporal): number {
+	override aEqual(pose: Pose | TPose | Temporal): number {
 		if (pose instanceof TPose) return this._always_eq_tpose_tpose(pose as TPose);
 		if (pose instanceof Pose) return this._always_eq_tpose_pose(pose as Pose);
-		return super.alwaysEq(pose as Temporal);
-	}
-
-	/** MEOS: always_ne_tpose_pose, always_ne_tpose_tpose, chosen by the arguments' types */
-	override alwaysNe(pose: Pose | TPose | Temporal): number {
-		if (pose instanceof TPose) return this._always_ne_tpose_tpose(pose as TPose);
-		if (pose instanceof Pose) return this._always_ne_tpose_pose(pose as Pose);
-		return super.alwaysNe(pose as Temporal);
-	}
-
-	/** MEOS: always_overlaps_tpose_stbox, always_overlaps_tpose_tpose, chosen by the arguments' types */
-	override alwaysOverlaps(bbox: STBox | TPose | Temporal): number {
-		if (bbox instanceof TPose) return this._always_overlaps_tpose_tpose(bbox as TPose);
-		if (bbox instanceof STBox) return this._always_overlaps_tpose_stbox(bbox as STBox);
-		return super.alwaysOverlaps(bbox as Temporal);
+		return super.aEqual(pose as Temporal);
 	}
 
 	/** MEOS: tpose_angular_speed */
 	angularSpeed(): Temporal | null {
 		return wrapTemporalOrNull(F.tpose_angular_speed(this.ptr)) as Temporal | null;
+	}
+
+	/** MEOS: always_ne_tpose_pose, always_ne_tpose_tpose, chosen by the arguments' types */
+	override aNotEqual(pose: Pose | TPose | Temporal): number {
+		if (pose instanceof TPose) return this._always_ne_tpose_tpose(pose as TPose);
+		if (pose instanceof Pose) return this._always_ne_tpose_pose(pose as Pose);
+		return super.aNotEqual(pose as Temporal);
+	}
+
+	/** MEOS: always_overlaps_tpose_stbox, always_overlaps_tpose_tpose, chosen by the arguments' types */
+	override aOverlaps(bbox: STBox | TPose | Temporal): number {
+		if (bbox instanceof TPose) return this._always_overlaps_tpose_tpose(bbox as TPose);
+		if (bbox instanceof STBox) return this._always_overlaps_tpose_stbox(bbox as STBox);
+		return super.aOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tpose_apply_geo */
@@ -27482,30 +27480,30 @@ export class TPose extends TSpatial {
 		return wrapTemporalOrNull(F.tpose_compose_tpose(this.ptr, frame.ptr)) as this | null;
 	}
 
+	/** MEOS: ever_eq_tpose_pose, ever_eq_tpose_tpose, chosen by the arguments' types */
+	override eEqual(pose: Pose | TPose | Temporal): number {
+		if (pose instanceof TPose) return this._ever_eq_tpose_tpose(pose as TPose);
+		if (pose instanceof Pose) return this._ever_eq_tpose_pose(pose as Pose);
+		return super.eEqual(pose as Temporal);
+	}
+
 	/** MEOS: tpose_end_value */
 	endValue(): Pose {
 		return wrapPose(F.tpose_end_value(this.ptr)) as Pose;
 	}
 
-	/** MEOS: ever_eq_tpose_pose, ever_eq_tpose_tpose, chosen by the arguments' types */
-	override everEq(pose: Pose | TPose | Temporal): number {
-		if (pose instanceof TPose) return this._ever_eq_tpose_tpose(pose as TPose);
-		if (pose instanceof Pose) return this._ever_eq_tpose_pose(pose as Pose);
-		return super.everEq(pose as Temporal);
-	}
-
 	/** MEOS: ever_ne_tpose_pose, ever_ne_tpose_tpose, chosen by the arguments' types */
-	override everNe(pose: Pose | TPose | Temporal): number {
+	override eNotEqual(pose: Pose | TPose | Temporal): number {
 		if (pose instanceof TPose) return this._ever_ne_tpose_tpose(pose as TPose);
 		if (pose instanceof Pose) return this._ever_ne_tpose_pose(pose as Pose);
-		return super.everNe(pose as Temporal);
+		return super.eNotEqual(pose as Temporal);
 	}
 
 	/** MEOS: ever_overlaps_tpose_stbox, ever_overlaps_tpose_tpose, chosen by the arguments' types */
-	override everOverlaps(bbox: STBox | TPose | Temporal): number {
+	override eOverlaps(bbox: STBox | TPose | Temporal): number {
 		if (bbox instanceof TPose) return this._ever_overlaps_tpose_tpose(bbox as TPose);
 		if (bbox instanceof STBox) return this._ever_overlaps_tpose_stbox(bbox as STBox);
-		return super.everOverlaps(bbox as Temporal);
+		return super.eOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tpose_force2d */
@@ -27627,9 +27625,9 @@ export class TPose extends TSpatial {
 	}
 
 	/** MEOS: teq_tpose_pose, chosen by the arguments' types */
-	override teq(pose: Pose | Temporal): Temporal | null {
+	override tEqual(pose: Pose | Temporal): Temporal | null {
 		if (pose instanceof Pose) return this._teq_tpose_pose(pose as Pose);
-		return super.teq(pose as Temporal);
+		return super.tEqual(pose as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TPose */
@@ -27638,9 +27636,9 @@ export class TPose extends TSpatial {
 	}
 
 	/** MEOS: tne_tpose_pose, chosen by the arguments' types */
-	override tne(pose: Pose | Temporal): Temporal | null {
+	override tNotEqual(pose: Pose | Temporal): Temporal | null {
 		if (pose instanceof Pose) return this._tne_tpose_pose(pose as Pose);
-		return super.tne(pose as Temporal);
+		return super.tNotEqual(pose as Temporal);
 	}
 
 	/** MEOS: tpose_to_tgeogpoint */
@@ -27975,23 +27973,23 @@ export class TPoseChain extends TSpatial {
 	}
 
 	/** MEOS: always_eq_tposechain_posechain, always_eq_tposechain_tposechain, chosen by the arguments' types */
-	override alwaysEq(posechain: PoseChain | TPoseChain | Temporal): number {
+	override aEqual(posechain: PoseChain | TPoseChain | Temporal): number {
 		if (posechain instanceof TPoseChain) return this._always_eq_tposechain_tposechain(posechain as TPoseChain);
 		if (posechain instanceof PoseChain) return this._always_eq_tposechain_posechain(posechain as PoseChain);
-		return super.alwaysEq(posechain as Temporal);
+		return super.aEqual(posechain as Temporal);
 	}
 
 	/** MEOS: always_ne_tposechain_posechain, always_ne_tposechain_tposechain, chosen by the arguments' types */
-	override alwaysNe(posechain: PoseChain | TPoseChain | Temporal): number {
+	override aNotEqual(posechain: PoseChain | TPoseChain | Temporal): number {
 		if (posechain instanceof TPoseChain) return this._always_ne_tposechain_tposechain(posechain as TPoseChain);
 		if (posechain instanceof PoseChain) return this._always_ne_tposechain_posechain(posechain as PoseChain);
-		return super.alwaysNe(posechain as Temporal);
+		return super.aNotEqual(posechain as Temporal);
 	}
 
 	/** MEOS: always_overlaps_tposechain_stbox, chosen by the arguments' types */
-	override alwaysOverlaps(bbox: STBox | Temporal): number {
+	override aOverlaps(bbox: STBox | Temporal): number {
 		if (bbox instanceof STBox) return this._always_overlaps_tposechain_stbox(bbox as STBox);
-		return super.alwaysOverlaps(bbox as Temporal);
+		return super.aOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tposechain_as_geopose */
@@ -28009,29 +28007,29 @@ export class TPoseChain extends TSpatial {
 		return wrapTemporalOrNull(F.tposechain_at_value(this.ptr, pc.ptr)) as this | null;
 	}
 
+	/** MEOS: ever_eq_tposechain_posechain, ever_eq_tposechain_tposechain, chosen by the arguments' types */
+	override eEqual(posechain: PoseChain | TPoseChain | Temporal): number {
+		if (posechain instanceof TPoseChain) return this._ever_eq_tposechain_tposechain(posechain as TPoseChain);
+		if (posechain instanceof PoseChain) return this._ever_eq_tposechain_posechain(posechain as PoseChain);
+		return super.eEqual(posechain as Temporal);
+	}
+
 	/** MEOS: tposechain_end_value */
 	endValue(): PoseChain {
 		return wrapPoseChain(F.tposechain_end_value(this.ptr)) as PoseChain;
 	}
 
-	/** MEOS: ever_eq_tposechain_posechain, ever_eq_tposechain_tposechain, chosen by the arguments' types */
-	override everEq(posechain: PoseChain | TPoseChain | Temporal): number {
-		if (posechain instanceof TPoseChain) return this._ever_eq_tposechain_tposechain(posechain as TPoseChain);
-		if (posechain instanceof PoseChain) return this._ever_eq_tposechain_posechain(posechain as PoseChain);
-		return super.everEq(posechain as Temporal);
-	}
-
 	/** MEOS: ever_ne_tposechain_posechain, ever_ne_tposechain_tposechain, chosen by the arguments' types */
-	override everNe(posechain: PoseChain | TPoseChain | Temporal): number {
+	override eNotEqual(posechain: PoseChain | TPoseChain | Temporal): number {
 		if (posechain instanceof TPoseChain) return this._ever_ne_tposechain_tposechain(posechain as TPoseChain);
 		if (posechain instanceof PoseChain) return this._ever_ne_tposechain_posechain(posechain as PoseChain);
-		return super.everNe(posechain as Temporal);
+		return super.eNotEqual(posechain as Temporal);
 	}
 
 	/** MEOS: ever_overlaps_tposechain_stbox, chosen by the arguments' types */
-	override everOverlaps(bbox: STBox | Temporal): number {
+	override eOverlaps(bbox: STBox | Temporal): number {
 		if (bbox instanceof STBox) return this._ever_overlaps_tposechain_stbox(bbox as STBox);
-		return super.everOverlaps(bbox as Temporal);
+		return super.eOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tposechain_minus_stbox */
@@ -28113,9 +28111,9 @@ export class TPoseChain extends TSpatial {
 	}
 
 	/** MEOS: teq_tposechain_posechain, chosen by the arguments' types */
-	override teq(posechain: PoseChain | Temporal): Temporal | null {
+	override tEqual(posechain: PoseChain | Temporal): Temporal | null {
 		if (posechain instanceof PoseChain) return this._teq_tposechain_posechain(posechain as PoseChain);
-		return super.teq(posechain as Temporal);
+		return super.tEqual(posechain as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TPoseChain */
@@ -28124,9 +28122,9 @@ export class TPoseChain extends TSpatial {
 	}
 
 	/** MEOS: tne_tposechain_posechain, chosen by the arguments' types */
-	override tne(posechain: PoseChain | Temporal): Temporal | null {
+	override tNotEqual(posechain: PoseChain | Temporal): Temporal | null {
 		if (posechain instanceof PoseChain) return this._tne_tposechain_posechain(posechain as PoseChain);
-		return super.tne(posechain as Temporal);
+		return super.tNotEqual(posechain as Temporal);
 	}
 
 	/** MEOS: tposechain_to_tgeogpoint */
@@ -28686,40 +28684,30 @@ export class TQuadbin extends TCellIndex {
 		return wrapTemporal(F.teq_tquadbin_quadbin(this.ptr, cell.value)) as Temporal;
 	}
 
-	/** MEOS: teq_tquadbin_tquadbin */
-	private _teq_tquadbin_tquadbin(temp2: TQuadbin): Temporal {
-		return wrapTemporal(F.teq_tquadbin_tquadbin(this.ptr, temp2.ptr)) as Temporal;
-	}
-
 	/** MEOS: tne_tquadbin_quadbin */
 	private _tne_tquadbin_quadbin(cell: Quadbin): Temporal {
 		return wrapTemporal(F.tne_tquadbin_quadbin(this.ptr, cell.value)) as Temporal;
 	}
 
-	/** MEOS: tne_tquadbin_tquadbin */
-	private _tne_tquadbin_tquadbin(temp2: TQuadbin): Temporal {
-		return wrapTemporal(F.tne_tquadbin_tquadbin(this.ptr, temp2.ptr)) as Temporal;
-	}
-
 	/** MEOS: always_eq_tquadbin_quadbinset, always_eq_tquadbin_quadbin, always_eq_tquadbin_tquadbin, chosen by the arguments' types */
-	override alwaysEq(cells: QuadbinSet | Quadbin | TQuadbin | Temporal): number {
+	override aEqual(cells: QuadbinSet | Quadbin | TQuadbin | Temporal): number {
 		if (cells instanceof QuadbinSet) return this._always_eq_tquadbin_quadbinset(cells as QuadbinSet);
 		if (cells instanceof TQuadbin) return this._always_eq_tquadbin_tquadbin(cells as TQuadbin);
 		if (cells instanceof Quadbin) return this._always_eq_tquadbin_quadbin(cells as Quadbin);
-		return super.alwaysEq(cells as Temporal);
+		return super.aEqual(cells as Temporal);
 	}
 
 	/** MEOS: always_ne_tquadbin_quadbin, always_ne_tquadbin_tquadbin, chosen by the arguments' types */
-	override alwaysNe(cell: Quadbin | TQuadbin | Temporal): number {
+	override aNotEqual(cell: Quadbin | TQuadbin | Temporal): number {
 		if (cell instanceof TQuadbin) return this._always_ne_tquadbin_tquadbin(cell as TQuadbin);
 		if (cell instanceof Quadbin) return this._always_ne_tquadbin_quadbin(cell as Quadbin);
-		return super.alwaysNe(cell as Temporal);
+		return super.aNotEqual(cell as Temporal);
 	}
 
 	/** MEOS: always_overlaps_tcellindex_stbox, chosen by the arguments' types */
-	override alwaysOverlaps(bbox: STBox | Temporal): number {
+	override aOverlaps(bbox: STBox | Temporal): number {
 		if (bbox instanceof STBox) return this._always_overlaps_tcellindex_stbox(bbox as STBox);
-		return super.alwaysOverlaps(bbox as Temporal);
+		return super.aOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tquadbin_at_value */
@@ -28747,30 +28735,30 @@ export class TQuadbin extends TCellIndex {
 		return wrapTemporal(F.tquadbin_cell_to_quadkey(this.ptr)) as Temporal;
 	}
 
+	/** MEOS: ever_eq_tquadbin_quadbinset, ever_eq_tquadbin_quadbin, ever_eq_tquadbin_tquadbin, chosen by the arguments' types */
+	override eEqual(cells: QuadbinSet | Quadbin | TQuadbin | Temporal): number {
+		if (cells instanceof QuadbinSet) return this._ever_eq_tquadbin_quadbinset(cells as QuadbinSet);
+		if (cells instanceof TQuadbin) return this._ever_eq_tquadbin_tquadbin(cells as TQuadbin);
+		if (cells instanceof Quadbin) return this._ever_eq_tquadbin_quadbin(cells as Quadbin);
+		return super.eEqual(cells as Temporal);
+	}
+
 	/** MEOS: tquadbin_end_value */
 	endValue(): Quadbin {
 		return new Quadbin(F.tquadbin_end_value(this.ptr));
 	}
 
-	/** MEOS: ever_eq_tquadbin_quadbinset, ever_eq_tquadbin_quadbin, ever_eq_tquadbin_tquadbin, chosen by the arguments' types */
-	override everEq(cells: QuadbinSet | Quadbin | TQuadbin | Temporal): number {
-		if (cells instanceof QuadbinSet) return this._ever_eq_tquadbin_quadbinset(cells as QuadbinSet);
-		if (cells instanceof TQuadbin) return this._ever_eq_tquadbin_tquadbin(cells as TQuadbin);
-		if (cells instanceof Quadbin) return this._ever_eq_tquadbin_quadbin(cells as Quadbin);
-		return super.everEq(cells as Temporal);
-	}
-
 	/** MEOS: ever_ne_tquadbin_quadbin, ever_ne_tquadbin_tquadbin, chosen by the arguments' types */
-	override everNe(cell: Quadbin | TQuadbin | Temporal): number {
+	override eNotEqual(cell: Quadbin | TQuadbin | Temporal): number {
 		if (cell instanceof TQuadbin) return this._ever_ne_tquadbin_tquadbin(cell as TQuadbin);
 		if (cell instanceof Quadbin) return this._ever_ne_tquadbin_quadbin(cell as Quadbin);
-		return super.everNe(cell as Temporal);
+		return super.eNotEqual(cell as Temporal);
 	}
 
 	/** MEOS: ever_overlaps_tcellindex_stbox, chosen by the arguments' types */
-	override everOverlaps(bbox: STBox | Temporal): number {
+	override eOverlaps(bbox: STBox | Temporal): number {
 		if (bbox instanceof STBox) return this._ever_overlaps_tcellindex_stbox(bbox as STBox);
-		return super.everOverlaps(bbox as Temporal);
+		return super.eOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: tcellindex_get_resolution, which answers a TInt for a TQuadbin */
@@ -28803,11 +28791,15 @@ export class TQuadbin extends TCellIndex {
 		return new Quadbin(F.tquadbin_start_value(this.ptr));
 	}
 
-	/** MEOS: teq_tquadbin_quadbin, teq_tquadbin_tquadbin, chosen by the arguments' types */
-	override teq(cell: Quadbin | TQuadbin | Temporal): Temporal | null {
-		if (cell instanceof TQuadbin) return this._teq_tquadbin_tquadbin(cell as TQuadbin);
+	/** MEOS: teq_tquadbin_tquadbin */
+	teq(temp2: TQuadbin): Temporal {
+		return wrapTemporal(F.teq_tquadbin_tquadbin(this.ptr, temp2.ptr)) as Temporal;
+	}
+
+	/** MEOS: teq_tquadbin_quadbin, chosen by the arguments' types */
+	override tEqual(cell: Quadbin | Temporal): Temporal | null {
 		if (cell instanceof Quadbin) return this._teq_tquadbin_quadbin(cell as Quadbin);
-		return super.teq(cell as Temporal);
+		return super.tEqual(cell as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TQuadbin */
@@ -28815,11 +28807,15 @@ export class TQuadbin extends TCellIndex {
 		return super.time() as TsTzSpanSet;
 	}
 
-	/** MEOS: tne_tquadbin_quadbin, tne_tquadbin_tquadbin, chosen by the arguments' types */
-	override tne(cell: Quadbin | TQuadbin | Temporal): Temporal | null {
-		if (cell instanceof TQuadbin) return this._tne_tquadbin_tquadbin(cell as TQuadbin);
+	/** MEOS: tne_tquadbin_tquadbin */
+	tne(temp2: TQuadbin): Temporal {
+		return wrapTemporal(F.tne_tquadbin_tquadbin(this.ptr, temp2.ptr)) as Temporal;
+	}
+
+	/** MEOS: tne_tquadbin_quadbin, chosen by the arguments' types */
+	override tNotEqual(cell: Quadbin | Temporal): Temporal | null {
 		if (cell instanceof Quadbin) return this._tne_tquadbin_quadbin(cell as Quadbin);
-		return super.tne(cell as Temporal);
+		return super.tNotEqual(cell as Temporal);
 	}
 
 	/** MEOS: tquadbin_to_tbigint */
@@ -29409,6 +29405,13 @@ export class TRGeometry extends TSpatial {
 		throw new TypeError(`TRGeometry.aDwithin: no overload takes these arguments`);
 	}
 
+	/** MEOS: always_eq_trgeometry_geo, always_eq_trgeometry_trgeometry, chosen by the arguments' types */
+	override aEqual(gs: Geometry | TRGeometry | Temporal): number {
+		if (gs instanceof Geometry) return this._always_eq_trgeometry_geo(gs as Geometry);
+		if (gs instanceof TRGeometry) return this._always_eq_trgeometry_trgeometry(gs as TRGeometry);
+		return super.aEqual(gs as Temporal);
+	}
+
 	/** MEOS: aintersects_trgeometry_geo, aintersects_trgeometry_trgeometry, chosen by the arguments' types */
 	aIntersects(gs: Geometry | TRGeometry): number {
 		if (gs instanceof Geometry) return this._aintersects_trgeometry_geo(gs as Geometry);
@@ -29416,29 +29419,22 @@ export class TRGeometry extends TSpatial {
 		throw new TypeError(`TRGeometry.aIntersects: no overload takes these arguments`);
 	}
 
-	/** MEOS: always_eq_trgeometry_geo, always_eq_trgeometry_trgeometry, chosen by the arguments' types */
-	override alwaysEq(gs: Geometry | TRGeometry | Temporal): number {
-		if (gs instanceof Geometry) return this._always_eq_trgeometry_geo(gs as Geometry);
-		if (gs instanceof TRGeometry) return this._always_eq_trgeometry_trgeometry(gs as TRGeometry);
-		return super.alwaysEq(gs as Temporal);
-	}
-
-	/** MEOS: always_ne_trgeometry_geo, always_ne_trgeometry_trgeometry, chosen by the arguments' types */
-	override alwaysNe(gs: Geometry | TRGeometry | Temporal): number {
-		if (gs instanceof Geometry) return this._always_ne_trgeometry_geo(gs as Geometry);
-		if (gs instanceof TRGeometry) return this._always_ne_trgeometry_trgeometry(gs as TRGeometry);
-		return super.alwaysNe(gs as Temporal);
-	}
-
-	/** MEOS: always_overlaps_trgeometry_stbox, chosen by the arguments' types */
-	override alwaysOverlaps(bbox: STBox | Temporal): number {
-		if (bbox instanceof STBox) return this._always_overlaps_trgeometry_stbox(bbox as STBox);
-		return super.alwaysOverlaps(bbox as Temporal);
-	}
-
 	/** MEOS: trgeometry_angular_speed */
 	angularSpeed(): Temporal | null {
 		return wrapTemporalOrNull(F.trgeometry_angular_speed(this.ptr)) as Temporal | null;
+	}
+
+	/** MEOS: always_ne_trgeometry_geo, always_ne_trgeometry_trgeometry, chosen by the arguments' types */
+	override aNotEqual(gs: Geometry | TRGeometry | Temporal): number {
+		if (gs instanceof Geometry) return this._always_ne_trgeometry_geo(gs as Geometry);
+		if (gs instanceof TRGeometry) return this._always_ne_trgeometry_trgeometry(gs as TRGeometry);
+		return super.aNotEqual(gs as Temporal);
+	}
+
+	/** MEOS: always_overlaps_trgeometry_stbox, chosen by the arguments' types */
+	override aOverlaps(bbox: STBox | Temporal): number {
+		if (bbox instanceof STBox) return this._always_overlaps_trgeometry_stbox(bbox as STBox);
+		return super.aOverlaps(bbox as Temporal);
 	}
 
 	/** MEOS: trgeometry_as_ewkt */
@@ -29525,6 +29521,13 @@ export class TRGeometry extends TSpatial {
 		throw new TypeError(`TRGeometry.eDwithin: no overload takes these arguments`);
 	}
 
+	/** MEOS: ever_eq_trgeometry_geo, ever_eq_trgeometry_trgeometry, chosen by the arguments' types */
+	override eEqual(gs: Geometry | TRGeometry | Temporal): number {
+		if (gs instanceof Geometry) return this._ever_eq_trgeometry_geo(gs as Geometry);
+		if (gs instanceof TRGeometry) return this._ever_eq_trgeometry_trgeometry(gs as TRGeometry);
+		return super.eEqual(gs as Temporal);
+	}
+
 	/** MEOS: eintersects_trgeometry_geo, eintersects_trgeometry_trgeometry, chosen by the arguments' types */
 	eIntersects(gs: Geometry | TRGeometry): number {
 		if (gs instanceof Geometry) return this._eintersects_trgeometry_geo(gs as Geometry);
@@ -29537,29 +29540,22 @@ export class TRGeometry extends TSpatial {
 		return wrapGeo(F.trgeometry_end_value(this.ptr)) as Geo;
 	}
 
-	/** MEOS: etouches_trgeometry_geo */
-	eTouches(gs: Geometry): number {
-		return F.etouches_trgeometry_geo(this.ptr, gs.ptr);
-	}
-
-	/** MEOS: ever_eq_trgeometry_geo, ever_eq_trgeometry_trgeometry, chosen by the arguments' types */
-	override everEq(gs: Geometry | TRGeometry | Temporal): number {
-		if (gs instanceof Geometry) return this._ever_eq_trgeometry_geo(gs as Geometry);
-		if (gs instanceof TRGeometry) return this._ever_eq_trgeometry_trgeometry(gs as TRGeometry);
-		return super.everEq(gs as Temporal);
-	}
-
 	/** MEOS: ever_ne_trgeometry_geo, ever_ne_trgeometry_trgeometry, chosen by the arguments' types */
-	override everNe(gs: Geometry | TRGeometry | Temporal): number {
+	override eNotEqual(gs: Geometry | TRGeometry | Temporal): number {
 		if (gs instanceof Geometry) return this._ever_ne_trgeometry_geo(gs as Geometry);
 		if (gs instanceof TRGeometry) return this._ever_ne_trgeometry_trgeometry(gs as TRGeometry);
-		return super.everNe(gs as Temporal);
+		return super.eNotEqual(gs as Temporal);
 	}
 
 	/** MEOS: ever_overlaps_trgeometry_stbox, chosen by the arguments' types */
-	override everOverlaps(bbox: STBox | Temporal): number {
+	override eOverlaps(bbox: STBox | Temporal): number {
 		if (bbox instanceof STBox) return this._ever_overlaps_trgeometry_stbox(bbox as STBox);
-		return super.everOverlaps(bbox as Temporal);
+		return super.eOverlaps(bbox as Temporal);
+	}
+
+	/** MEOS: etouches_trgeometry_geo */
+	eTouches(gs: Geometry): number {
+		return F.etouches_trgeometry_geo(this.ptr, gs.ptr);
 	}
 
 	/** MEOS: trgeometry_force2d */
@@ -29857,9 +29853,9 @@ export class TRGeometry extends TSpatial {
 	}
 
 	/** MEOS: teq_trgeometry_geo, chosen by the arguments' types */
-	override teq(gs: Geometry | Temporal): Temporal | null {
+	override tEqual(gs: Geometry | Temporal): Temporal | null {
 		if (gs instanceof Geometry) return this._teq_trgeometry_geo(gs as Geometry);
-		return super.teq(gs as Temporal);
+		return super.tEqual(gs as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TRGeometry */
@@ -29897,9 +29893,9 @@ export class TRGeometry extends TSpatial {
 	}
 
 	/** MEOS: tne_trgeometry_geo, chosen by the arguments' types */
-	override tne(gs: Geometry | Temporal): Temporal | null {
+	override tNotEqual(gs: Geometry | Temporal): Temporal | null {
 		if (gs instanceof Geometry) return this._tne_trgeometry_geo(gs as Geometry);
-		return super.tne(gs as Temporal);
+		return super.tNotEqual(gs as Temporal);
 	}
 
 	/** MEOS: trgeometry_to_tgeogpoint */
@@ -30333,34 +30329,24 @@ export class TS2Cell extends TCellIndex {
 		return wrapTemporal(F.teq_ts2cell_s2cell(this.ptr, cell.value)) as Temporal;
 	}
 
-	/** MEOS: teq_ts2cell_ts2cell */
-	private _teq_ts2cell_ts2cell(temp2: TS2Cell): Temporal {
-		return wrapTemporal(F.teq_ts2cell_ts2cell(this.ptr, temp2.ptr)) as Temporal;
-	}
-
 	/** MEOS: tne_ts2cell_s2cell */
 	private _tne_ts2cell_s2cell(cell: S2Cell): Temporal {
 		return wrapTemporal(F.tne_ts2cell_s2cell(this.ptr, cell.value)) as Temporal;
 	}
 
-	/** MEOS: tne_ts2cell_ts2cell */
-	private _tne_ts2cell_ts2cell(temp2: TS2Cell): Temporal {
-		return wrapTemporal(F.tne_ts2cell_ts2cell(this.ptr, temp2.ptr)) as Temporal;
-	}
-
 	/** MEOS: always_eq_ts2cell_s2cellset, always_eq_ts2cell_s2cell, always_eq_ts2cell_ts2cell, chosen by the arguments' types */
-	override alwaysEq(cells: S2CellSet | S2Cell | TS2Cell | Temporal): number {
+	override aEqual(cells: S2CellSet | S2Cell | TS2Cell | Temporal): number {
 		if (cells instanceof S2CellSet) return this._always_eq_ts2cell_s2cellset(cells as S2CellSet);
 		if (cells instanceof TS2Cell) return this._always_eq_ts2cell_ts2cell(cells as TS2Cell);
 		if (cells instanceof S2Cell) return this._always_eq_ts2cell_s2cell(cells as S2Cell);
-		return super.alwaysEq(cells as Temporal);
+		return super.aEqual(cells as Temporal);
 	}
 
 	/** MEOS: always_ne_ts2cell_s2cell, always_ne_ts2cell_ts2cell, chosen by the arguments' types */
-	override alwaysNe(cell: S2Cell | TS2Cell | Temporal): number {
+	override aNotEqual(cell: S2Cell | TS2Cell | Temporal): number {
 		if (cell instanceof TS2Cell) return this._always_ne_ts2cell_ts2cell(cell as TS2Cell);
 		if (cell instanceof S2Cell) return this._always_ne_ts2cell_s2cell(cell as S2Cell);
-		return super.alwaysNe(cell as Temporal);
+		return super.aNotEqual(cell as Temporal);
 	}
 
 	/** MEOS: ts2cell_at_value */
@@ -30388,24 +30374,24 @@ export class TS2Cell extends TCellIndex {
 		return wrapTemporal(F.ts2cell_cell_to_token(this.ptr)) as Temporal;
 	}
 
+	/** MEOS: ever_eq_ts2cell_s2cellset, ever_eq_ts2cell_s2cell, ever_eq_ts2cell_ts2cell, chosen by the arguments' types */
+	override eEqual(cells: S2CellSet | S2Cell | TS2Cell | Temporal): number {
+		if (cells instanceof S2CellSet) return this._ever_eq_ts2cell_s2cellset(cells as S2CellSet);
+		if (cells instanceof TS2Cell) return this._ever_eq_ts2cell_ts2cell(cells as TS2Cell);
+		if (cells instanceof S2Cell) return this._ever_eq_ts2cell_s2cell(cells as S2Cell);
+		return super.eEqual(cells as Temporal);
+	}
+
 	/** MEOS: ts2cell_end_value */
 	endValue(): S2Cell {
 		return new S2Cell(F.ts2cell_end_value(this.ptr));
 	}
 
-	/** MEOS: ever_eq_ts2cell_s2cellset, ever_eq_ts2cell_s2cell, ever_eq_ts2cell_ts2cell, chosen by the arguments' types */
-	override everEq(cells: S2CellSet | S2Cell | TS2Cell | Temporal): number {
-		if (cells instanceof S2CellSet) return this._ever_eq_ts2cell_s2cellset(cells as S2CellSet);
-		if (cells instanceof TS2Cell) return this._ever_eq_ts2cell_ts2cell(cells as TS2Cell);
-		if (cells instanceof S2Cell) return this._ever_eq_ts2cell_s2cell(cells as S2Cell);
-		return super.everEq(cells as Temporal);
-	}
-
 	/** MEOS: ever_ne_ts2cell_s2cell, ever_ne_ts2cell_ts2cell, chosen by the arguments' types */
-	override everNe(cell: S2Cell | TS2Cell | Temporal): number {
+	override eNotEqual(cell: S2Cell | TS2Cell | Temporal): number {
 		if (cell instanceof TS2Cell) return this._ever_ne_ts2cell_ts2cell(cell as TS2Cell);
 		if (cell instanceof S2Cell) return this._ever_ne_ts2cell_s2cell(cell as S2Cell);
-		return super.everNe(cell as Temporal);
+		return super.eNotEqual(cell as Temporal);
 	}
 
 	/** MEOS: tcellindex_get_resolution, which answers a TInt for a TS2Cell */
@@ -30438,11 +30424,15 @@ export class TS2Cell extends TCellIndex {
 		return new S2Cell(F.ts2cell_start_value(this.ptr));
 	}
 
-	/** MEOS: teq_ts2cell_s2cell, teq_ts2cell_ts2cell, chosen by the arguments' types */
-	override teq(cell: S2Cell | TS2Cell | Temporal): Temporal | null {
-		if (cell instanceof TS2Cell) return this._teq_ts2cell_ts2cell(cell as TS2Cell);
+	/** MEOS: teq_ts2cell_ts2cell */
+	teq(temp2: TS2Cell): Temporal {
+		return wrapTemporal(F.teq_ts2cell_ts2cell(this.ptr, temp2.ptr)) as Temporal;
+	}
+
+	/** MEOS: teq_ts2cell_s2cell, chosen by the arguments' types */
+	override tEqual(cell: S2Cell | Temporal): Temporal | null {
 		if (cell instanceof S2Cell) return this._teq_ts2cell_s2cell(cell as S2Cell);
-		return super.teq(cell as Temporal);
+		return super.tEqual(cell as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TS2Cell */
@@ -30450,11 +30440,15 @@ export class TS2Cell extends TCellIndex {
 		return super.time() as TsTzSpanSet;
 	}
 
-	/** MEOS: tne_ts2cell_s2cell, tne_ts2cell_ts2cell, chosen by the arguments' types */
-	override tne(cell: S2Cell | TS2Cell | Temporal): Temporal | null {
-		if (cell instanceof TS2Cell) return this._tne_ts2cell_ts2cell(cell as TS2Cell);
+	/** MEOS: tne_ts2cell_ts2cell */
+	tne(temp2: TS2Cell): Temporal {
+		return wrapTemporal(F.tne_ts2cell_ts2cell(this.ptr, temp2.ptr)) as Temporal;
+	}
+
+	/** MEOS: tne_ts2cell_s2cell, chosen by the arguments' types */
+	override tNotEqual(cell: S2Cell | Temporal): Temporal | null {
 		if (cell instanceof S2Cell) return this._tne_ts2cell_s2cell(cell as S2Cell);
-		return super.tne(cell as Temporal);
+		return super.tNotEqual(cell as Temporal);
 	}
 
 	/** MEOS: ts2cell_to_tbigint */
@@ -30975,39 +30969,39 @@ export class TText extends TAlpha {
 	}
 
 	/** MEOS: always_eq_ttext_text, chosen by the arguments' types */
-	override alwaysEq(txt: string | Temporal): number {
+	override aEqual(txt: string | Temporal): number {
 		if (typeof txt === 'string') return this._always_eq_ttext_text(txt as string);
-		return super.alwaysEq(txt as Temporal);
+		return super.aEqual(txt as Temporal);
 	}
 
 	/** MEOS: always_ge_ttext_text, chosen by the arguments' types */
-	override alwaysGe(txt: string | Temporal): number {
+	override aGreaterEqual(txt: string | Temporal): number {
 		if (typeof txt === 'string') return this._always_ge_ttext_text(txt as string);
-		return super.alwaysGe(txt as Temporal);
+		return super.aGreaterEqual(txt as Temporal);
 	}
 
 	/** MEOS: always_gt_ttext_text, chosen by the arguments' types */
-	override alwaysGt(txt: string | Temporal): number {
+	override aGreaterThan(txt: string | Temporal): number {
 		if (typeof txt === 'string') return this._always_gt_ttext_text(txt as string);
-		return super.alwaysGt(txt as Temporal);
+		return super.aGreaterThan(txt as Temporal);
 	}
 
 	/** MEOS: always_le_ttext_text, chosen by the arguments' types */
-	override alwaysLe(txt: string | Temporal): number {
+	override aLessEqual(txt: string | Temporal): number {
 		if (typeof txt === 'string') return this._always_le_ttext_text(txt as string);
-		return super.alwaysLe(txt as Temporal);
+		return super.aLessEqual(txt as Temporal);
 	}
 
 	/** MEOS: always_lt_ttext_text, chosen by the arguments' types */
-	override alwaysLt(txt: string | Temporal): number {
+	override aLessThan(txt: string | Temporal): number {
 		if (typeof txt === 'string') return this._always_lt_ttext_text(txt as string);
-		return super.alwaysLt(txt as Temporal);
+		return super.aLessThan(txt as Temporal);
 	}
 
 	/** MEOS: always_ne_ttext_text, chosen by the arguments' types */
-	override alwaysNe(txt: string | Temporal): number {
+	override aNotEqual(txt: string | Temporal): number {
 		if (typeof txt === 'string') return this._always_ne_ttext_text(txt as string);
-		return super.alwaysNe(txt as Temporal);
+		return super.aNotEqual(txt as Temporal);
 	}
 
 	/** MEOS: ttext_at_value */
@@ -31015,45 +31009,45 @@ export class TText extends TAlpha {
 		return wrapTemporalOrNull(F.ttext_at_value(this.ptr, txt)) as this | null;
 	}
 
+	/** MEOS: ever_eq_ttext_text, chosen by the arguments' types */
+	override eEqual(txt: string | Temporal): number {
+		if (typeof txt === 'string') return this._ever_eq_ttext_text(txt as string);
+		return super.eEqual(txt as Temporal);
+	}
+
+	/** MEOS: ever_ge_ttext_text, chosen by the arguments' types */
+	override eGreaterEqual(txt: string | Temporal): number {
+		if (typeof txt === 'string') return this._ever_ge_ttext_text(txt as string);
+		return super.eGreaterEqual(txt as Temporal);
+	}
+
+	/** MEOS: ever_gt_ttext_text, chosen by the arguments' types */
+	override eGreaterThan(txt: string | Temporal): number {
+		if (typeof txt === 'string') return this._ever_gt_ttext_text(txt as string);
+		return super.eGreaterThan(txt as Temporal);
+	}
+
+	/** MEOS: ever_le_ttext_text, chosen by the arguments' types */
+	override eLessEqual(txt: string | Temporal): number {
+		if (typeof txt === 'string') return this._ever_le_ttext_text(txt as string);
+		return super.eLessEqual(txt as Temporal);
+	}
+
+	/** MEOS: ever_lt_ttext_text, chosen by the arguments' types */
+	override eLessThan(txt: string | Temporal): number {
+		if (typeof txt === 'string') return this._ever_lt_ttext_text(txt as string);
+		return super.eLessThan(txt as Temporal);
+	}
+
 	/** MEOS: ttext_end_value */
 	endValue(): string {
 		return F.ttext_end_value(this.ptr);
 	}
 
-	/** MEOS: ever_eq_ttext_text, chosen by the arguments' types */
-	override everEq(txt: string | Temporal): number {
-		if (typeof txt === 'string') return this._ever_eq_ttext_text(txt as string);
-		return super.everEq(txt as Temporal);
-	}
-
-	/** MEOS: ever_ge_ttext_text, chosen by the arguments' types */
-	override everGe(txt: string | Temporal): number {
-		if (typeof txt === 'string') return this._ever_ge_ttext_text(txt as string);
-		return super.everGe(txt as Temporal);
-	}
-
-	/** MEOS: ever_gt_ttext_text, chosen by the arguments' types */
-	override everGt(txt: string | Temporal): number {
-		if (typeof txt === 'string') return this._ever_gt_ttext_text(txt as string);
-		return super.everGt(txt as Temporal);
-	}
-
-	/** MEOS: ever_le_ttext_text, chosen by the arguments' types */
-	override everLe(txt: string | Temporal): number {
-		if (typeof txt === 'string') return this._ever_le_ttext_text(txt as string);
-		return super.everLe(txt as Temporal);
-	}
-
-	/** MEOS: ever_lt_ttext_text, chosen by the arguments' types */
-	override everLt(txt: string | Temporal): number {
-		if (typeof txt === 'string') return this._ever_lt_ttext_text(txt as string);
-		return super.everLt(txt as Temporal);
-	}
-
 	/** MEOS: ever_ne_ttext_text, chosen by the arguments' types */
-	override everNe(txt: string | Temporal): number {
+	override eNotEqual(txt: string | Temporal): number {
 		if (typeof txt === 'string') return this._ever_ne_ttext_text(txt as string);
-		return super.everNe(txt as Temporal);
+		return super.eNotEqual(txt as Temporal);
 	}
 
 	/** MEOS: ttext_initcap */
@@ -31101,29 +31095,29 @@ export class TText extends TAlpha {
 		return F.ttext_start_value(this.ptr);
 	}
 
-	/** MEOS: teq_ttext_text, chosen by the arguments' types */
-	override teq(txt: string | Temporal): Temporal | null {
-		if (typeof txt === 'string') return this._teq_ttext_text(txt as string);
-		return super.teq(txt as Temporal);
-	}
-
 	/** MEOS: textcat_ttext_text, textcat_ttext_ttext, chosen by the arguments' types */
-	textcat(txt: string | TText): this | null {
+	tConcat(txt: string | TText): this | null {
 		if (txt instanceof TText) return this._textcat_ttext_ttext(txt as TText);
 		if (typeof txt === 'string') return this._textcat_ttext_text(txt as string);
-		throw new TypeError(`TText.textcat: no overload takes these arguments`);
+		throw new TypeError(`TText.tConcat: no overload takes these arguments`);
+	}
+
+	/** MEOS: teq_ttext_text, chosen by the arguments' types */
+	override tEqual(txt: string | Temporal): Temporal | null {
+		if (typeof txt === 'string') return this._teq_ttext_text(txt as string);
+		return super.tEqual(txt as Temporal);
 	}
 
 	/** MEOS: tge_ttext_text, chosen by the arguments' types */
-	override tge(txt: string | Temporal): Temporal | null {
+	override tGreaterEqual(txt: string | Temporal): Temporal | null {
 		if (typeof txt === 'string') return this._tge_ttext_text(txt as string);
-		return super.tge(txt as Temporal);
+		return super.tGreaterEqual(txt as Temporal);
 	}
 
 	/** MEOS: tgt_ttext_text, chosen by the arguments' types */
-	override tgt(txt: string | Temporal): Temporal | null {
+	override tGreaterThan(txt: string | Temporal): Temporal | null {
 		if (typeof txt === 'string') return this._tgt_ttext_text(txt as string);
-		return super.tgt(txt as Temporal);
+		return super.tGreaterThan(txt as Temporal);
 	}
 
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TText */
@@ -31132,21 +31126,21 @@ export class TText extends TAlpha {
 	}
 
 	/** MEOS: tle_ttext_text, chosen by the arguments' types */
-	override tle(txt: string | Temporal): Temporal | null {
+	override tLessEqual(txt: string | Temporal): Temporal | null {
 		if (typeof txt === 'string') return this._tle_ttext_text(txt as string);
-		return super.tle(txt as Temporal);
+		return super.tLessEqual(txt as Temporal);
 	}
 
 	/** MEOS: tlt_ttext_text, chosen by the arguments' types */
-	override tlt(txt: string | Temporal): Temporal | null {
+	override tLessThan(txt: string | Temporal): Temporal | null {
 		if (typeof txt === 'string') return this._tlt_ttext_text(txt as string);
-		return super.tlt(txt as Temporal);
+		return super.tLessThan(txt as Temporal);
 	}
 
 	/** MEOS: tne_ttext_text, chosen by the arguments' types */
-	override tne(txt: string | Temporal): Temporal | null {
+	override tNotEqual(txt: string | Temporal): Temporal | null {
 		if (typeof txt === 'string') return this._tne_ttext_text(txt as string);
-		return super.tne(txt as Temporal);
+		return super.tNotEqual(txt as Temporal);
 	}
 
 	/** MEOS: ttext_to_tjsonb */
@@ -31420,38 +31414,33 @@ export class Text extends Value {
 		return wrapSet(F.textcat_text_textset(txt, s.ptr)) as Set;
 	}
 
-	/** MEOS: textcat_text_ttext */
-	private static _textcat_text_ttext(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.textcat_text_ttext(txt, temp.ptr)) as Temporal;
-	}
-
 	/** MEOS: always_eq_text_ttext */
-	static alwaysEq(txt: string, temp: TText): number {
+	static aEqual(txt: string, temp: TText): number {
 		return F.always_eq_text_ttext(txt, temp.ptr);
 	}
 
 	/** MEOS: always_ge_text_ttext */
-	static alwaysGe(txt: string, temp: TText): number {
+	static aGreaterEqual(txt: string, temp: TText): number {
 		return F.always_ge_text_ttext(txt, temp.ptr);
 	}
 
 	/** MEOS: always_gt_text_ttext */
-	static alwaysGt(txt: string, temp: TText): number {
+	static aGreaterThan(txt: string, temp: TText): number {
 		return F.always_gt_text_ttext(txt, temp.ptr);
 	}
 
 	/** MEOS: always_le_text_ttext */
-	static alwaysLe(txt: string, temp: TText): number {
+	static aLessEqual(txt: string, temp: TText): number {
 		return F.always_le_text_ttext(txt, temp.ptr);
 	}
 
 	/** MEOS: always_lt_text_ttext */
-	static alwaysLt(txt: string, temp: TText): number {
+	static aLessThan(txt: string, temp: TText): number {
 		return F.always_lt_text_ttext(txt, temp.ptr);
 	}
 
 	/** MEOS: always_ne_text_ttext */
-	static alwaysNe(txt: string, temp: TText): number {
+	static aNotEqual(txt: string, temp: TText): number {
 		return F.always_ne_text_ttext(txt, temp.ptr);
 	}
 
@@ -31461,32 +31450,32 @@ export class Text extends Value {
 	}
 
 	/** MEOS: ever_eq_text_ttext */
-	static everEq(txt: string, temp: TText): number {
+	static eEqual(txt: string, temp: TText): number {
 		return F.ever_eq_text_ttext(txt, temp.ptr);
 	}
 
 	/** MEOS: ever_ge_text_ttext */
-	static everGe(txt: string, temp: TText): number {
+	static eGreaterEqual(txt: string, temp: TText): number {
 		return F.ever_ge_text_ttext(txt, temp.ptr);
 	}
 
 	/** MEOS: ever_gt_text_ttext */
-	static everGt(txt: string, temp: TText): number {
+	static eGreaterThan(txt: string, temp: TText): number {
 		return F.ever_gt_text_ttext(txt, temp.ptr);
 	}
 
 	/** MEOS: ever_le_text_ttext */
-	static everLe(txt: string, temp: TText): number {
+	static eLessEqual(txt: string, temp: TText): number {
 		return F.ever_le_text_ttext(txt, temp.ptr);
 	}
 
 	/** MEOS: ever_lt_text_ttext */
-	static everLt(txt: string, temp: TText): number {
+	static eLessThan(txt: string, temp: TText): number {
 		return F.ever_lt_text_ttext(txt, temp.ptr);
 	}
 
 	/** MEOS: ever_ne_text_ttext */
-	static everNe(txt: string, temp: TText): number {
+	static eNotEqual(txt: string, temp: TText): number {
 		return F.ever_ne_text_ttext(txt, temp.ptr);
 	}
 
@@ -31557,41 +31546,45 @@ export class Text extends Value {
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 
+	/** MEOS: textcat_text_ttext */
+	static tConcat(txt: string, temp: TText): Temporal {
+		return wrapTemporal(F.textcat_text_ttext(txt, temp.ptr)) as Temporal;
+	}
+
 	/** MEOS: teq_text_ttext */
-	static teq(txt: string, temp: TText): Temporal {
+	static tEqual(txt: string, temp: TText): Temporal {
 		return wrapTemporal(F.teq_text_ttext(txt, temp.ptr)) as Temporal;
 	}
 
-	/** MEOS: textcat_text_text, textcat_text_textset, textcat_text_ttext, chosen by the arguments' types */
-	static textcat(txt1: string, txt2: string | TextSet | TText): string | Set | Temporal {
+	/** MEOS: textcat_text_text, textcat_text_textset, chosen by the arguments' types */
+	static textcat(txt1: string, txt2: string | TextSet): string | Set {
 		if (typeof txt1 === 'string' && txt2 instanceof TextSet) return this._textcat_text_textset(txt1 as string, txt2 as TextSet);
-		if (typeof txt1 === 'string' && txt2 instanceof TText) return this._textcat_text_ttext(txt1 as string, txt2 as TText);
 		if (typeof txt1 === 'string' && typeof txt2 === 'string') return this._textcat_text_text(txt1 as string, txt2 as string);
 		throw new TypeError(`Text.textcat: no overload takes these arguments`);
 	}
 
 	/** MEOS: tge_text_ttext */
-	static tge(txt: string, temp: TText): Temporal {
+	static tGreaterEqual(txt: string, temp: TText): Temporal {
 		return wrapTemporal(F.tge_text_ttext(txt, temp.ptr)) as Temporal;
 	}
 
 	/** MEOS: tgt_text_ttext */
-	static tgt(txt: string, temp: TText): Temporal {
+	static tGreaterThan(txt: string, temp: TText): Temporal {
 		return wrapTemporal(F.tgt_text_ttext(txt, temp.ptr)) as Temporal;
 	}
 
 	/** MEOS: tle_text_ttext */
-	static tle(txt: string, temp: TText): Temporal {
+	static tLessEqual(txt: string, temp: TText): Temporal {
 		return wrapTemporal(F.tle_text_ttext(txt, temp.ptr)) as Temporal;
 	}
 
 	/** MEOS: tlt_text_ttext */
-	static tlt(txt: string, temp: TText): Temporal {
+	static tLessThan(txt: string, temp: TText): Temporal {
 		return wrapTemporal(F.tlt_text_ttext(txt, temp.ptr)) as Temporal;
 	}
 
 	/** MEOS: tne_text_ttext */
-	static tne(txt: string, temp: TText): Temporal {
+	static tNotEqual(txt: string, temp: TText): Temporal {
 		return wrapTemporal(F.tne_text_ttext(txt, temp.ptr)) as Temporal;
 	}
 
@@ -32197,7 +32190,7 @@ export class TsTzSpan extends Span {
 	}
 
 	/** MEOS: always_overlaps_tstzspan_temporal */
-	alwaysOverlaps(temp: TAlpha): number {
+	aOverlaps(temp: TAlpha): number {
 		return F.always_overlaps_tstzspan_temporal(this.ptr, temp.ptr);
 	}
 
@@ -32259,7 +32252,7 @@ export class TsTzSpan extends Span {
 	}
 
 	/** MEOS: ever_overlaps_tstzspan_temporal */
-	everOverlaps(temp: TAlpha): number {
+	eOverlaps(temp: TAlpha): number {
 		return F.ever_overlaps_tstzspan_temporal(this.ptr, temp.ptr);
 	}
 
