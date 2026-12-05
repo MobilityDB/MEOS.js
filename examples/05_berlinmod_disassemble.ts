@@ -105,8 +105,8 @@ export function run(): number {
 	}
 	fs.writeFileSync('data/berlinmod_instants.csv', lines.join('\n') + '\n');
 
-	print(`${trips.length} trip records read from file 'berlimod_trips.csv'.`);
-	print(`\n${lines.length - 1} observation records written in file 'berlimod_instants.csv'.\n`);
+	print(`${trips.length} trip records read from file 'berlinmod_trips.csv'.`);
+	print(`\n${lines.length - 1} observation records written in file 'berlinmod_instants.csv'.\n`);
 	printElapsed(start);
 	return 0;
 }
