@@ -31,7 +31,7 @@ describe('generated object layer: operators on a text', () => {
 	it('concatenates a text with a text, a set of texts or a temporal text', () => {
 		assert.equal(Text.textcat('ab', 'cd'), 'abcd');
 		using s = TextSet.fromText('{"x", "y"}');
-		using cs = Text.textcat('a', s) as TextSet;
+		using cs = Text.concat('a', s) as TextSet;
 		assert.equal(cs.toString(), '{"ax", "ay"}');
 		using t = TText.fromText('["x"@2000-01-01, "y"@2000-01-02]');
 		using ct = Text.tConcat('a', t) as TText;
