@@ -27,6 +27,8 @@ import {
 	MeosGeoJsonInputError,
 	MeosGeoJsonOutputError,
 	makeMeosException,
+} from '../../core/functions/errors.js';
+import {
 	MEOS_ERR_INTERNAL_ERROR,
 	MEOS_ERR_INTERNAL_TYPE_ERROR,
 	MEOS_ERR_VALUE_OUT_OF_RANGE,
@@ -48,7 +50,7 @@ import {
 	MEOS_ERR_GEOJSON_INPUT,
 	MEOS_ERR_GEOJSON_OUTPUT,
 	MEOS_ERROR,
-} from '../../core/functions/errors.js';
+} from '../../core/functions/constants.generated.js';
 
 before(async () => {
 	await initMeos();

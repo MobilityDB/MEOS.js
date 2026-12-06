@@ -51,7 +51,8 @@ export function callPtr(
 // Typed exceptions (MeosInternalError, MeosInvalidArgError, …) are defined in
 // src/errors.ts and dispatched via makeMeosException().
 
-import { makeMeosException, MEOS_NOTICE, MEOS_WARNING, MeosException } from './errors.js';
+import { makeMeosException, MeosException } from './errors.js';
+import { MEOS_NOTICE, MEOS_WARNING } from './constants.generated.js';
 export * from './errors.js';
 
 // MeosError kept as alias for backward compatibility.

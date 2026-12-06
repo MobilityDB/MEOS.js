@@ -8,8 +8,8 @@
  *   src/core/functions.ts  — TypeScript functions that call their C counterpart
  *                            via Emscripten's Module.ccall().
  *
- *   core/functions/constants.generated.ts — a constant for each macro the
- *                            catalog states a value for (generateConstants).
+ *   core/functions/constants.generated.ts — a constant for each macro and each
+ *                            enum value the catalog states (generateConstants).
  *
  * The IDL (meos-idl.json) is the MEOS-API catalog (produced by MEOS-API's run.py
  * from the MEOS C headers); this binding is a projection of it. Each "functions"
@@ -58,6 +58,15 @@ interface IdlFunction {
 }
 interface IdlEnum {
 	name: string;
+	file?: string;
+	vendored?: boolean;
+	values?: { name: string; value: number }[];
+	text?: unknown;
+}
+interface IdlErrorCode {
+	name: string;
+	value: number;
+	meaning?: string;
 }
 interface IdlNamed {
 	name: string;
@@ -79,6 +88,7 @@ interface Idl {
 	structs?: IdlNamed[];
 	callbacks?: IdlNamed[];
 	typedefs?: IdlTypedef[];
+	objectModel?: { errors?: { enum?: string; codes?: IdlErrorCode[] } };
 }
 
 // -------------------------------------------------------------------------
@@ -1137,21 +1147,48 @@ function main(): void {
  * the vendored functions not being either. A value of 64 bits past the integers
  * a number holds exactly is a bigint; one of a kind no constant states stops
  * the run.
+ *
+ * Then the constant of each value of each enum of a MEOS header, as MEOS.NET's
+ * tools/objectgen.py #run_enums projects every catalog enum: the error codes
+ * the error handler raises by (errorCode, described by the meaning the error
+ * taxonomy of the object model states for each, as #error_codes_file of the
+ * same generator describes them) and the levels it raises at (errorLevel). An
+ * enum the catalog gives a text pair (`enums[].text`) crosses every binding as
+ * its text, so its values are no constant of the binding; a vendored enum is
+ * left out as a vendored macro is.
  */
 function generateConstants(idl: Idl): string {
 	const macros = (idl.macros ?? []).filter(m => !m.vendored);
 	const seen = new Set<string>();
+	const declare = (name: string, what: string): void => {
+		if (seen.has(name)) {
+			console.error(`\nERROR: the catalog states the ${what} ${name} twice\n`);
+			process.exit(1);
+		}
+		seen.add(name);
+	};
 	const files = [...new Set(macros.map(m => m.file))].sort();
 	let out = '//\n// The macros of the MEOS headers whose value the catalog states.\n';
 	for (const file of files) {
 		out += `\n// === ${file} ===\n\n`;
 		for (const m of macros.filter(m => m.file === file)) {
-			if (seen.has(m.name)) {
-				console.error(`\nERROR: the catalog states the macro ${m.name} twice\n`);
-				process.exit(1);
-			}
-			seen.add(m.name);
+			declare(m.name, 'macro');
 			out += `/** The C macro ${m.name} of ${m.file} */\nexport const ${m.name} = ${constantValue(m)};\n`;
+		}
+	}
+	const errors = idl.objectModel?.errors;
+	const meaning = new Map((errors?.codes ?? []).map(c => [c.name, c.meaning]));
+	const enums = (idl.enums ?? []).filter(e => !e.vendored && !e.text);
+	out += '\n//\n// The values of the enums of the MEOS headers a binding passes as a number.\n';
+	for (const e of enums) {
+		out += `\n// === ${e.name} of ${e.file} ===\n\n`;
+		for (const v of e.values ?? []) {
+			declare(v.name, 'enum value');
+			const what = e.name === errors?.enum ? meaning.get(v.name) : undefined;
+			out += what
+				? `/** ${what} (${v.name} of the enum ${e.name} of ${e.file}) */\n`
+				: `/** The value ${v.name} of the enum ${e.name} of ${e.file} */\n`;
+			out += `export const ${v.name} = ${v.value};\n`;
 		}
 	}
 	return out;

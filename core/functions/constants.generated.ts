@@ -101,3 +101,125 @@ export const REST_MINUS = false;
 
 /** The C macro OUT_DEFAULT_DECIMAL_DIGITS of type_inout.h */
 export const OUT_DEFAULT_DECIMAL_DIGITS = 15;
+
+//
+// The values of the enums of the MEOS headers a binding passes as a number.
+
+// === errorCode of meos.h ===
+
+/** Successful operation (MEOS_SUCCESS of the enum errorCode of meos.h) */
+export const MEOS_SUCCESS = 0;
+/** Unspecified internal error (MEOS_ERR_INTERNAL_ERROR of the enum errorCode of meos.h) */
+export const MEOS_ERR_INTERNAL_ERROR = 1;
+/** Internal type error (MEOS_ERR_INTERNAL_TYPE_ERROR of the enum errorCode of meos.h) */
+export const MEOS_ERR_INTERNAL_TYPE_ERROR = 2;
+/** Numeric value out of range (MEOS_ERR_VALUE_OUT_OF_RANGE of the enum errorCode of meos.h) */
+export const MEOS_ERR_VALUE_OUT_OF_RANGE = 3;
+/** Internal division by zero error (MEOS_ERR_DIVISION_BY_ZERO of the enum errorCode of meos.h) */
+export const MEOS_ERR_DIVISION_BY_ZERO = 4;
+/** Internal malloc error (MEOS_ERR_MEMORY_ALLOC_ERROR of the enum errorCode of meos.h) */
+export const MEOS_ERR_MEMORY_ALLOC_ERROR = 5;
+/** Internal aggregation error (MEOS_ERR_AGGREGATION_ERROR of the enum errorCode of meos.h) */
+export const MEOS_ERR_AGGREGATION_ERROR = 6;
+/** Internal directory error (MEOS_ERR_DIRECTORY_ERROR of the enum errorCode of meos.h) */
+export const MEOS_ERR_DIRECTORY_ERROR = 7;
+/** Internal file error (MEOS_ERR_FILE_ERROR of the enum errorCode of meos.h) */
+export const MEOS_ERR_FILE_ERROR = 8;
+/** Out of memory error (MEOS_ERR_OUT_OF_MEMORY of the enum errorCode of meos.h) */
+export const MEOS_ERR_OUT_OF_MEMORY = 9;
+/** Invalid argument (MEOS_ERR_INVALID_ARG of the enum errorCode of meos.h) */
+export const MEOS_ERR_INVALID_ARG = 10;
+/** Invalid argument type (MEOS_ERR_INVALID_ARG_TYPE of the enum errorCode of meos.h) */
+export const MEOS_ERR_INVALID_ARG_TYPE = 11;
+/** Invalid argument value (MEOS_ERR_INVALID_ARG_VALUE of the enum errorCode of meos.h) */
+export const MEOS_ERR_INVALID_ARG_VALUE = 12;
+/** Feature not currently supported (MEOS_ERR_FEATURE_NOT_SUPPORTED of the enum errorCode of meos.h) */
+export const MEOS_ERR_FEATURE_NOT_SUPPORTED = 13;
+/** Indeterminate collation (MEOS_ERR_INDETERMINATE_COLLATION of the enum errorCode of meos.h) */
+export const MEOS_ERR_INDETERMINATE_COLLATION = 14;
+/** Syntax error (MEOS_ERR_SYNTAX_ERROR of the enum errorCode of meos.h) */
+export const MEOS_ERR_SYNTAX_ERROR = 15;
+/** Operation returned null (MEOS_ERR_NULL_RESULT of the enum errorCode of meos.h) */
+export const MEOS_ERR_NULL_RESULT = 16;
+/** MFJSON input error (MEOS_ERR_MFJSON_INPUT of the enum errorCode of meos.h) */
+export const MEOS_ERR_MFJSON_INPUT = 20;
+/** MFJSON output error (MEOS_ERR_MFJSON_OUTPUT of the enum errorCode of meos.h) */
+export const MEOS_ERR_MFJSON_OUTPUT = 21;
+/** Text input error (MEOS_ERR_TEXT_INPUT of the enum errorCode of meos.h) */
+export const MEOS_ERR_TEXT_INPUT = 22;
+/** Text output error (MEOS_ERR_TEXT_OUTPUT of the enum errorCode of meos.h) */
+export const MEOS_ERR_TEXT_OUTPUT = 23;
+/** WKB input error (MEOS_ERR_WKB_INPUT of the enum errorCode of meos.h) */
+export const MEOS_ERR_WKB_INPUT = 24;
+/** WKB output error (MEOS_ERR_WKB_OUTPUT of the enum errorCode of meos.h) */
+export const MEOS_ERR_WKB_OUTPUT = 25;
+/** GEOJSON input error (MEOS_ERR_GEOJSON_INPUT of the enum errorCode of meos.h) */
+export const MEOS_ERR_GEOJSON_INPUT = 26;
+/** GEOJSON output error (MEOS_ERR_GEOJSON_OUTPUT of the enum errorCode of meos.h) */
+export const MEOS_ERR_GEOJSON_OUTPUT = 27;
+/** Regular expression error (MEOS_ERR_INVALID_REGULAR_EXPRESSION of the enum errorCode of meos.h) */
+export const MEOS_ERR_INVALID_REGULAR_EXPRESSION = 29;
+/** Date or time value out of range (MEOS_ERR_DATETIME_OUT_OF_RANGE of the enum errorCode of meos.h) */
+export const MEOS_ERR_DATETIME_OUT_OF_RANGE = 30;
+/** Non-numeric SQL/JSON item (MEOS_ERR_NON_NUMERIC_SQL_JSON_ITEM of the enum errorCode of meos.h) */
+export const MEOS_ERR_NON_NUMERIC_SQL_JSON_ITEM = 31;
+/** Invalid argument for an SQL/JSON datetime function (MEOS_ERR_INVALID_ARGUMENT_FOR_SQL_JSON_DATETIME_FUNCTION of the enum errorCode of meos.h) */
+export const MEOS_ERR_INVALID_ARGUMENT_FOR_SQL_JSON_DATETIME_FUNCTION = 32;
+/** More than one SQL/JSON item (MEOS_ERR_MORE_THAN_ONE_SQL_JSON_ITEM of the enum errorCode of meos.h) */
+export const MEOS_ERR_MORE_THAN_ONE_SQL_JSON_ITEM = 33;
+/** Singleton SQL/JSON item required (MEOS_ERR_SINGLETON_SQL_JSON_ITEM_REQUIRED of the enum errorCode of meos.h) */
+export const MEOS_ERR_SINGLETON_SQL_JSON_ITEM_REQUIRED = 34;
+/** SQL/JSON array not found (MEOS_ERR_SQL_JSON_ARRAY_NOT_FOUND of the enum errorCode of meos.h) */
+export const MEOS_ERR_SQL_JSON_ARRAY_NOT_FOUND = 35;
+/** Invalid SQL/JSON subscript (MEOS_ERR_INVALID_SQL_JSON_SUBSCRIPT of the enum errorCode of meos.h) */
+export const MEOS_ERR_INVALID_SQL_JSON_SUBSCRIPT = 36;
+/** SQL/JSON object not found (MEOS_ERR_SQL_JSON_OBJECT_NOT_FOUND of the enum errorCode of meos.h) */
+export const MEOS_ERR_SQL_JSON_OBJECT_NOT_FOUND = 37;
+/** SQL/JSON member not found (MEOS_ERR_SQL_JSON_MEMBER_NOT_FOUND of the enum errorCode of meos.h) */
+export const MEOS_ERR_SQL_JSON_MEMBER_NOT_FOUND = 38;
+/** SQL/JSON number not found (MEOS_ERR_SQL_JSON_NUMBER_NOT_FOUND of the enum errorCode of meos.h) */
+export const MEOS_ERR_SQL_JSON_NUMBER_NOT_FOUND = 39;
+/** Duplicate JSON object key value (MEOS_ERR_DUPLICATE_JSON_OBJECT_KEY_VALUE of the enum errorCode of meos.h) */
+export const MEOS_ERR_DUPLICATE_JSON_OBJECT_KEY_VALUE = 40;
+/** Undefined object (MEOS_ERR_UNDEFINED_OBJECT of the enum errorCode of meos.h) */
+export const MEOS_ERR_UNDEFINED_OBJECT = 41;
+
+// === errorLevel of meos.h ===
+
+/** The value MEOS_INFO of the enum errorLevel of meos.h */
+export const MEOS_INFO = 17;
+/** The value MEOS_NOTICE of the enum errorLevel of meos.h */
+export const MEOS_NOTICE = 18;
+/** The value MEOS_WARNING of the enum errorLevel of meos.h */
+export const MEOS_WARNING = 19;
+/** The value MEOS_ERROR of the enum errorLevel of meos.h */
+export const MEOS_ERROR = 21;
+
+// === tempSubtype of meos.h ===
+
+/** The value ANYTEMPSUBTYPE of the enum tempSubtype of meos.h */
+export const ANYTEMPSUBTYPE = 0;
+/** The value TINSTANT of the enum tempSubtype of meos.h */
+export const TINSTANT = 1;
+/** The value TSEQUENCE of the enum tempSubtype of meos.h */
+export const TSEQUENCE = 2;
+/** The value TSEQUENCESET of the enum tempSubtype of meos.h */
+export const TSEQUENCESET = 3;
+
+// === spatialRel of meos_geo.h ===
+
+/** The value INTERSECTS of the enum spatialRel of meos_geo.h */
+export const INTERSECTS = 0;
+/** The value CONTAINS of the enum spatialRel of meos_geo.h */
+export const CONTAINS = 1;
+/** The value TOUCHES of the enum spatialRel of meos_geo.h */
+export const TOUCHES = 2;
+/** The value COVERS of the enum spatialRel of meos_geo.h */
+export const COVERS = 3;
+
+// === SkipListType of meos_internal.h ===
+
+/** The value SKIPLIST_TEMPORAL of the enum SkipListType of meos_internal.h */
+export const SKIPLIST_TEMPORAL = 0;
+/** The value SKIPLIST_KEYVALUE of the enum SkipListType of meos_internal.h */
+export const SKIPLIST_KEYVALUE = 1;
