@@ -57,6 +57,8 @@ interface MethodEntry {
 	role: string;
 	scope: string;
 	ooName: string;
+	/** The name spelling out the reading of an ever, always or temporal member (`everLessThan`). */
+	readableName?: string;
 	ooExclude?: boolean;
 	/** On an operator: the operand the method is called on. */
 	receiver?: 'left' | 'right' | 'none';
@@ -92,6 +94,25 @@ interface ObjectModel {
 	 * points to.
 	 */
 	classes: Record<string, { cType?: string; byValue?: boolean; methods: MethodEntry[]; operators?: MethodEntry[] }>;
+}
+
+/**
+ * The object model with each member the catalog gives a `readableName`
+ * (`everLessThan` on `eLessThan`, `temporalDwithin` on `tDwithin`) also stated
+ * under that name, so the class carries the method of each name, built as every
+ * member is built and overloaded with the members of its name. The catalog
+ * states the names (parser/readable.py of MEOS-API); the binding keeps no rule
+ * of its own, as #with_readable_names of MEOS.NET's tools/objectgen.py reads them.
+ */
+function withReadableNames(om: ObjectModel): ObjectModel {
+	const also = (members: MethodEntry[] | undefined): MethodEntry[] =>
+		[...(members ?? []), ...(members ?? []).filter(e => e.readableName)
+			.map(e => ({ ...e, ooName: e.readableName as string }))];
+	const classes: ObjectModel['classes'] = {};
+	for (const [cls, spec] of Object.entries(om.classes)) {
+		classes[cls] = { ...spec, methods: also(spec.methods), operators: also(spec.operators) };
+	}
+	return { ...om, classes };
 }
 interface Shape {
 	outParams?: string[];
@@ -220,7 +241,7 @@ class Model {
 
 	/** Mirrors #_build of MEOS.NET's tools/objectgen.py, step for step. */
 	constructor(readonly idl: FullIdl) {
-		this.om = idl.objectModel;
+		this.om = withReadableNames(idl.objectModel);
 		this.functions = new Map(idl.functions.map(f => [f.name, f]));
 
 		for (const [name, node] of Object.entries(this.om.lattice)) {
@@ -1708,6 +1729,9 @@ class Generator {
 		const takenStatic = new Set(own.filter(m => m.isStatic).map(m => m.name));
 		const out: Emitted[] = [];
 		const sigs = new Map<string, { params: string[][]; rets: string[] }>();
+		// A function two names of the model state (`eLessThan` and its readable
+		// name `everLessThan`) has one helper, which the dispatcher of each name calls
+		const helpers = new Set<string>();
 		for (const [key, entries] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
 			const name = entries[0].ooName;
 			if (key.startsWith('static ')) {
@@ -1743,7 +1767,12 @@ class Generator {
 			}
 			const dispatcher = this.dispatcher(cls, name, kept, inherited);
 			if (!dispatcher) continue;
-			out.push(...kept.map(m => ({ ...m, name: this.helperName(m.fn), helper: true })));
+			for (const m of kept) {
+				const helper = this.helperName(m.fn);
+				if (helpers.has(helper)) continue;
+				helpers.add(helper);
+				out.push({ ...m, name: helper, helper: true });
+			}
 			out.push(dispatcher.method);
 			sigs.set(name, dispatcher.sig);
 		}

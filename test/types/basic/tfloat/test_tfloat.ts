@@ -191,6 +191,27 @@ describe('TFloat - Ever / always', () => {
 	it('aNotEqual(9.0) = true', () => assert.equal(t.aNotEqual(9.0), 1));
 });
 
+describe('TFloat - Readable names of the comparisons', () => {
+	let t: TFloat;
+
+	before(() => {
+		t = TFloat.fromText(`{1.5@${T1}, 2.5@${T2}, 3.5@${T3}}`);
+	});
+
+	it('everEqual answers as eEqual', () => assert.equal(t.everEqual(2.5), t.eEqual(2.5)));
+	it('everLessThan(3.5) = true', () => assert.equal(t.everLessThan(3.5), 1));
+	it('alwaysLessThan answers as aLessThan', () => assert.equal(t.alwaysLessThan(4.0), t.aLessThan(4.0)));
+	it('alwaysLessThan(2.0) = false', () => assert.equal(t.alwaysLessThan(2.0), 0));
+
+	it('temporalLessThan(3.5) answers as tLessThan', () => {
+		const r = t.temporalLessThan(3.5) as TBool;
+		const s = t.tLessThan(3.5) as TBool;
+		assert.equal(r.toString(), s.toString());
+		r.free();
+		s.free();
+	});
+});
+
 describe('TFloat - Temporal comparisons', () => {
 	let t: TFloat;
 
