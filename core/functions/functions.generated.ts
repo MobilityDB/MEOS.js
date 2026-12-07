@@ -5708,8 +5708,8 @@ export function temporal_as_hexwkb(temp: Ptr, variant: number): string {
 	return readString(_sizeOut => callPtr('temporal_as_hexwkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), variant, ptrArgVal(_sizeOut)]));
 }
 
-export function temporal_as_mfjson(temp: Ptr, option: number, flags: number, precision: number, srs: string | null): string {
-	return readString(_sizeOut => callPtr('temporal_as_mfjson_w', [ptrArgType(), 'number', 'number', 'number', 'string', ptrArgType()], [ptrArgVal(temp), option, flags, precision, srs, ptrArgVal(_sizeOut)]));
+export function temporal_as_mfjson(temp: Ptr, option: number, flags: number, maxdd: number, srs: string | null): string {
+	return readString(_sizeOut => callPtr('temporal_as_mfjson_w', [ptrArgType(), 'number', 'number', 'number', 'string', ptrArgType()], [ptrArgVal(temp), option, flags, maxdd, srs, ptrArgVal(_sizeOut)]));
 }
 
 export function temporal_as_wkb(temp: Ptr, variant: number, size_out: Ptr): Ptr {
@@ -9805,24 +9805,24 @@ export function geo_as_ewkb(gs: Ptr, variant: number, size: Ptr): Ptr {
 	return _r;
 }
 
-export function geoarr_as_ewkt(geoarr: Ptr, count: number, precision: number): Ptr {
-	const _r = callPtr('geoarr_as_ewkt_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(geoarr), count, precision]);
+export function geoarr_as_ewkt(geoarr: Ptr, count: number, maxdd: number): Ptr {
+	const _r = callPtr('geoarr_as_ewkt_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(geoarr), count, maxdd]);
 	checkMeosError();
 	return _r;
 }
 
-export function geoarr_as_text(geoarr: Ptr, count: number, precision: number): Ptr {
-	const _r = callPtr('geoarr_as_text_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(geoarr), count, precision]);
+export function geoarr_as_text(geoarr: Ptr, count: number, maxdd: number): Ptr {
+	const _r = callPtr('geoarr_as_text_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(geoarr), count, maxdd]);
 	checkMeosError();
 	return _r;
 }
 
-export function geo_as_ewkt(gs: Ptr, precision: number): string {
-	return readString(_sizeOut => callPtr('geo_as_ewkt_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), precision, ptrArgVal(_sizeOut)]));
+export function geo_as_ewkt(gs: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('geo_as_ewkt_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), maxdd, ptrArgVal(_sizeOut)]));
 }
 
-export function geo_as_geojson(gs: Ptr, option: number, precision: number, srs: string | null): string {
-	return readString(_sizeOut => callPtr('geo_as_geojson_w', [ptrArgType(), 'number', 'number', 'string', ptrArgType()], [ptrArgVal(gs), option, precision, srs, ptrArgVal(_sizeOut)]));
+export function geo_as_geojson(gs: Ptr, option: number, maxdd: number, srs: string | null): string {
+	return readString(_sizeOut => callPtr('geo_as_geojson_w', [ptrArgType(), 'number', 'number', 'string', ptrArgType()], [ptrArgVal(gs), option, maxdd, srs, ptrArgVal(_sizeOut)]));
 }
 
 export function geo_as_hexewkb(gs: Ptr, variant: number): string {
@@ -9833,8 +9833,8 @@ export function geo_as_hexwkb(gs: Ptr, variant: number): string {
 	return readString(_sizeOut => callPtr('geo_as_hexwkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), variant, ptrArgVal(_sizeOut)]));
 }
 
-export function geo_as_text(gs: Ptr, precision: number): string {
-	return readString(_sizeOut => callPtr('geo_as_text_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), precision, ptrArgVal(_sizeOut)]));
+export function geo_as_text(gs: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('geo_as_text_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), maxdd, ptrArgVal(_sizeOut)]));
 }
 
 export function geo_as_wkb(gs: Ptr, variant: number, size: Ptr): Ptr {
@@ -14424,8 +14424,8 @@ export function h3_grid_disk(origin: H3Index, k: number): Ptr {
 	return _r;
 }
 
-export function h3_cell_to_children(origin: H3Index, childRes: number): Ptr {
-	const _r = callPtr('h3_cell_to_children_w', ['bigint', 'number'], [origin, childRes]);
+export function h3_cell_to_children(origin: H3Index, resolution: number): Ptr {
+	const _r = callPtr('h3_cell_to_children_w', ['bigint', 'number'], [origin, resolution]);
 	checkMeosError();
 	return _r;
 }
@@ -14436,8 +14436,8 @@ export function h3_compact_cells(cells: Ptr): Ptr {
 	return _r;
 }
 
-export function h3_uncompact_cells(cells: Ptr, res: number): Ptr {
-	const _r = callPtr('h3_uncompact_cells_w', [ptrArgType(), 'number'], [ptrArgVal(cells), res]);
+export function h3_uncompact_cells(cells: Ptr, resolution: number): Ptr {
+	const _r = callPtr('h3_uncompact_cells_w', [ptrArgType(), 'number'], [ptrArgVal(cells), resolution]);
 	checkMeosError();
 	return _r;
 }
@@ -14500,8 +14500,8 @@ export function h3index_get_resolution(cell: H3Index): number {
 	return _r;
 }
 
-export function h3index_cell_to_parent(cell: H3Index, parent_resolution: number): H3Index {
-	const _r = BigInt.asUintN(64, call<bigint>('h3index_cell_to_parent_w', 'bigint', ['bigint', 'number'], [cell, parent_resolution]));
+export function h3index_cell_to_parent(cell: H3Index, resolution: number): H3Index {
+	const _r = BigInt.asUintN(64, call<bigint>('h3index_cell_to_parent_w', 'bigint', ['bigint', 'number'], [cell, resolution]));
 	checkMeosError();
 	return _r;
 }
@@ -14788,14 +14788,14 @@ export function th3index_cell_to_center_child_next(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function th3index_cell_to_child_pos(temp: Ptr, parent_res: number): Ptr {
-	const _r = callPtr('th3index_cell_to_child_pos_w', [ptrArgType(), 'number'], [ptrArgVal(temp), parent_res]);
+export function th3index_cell_to_child_pos(temp: Ptr, resolution: number): Ptr {
+	const _r = callPtr('th3index_cell_to_child_pos_w', [ptrArgType(), 'number'], [ptrArgVal(temp), resolution]);
 	checkMeosError();
 	return _r;
 }
 
-export function th3index_child_pos_to_cell(child_pos: Ptr, parent: Ptr, child_res: number): Ptr {
-	const _r = callPtr('th3index_child_pos_to_cell_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(child_pos), ptrArgVal(parent), child_res]);
+export function th3index_child_pos_to_cell(child_pos: Ptr, parent: Ptr, resolution: number): Ptr {
+	const _r = callPtr('th3index_child_pos_to_cell_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(child_pos), ptrArgVal(parent), resolution]);
 	checkMeosError();
 	return _r;
 }
@@ -16464,8 +16464,14 @@ export function nsegment_make(rid: bigint, pos1: number, pos2: number): Ptr {
 	return _r;
 }
 
-export function geompoint_to_npoint(gs: Ptr, tolerance: number): Ptr {
-	const _r = callPtr('geompoint_to_npoint_w', [ptrArgType(), 'number'], [ptrArgVal(gs), tolerance]);
+export function geompoint_to_npoint(gs: Ptr): Ptr {
+	const _r = callPtr('geompoint_to_npoint_w', [ptrArgType()], [ptrArgVal(gs)]);
+	checkMeosError();
+	return _r;
+}
+
+export function geompoint_to_npoint_tolerance(gs: Ptr, tolerance: number): Ptr {
+	const _r = callPtr('geompoint_to_npoint_tolerance_w', [ptrArgType(), 'number'], [ptrArgVal(gs), tolerance]);
 	checkMeosError();
 	return _r;
 }
@@ -16682,6 +16688,18 @@ export function nsegment_ge(ns1: Ptr, ns2: Ptr): boolean {
 
 export function nsegment_gt(ns1: Ptr, ns2: Ptr): boolean {
 	const _r = call<number>('nsegment_gt_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(ns1), ptrArgVal(ns2)]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function nsegment_hash(ns: Ptr): number {
+	const _r = (call<number>('nsegment_hash_w', 'number', [ptrArgType()], [ptrArgVal(ns)])) >>> 0;
+	checkMeosError();
+	return _r;
+}
+
+export function nsegment_hash_extended(ns: Ptr, seed: bigint): bigint {
+	const _r = BigInt.asUintN(64, call<bigint>('nsegment_hash_extended_w', 'bigint', [ptrArgType(), 'bigint'], [ptrArgVal(ns), seed]));
 	checkMeosError();
 	return _r;
 }
@@ -19391,8 +19409,8 @@ export function pose_from_geopose(json: string): Ptr {
 	return _r;
 }
 
-export function pose_as_geopose(pose: Ptr, conformance: number, precision: number): string {
-	return readString(_sizeOut => callPtr('pose_as_geopose_w', [ptrArgType(), 'number', 'number', ptrArgType()], [ptrArgVal(pose), conformance, precision, ptrArgVal(_sizeOut)]));
+export function pose_as_geopose(pose: Ptr, conformance: number, maxdd: number): string {
+	return readString(_sizeOut => callPtr('pose_as_geopose_w', [ptrArgType(), 'number', 'number', ptrArgType()], [ptrArgVal(pose), conformance, maxdd, ptrArgVal(_sizeOut)]));
 }
 
 export function tpose_from_geopose(json: string): Ptr {
@@ -19401,20 +19419,20 @@ export function tpose_from_geopose(json: string): Ptr {
 	return _r;
 }
 
-export function tpose_as_geopose(temp: Ptr, conformance: number, precision: number): string {
-	return readString(_sizeOut => callPtr('tpose_as_geopose_w', [ptrArgType(), 'number', 'number', ptrArgType()], [ptrArgVal(temp), conformance, precision, ptrArgVal(_sizeOut)]));
+export function tpose_as_geopose(temp: Ptr, conformance: number, maxdd: number): string {
+	return readString(_sizeOut => callPtr('tpose_as_geopose_w', [ptrArgType(), 'number', 'number', ptrArgType()], [ptrArgVal(temp), conformance, maxdd, ptrArgVal(_sizeOut)]));
 }
 
-export function tpose_as_geopose_stream_header(temp: Ptr, precision: number): string {
-	return readString(_sizeOut => callPtr('tpose_as_geopose_stream_header_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), precision, ptrArgVal(_sizeOut)]));
+export function tpose_as_geopose_stream_header(temp: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('tpose_as_geopose_stream_header_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), maxdd, ptrArgVal(_sizeOut)]));
 }
 
-export function tpose_as_geopose_stream_element(temp: Ptr, inst: Ptr, precision: number): string {
-	return readString(_sizeOut => callPtr('tpose_as_geopose_stream_element_w', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), ptrArgVal(inst), precision, ptrArgVal(_sizeOut)]));
+export function tpose_as_geopose_stream_element(temp: Ptr, inst: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('tpose_as_geopose_stream_element_w', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), ptrArgVal(inst), maxdd, ptrArgVal(_sizeOut)]));
 }
 
-export function tpose_as_geopose_stream(temp: Ptr, precision: number): string {
-	return readString(_sizeOut => callPtr('tpose_as_geopose_stream_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), precision, ptrArgVal(_sizeOut)]));
+export function tpose_as_geopose_stream(temp: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('tpose_as_geopose_stream_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), maxdd, ptrArgVal(_sizeOut)]));
 }
 
 export function geopose_frames(count: Ptr): Ptr {
@@ -20473,12 +20491,12 @@ export function tposechain_from_geopose(json: string): Ptr {
 	return _r;
 }
 
-export function tposechain_as_geopose(temp: Ptr, precision: number): string {
-	return readString(_sizeOut => callPtr('tposechain_as_geopose_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), precision, ptrArgVal(_sizeOut)]));
+export function tposechain_as_geopose(temp: Ptr, maxdd: number): string {
+	return readString(_sizeOut => callPtr('tposechain_as_geopose_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), maxdd, ptrArgVal(_sizeOut)]));
 }
 
-export function tposechainarr_as_geopose(temparr: Ptr, count: number, precision: number): string {
-	return readString(_sizeOut => callPtr('tposechainarr_as_geopose_w', [ptrArgType(), 'number', 'number', ptrArgType()], [ptrArgVal(temparr), count, precision, ptrArgVal(_sizeOut)]));
+export function tposechainarr_as_geopose(temparr: Ptr, count: number, maxdd: number): string {
+	return readString(_sizeOut => callPtr('tposechainarr_as_geopose_w', [ptrArgType(), 'number', 'number', ptrArgType()], [ptrArgVal(temparr), count, maxdd, ptrArgVal(_sizeOut)]));
 }
 
 export function posechain_eq(pc1: Ptr, pc2: Ptr): boolean {
@@ -21128,14 +21146,14 @@ export function quadbin_get_resolution(cell: Quadbin): number {
 	return _r;
 }
 
-export function quadbin_cell_to_parent(cell: Quadbin, parent_resolution: number): Quadbin {
-	const _r = BigInt.asUintN(64, call<bigint>('quadbin_cell_to_parent_w', 'bigint', ['bigint', 'number'], [cell, parent_resolution]));
+export function quadbin_cell_to_parent(cell: Quadbin, resolution: number): Quadbin {
+	const _r = BigInt.asUintN(64, call<bigint>('quadbin_cell_to_parent_w', 'bigint', ['bigint', 'number'], [cell, resolution]));
 	checkMeosError();
 	return _r;
 }
 
-export function quadbin_cell_to_children(cell: Quadbin, children_resolution: number, count: Ptr): Ptr {
-	const _r = callPtr('quadbin_cell_to_children_w', ['bigint', 'number', ptrArgType()], [cell, children_resolution, ptrArgVal(count)]);
+export function quadbin_cell_to_children(cell: Quadbin, resolution: number, count: Ptr): Ptr {
+	const _r = callPtr('quadbin_cell_to_children_w', ['bigint', 'number', ptrArgType()], [cell, resolution, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -21256,8 +21274,8 @@ export function quadbinset_grid_disk(cells: Ptr, k: number): Ptr {
 	return _r;
 }
 
-export function quadbin_cell_to_children_set(origin: Quadbin, children_resolution: number): Ptr {
-	const _r = callPtr('quadbin_cell_to_children_set_w', ['bigint', 'number'], [origin, children_resolution]);
+export function quadbin_cell_to_children_set(origin: Quadbin, resolution: number): Ptr {
+	const _r = callPtr('quadbin_cell_to_children_set_w', ['bigint', 'number'], [origin, resolution]);
 	checkMeosError();
 	return _r;
 }
@@ -23439,20 +23457,20 @@ export function s2cell_get_face(cell: S2CellId): number {
 	return _r;
 }
 
-export function s2cell_cell_to_parent(cell: S2CellId, level: number): S2CellId {
-	const _r = BigInt.asUintN(64, call<bigint>('s2cell_cell_to_parent_w', 'bigint', ['bigint', 'number'], [cell, level]));
+export function s2cell_cell_to_parent(cell: S2CellId, resolution: number): S2CellId {
+	const _r = BigInt.asUintN(64, call<bigint>('s2cell_cell_to_parent_w', 'bigint', ['bigint', 'number'], [cell, resolution]));
 	checkMeosError();
 	return _r;
 }
 
-export function s2cell_cell_to_child(cell: S2CellId, level: number, position: number): S2CellId {
-	const _r = BigInt.asUintN(64, call<bigint>('s2cell_cell_to_child_w', 'bigint', ['bigint', 'number', 'number'], [cell, level, position]));
+export function s2cell_cell_to_child(cell: S2CellId, resolution: number, position: number): S2CellId {
+	const _r = BigInt.asUintN(64, call<bigint>('s2cell_cell_to_child_w', 'bigint', ['bigint', 'number', 'number'], [cell, resolution, position]));
 	checkMeosError();
 	return _r;
 }
 
-export function s2cell_cell_to_children(cell: S2CellId, level: number, count: Ptr): Ptr {
-	const _r = callPtr('s2cell_cell_to_children_w', ['bigint', 'number', ptrArgType()], [cell, level, ptrArgVal(count)]);
+export function s2cell_cell_to_children(cell: S2CellId, resolution: number, count: Ptr): Ptr {
+	const _r = callPtr('s2cell_cell_to_children_w', ['bigint', 'number', ptrArgType()], [cell, resolution, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -23487,8 +23505,8 @@ export function s2cell_edge_neighbors(cell: S2CellId, count: Ptr): Ptr {
 	return _r;
 }
 
-export function s2cell_point_to_cell(longitude: number, latitude: number, level: number): S2CellId {
-	const _r = BigInt.asUintN(64, call<bigint>('s2cell_point_to_cell_w', 'bigint', ['number', 'number', 'number'], [longitude, latitude, level]));
+export function s2cell_point_to_cell(longitude: number, latitude: number, resolution: number): S2CellId {
+	const _r = BigInt.asUintN(64, call<bigint>('s2cell_point_to_cell_w', 'bigint', ['number', 'number', 'number'], [longitude, latitude, resolution]));
 	checkMeosError();
 	return _r;
 }
@@ -23505,14 +23523,14 @@ export function s2cell_edge_length(cell: S2CellId, edge: number): number {
 	return _r;
 }
 
-export function geo_to_s2cell_cell(point: Ptr, level: number): S2CellId {
-	const _r = BigInt.asUintN(64, call<bigint>('geo_to_s2cell_cell_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(point), level]));
+export function geo_to_s2cell_cell(point: Ptr, resolution: number): S2CellId {
+	const _r = BigInt.asUintN(64, call<bigint>('geo_to_s2cell_cell_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(point), resolution]));
 	checkMeosError();
 	return _r;
 }
 
-export function geo_to_s2cell_set(gs: Ptr, level: number): Ptr {
-	const _r = callPtr('geo_to_s2cell_set_w', [ptrArgType(), 'number'], [ptrArgVal(gs), level]);
+export function geo_to_s2cell_set(gs: Ptr, resolution: number): Ptr {
+	const _r = callPtr('geo_to_s2cell_set_w', [ptrArgType(), 'number'], [ptrArgVal(gs), resolution]);
 	checkMeosError();
 	return _r;
 }
@@ -23577,8 +23595,8 @@ export function s2cell_edge_neighbors_set(cell: S2CellId): Ptr {
 	return _r;
 }
 
-export function s2cell_cell_to_children_set(cell: S2CellId, children_level: number): Ptr {
-	const _r = callPtr('s2cell_cell_to_children_set_w', ['bigint', 'number'], [cell, children_level]);
+export function s2cell_cell_to_children_set(cell: S2CellId, resolution: number): Ptr {
+	const _r = callPtr('s2cell_cell_to_children_set_w', ['bigint', 'number'], [cell, resolution]);
 	checkMeosError();
 	return _r;
 }
@@ -23817,26 +23835,26 @@ export function ts2cell_to_tgeompoint(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tgeogpoint_to_ts2cell(temp: Ptr, level: number, border_inc: boolean): Ptr {
-	const _r = callPtr('tgeogpoint_to_ts2cell_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), level, border_inc ? 1 : 0]);
+export function tgeogpoint_to_ts2cell(temp: Ptr, resolution: number, border_inc: boolean): Ptr {
+	const _r = callPtr('tgeogpoint_to_ts2cell_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), resolution, border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function tgeompoint_to_ts2cell(temp: Ptr, level: number, border_inc: boolean): Ptr {
-	const _r = callPtr('tgeompoint_to_ts2cell_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), level, border_inc ? 1 : 0]);
+export function tgeompoint_to_ts2cell(temp: Ptr, resolution: number, border_inc: boolean): Ptr {
+	const _r = callPtr('tgeompoint_to_ts2cell_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), resolution, border_inc ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function tgeogpoint_s2cell_split(temp: Ptr, level: number, border_inc: boolean, cells: Ptr, count: Ptr): Ptr {
-	const _r = callPtr('tgeogpoint_s2cell_split_w', [ptrArgType(), 'number', 'number', ptrArgType(), ptrArgType()], [ptrArgVal(temp), level, border_inc ? 1 : 0, ptrArgVal(cells), ptrArgVal(count)]);
+export function tgeogpoint_s2cell_split(temp: Ptr, resolution: number, border_inc: boolean, cells: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('tgeogpoint_s2cell_split_w', [ptrArgType(), 'number', 'number', ptrArgType(), ptrArgType()], [ptrArgVal(temp), resolution, border_inc ? 1 : 0, ptrArgVal(cells), ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tgeompoint_s2cell_split(temp: Ptr, level: number, border_inc: boolean, cells: Ptr, count: Ptr): Ptr {
-	const _r = callPtr('tgeompoint_s2cell_split_w', [ptrArgType(), 'number', 'number', ptrArgType(), ptrArgType()], [ptrArgVal(temp), level, border_inc ? 1 : 0, ptrArgVal(cells), ptrArgVal(count)]);
+export function tgeompoint_s2cell_split(temp: Ptr, resolution: number, border_inc: boolean, cells: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('tgeompoint_s2cell_split_w', [ptrArgType(), 'number', 'number', ptrArgType(), ptrArgType()], [ptrArgVal(temp), resolution, border_inc ? 1 : 0, ptrArgVal(cells), ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
