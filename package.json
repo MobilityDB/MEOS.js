@@ -45,7 +45,7 @@
     "play": "node --import tsx/esm scripts/playground.ts",
     "docs:api": "typedoc",
     "docs:dev": "npm run docs:api && vitepress dev docs",
-    "docs:build": "npm run docs:api && vitepress build docs",
+    "docs:build": "npm run docs:api && node --max-old-space-size=6144 node_modules/vitepress/bin/vitepress.js build docs",
     "docs:preview": "vitepress preview docs"
   },
   "keywords": [],
