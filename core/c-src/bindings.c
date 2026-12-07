@@ -4798,8 +4798,8 @@ char * temporal_as_hexwkb_w(const Temporal * temp, uint8_t variant, size_t * siz
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * temporal_as_mfjson_w(const Temporal * temp, int option, int flags, int precision, const char * srs, size_t * size_out) {
-  return temporal_as_mfjson(temp, option, flags, precision, srs, size_out);
+char * temporal_as_mfjson_w(const Temporal * temp, int option, int flags, int maxdd, const char * srs, size_t * size_out) {
+  return temporal_as_mfjson(temp, option, flags, maxdd, srs, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8245,23 +8245,23 @@ uint8_t * geo_as_ewkb_w(const GSERIALIZED * gs, uint8_t variant, size_t * size) 
 }
 
 EMSCRIPTEN_KEEPALIVE
-char ** geoarr_as_ewkt_w(const GSERIALIZED ** geoarr, int count, int precision) {
-  return geoarr_as_ewkt(geoarr, count, precision);
+char ** geoarr_as_ewkt_w(const GSERIALIZED ** geoarr, int count, int maxdd) {
+  return geoarr_as_ewkt(geoarr, count, maxdd);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char ** geoarr_as_text_w(const GSERIALIZED ** geoarr, int count, int precision) {
-  return geoarr_as_text(geoarr, count, precision);
+char ** geoarr_as_text_w(const GSERIALIZED ** geoarr, int count, int maxdd) {
+  return geoarr_as_text(geoarr, count, maxdd);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * geo_as_ewkt_w(const GSERIALIZED * gs, int precision, size_t * size_out) {
-  return geo_as_ewkt(gs, precision, size_out);
+char * geo_as_ewkt_w(const GSERIALIZED * gs, int maxdd, size_t * size_out) {
+  return geo_as_ewkt(gs, maxdd, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * geo_as_geojson_w(const GSERIALIZED * gs, int option, int precision, const char * srs, size_t * size_out) {
-  return geo_as_geojson(gs, option, precision, srs, size_out);
+char * geo_as_geojson_w(const GSERIALIZED * gs, int option, int maxdd, const char * srs, size_t * size_out) {
+  return geo_as_geojson(gs, option, maxdd, srs, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8275,8 +8275,8 @@ char * geo_as_hexwkb_w(const GSERIALIZED * gs, uint8_t variant, size_t * size_ou
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * geo_as_text_w(const GSERIALIZED * gs, int precision, size_t * size_out) {
-  return geo_as_text(gs, precision, size_out);
+char * geo_as_text_w(const GSERIALIZED * gs, int maxdd, size_t * size_out) {
+  return geo_as_text(gs, maxdd, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -12174,8 +12174,8 @@ Set * h3_grid_disk_w(uint64_t origin, int k) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * h3_cell_to_children_w(uint64_t origin, int childRes) {
-  return h3_cell_to_children(origin, childRes);
+Set * h3_cell_to_children_w(uint64_t origin, int resolution) {
+  return h3_cell_to_children(origin, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -12184,8 +12184,8 @@ Set * h3_compact_cells_w(const Set * cells) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * h3_uncompact_cells_w(const Set * cells, int res) {
-  return h3_uncompact_cells(cells, res);
+Set * h3_uncompact_cells_w(const Set * cells, int resolution) {
+  return h3_uncompact_cells(cells, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -12239,8 +12239,8 @@ uint32_t h3index_get_resolution_w(uint64_t cell) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t h3index_cell_to_parent_w(uint64_t cell, uint32_t parent_resolution) {
-  return h3index_cell_to_parent(cell, parent_resolution);
+uint64_t h3index_cell_to_parent_w(uint64_t cell, uint32_t resolution) {
+  return h3index_cell_to_parent(cell, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -12483,13 +12483,13 @@ Temporal * th3index_cell_to_center_child_next_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * th3index_cell_to_child_pos_w(const Temporal * temp, int32 parent_res) {
-  return th3index_cell_to_child_pos(temp, parent_res);
+Temporal * th3index_cell_to_child_pos_w(const Temporal * temp, int32 resolution) {
+  return th3index_cell_to_child_pos(temp, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * th3index_child_pos_to_cell_w(const Temporal * child_pos, const Temporal * parent, int32 child_res) {
-  return th3index_child_pos_to_cell(child_pos, parent, child_res);
+Temporal * th3index_child_pos_to_cell_w(const Temporal * child_pos, const Temporal * parent, int32 resolution) {
+  return th3index_child_pos_to_cell(child_pos, parent, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13944,8 +13944,13 @@ Nsegment * nsegment_make_w(int64_t rid, double pos1, double pos2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Npoint * geompoint_to_npoint_w(const GSERIALIZED * gs, double tolerance) {
-  return geompoint_to_npoint(gs, tolerance);
+Npoint * geompoint_to_npoint_w(const GSERIALIZED * gs) {
+  return geompoint_to_npoint(gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Npoint * geompoint_to_npoint_tolerance_w(const GSERIALIZED * gs, double tolerance) {
+  return geompoint_to_npoint_tolerance(gs, tolerance);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -14126,6 +14131,16 @@ int nsegment_ge_w(const Nsegment * ns1, const Nsegment * ns2) {
 EMSCRIPTEN_KEEPALIVE
 int nsegment_gt_w(const Nsegment * ns1, const Nsegment * ns2) {
   return (int) nsegment_gt(ns1, ns2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint32_t nsegment_hash_w(const Nsegment * ns) {
+  return nsegment_hash(ns);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint64_t nsegment_hash_extended_w(const Nsegment * ns, uint64_t seed) {
+  return nsegment_hash_extended(ns, seed);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -16448,8 +16463,8 @@ Pose * pose_from_geopose_w(const char * json) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * pose_as_geopose_w(const Pose * pose, int conformance, int precision, size_t * size_out) {
-  return pose_as_geopose(pose, conformance, precision, size_out);
+char * pose_as_geopose_w(const Pose * pose, int conformance, int maxdd, size_t * size_out) {
+  return pose_as_geopose(pose, conformance, maxdd, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -16458,23 +16473,23 @@ Temporal * tpose_from_geopose_w(const char * json) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * tpose_as_geopose_w(const Temporal * temp, int conformance, int precision, size_t * size_out) {
-  return tpose_as_geopose(temp, conformance, precision, size_out);
+char * tpose_as_geopose_w(const Temporal * temp, int conformance, int maxdd, size_t * size_out) {
+  return tpose_as_geopose(temp, conformance, maxdd, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * tpose_as_geopose_stream_header_w(const Temporal * temp, int precision, size_t * size_out) {
-  return tpose_as_geopose_stream_header(temp, precision, size_out);
+char * tpose_as_geopose_stream_header_w(const Temporal * temp, int maxdd, size_t * size_out) {
+  return tpose_as_geopose_stream_header(temp, maxdd, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * tpose_as_geopose_stream_element_w(const Temporal * temp, const TInstant * inst, int precision, size_t * size_out) {
-  return tpose_as_geopose_stream_element(temp, inst, precision, size_out);
+char * tpose_as_geopose_stream_element_w(const Temporal * temp, const TInstant * inst, int maxdd, size_t * size_out) {
+  return tpose_as_geopose_stream_element(temp, inst, maxdd, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * tpose_as_geopose_stream_w(const Temporal * temp, int precision, size_t * size_out) {
-  return tpose_as_geopose_stream(temp, precision, size_out);
+char * tpose_as_geopose_stream_w(const Temporal * temp, int maxdd, size_t * size_out) {
+  return tpose_as_geopose_stream(temp, maxdd, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -17374,13 +17389,13 @@ Temporal * tposechain_from_geopose_w(const char * json) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * tposechain_as_geopose_w(const Temporal * temp, int precision, size_t * size_out) {
-  return tposechain_as_geopose(temp, precision, size_out);
+char * tposechain_as_geopose_w(const Temporal * temp, int maxdd, size_t * size_out) {
+  return tposechain_as_geopose(temp, maxdd, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * tposechainarr_as_geopose_w(const Temporal ** temparr, int count, int precision, size_t * size_out) {
-  return tposechainarr_as_geopose(temparr, count, precision, size_out);
+char * tposechainarr_as_geopose_w(const Temporal ** temparr, int count, int maxdd, size_t * size_out) {
+  return tposechainarr_as_geopose(temparr, count, maxdd, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -17933,13 +17948,13 @@ uint32_t quadbin_get_resolution_w(uint64_t cell) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t quadbin_cell_to_parent_w(uint64_t cell, uint32_t parent_resolution) {
-  return quadbin_cell_to_parent(cell, parent_resolution);
+uint64_t quadbin_cell_to_parent_w(uint64_t cell, uint32_t resolution) {
+  return quadbin_cell_to_parent(cell, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t * quadbin_cell_to_children_w(uint64_t cell, uint32_t children_resolution, int * count) {
-  return quadbin_cell_to_children(cell, children_resolution, count);
+uint64_t * quadbin_cell_to_children_w(uint64_t cell, uint32_t resolution, int * count) {
+  return quadbin_cell_to_children(cell, resolution, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -18043,8 +18058,8 @@ Set * quadbinset_grid_disk_w(const Set * cells, int k) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * quadbin_cell_to_children_set_w(uint64_t origin, int children_resolution) {
-  return quadbin_cell_to_children_set(origin, children_resolution);
+Set * quadbin_cell_to_children_set_w(uint64_t origin, int resolution) {
+  return quadbin_cell_to_children_set(origin, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -19916,18 +19931,18 @@ uint32_t s2cell_get_face_w(uint64_t cell) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t s2cell_cell_to_parent_w(uint64_t cell, uint32_t level) {
-  return s2cell_cell_to_parent(cell, level);
+uint64_t s2cell_cell_to_parent_w(uint64_t cell, uint32_t resolution) {
+  return s2cell_cell_to_parent(cell, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t s2cell_cell_to_child_w(uint64_t cell, uint32_t level, uint32_t position) {
-  return s2cell_cell_to_child(cell, level, position);
+uint64_t s2cell_cell_to_child_w(uint64_t cell, uint32_t resolution, uint32_t position) {
+  return s2cell_cell_to_child(cell, resolution, position);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t * s2cell_cell_to_children_w(uint64_t cell, uint32_t level, int * count) {
-  return s2cell_cell_to_children(cell, level, count);
+uint64_t * s2cell_cell_to_children_w(uint64_t cell, uint32_t resolution, int * count) {
+  return s2cell_cell_to_children(cell, resolution, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -19956,8 +19971,8 @@ uint64_t * s2cell_edge_neighbors_w(uint64_t cell, int * count) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t s2cell_point_to_cell_w(double longitude, double latitude, uint32_t level) {
-  return s2cell_point_to_cell(longitude, latitude, level);
+uint64_t s2cell_point_to_cell_w(double longitude, double latitude, uint32_t resolution) {
+  return s2cell_point_to_cell(longitude, latitude, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -19971,13 +19986,13 @@ double s2cell_edge_length_w(uint64_t cell, uint32_t edge) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t geo_to_s2cell_cell_w(const GSERIALIZED * point, int32 level) {
-  return geo_to_s2cell_cell(point, level);
+uint64_t geo_to_s2cell_cell_w(const GSERIALIZED * point, int32 resolution) {
+  return geo_to_s2cell_cell(point, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * geo_to_s2cell_set_w(const GSERIALIZED * gs, int32 level) {
-  return geo_to_s2cell_set(gs, level);
+Set * geo_to_s2cell_set_w(const GSERIALIZED * gs, int32 resolution) {
+  return geo_to_s2cell_set(gs, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -20031,8 +20046,8 @@ Set * s2cell_edge_neighbors_set_w(uint64_t cell) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * s2cell_cell_to_children_set_w(uint64_t cell, int children_level) {
-  return s2cell_cell_to_children_set(cell, children_level);
+Set * s2cell_cell_to_children_set_w(uint64_t cell, int resolution) {
+  return s2cell_cell_to_children_set(cell, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -20237,23 +20252,23 @@ Temporal * ts2cell_to_tgeompoint_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tgeogpoint_to_ts2cell_w(const Temporal * temp, int32 level, int border_inc) {
-  return tgeogpoint_to_ts2cell(temp, level, (bool) border_inc);
+Temporal * tgeogpoint_to_ts2cell_w(const Temporal * temp, int32 resolution, int border_inc) {
+  return tgeogpoint_to_ts2cell(temp, resolution, (bool) border_inc);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tgeompoint_to_ts2cell_w(const Temporal * temp, int32 level, int border_inc) {
-  return tgeompoint_to_ts2cell(temp, level, (bool) border_inc);
+Temporal * tgeompoint_to_ts2cell_w(const Temporal * temp, int32 resolution, int border_inc) {
+  return tgeompoint_to_ts2cell(temp, resolution, (bool) border_inc);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal ** tgeogpoint_s2cell_split_w(const Temporal * temp, int32 level, int border_inc, uint64_t ** cells, int * count) {
-  return tgeogpoint_s2cell_split(temp, level, (bool) border_inc, cells, count);
+Temporal ** tgeogpoint_s2cell_split_w(const Temporal * temp, int32 resolution, int border_inc, uint64_t ** cells, int * count) {
+  return tgeogpoint_s2cell_split(temp, resolution, (bool) border_inc, cells, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal ** tgeompoint_s2cell_split_w(const Temporal * temp, int32 level, int border_inc, uint64_t ** cells, int * count) {
-  return tgeompoint_s2cell_split(temp, level, (bool) border_inc, cells, count);
+Temporal ** tgeompoint_s2cell_split_w(const Temporal * temp, int32 resolution, int border_inc, uint64_t ** cells, int * count) {
+  return tgeompoint_s2cell_split(temp, resolution, (bool) border_inc, cells, count);
 }
 
 EMSCRIPTEN_KEEPALIVE

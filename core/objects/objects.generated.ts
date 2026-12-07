@@ -4658,13 +4658,13 @@ export class Geo extends Value {
 	}
 
 	/** MEOS: geo_as_ewkt */
-	asEWKT(precision: number = 15): string {
-		return F.geo_as_ewkt(this.ptr, precision);
+	asEWKT(maxdd: number = 15): string {
+		return F.geo_as_ewkt(this.ptr, maxdd);
 	}
 
 	/** MEOS: geo_as_geojson */
-	asGeoJSON(option: number = 9, precision: number = 15, srs: string | null = null): string {
-		return F.geo_as_geojson(this.ptr, option, precision, srs);
+	asGeoJSON(option: number = 9, maxdd: number = 15, srs: string | null = null): string {
+		return F.geo_as_geojson(this.ptr, option, maxdd, srs);
 	}
 
 	/** MEOS: geo_as_hexewkb */
@@ -4678,8 +4678,8 @@ export class Geo extends Value {
 	}
 
 	/** MEOS: geo_as_text */
-	asText(precision: number = 15): string {
-		return F.geo_as_text(this.ptr, precision);
+	asText(maxdd: number = 15): string {
+		return F.geo_as_text(this.ptr, maxdd);
 	}
 
 	/** MEOS: bearing_point_point, bearing_point_tpoint, chosen by the arguments' types */
@@ -5110,13 +5110,13 @@ export class Geo extends Value {
 	}
 
 	/** MEOS: geo_to_s2cell_cell */
-	toS2cellCell(level: number): S2Cell {
-		return new S2Cell(F.geo_to_s2cell_cell(this.ptr, level));
+	toS2cellCell(resolution: number): S2Cell {
+		return new S2Cell(F.geo_to_s2cell_cell(this.ptr, resolution));
 	}
 
 	/** MEOS: geo_to_s2cell_set */
-	toS2cellSet(level: number): Set | null {
-		return wrapSetOrNull(F.geo_to_s2cell_set(this.ptr, level)) as Set | null;
+	toS2cellSet(resolution: number): Set | null {
+		return wrapSetOrNull(F.geo_to_s2cell_set(this.ptr, resolution)) as Set | null;
 	}
 
 	/** MEOS: geo_to_set */
@@ -5499,8 +5499,8 @@ export class GeogSet extends GeoSet {
 export class Geography extends Geo {
 
 	/** MEOS: geo_as_geojson */
-	asMFJSON(option: number = 9, precision: number = 15, srs: string | null = null): string {
-		return this.asGeoJSON(option, precision, srs);
+	asMFJSON(option: number = 9, maxdd: number = 15, srs: string | null = null): string {
+		return this.asGeoJSON(option, maxdd, srs);
 	}
 
 	/** MEOS: geog_disjoint */
@@ -5589,8 +5589,8 @@ export class Geography extends Geo {
 	}
 
 	/** MEOS: geo_to_s2cell_set, which answers a S2CellSet for a Geography */
-	override toS2cellSet(level: number): S2CellSet | null {
-		return super.toS2cellSet(level) as S2CellSet | null;
+	override toS2cellSet(resolution: number): S2CellSet | null {
+		return super.toS2cellSet(resolution) as S2CellSet | null;
 	}
 
 	/** MEOS: geo_to_set, which answers a GeogSet for a Geography */
@@ -6036,8 +6036,8 @@ export class Geometry extends Geo {
 	}
 
 	/** MEOS: geo_as_geojson */
-	asMFJSON(option: number = 9, precision: number = 15, srs: string | null = null): string {
-		return this.asGeoJSON(option, precision, srs);
+	asMFJSON(option: number = 9, maxdd: number = 15, srs: string | null = null): string {
+		return this.asGeoJSON(option, maxdd, srs);
 	}
 
 	/** MEOS: atouches_geo_tgeo, atouches_geo_tpoint, atouches_geo_tcbuffer, chosen by the arguments' types */
@@ -6560,8 +6560,8 @@ export class H3Index {
 	}
 
 	/** MEOS: h3index_cell_to_parent */
-	cellToParent(parent_resolution: number): H3Index {
-		return new H3Index(F.h3index_cell_to_parent(this.value, parent_resolution));
+	cellToParent(resolution: number): H3Index {
+		return new H3Index(F.h3index_cell_to_parent(this.value, resolution));
 	}
 
 	/** MEOS: h3index_cell_to_point */
@@ -8748,8 +8748,13 @@ export class NPoint extends Value {
 	}
 
 	/** MEOS: geompoint_to_npoint */
-	static fromGeompoint(gs: Geo, tolerance: number): NPoint | null {
-		return wrapNPointOrNull(F.geompoint_to_npoint(gs.ptr, tolerance)) as NPoint | null;
+	static fromGeompoint(gs: Geo): NPoint | null {
+		return wrapNPointOrNull(F.geompoint_to_npoint(gs.ptr)) as NPoint | null;
+	}
+
+	/** MEOS: geompoint_to_npoint_tolerance */
+	static fromGeompointTolerance(gs: Geo, tolerance: number): NPoint | null {
+		return wrapNPointOrNull(F.geompoint_to_npoint_tolerance(gs.ptr, tolerance)) as NPoint | null;
 	}
 
 	/** MEOS: npoint_from_hexwkb */
@@ -8988,6 +8993,16 @@ export class NSegment extends Value {
 	/** MEOS: nsegment_gt */
 	gt(ns2: NSegment): boolean {
 		return F.nsegment_gt(this.ptr, ns2.ptr);
+	}
+
+	/** MEOS: nsegment_hash */
+	hash(): number {
+		return F.nsegment_hash(this.ptr);
+	}
+
+	/** MEOS: nsegment_hash_extended */
+	hashExtended(seed: bigint): bigint {
+		return F.nsegment_hash_extended(this.ptr, seed);
 	}
 
 	/** MEOS: nsegment_le */
@@ -10022,8 +10037,8 @@ export class Pose extends Value {
 	}
 
 	/** MEOS: pose_as_geopose */
-	asGeoPose(conformance: number = 0, precision: number = -1): string {
-		return F.pose_as_geopose(this.ptr, conformance, precision);
+	asGeoPose(conformance: number = 0, maxdd: number = 15): string {
+		return F.pose_as_geopose(this.ptr, conformance, maxdd);
 	}
 
 	/** MEOS: pose_as_hexewkb */
@@ -11042,10 +11057,10 @@ export class Quadbin {
 	}
 
 	/** MEOS: quadbin_cell_to_children */
-	cellToChildren(children_resolution: number): Quadbin[] {
+	cellToChildren(resolution: number): Quadbin[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.quadbin_cell_to_children(this.value, children_resolution, _count);
+			const _arr = F.quadbin_cell_to_children(this.value, resolution, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -11062,8 +11077,8 @@ export class Quadbin {
 	}
 
 	/** MEOS: quadbin_cell_to_children_set */
-	cellToChildrenSet(children_resolution: number): Set | null {
-		return wrapSetOrNull(F.quadbin_cell_to_children_set(this.value, children_resolution)) as Set | null;
+	cellToChildrenSet(resolution: number): Set | null {
+		return wrapSetOrNull(F.quadbin_cell_to_children_set(this.value, resolution)) as Set | null;
 	}
 
 	/** MEOS: quadbin_cell_to_cover */
@@ -11082,8 +11097,8 @@ export class Quadbin {
 	}
 
 	/** MEOS: quadbin_cell_to_parent */
-	cellToParent(parent_resolution: number): Quadbin {
-		return new Quadbin(F.quadbin_cell_to_parent(this.value, parent_resolution));
+	cellToParent(resolution: number): Quadbin {
+		return new Quadbin(F.quadbin_cell_to_parent(this.value, resolution));
 	}
 
 	/** MEOS: quadbin_cell_to_quadkey */
@@ -12637,15 +12652,15 @@ export class S2Cell {
 	}
 
 	/** MEOS: s2cell_cell_to_child */
-	cellToChild(level: number, position: number): S2Cell {
-		return new S2Cell(F.s2cell_cell_to_child(this.value, level, position));
+	cellToChild(resolution: number, position: number): S2Cell {
+		return new S2Cell(F.s2cell_cell_to_child(this.value, resolution, position));
 	}
 
 	/** MEOS: s2cell_cell_to_children */
-	cellToChildren(level: number): S2Cell[] {
+	cellToChildren(resolution: number): S2Cell[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.s2cell_cell_to_children(this.value, level, _count);
+			const _arr = F.s2cell_cell_to_children(this.value, resolution, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -12662,8 +12677,8 @@ export class S2Cell {
 	}
 
 	/** MEOS: s2cell_cell_to_children_set */
-	cellToChildrenSet(children_level: number): Set | null {
-		return wrapSetOrNull(F.s2cell_cell_to_children_set(this.value, children_level)) as Set | null;
+	cellToChildrenSet(resolution: number): Set | null {
+		return wrapSetOrNull(F.s2cell_cell_to_children_set(this.value, resolution)) as Set | null;
 	}
 
 	/** MEOS: s2cell_cell_to_cover */
@@ -12682,8 +12697,8 @@ export class S2Cell {
 	}
 
 	/** MEOS: s2cell_cell_to_parent */
-	cellToParent(level: number): S2Cell {
-		return new S2Cell(F.s2cell_cell_to_parent(this.value, level));
+	cellToParent(resolution: number): S2Cell {
+		return new S2Cell(F.s2cell_cell_to_parent(this.value, resolution));
 	}
 
 	/** MEOS: s2cell_cell_to_token */
@@ -12837,8 +12852,8 @@ export class S2Cell {
 	}
 
 	/** MEOS: s2cell_point_to_cell */
-	static pointToCell(longitude: number, latitude: number, level: number): S2Cell {
-		return new S2Cell(F.s2cell_point_to_cell(longitude, latitude, level));
+	static pointToCell(longitude: number, latitude: number, resolution: number): S2Cell {
+		return new S2Cell(F.s2cell_point_to_cell(longitude, latitude, resolution));
 	}
 
 	/** MEOS: s2cell_token_to_cell */
@@ -14281,8 +14296,8 @@ export class Temporal extends MeosObject {
 	}
 
 	/** MEOS: temporal_as_mfjson */
-	asMFJSON(option: number = 0, flags: number = 0, precision: number = 15, srs: string | null = null): string {
-		return F.temporal_as_mfjson(this.ptr, option, flags, precision, srs);
+	asMFJSON(option: number = 0, flags: number = 0, maxdd: number = 15, srs: string | null = null): string {
+		return F.temporal_as_mfjson(this.ptr, option, flags, maxdd, srs);
 	}
 
 	/** MEOS: temporal_out */
@@ -22411,11 +22426,11 @@ export class TGeogPoint extends TPoint {
 	}
 
 	/** MEOS: tgeogpoint_s2cell_split */
-	s2cellSplit(level: number, border_inc: boolean = true): [Temporal[], S2Cell[]] {
+	s2cellSplit(resolution: number, border_inc: boolean = true): [Temporal[], S2Cell[]] {
 		const _cells = _alloc(8);
 		const _count = _alloc(4);
 		try {
-			const _a0 = F.tgeogpoint_s2cell_split(this.ptr, level, border_inc, _cells, _count);
+			const _a0 = F.tgeogpoint_s2cell_split(this.ptr, resolution, border_inc, _cells, _count);
 			if (!_a0) return [[], []];
 			const _n = _view(_count, 4).getInt32(0, true);
 			const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
@@ -22541,8 +22556,8 @@ export class TGeogPoint extends TPoint {
 	}
 
 	/** MEOS: tgeogpoint_to_ts2cell */
-	toTs2cell(level: number, border_inc: boolean = true): Temporal {
-		return wrapTemporal(F.tgeogpoint_to_ts2cell(this.ptr, level, border_inc)) as Temporal;
+	toTs2cell(resolution: number, border_inc: boolean = true): Temporal {
+		return wrapTemporal(F.tgeogpoint_to_ts2cell(this.ptr, resolution, border_inc)) as Temporal;
 	}
 
 	/** MEOS: temporal_to_tstzspan, which answers a TsTzSpan for a TGeogPoint */
@@ -23282,11 +23297,11 @@ export class TGeomPoint extends TPoint {
 	}
 
 	/** MEOS: tgeompoint_s2cell_split */
-	s2cellSplit(level: number, border_inc: boolean = true): [Temporal[], S2Cell[]] {
+	s2cellSplit(resolution: number, border_inc: boolean = true): [Temporal[], S2Cell[]] {
 		const _cells = _alloc(8);
 		const _count = _alloc(4);
 		try {
-			const _a0 = F.tgeompoint_s2cell_split(this.ptr, level, border_inc, _cells, _count);
+			const _a0 = F.tgeompoint_s2cell_split(this.ptr, resolution, border_inc, _cells, _count);
 			if (!_a0) return [[], []];
 			const _n = _view(_count, 4).getInt32(0, true);
 			const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
@@ -23422,8 +23437,8 @@ export class TGeomPoint extends TPoint {
 	}
 
 	/** MEOS: tgeompoint_to_ts2cell */
-	toTs2cell(level: number, border_inc: boolean = true): Temporal {
-		return wrapTemporal(F.tgeompoint_to_ts2cell(this.ptr, level, border_inc)) as Temporal;
+	toTs2cell(resolution: number, border_inc: boolean = true): Temporal {
+		return wrapTemporal(F.tgeompoint_to_ts2cell(this.ptr, resolution, border_inc)) as Temporal;
 	}
 
 	/** MEOS: temporal_to_tstzspan, which answers a TsTzSpan for a TGeomPoint */
@@ -24408,8 +24423,8 @@ export class TH3Index extends TCellIndex {
 	}
 
 	/** MEOS: th3index_cell_to_child_pos */
-	cellToChildPos(parent_res: number): Temporal {
-		return wrapTemporal(F.th3index_cell_to_child_pos(this.ptr, parent_res)) as Temporal;
+	cellToChildPos(resolution: number): Temporal {
+		return wrapTemporal(F.th3index_cell_to_child_pos(this.ptr, resolution)) as Temporal;
 	}
 
 	/** MEOS: th3index_cell_to_local_ij */
@@ -24428,8 +24443,8 @@ export class TH3Index extends TCellIndex {
 	}
 
 	/** MEOS: th3index_child_pos_to_cell */
-	childPosToCell(parent: Temporal, child_res: number): Temporal {
-		return wrapTemporal(F.th3index_child_pos_to_cell(this.ptr, parent.ptr, child_res)) as Temporal;
+	childPosToCell(parent: Temporal, resolution: number): Temporal {
+		return wrapTemporal(F.th3index_child_pos_to_cell(this.ptr, parent.ptr, resolution)) as Temporal;
 	}
 
 	/** MEOS: th3index_directed_edge_to_boundary */
@@ -29410,23 +29425,23 @@ export class TPose extends TSpatial {
 	}
 
 	/** MEOS: tpose_as_geopose */
-	asGeoPose(conformance: number = 0, precision: number = -1): string {
-		return F.tpose_as_geopose(this.ptr, conformance, precision);
+	asGeoPose(conformance: number = 0, maxdd: number = 15): string {
+		return F.tpose_as_geopose(this.ptr, conformance, maxdd);
 	}
 
 	/** MEOS: tpose_as_geopose_stream */
-	asGeoPoseStream(precision: number = -1): string {
-		return F.tpose_as_geopose_stream(this.ptr, precision);
+	asGeoPoseStream(maxdd: number = 15): string {
+		return F.tpose_as_geopose_stream(this.ptr, maxdd);
 	}
 
 	/** MEOS: tpose_as_geopose_stream_element */
-	asGeoPoseStreamElement(inst: Temporal, precision: number = -1): string {
-		return F.tpose_as_geopose_stream_element(this.ptr, inst.ptr, precision);
+	asGeoPoseStreamElement(inst: Temporal, maxdd: number = 15): string {
+		return F.tpose_as_geopose_stream_element(this.ptr, inst.ptr, maxdd);
 	}
 
 	/** MEOS: tpose_as_geopose_stream_header */
-	asGeoPoseStreamHeader(precision: number = -1): string {
-		return F.tpose_as_geopose_stream_header(this.ptr, precision);
+	asGeoPoseStreamHeader(maxdd: number = 15): string {
+		return F.tpose_as_geopose_stream_header(this.ptr, maxdd);
 	}
 
 	/** MEOS: tpose_at_elevation */
@@ -30025,8 +30040,8 @@ export class TPoseChain extends TSpatial {
 	}
 
 	/** MEOS: tposechain_as_geopose */
-	asGeoPose(precision: number = -1): string {
-		return F.tposechain_as_geopose(this.ptr, precision);
+	asGeoPose(maxdd: number = 15): string {
+		return F.tposechain_as_geopose(this.ptr, maxdd);
 	}
 
 	/** MEOS: tposechain_at_stbox */
