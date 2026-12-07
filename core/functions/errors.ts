@@ -1,31 +1,27 @@
-// --- Error level constants (mirror PostgreSQL severity) ---
-
-export const MEOS_NOTICE  = 18;
-export const MEOS_WARNING = 19;
-export const MEOS_ERROR   = 21;
-
-// --- Error code constants (from meos.h) ---
-
-export const MEOS_ERR_INTERNAL_ERROR        = 1;
-export const MEOS_ERR_INTERNAL_TYPE_ERROR   = 2;
-export const MEOS_ERR_VALUE_OUT_OF_RANGE    = 3;
-export const MEOS_ERR_DIVISION_BY_ZERO      = 4;
-export const MEOS_ERR_MEMORY_ALLOC_ERROR    = 5;
-export const MEOS_ERR_AGGREGATION_ERROR     = 6;
-export const MEOS_ERR_DIRECTORY_ERROR       = 7;
-export const MEOS_ERR_FILE_ERROR            = 8;
-export const MEOS_ERR_INVALID_ARG           = 10;
-export const MEOS_ERR_INVALID_ARG_TYPE      = 11;
-export const MEOS_ERR_INVALID_ARG_VALUE     = 12;
-export const MEOS_ERR_FEATURE_NOT_SUPPORTED = 13;
-export const MEOS_ERR_MFJSON_INPUT          = 20;
-export const MEOS_ERR_MFJSON_OUTPUT         = 21;
-export const MEOS_ERR_TEXT_INPUT            = 22;
-export const MEOS_ERR_TEXT_OUTPUT           = 23;
-export const MEOS_ERR_WKB_INPUT             = 24;
-export const MEOS_ERR_WKB_OUTPUT            = 25;
-export const MEOS_ERR_GEOJSON_INPUT         = 26;
-export const MEOS_ERR_GEOJSON_OUTPUT        = 27;
+// The error codes and levels are the constants of MEOS's errorCode and
+// errorLevel enums, generated from the catalog in constants.generated.ts.
+import {
+	MEOS_ERR_INTERNAL_ERROR,
+	MEOS_ERR_INTERNAL_TYPE_ERROR,
+	MEOS_ERR_VALUE_OUT_OF_RANGE,
+	MEOS_ERR_DIVISION_BY_ZERO,
+	MEOS_ERR_MEMORY_ALLOC_ERROR,
+	MEOS_ERR_AGGREGATION_ERROR,
+	MEOS_ERR_DIRECTORY_ERROR,
+	MEOS_ERR_FILE_ERROR,
+	MEOS_ERR_INVALID_ARG,
+	MEOS_ERR_INVALID_ARG_TYPE,
+	MEOS_ERR_INVALID_ARG_VALUE,
+	MEOS_ERR_FEATURE_NOT_SUPPORTED,
+	MEOS_ERR_MFJSON_INPUT,
+	MEOS_ERR_MFJSON_OUTPUT,
+	MEOS_ERR_TEXT_INPUT,
+	MEOS_ERR_TEXT_OUTPUT,
+	MEOS_ERR_WKB_INPUT,
+	MEOS_ERR_WKB_OUTPUT,
+	MEOS_ERR_GEOJSON_INPUT,
+	MEOS_ERR_GEOJSON_OUTPUT,
+} from './constants.generated.js';
 
 // --- Exception hierarchy ---
 

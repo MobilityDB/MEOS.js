@@ -10,7 +10,10 @@ This document states the rule every MobilityDB binding follows, as MobilityDB's
   which the WebAssembly module exports, and their TypeScript calls in
   `core/functions/functions.generated.ts`; and, in `core/functions/constants.generated.ts`, a
   constant for each macro of a MEOS header the catalog states a value for, named as MEOS names it
-  (`WKB_XDR`), which the package exports beside the classes.
+  (`WKB_XDR`), and for each value of an enum of a MEOS header a binding passes as a number, the
+  error codes and levels among them (`MEOS_ERR_INVALID_ARG`, `MEOS_WARNING`), which the package
+  exports beside the classes. An enum the catalog gives a text pair crosses as its text, so its
+  values are no constant.
 - `codegen/ObjectGenerator.ts` writes the object layer, `core/objects/objects.generated.ts`, from the
   catalog's `objectModel`; the package exports it as `meos.js/objects`.
 - `npm run generate` runs both over `codegen/res/meos-idl.json`; `npm run build:wasm` builds the
@@ -69,7 +72,7 @@ of this generator:
 
 ## What is written by hand
 
-`core/functions/errors.ts`, `ptr_array.ts`,
+`core/functions/errors.ts` (the exception classes, one per error code), `ptr_array.ts`,
 `wkb.ts`, `version.ts` (MEOS.js's own version, which the catalog does not state), `core/runtime/meos.ts`
 and `core/index.ts`.
 
