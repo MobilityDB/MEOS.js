@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../core/runtime/meos.js';
 import { MeosInvalidArgValueError } from '../../core/functions/errors.js';
-import { Pcschema, Raster, STBox } from '../../core/objects/objects.generated.js';
+import { PCSchema, Raster, STBox } from '../../core/objects/objects.generated.js';
 import type { PCDimensionSpec } from '../../core/objects/objects.generated.js';
 
 // The structs the object layer reads and writes as values (codegen/ObjectGenerator.ts):
@@ -67,14 +67,14 @@ const dims = (): PCDimensionSpec[] => [
 describe('generated object layer: an array of structs of scalars and strings passed in', () => {
 	it('registers a schema from its dimensions, which states them', () => {
 		const pcid = 9101;
-		assert.equal(Pcschema.registerDims(pcid, 4326, 'none', dims()), true);
-		assert.equal(Pcschema.NDims(pcid), 3);
-		assert.equal(Pcschema.SRID(pcid), 4326);
-		assert.equal(Pcschema.compression(pcid), 'none');
+		assert.equal(PCSchema.registerDims(pcid, 4326, 'none', dims()), true);
+		assert.equal(PCSchema.NDims(pcid), 3);
+		assert.equal(PCSchema.SRID(pcid), 4326);
+		assert.equal(PCSchema.compression(pcid), 'none');
 		// The names and interpretations are the copies MEOS keeps, read back after
 		// the strings the call passed are freed; each field lands at the offset
 		// MEOS reads it at.
-		const xml = Pcschema.xml(pcid);
+		const xml = PCSchema.xml(pcid);
 		assert.ok(xml.includes('<pc:position>3</pc:position>'));
 		assert.ok(xml.includes('<pc:name>Z</pc:name>'));
 		assert.ok(xml.includes('<pc:interpretation>int32_t</pc:interpretation>'));
@@ -83,7 +83,7 @@ describe('generated object layer: an array of structs of scalars and strings pas
 	});
 
 	it('builds a schema from its dimensions', () => {
-		using schema = Pcschema.fromDims(9102, 0, 'none', dims());
+		using schema = PCSchema.fromDims(9102, 0, 'none', dims());
 		assert.ok(schema);
 	});
 
@@ -93,7 +93,7 @@ describe('generated object layer: an array of structs of scalars and strings pas
 		const bad: PCDimensionSpec[] = [
 			{ name: 'X', description: 'X coordinate', position: 1, interpretation: 'nonsense', scale: 1, offset: 0, active: true },
 		];
-		assert.throws(() => Pcschema.fromDims(9103, 0, 'none', bad), MeosInvalidArgValueError);
+		assert.throws(() => PCSchema.fromDims(9103, 0, 'none', bad), MeosInvalidArgValueError);
 	});
 });
 

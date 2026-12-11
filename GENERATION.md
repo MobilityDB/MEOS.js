@@ -57,7 +57,7 @@ of this generator:
 - `release`: the releaser every function answering one value of a class's C type states. `free`
   releases with `meos_free`; a named releaser (`rtree_free`, `sptree_free`, `skiplist_free`, a
   cursor's `close`) is the class's release, and its method releases through the owner. A class the
-  catalog states no release of (`MeosArray`, `Pcschema`, `Raster`) is left unreleased.
+  catalog states no release of (`MeosArray`, `PCSchema`, `Raster`) is left unreleased.
 - `params[].ownership` `freed` or `replaced`: the call frees the argument or its answer replaces it
   (`temporal_append_tinstant`'s `temp`), so after the call the argument's owner gives it up
   (`_giveUp`) and its `ptr` reads 0. A member taking the values of an array argument stays in the
