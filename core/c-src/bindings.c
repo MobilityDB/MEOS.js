@@ -3280,6 +3280,16 @@ Set * intersection_set_set_w(const Set * s1, const Set * s2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+SpanSet * intersection_set_span_w(const Set * set, const Span * s) {
+  return intersection_set_span(set, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * intersection_set_spanset_w(const Set * set, const SpanSet * ss) {
+  return intersection_set_spanset(set, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Set * intersection_set_text_w(const Set * s, const char * txt) {
   return intersection_set_text(s, cstring_to_text(txt));
 }
@@ -3307,6 +3317,11 @@ Span * intersection_span_float_w(const Span * s, double d) {
 EMSCRIPTEN_KEEPALIVE
 Span * intersection_span_int_w(const Span * s, int i) {
   return intersection_span_int(s, i);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * intersection_span_set_w(const Span * s, const Set * set) {
+  return intersection_span_set(s, set);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3342,6 +3357,11 @@ SpanSet * intersection_spanset_float_w(const SpanSet * ss, double d) {
 EMSCRIPTEN_KEEPALIVE
 SpanSet * intersection_spanset_int_w(const SpanSet * ss, int i) {
   return intersection_spanset_int(ss, i);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * intersection_spanset_set_w(const SpanSet * ss, const Set * set) {
+  return intersection_spanset_set(ss, set);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3465,6 +3485,16 @@ Set * minus_set_set_w(const Set * s1, const Set * s2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+SpanSet * minus_set_span_w(const Set * set, const Span * s) {
+  return minus_set_span(set, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * minus_set_spanset_w(const Set * set, const SpanSet * ss) {
+  return minus_set_spanset(set, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Set * minus_set_text_w(const Set * s, const char * txt) {
   return minus_set_text(s, cstring_to_text(txt));
 }
@@ -3492,6 +3522,11 @@ SpanSet * minus_span_float_w(const Span * s, double d) {
 EMSCRIPTEN_KEEPALIVE
 SpanSet * minus_span_int_w(const Span * s, int i) {
   return minus_span_int(s, i);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * minus_span_set_w(const Span * s, const Set * set) {
+  return minus_span_set(s, set);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3527,6 +3562,11 @@ SpanSet * minus_spanset_float_w(const SpanSet * ss, double d) {
 EMSCRIPTEN_KEEPALIVE
 SpanSet * minus_spanset_int_w(const SpanSet * ss, int i) {
   return minus_spanset_int(ss, i);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * minus_spanset_set_w(const SpanSet * ss, const Set * set) {
+  return minus_spanset_set(ss, set);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3650,6 +3690,16 @@ Set * union_set_set_w(const Set * s1, const Set * s2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+SpanSet * union_set_span_w(const Set * set, const Span * s) {
+  return union_set_span(set, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * union_set_spanset_w(const Set * set, const SpanSet * ss) {
+  return union_set_spanset(set, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Set * union_set_text_w(const Set * s, const char * txt) {
   return union_set_text(s, cstring_to_text(txt));
 }
@@ -3677,6 +3727,11 @@ SpanSet * union_span_float_w(const Span * s, double d) {
 EMSCRIPTEN_KEEPALIVE
 SpanSet * union_span_int_w(const Span * s, int i) {
   return union_span_int(s, i);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * union_span_set_w(const Span * s, const Set * set) {
+  return union_span_set(s, set);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3712,6 +3767,11 @@ SpanSet * union_spanset_float_w(const SpanSet * ss, double d) {
 EMSCRIPTEN_KEEPALIVE
 SpanSet * union_spanset_int_w(const SpanSet * ss, int i) {
   return union_spanset_int(ss, i);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * union_spanset_set_w(const SpanSet * ss, const Set * set) {
+  return union_spanset_set(ss, set);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3755,6 +3815,16 @@ int64_t distance_bigintset_bigintset_w(const Set * s1, const Set * s2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int64_t distance_bigintset_bigintspan_w(const Set * set, const Span * s) {
+  return distance_bigintset_bigintspan(set, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64_t distance_bigintset_bigintspanset_w(const Set * set, const SpanSet * ss) {
+  return distance_bigintset_bigintspanset(set, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int64_t distance_bigintspan_bigintspan_w(const Span * s1, const Span * s2) {
   return distance_bigintspan_bigintspan(s1, s2);
 }
@@ -3772,6 +3842,16 @@ int64_t distance_bigintspanset_bigintspanset_w(const SpanSet * ss1, const SpanSe
 EMSCRIPTEN_KEEPALIVE
 int distance_dateset_dateset_w(const Set * s1, const Set * s2) {
   return distance_dateset_dateset(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int distance_dateset_datespan_w(const Set * set, const Span * s) {
+  return distance_dateset_datespan(set, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int distance_dateset_datespanset_w(const Set * set, const SpanSet * ss) {
+  return distance_dateset_datespanset(set, ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3795,6 +3875,16 @@ double distance_floatset_floatset_w(const Set * s1, const Set * s2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+double distance_floatset_floatspan_w(const Set * set, const Span * s) {
+  return distance_floatset_floatspan(set, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double distance_floatset_floatspanset_w(const Set * set, const SpanSet * ss) {
+  return distance_floatset_floatspanset(set, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
 double distance_floatspan_floatspan_w(const Span * s1, const Span * s2) {
   return distance_floatspan_floatspan(s1, s2);
 }
@@ -3812,6 +3902,16 @@ double distance_floatspanset_floatspanset_w(const SpanSet * ss1, const SpanSet *
 EMSCRIPTEN_KEEPALIVE
 int distance_intset_intset_w(const Set * s1, const Set * s2) {
   return distance_intset_intset(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int distance_intset_intspan_w(const Set * set, const Span * s) {
+  return distance_intset_intspan(set, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int distance_intset_intspanset_w(const Set * set, const SpanSet * ss) {
+  return distance_intset_intspanset(set, ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3907,6 +4007,16 @@ Interval * distance_spanset_timestamptz_w(const SpanSet * ss, long long t) {
 EMSCRIPTEN_KEEPALIVE
 Interval * distance_tstzset_tstzset_w(const Set * s1, const Set * s2) {
   return distance_tstzset_tstzset(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Interval * distance_tstzset_tstzspan_w(const Set * set, const Span * s) {
+  return distance_tstzset_tstzspan(set, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Interval * distance_tstzset_tstzspanset_w(const Set * set, const SpanSet * ss) {
+  return distance_tstzset_tstzspanset(set, ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -4272,6 +4382,11 @@ Span * tbox_to_bigintspan_w(const TBox * bbox) {
 EMSCRIPTEN_KEEPALIVE
 Span * tbox_to_floatspan_w(const TBox * bbox) {
   return tbox_to_floatspan(bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * tbox_to_span_w(const TBox * bbox) {
+  return tbox_to_span(bbox);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -4740,6 +4855,96 @@ int right_numspan_tbox_w(const Span * s, const TBox * bbox) {
 EMSCRIPTEN_KEEPALIVE
 int right_tbox_numspan_w(const TBox * bbox, const Span * s) {
   return (int) right_tbox_numspan(bbox, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int adjacent_tbox_tstzspanset_w(const TBox * bbox, const SpanSet * ss) {
+  return (int) adjacent_tbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int adjacent_tstzspanset_tbox_w(const SpanSet * ss, const TBox * bbox) {
+  return (int) adjacent_tstzspanset_tbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contained_tbox_tstzspanset_w(const TBox * bbox, const SpanSet * ss) {
+  return (int) contained_tbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contained_tstzspanset_tbox_w(const SpanSet * ss, const TBox * bbox) {
+  return (int) contained_tstzspanset_tbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contains_tbox_tstzspanset_w(const TBox * bbox, const SpanSet * ss) {
+  return (int) contains_tbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contains_tstzspanset_tbox_w(const SpanSet * ss, const TBox * bbox) {
+  return (int) contains_tstzspanset_tbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overlaps_tbox_tstzspanset_w(const TBox * bbox, const SpanSet * ss) {
+  return (int) overlaps_tbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overlaps_tstzspanset_tbox_w(const SpanSet * ss, const TBox * bbox) {
+  return (int) overlaps_tstzspanset_tbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int same_tbox_tstzspanset_w(const TBox * bbox, const SpanSet * ss) {
+  return (int) same_tbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int same_tstzspanset_tbox_w(const SpanSet * ss, const TBox * bbox) {
+  return (int) same_tstzspanset_tbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int after_tbox_tstzspanset_w(const TBox * bbox, const SpanSet * ss) {
+  return (int) after_tbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int after_tstzspanset_tbox_w(const SpanSet * ss, const TBox * bbox) {
+  return (int) after_tstzspanset_tbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int before_tbox_tstzspanset_w(const TBox * bbox, const SpanSet * ss) {
+  return (int) before_tbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int before_tstzspanset_tbox_w(const SpanSet * ss, const TBox * bbox) {
+  return (int) before_tstzspanset_tbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overafter_tbox_tstzspanset_w(const TBox * bbox, const SpanSet * ss) {
+  return (int) overafter_tbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overafter_tstzspanset_tbox_w(const SpanSet * ss, const TBox * bbox) {
+  return (int) overafter_tstzspanset_tbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overbefore_tbox_tstzspanset_w(const TBox * bbox, const SpanSet * ss) {
+  return (int) overbefore_tbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overbefore_tstzspanset_tbox_w(const SpanSet * ss, const TBox * bbox) {
+  return (int) overbefore_tstzspanset_tbox(ss, bbox);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6197,6 +6402,11 @@ int always_overlaps_temporal_tstzspan_w(const Temporal * temp, const Span * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int always_overlaps_temporal_tstzspanset_w(const Temporal * temp, const SpanSet * ss) {
+  return always_overlaps_temporal_tstzspanset(temp, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int always_overlaps_tnumber_tbox_w(const Temporal * temp, const TBox * bbox) {
   return always_overlaps_tnumber_tbox(temp, bbox);
 }
@@ -6204,6 +6414,11 @@ int always_overlaps_tnumber_tbox_w(const Temporal * temp, const TBox * bbox) {
 EMSCRIPTEN_KEEPALIVE
 int always_overlaps_tstzspan_temporal_w(const Span * s, const Temporal * temp) {
   return always_overlaps_tstzspan_temporal(s, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_overlaps_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * temp) {
+  return always_overlaps_tstzspanset_temporal(ss, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6512,6 +6727,11 @@ int ever_overlaps_temporal_tstzspan_w(const Temporal * temp, const Span * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int ever_overlaps_temporal_tstzspanset_w(const Temporal * temp, const SpanSet * ss) {
+  return ever_overlaps_temporal_tstzspanset(temp, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int ever_overlaps_tnumber_tbox_w(const Temporal * temp, const TBox * bbox) {
   return ever_overlaps_tnumber_tbox(temp, bbox);
 }
@@ -6519,6 +6739,11 @@ int ever_overlaps_tnumber_tbox_w(const Temporal * temp, const TBox * bbox) {
 EMSCRIPTEN_KEEPALIVE
 int ever_overlaps_tstzspan_temporal_w(const Span * s, const Temporal * temp) {
   return ever_overlaps_tstzspan_temporal(s, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_overlaps_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * temp) {
+  return ever_overlaps_tstzspanset_temporal(ss, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6892,6 +7117,11 @@ int adjacent_temporal_tstzspan_w(const Temporal * temp, const Span * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int adjacent_temporal_tstzspanset_w(const Temporal * temp, const SpanSet * ss) {
+  return (int) adjacent_temporal_tstzspanset(temp, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int adjacent_tnumber_numspan_w(const Temporal * temp, const Span * s) {
   return (int) adjacent_tnumber_numspan(temp, s);
 }
@@ -6909,6 +7139,11 @@ int adjacent_tnumber_tnumber_w(const Temporal * temp1, const Temporal * temp2) {
 EMSCRIPTEN_KEEPALIVE
 int adjacent_tstzspan_temporal_w(const Span * s, const Temporal * temp) {
   return (int) adjacent_tstzspan_temporal(s, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int adjacent_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * temp) {
+  return (int) adjacent_tstzspanset_temporal(ss, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6932,6 +7167,11 @@ int contained_temporal_tstzspan_w(const Temporal * temp, const Span * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int contained_temporal_tstzspanset_w(const Temporal * temp, const SpanSet * ss) {
+  return (int) contained_temporal_tstzspanset(temp, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int contained_tnumber_numspan_w(const Temporal * temp, const Span * s) {
   return (int) contained_tnumber_numspan(temp, s);
 }
@@ -6952,6 +7192,11 @@ int contained_tstzspan_temporal_w(const Span * s, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int contained_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * temp) {
+  return (int) contained_tstzspanset_temporal(ss, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int contains_numspan_tnumber_w(const Span * s, const Temporal * temp) {
   return (int) contains_numspan_tnumber(s, temp);
 }
@@ -6964,6 +7209,11 @@ int contains_tbox_tnumber_w(const TBox * bbox, const Temporal * temp) {
 EMSCRIPTEN_KEEPALIVE
 int contains_temporal_tstzspan_w(const Temporal * temp, const Span * s) {
   return (int) contains_temporal_tstzspan(temp, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contains_temporal_tstzspanset_w(const Temporal * temp, const SpanSet * ss) {
+  return (int) contains_temporal_tstzspanset(temp, ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6992,6 +7242,11 @@ int contains_tstzspan_temporal_w(const Span * s, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int contains_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * temp) {
+  return (int) contains_tstzspanset_temporal(ss, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int overlaps_numspan_tnumber_w(const Span * s, const Temporal * temp) {
   return (int) overlaps_numspan_tnumber(s, temp);
 }
@@ -7017,6 +7272,11 @@ int overlaps_temporal_tstzspan_w(const Temporal * temp, const Span * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int overlaps_temporal_tstzspanset_w(const Temporal * temp, const SpanSet * ss) {
+  return (int) overlaps_temporal_tstzspanset(temp, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int overlaps_tnumber_numspan_w(const Temporal * temp, const Span * s) {
   return (int) overlaps_tnumber_numspan(temp, s);
 }
@@ -7034,6 +7294,11 @@ int overlaps_tnumber_tnumber_w(const Temporal * temp1, const Temporal * temp2) {
 EMSCRIPTEN_KEEPALIVE
 int overlaps_tstzspan_temporal_w(const Span * s, const Temporal * temp) {
   return (int) overlaps_tstzspan_temporal(s, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overlaps_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * temp) {
+  return (int) overlaps_tstzspanset_temporal(ss, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7057,6 +7322,11 @@ int same_temporal_tstzspan_w(const Temporal * temp, const Span * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int same_temporal_tstzspanset_w(const Temporal * temp, const SpanSet * ss) {
+  return (int) same_temporal_tstzspanset(temp, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int same_tnumber_numspan_w(const Temporal * temp, const Span * s) {
   return (int) same_tnumber_numspan(temp, s);
 }
@@ -7077,6 +7347,11 @@ int same_tstzspan_temporal_w(const Span * s, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int same_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * temp) {
+  return (int) same_tstzspanset_temporal(ss, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int after_tbox_tnumber_w(const TBox * bbox, const Temporal * temp) {
   return (int) after_tbox_tnumber(bbox, temp);
 }
@@ -7084,6 +7359,11 @@ int after_tbox_tnumber_w(const TBox * bbox, const Temporal * temp) {
 EMSCRIPTEN_KEEPALIVE
 int after_temporal_tstzspan_w(const Temporal * temp, const Span * s) {
   return (int) after_temporal_tstzspan(temp, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int after_temporal_tstzspanset_w(const Temporal * temp, const SpanSet * ss) {
+  return (int) after_temporal_tstzspanset(temp, ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7107,6 +7387,11 @@ int after_tstzspan_temporal_w(const Span * s, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int after_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * temp) {
+  return (int) after_tstzspanset_temporal(ss, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int before_tbox_tnumber_w(const TBox * bbox, const Temporal * temp) {
   return (int) before_tbox_tnumber(bbox, temp);
 }
@@ -7114,6 +7399,11 @@ int before_tbox_tnumber_w(const TBox * bbox, const Temporal * temp) {
 EMSCRIPTEN_KEEPALIVE
 int before_temporal_tstzspan_w(const Temporal * temp, const Span * s) {
   return (int) before_temporal_tstzspan(temp, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int before_temporal_tstzspanset_w(const Temporal * temp, const SpanSet * ss) {
+  return (int) before_temporal_tstzspanset(temp, ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7134,6 +7424,11 @@ int before_tnumber_tnumber_w(const Temporal * temp1, const Temporal * temp2) {
 EMSCRIPTEN_KEEPALIVE
 int before_tstzspan_temporal_w(const Span * s, const Temporal * temp) {
   return (int) before_tstzspan_temporal(s, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int before_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * temp) {
+  return (int) before_tstzspanset_temporal(ss, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7172,6 +7467,11 @@ int overafter_temporal_tstzspan_w(const Temporal * temp, const Span * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int overafter_temporal_tstzspanset_w(const Temporal * temp, const SpanSet * ss) {
+  return (int) overafter_temporal_tstzspanset(temp, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int overafter_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2) {
   return (int) overafter_temporal_temporal(temp1, temp2);
 }
@@ -7192,6 +7492,11 @@ int overafter_tstzspan_temporal_w(const Span * s, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int overafter_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * temp) {
+  return (int) overafter_tstzspanset_temporal(ss, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int overbefore_tbox_tnumber_w(const TBox * bbox, const Temporal * temp) {
   return (int) overbefore_tbox_tnumber(bbox, temp);
 }
@@ -7199,6 +7504,11 @@ int overbefore_tbox_tnumber_w(const TBox * bbox, const Temporal * temp) {
 EMSCRIPTEN_KEEPALIVE
 int overbefore_temporal_tstzspan_w(const Temporal * temp, const Span * s) {
   return (int) overbefore_temporal_tstzspan(temp, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overbefore_temporal_tstzspanset_w(const Temporal * temp, const SpanSet * ss) {
+  return (int) overbefore_temporal_tstzspanset(temp, ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7219,6 +7529,11 @@ int overbefore_tnumber_tnumber_w(const Temporal * temp1, const Temporal * temp2)
 EMSCRIPTEN_KEEPALIVE
 int overbefore_tstzspan_temporal_w(const Span * s, const Temporal * temp) {
   return (int) overbefore_tstzspan_temporal(s, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overbefore_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * temp) {
+  return (int) overbefore_tstzspanset_temporal(ss, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7579,6 +7894,26 @@ Temporal * tdistance_tint_int_w(const Temporal * temp, int i) {
 EMSCRIPTEN_KEEPALIVE
 Temporal * tdistance_tnumber_tnumber_w(const Temporal * temp1, const Temporal * temp2) {
   return tdistance_tnumber_tnumber(temp1, temp2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Interval * distance_tstzspan_temporal_w(const Span * s, const Temporal * temp) {
+  return distance_tstzspan_temporal(s, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Interval * distance_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * temp) {
+  return distance_tstzspanset_temporal(ss, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Interval * distance_tstzspan_tbox_w(const Span * s, const TBox * bbox) {
+  return distance_tstzspan_tbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Interval * distance_tstzspanset_tbox_w(const SpanSet * ss, const TBox * bbox) {
+  return distance_tstzspanset_tbox(ss, bbox);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8657,6 +8992,11 @@ GSERIALIZED * line_substring_w(const GSERIALIZED * gs, double origin, double to)
 }
 
 EMSCRIPTEN_KEEPALIVE
+int geog_covers_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geog_covers(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int geog_dwithin_w(const GSERIALIZED * g1, const GSERIALIZED * g2, double tolerance, int use_spheroid) {
   return (int) geog_dwithin(g1, g2, tolerance, (bool) use_spheroid);
 }
@@ -9351,6 +9691,186 @@ int overright_stbox_stbox_w(const STBox * box1, const STBox * box2) {
 EMSCRIPTEN_KEEPALIVE
 int right_stbox_stbox_w(const STBox * box1, const STBox * box2) {
   return (int) right_stbox_stbox(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int adjacent_stbox_tstzspan_w(const STBox * bbox, const Span * s) {
+  return (int) adjacent_stbox_tstzspan(bbox, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int adjacent_tstzspan_stbox_w(const Span * s, const STBox * bbox) {
+  return (int) adjacent_tstzspan_stbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contained_stbox_tstzspan_w(const STBox * bbox, const Span * s) {
+  return (int) contained_stbox_tstzspan(bbox, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contained_tstzspan_stbox_w(const Span * s, const STBox * bbox) {
+  return (int) contained_tstzspan_stbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contains_stbox_tstzspan_w(const STBox * bbox, const Span * s) {
+  return (int) contains_stbox_tstzspan(bbox, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contains_tstzspan_stbox_w(const Span * s, const STBox * bbox) {
+  return (int) contains_tstzspan_stbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overlaps_stbox_tstzspan_w(const STBox * bbox, const Span * s) {
+  return (int) overlaps_stbox_tstzspan(bbox, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overlaps_tstzspan_stbox_w(const Span * s, const STBox * bbox) {
+  return (int) overlaps_tstzspan_stbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int same_stbox_tstzspan_w(const STBox * bbox, const Span * s) {
+  return (int) same_stbox_tstzspan(bbox, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int same_tstzspan_stbox_w(const Span * s, const STBox * bbox) {
+  return (int) same_tstzspan_stbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int after_stbox_tstzspan_w(const STBox * bbox, const Span * s) {
+  return (int) after_stbox_tstzspan(bbox, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int after_tstzspan_stbox_w(const Span * s, const STBox * bbox) {
+  return (int) after_tstzspan_stbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int before_stbox_tstzspan_w(const STBox * bbox, const Span * s) {
+  return (int) before_stbox_tstzspan(bbox, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int before_tstzspan_stbox_w(const Span * s, const STBox * bbox) {
+  return (int) before_tstzspan_stbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overafter_stbox_tstzspan_w(const STBox * bbox, const Span * s) {
+  return (int) overafter_stbox_tstzspan(bbox, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overafter_tstzspan_stbox_w(const Span * s, const STBox * bbox) {
+  return (int) overafter_tstzspan_stbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overbefore_stbox_tstzspan_w(const STBox * bbox, const Span * s) {
+  return (int) overbefore_stbox_tstzspan(bbox, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overbefore_tstzspan_stbox_w(const Span * s, const STBox * bbox) {
+  return (int) overbefore_tstzspan_stbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int adjacent_stbox_tstzspanset_w(const STBox * bbox, const SpanSet * ss) {
+  return (int) adjacent_stbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int adjacent_tstzspanset_stbox_w(const SpanSet * ss, const STBox * bbox) {
+  return (int) adjacent_tstzspanset_stbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contained_stbox_tstzspanset_w(const STBox * bbox, const SpanSet * ss) {
+  return (int) contained_stbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contained_tstzspanset_stbox_w(const SpanSet * ss, const STBox * bbox) {
+  return (int) contained_tstzspanset_stbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contains_stbox_tstzspanset_w(const STBox * bbox, const SpanSet * ss) {
+  return (int) contains_stbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contains_tstzspanset_stbox_w(const SpanSet * ss, const STBox * bbox) {
+  return (int) contains_tstzspanset_stbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overlaps_stbox_tstzspanset_w(const STBox * bbox, const SpanSet * ss) {
+  return (int) overlaps_stbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overlaps_tstzspanset_stbox_w(const SpanSet * ss, const STBox * bbox) {
+  return (int) overlaps_tstzspanset_stbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int same_stbox_tstzspanset_w(const STBox * bbox, const SpanSet * ss) {
+  return (int) same_stbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int same_tstzspanset_stbox_w(const SpanSet * ss, const STBox * bbox) {
+  return (int) same_tstzspanset_stbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int after_stbox_tstzspanset_w(const STBox * bbox, const SpanSet * ss) {
+  return (int) after_stbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int after_tstzspanset_stbox_w(const SpanSet * ss, const STBox * bbox) {
+  return (int) after_tstzspanset_stbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int before_stbox_tstzspanset_w(const STBox * bbox, const SpanSet * ss) {
+  return (int) before_stbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int before_tstzspanset_stbox_w(const SpanSet * ss, const STBox * bbox) {
+  return (int) before_tstzspanset_stbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overafter_stbox_tstzspanset_w(const STBox * bbox, const SpanSet * ss) {
+  return (int) overafter_stbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overafter_tstzspanset_stbox_w(const SpanSet * ss, const STBox * bbox) {
+  return (int) overafter_tstzspanset_stbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overbefore_stbox_tstzspanset_w(const STBox * bbox, const SpanSet * ss) {
+  return (int) overbefore_stbox_tstzspanset(bbox, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overbefore_tstzspanset_stbox_w(const SpanSet * ss, const STBox * bbox) {
+  return (int) overbefore_tstzspanset_stbox(ss, bbox);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -10741,6 +11261,16 @@ Temporal * tdistance_tgeo_geo_w(const Temporal * temp, const GSERIALIZED * gs, i
 EMSCRIPTEN_KEEPALIVE
 Temporal * tdistance_tgeo_tgeo_w(const Temporal * temp1, const Temporal * temp2, int spheroid) {
   return tdistance_tgeo_tgeo(temp1, temp2, (bool) spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Interval * distance_tstzspan_stbox_w(const Span * s, const STBox * bbox) {
+  return distance_tstzspan_stbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Interval * distance_tstzspanset_stbox_w(const SpanSet * ss, const STBox * bbox) {
+  return distance_tstzspanset_stbox(ss, bbox);
 }
 
 EMSCRIPTEN_KEEPALIVE
