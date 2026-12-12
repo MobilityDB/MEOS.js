@@ -5028,6 +5028,16 @@ interpType interptype_from_string_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+const char * tempsubtype_name_w(tempSubtype subtype) {
+  return tempsubtype_name(subtype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+tempSubtype tempsubtype_from_string_w(const char * str) {
+  return tempsubtype_from_string(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Temporal * temporal_from_hexwkb_w(const char * hexwkb) {
   return temporal_from_hexwkb(hexwkb);
 }
@@ -8952,16 +8962,6 @@ GSERIALIZED * geom_oriented_envelope_w(const GSERIALIZED * gs) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geom_shortestline2d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return geom_shortestline2d(gs1, gs2);
-}
-
-EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geom_shortestline3d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return geom_shortestline3d(gs1, gs2);
-}
-
-EMSCRIPTEN_KEEPALIVE
 GSERIALIZED * geom_symdifference2d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
   return geom_symdifference2d(gs1, gs2);
 }
@@ -8992,68 +8992,43 @@ GSERIALIZED * line_substring_w(const GSERIALIZED * gs, double origin, double to)
 }
 
 EMSCRIPTEN_KEEPALIVE
-int geog_covers_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return (int) geog_covers(gs1, gs2);
+int geo_contains_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geo_contains(gs1, gs2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int geog_dwithin_w(const GSERIALIZED * g1, const GSERIALIZED * g2, double tolerance, int use_spheroid) {
-  return (int) geog_dwithin(g1, g2, tolerance, (bool) use_spheroid);
+int geo_covers_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geo_covers(gs1, gs2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int geog_disjoint_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, int use_spheroid) {
-  return (int) geog_disjoint(gs1, gs2, (bool) use_spheroid);
+int geo_disjoint_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, int spheroid) {
+  return (int) geo_disjoint(gs1, gs2, (bool) spheroid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int geog_intersects_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, int use_spheroid) {
-  return (int) geog_intersects(gs1, gs2, (bool) use_spheroid);
+int geo_dwithin_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, double dist, int spheroid) {
+  return (int) geo_dwithin(gs1, gs2, dist, (bool) spheroid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int geom_contains_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return (int) geom_contains(gs1, gs2);
+int geo_intersects_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, int spheroid) {
+  return (int) geo_intersects(gs1, gs2, (bool) spheroid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int geom_covers_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return (int) geom_covers(gs1, gs2);
+char * geo_relate_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, size_t * size_out) {
+  return geo_relate(gs1, gs2, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int geom_disjoint_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return (int) geom_disjoint(gs1, gs2);
+int geo_relate_pattern_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, const char * patt) {
+  return (int) geo_relate_pattern(gs1, gs2, patt);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int geom_disjoint2d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return (int) geom_disjoint2d(gs1, gs2);
-}
-
-EMSCRIPTEN_KEEPALIVE
-int geom_dwithin_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, double dist) {
-  return (int) geom_dwithin(gs1, gs2, dist);
-}
-
-EMSCRIPTEN_KEEPALIVE
-int geom_intersects_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return (int) geom_intersects(gs1, gs2);
-}
-
-EMSCRIPTEN_KEEPALIVE
-char * geom_relate_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, size_t * size_out) {
-  return geom_relate(gs1, gs2, size_out);
-}
-
-EMSCRIPTEN_KEEPALIVE
-int geom_relate_pattern_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, const char * patt) {
-  return (int) geom_relate_pattern(gs1, gs2, patt);
-}
-
-EMSCRIPTEN_KEEPALIVE
-int geom_touches_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return (int) geom_touches(gs1, gs2);
+int geo_touches_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geo_touches(gs1, gs2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -9092,33 +9067,13 @@ double geo_distance_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, int sphe
 }
 
 EMSCRIPTEN_KEEPALIVE
+double geo_max_distance_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return geo_max_distance(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 GSERIALIZED * geo_shortestline_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, int spheroid) {
   return geo_shortestline(gs1, gs2, (bool) spheroid);
-}
-
-EMSCRIPTEN_KEEPALIVE
-double geog_distance_w(const GSERIALIZED * g1, const GSERIALIZED * g2, int use_spheroid) {
-  return geog_distance(g1, g2, (bool) use_spheroid);
-}
-
-EMSCRIPTEN_KEEPALIVE
-double geom_distance_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return geom_distance(gs1, gs2);
-}
-
-EMSCRIPTEN_KEEPALIVE
-double geom_distance2d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return geom_distance2d(gs1, gs2);
-}
-
-EMSCRIPTEN_KEEPALIVE
-double geom_max_distance_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return geom_max_distance(gs1, gs2);
-}
-
-EMSCRIPTEN_KEEPALIVE
-double geom_distance3d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return geom_distance3d(gs1, gs2);
 }
 
 EMSCRIPTEN_KEEPALIVE

@@ -5983,6 +5983,18 @@ export function interptype_from_string(str: string): number {
 	return _r;
 }
 
+export function tempsubtype_name(subtype: number): string {
+	const _r = call<string>('tempsubtype_name_w', 'string', ['number'], [subtype]);
+	checkMeosError();
+	return _r;
+}
+
+export function tempsubtype_from_string(str: string): number {
+	const _r = call<number>('tempsubtype_from_string_w', 'number', ['string'], [str]);
+	checkMeosError();
+	return _r;
+}
+
 export function temporal_from_hexwkb(hexwkb: string): Ptr {
 	const _r = callPtr('temporal_from_hexwkb_w', ['string'], [hexwkb]);
 	checkMeosError();
@@ -10640,18 +10652,6 @@ export function geom_oriented_envelope(gs: Ptr): Ptr {
 	return _r;
 }
 
-export function geom_shortestline2d(gs1: Ptr, gs2: Ptr): Ptr {
-	const _r = callPtr('geom_shortestline2d_w', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
-	checkMeosError();
-	return _r;
-}
-
-export function geom_shortestline3d(gs1: Ptr, gs2: Ptr): Ptr {
-	const _r = callPtr('geom_shortestline3d_w', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
-	checkMeosError();
-	return _r;
-}
-
 export function geom_symdifference2d(gs1: Ptr, gs2: Ptr): Ptr {
 	const _r = callPtr('geom_symdifference2d_w', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
 	checkMeosError();
@@ -10688,78 +10688,48 @@ export function line_substring(gs: Ptr, origin: number, to: number): Ptr {
 	return _r;
 }
 
-export function geog_covers(gs1: Ptr, gs2: Ptr): boolean {
-	const _r = call<number>('geog_covers_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]) !== 0;
+export function geo_contains(gs1: Ptr, gs2: Ptr): boolean {
+	const _r = call<number>('geo_contains_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function geog_dwithin(g1: Ptr, g2: Ptr, tolerance: number, use_spheroid: boolean): boolean {
-	const _r = call<number>('geog_dwithin_w', 'number', [ptrArgType(), ptrArgType(), 'number', 'number'], [ptrArgVal(g1), ptrArgVal(g2), tolerance, use_spheroid ? 1 : 0]) !== 0;
+export function geo_covers(gs1: Ptr, gs2: Ptr): boolean {
+	const _r = call<number>('geo_covers_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function geog_disjoint(gs1: Ptr, gs2: Ptr, use_spheroid: boolean): boolean {
-	const _r = call<number>('geog_disjoint_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(gs1), ptrArgVal(gs2), use_spheroid ? 1 : 0]) !== 0;
+export function geo_disjoint(gs1: Ptr, gs2: Ptr, spheroid: boolean): boolean {
+	const _r = call<number>('geo_disjoint_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(gs1), ptrArgVal(gs2), spheroid ? 1 : 0]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function geog_intersects(gs1: Ptr, gs2: Ptr, use_spheroid: boolean): boolean {
-	const _r = call<number>('geog_intersects_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(gs1), ptrArgVal(gs2), use_spheroid ? 1 : 0]) !== 0;
+export function geo_dwithin(gs1: Ptr, gs2: Ptr, dist: number, spheroid: boolean): boolean {
+	const _r = call<number>('geo_dwithin_w', 'number', [ptrArgType(), ptrArgType(), 'number', 'number'], [ptrArgVal(gs1), ptrArgVal(gs2), dist, spheroid ? 1 : 0]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function geom_contains(gs1: Ptr, gs2: Ptr): boolean {
-	const _r = call<number>('geom_contains_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]) !== 0;
+export function geo_intersects(gs1: Ptr, gs2: Ptr, spheroid: boolean): boolean {
+	const _r = call<number>('geo_intersects_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(gs1), ptrArgVal(gs2), spheroid ? 1 : 0]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function geom_covers(gs1: Ptr, gs2: Ptr): boolean {
-	const _r = call<number>('geom_covers_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]) !== 0;
+export function geo_relate(gs1: Ptr, gs2: Ptr): string {
+	return readString(_sizeOut => callPtr('geo_relate_w', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2), ptrArgVal(_sizeOut)]));
+}
+
+export function geo_relate_pattern(gs1: Ptr, gs2: Ptr, patt: string): boolean {
+	const _r = call<number>('geo_relate_pattern_w', 'number', [ptrArgType(), ptrArgType(), 'string'], [ptrArgVal(gs1), ptrArgVal(gs2), patt]) !== 0;
 	checkMeosError();
 	return _r;
 }
 
-export function geom_disjoint(gs1: Ptr, gs2: Ptr): boolean {
-	const _r = call<number>('geom_disjoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]) !== 0;
-	checkMeosError();
-	return _r;
-}
-
-export function geom_disjoint2d(gs1: Ptr, gs2: Ptr): boolean {
-	const _r = call<number>('geom_disjoint2d_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]) !== 0;
-	checkMeosError();
-	return _r;
-}
-
-export function geom_dwithin(gs1: Ptr, gs2: Ptr, dist: number): boolean {
-	const _r = call<number>('geom_dwithin_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(gs1), ptrArgVal(gs2), dist]) !== 0;
-	checkMeosError();
-	return _r;
-}
-
-export function geom_intersects(gs1: Ptr, gs2: Ptr): boolean {
-	const _r = call<number>('geom_intersects_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]) !== 0;
-	checkMeosError();
-	return _r;
-}
-
-export function geom_relate(gs1: Ptr, gs2: Ptr): string {
-	return readString(_sizeOut => callPtr('geom_relate_w', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2), ptrArgVal(_sizeOut)]));
-}
-
-export function geom_relate_pattern(gs1: Ptr, gs2: Ptr, patt: string): boolean {
-	const _r = call<number>('geom_relate_pattern_w', 'number', [ptrArgType(), ptrArgType(), 'string'], [ptrArgVal(gs1), ptrArgVal(gs2), patt]) !== 0;
-	checkMeosError();
-	return _r;
-}
-
-export function geom_touches(gs1: Ptr, gs2: Ptr): boolean {
-	const _r = call<number>('geom_touches_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]) !== 0;
+export function geo_touches(gs1: Ptr, gs2: Ptr): boolean {
+	const _r = call<number>('geo_touches_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]) !== 0;
 	checkMeosError();
 	return _r;
 }
@@ -10806,38 +10776,14 @@ export function geo_distance(gs1: Ptr, gs2: Ptr, spheroid: boolean): number {
 	return _r;
 }
 
+export function geo_max_distance(gs1: Ptr, gs2: Ptr): number {
+	const _r = call<number>('geo_max_distance_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
+	checkMeosError();
+	return _r;
+}
+
 export function geo_shortestline(gs1: Ptr, gs2: Ptr, spheroid: boolean): Ptr {
 	const _r = callPtr('geo_shortestline_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(gs1), ptrArgVal(gs2), spheroid ? 1 : 0]);
-	checkMeosError();
-	return _r;
-}
-
-export function geog_distance(g1: Ptr, g2: Ptr, use_spheroid: boolean): number {
-	const _r = call<number>('geog_distance_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(g1), ptrArgVal(g2), use_spheroid ? 1 : 0]);
-	checkMeosError();
-	return _r;
-}
-
-export function geom_distance(gs1: Ptr, gs2: Ptr): number {
-	const _r = call<number>('geom_distance_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
-	checkMeosError();
-	return _r;
-}
-
-export function geom_distance2d(gs1: Ptr, gs2: Ptr): number {
-	const _r = call<number>('geom_distance2d_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
-	checkMeosError();
-	return _r;
-}
-
-export function geom_max_distance(gs1: Ptr, gs2: Ptr): number {
-	const _r = call<number>('geom_max_distance_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
-	checkMeosError();
-	return _r;
-}
-
-export function geom_distance3d(gs1: Ptr, gs2: Ptr): number {
-	const _r = call<number>('geom_distance3d_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
 	checkMeosError();
 	return _r;
 }
