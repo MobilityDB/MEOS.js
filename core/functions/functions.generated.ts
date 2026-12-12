@@ -135,6 +135,31 @@ export function readString(write: (sizeOut: Ptr) => Ptr): string {
 	}
 }
 
+/**
+ * The value a MEOS function writes through its one out-parameter, or null where
+ * the `bool` it returns is false, which the catalog states as no answer
+ * (`shape.noAnswer` "false").
+ *
+ * `call(slot)` receives the address of an 8-byte slot the C wrapper writes the
+ * value into, and answers the flag, as readString passes its size slot. The
+ * error state is checked once the call returns, and the slot is freed with
+ * `_meos_free`; `read` reads the value from it only when the flag is set.
+ */
+export function readAnswer<T>(call: (slot: Ptr) => number, read: (v: DataView) => T): T | null {
+	const mod = getModule();
+	const slot: Ptr = heapCopy(new Uint8Array(8));
+	try {
+		const found = call(slot) !== 0;
+		checkMeosError();
+		if (!found) return null;
+		// Read the heap after the call: a growth during it replaces the view
+		const heap = mod.HEAPU8;
+		return read(new DataView(heap.buffer, heap.byteOffset + slot, 8));
+	} finally {
+		(mod._meos_free as (p: bigint) => void)(BigInt(slot));
+	}
+}
+
 // --- Casts of the time types of JavaScript through the MEOS conversions ---
 //
 // Each cast calls the generated wrapper of a MEOS conversion and builds the
@@ -1383,10 +1408,8 @@ export function bigintset_start_value(s: Ptr): bigint {
 	return _r;
 }
 
-export function bigintset_value_n(s: Ptr, n: number): bigint {
-	const _r = call<bigint>('bigintset_value_n_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function bigintset_value_n(s: Ptr, n: number): bigint | null {
+	return readAnswer(_out => call<number>('bigintset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
 export function bigintset_values(s: Ptr, count: Ptr): Ptr {
@@ -1443,10 +1466,8 @@ export function dateset_start_value(s: Ptr): DateADT {
 	return _r;
 }
 
-export function dateset_value_n(s: Ptr, n: number): DateADT {
-	const _r = call<DateADT>('dateset_value_n_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function dateset_value_n(s: Ptr, n: number): DateADT | null {
+	return readAnswer(_out => call<number>('dateset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => _v.getInt32(0, true));
 }
 
 export function dateset_values(s: Ptr, count: Ptr): Ptr {
@@ -1473,10 +1494,8 @@ export function datespan_upper(s: Ptr): DateADT {
 	return _r;
 }
 
-export function datespanset_date_n(ss: Ptr, n: number): DateADT {
-	const _r = call<DateADT>('datespanset_date_n_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(ss), n]);
-	checkMeosError();
-	return _r;
+export function datespanset_date_n(ss: Ptr, n: number): DateADT | null {
+	return readAnswer(_out => call<number>('datespanset_date_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(ss), n, ptrArgVal(_out)]), _v => _v.getInt32(0, true));
 }
 
 export function datespanset_dates(ss: Ptr): Ptr {
@@ -1533,10 +1552,8 @@ export function floatset_start_value(s: Ptr): number {
 	return _r;
 }
 
-export function floatset_value_n(s: Ptr, n: number): number {
-	const _r = call<number>('floatset_value_n_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function floatset_value_n(s: Ptr, n: number): number | null {
+	return readAnswer(_out => call<number>('floatset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
 export function floatset_values(s: Ptr, count: Ptr): Ptr {
@@ -1593,10 +1610,8 @@ export function intset_start_value(s: Ptr): number {
 	return _r;
 }
 
-export function intset_value_n(s: Ptr, n: number): number {
-	const _r = call<number>('intset_value_n_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function intset_value_n(s: Ptr, n: number): number | null {
+	return readAnswer(_out => call<number>('intset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => _v.getInt32(0, true));
 }
 
 export function intset_values(s: Ptr, count: Ptr): Ptr {
@@ -1768,9 +1783,7 @@ export function textset_start_value(s: Ptr): string {
 }
 
 export function textset_value_n(s: Ptr, n: number): string | null {
-	const _p = callPtr('textset_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return takeString(_p);
+	return readAnswer(_out => call<number>('textset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => takeString(Number(_v.getBigUint64(0, true))));
 }
 
 export function textset_values(s: Ptr, count: Ptr): Ptr {
@@ -1791,10 +1804,8 @@ export function tstzset_start_value(s: Ptr): TimestampTz {
 	return _r;
 }
 
-export function tstzset_value_n(s: Ptr, n: number): TimestampTz {
-	const _r = call<bigint>('tstzset_value_n_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function tstzset_value_n(s: Ptr, n: number): TimestampTz | null {
+	return readAnswer(_out => call<number>('tstzset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
 export function tstzset_values(s: Ptr, count: Ptr): Ptr {
@@ -1857,10 +1868,8 @@ export function tstzspanset_timestamps(ss: Ptr): Ptr {
 	return _r;
 }
 
-export function tstzspanset_timestamptz_n(ss: Ptr, n: number): TimestampTz {
-	const _r = call<bigint>('tstzspanset_timestamptz_n_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(ss), n]);
-	checkMeosError();
-	return _r;
+export function tstzspanset_timestamptz_n(ss: Ptr, n: number): TimestampTz | null {
+	return readAnswer(_out => call<number>('tstzspanset_timestamptz_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(ss), n, ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
 export function tstzspanset_upper(ss: Ptr): TimestampTz {
@@ -5291,52 +5300,36 @@ export function tbox_hasx(bbox: Ptr): boolean {
 	return _r;
 }
 
-export function tbox_tmax(bbox: Ptr): TimestampTz {
-	const _r = call<bigint>('tbox_tmax_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function tbox_tmax(bbox: Ptr): TimestampTz | null {
+	return readAnswer(_out => call<number>('tbox_tmax_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
-export function tbox_tmax_inc(bbox: Ptr): boolean {
-	const _r = call<number>('tbox_tmax_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
-	checkMeosError();
-	return _r;
+export function tbox_tmax_inc(bbox: Ptr): boolean | null {
+	return readAnswer(_out => call<number>('tbox_tmax_inc_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getInt32(0, true) !== 0);
 }
 
-export function tbox_tmin(bbox: Ptr): TimestampTz {
-	const _r = call<bigint>('tbox_tmin_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function tbox_tmin(bbox: Ptr): TimestampTz | null {
+	return readAnswer(_out => call<number>('tbox_tmin_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
-export function tbox_tmin_inc(bbox: Ptr): boolean {
-	const _r = call<number>('tbox_tmin_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
-	checkMeosError();
-	return _r;
+export function tbox_tmin_inc(bbox: Ptr): boolean | null {
+	return readAnswer(_out => call<number>('tbox_tmin_inc_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getInt32(0, true) !== 0);
 }
 
-export function tbox_xmax(bbox: Ptr): number {
-	const _r = call<number>('tbox_xmax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function tbox_xmax(bbox: Ptr): number | null {
+	return readAnswer(_out => call<number>('tbox_xmax_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function tbox_xmax_inc(bbox: Ptr): boolean {
-	const _r = call<number>('tbox_xmax_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
-	checkMeosError();
-	return _r;
+export function tbox_xmax_inc(bbox: Ptr): boolean | null {
+	return readAnswer(_out => call<number>('tbox_xmax_inc_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getInt32(0, true) !== 0);
 }
 
-export function tbox_xmin(bbox: Ptr): number {
-	const _r = call<number>('tbox_xmin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function tbox_xmin(bbox: Ptr): number | null {
+	return readAnswer(_out => call<number>('tbox_xmin_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function tbox_xmin_inc(bbox: Ptr): boolean {
-	const _r = call<number>('tbox_xmin_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
-	checkMeosError();
-	return _r;
+export function tbox_xmin_inc(bbox: Ptr): boolean | null {
+	return readAnswer(_out => call<number>('tbox_xmin_inc_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getInt32(0, true) !== 0);
 }
 
 export function tboxfloat_xmax(bbox: Ptr): number {
@@ -6317,16 +6310,12 @@ export function tbool_value(temp: Ptr): boolean {
 	return _r;
 }
 
-export function tbool_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean, value: Ptr): boolean {
-	const _r = call<number>('tbool_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(value)]) !== 0;
-	checkMeosError();
-	return _r;
+export function tbool_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): boolean | null {
+	return readAnswer(_out => call<number>('tbool_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => _v.getInt32(0, true) !== 0);
 }
 
-export function tbool_value_n(temp: Ptr, n: number): boolean {
-	const _r = call<number>('tbool_value_n_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(temp), n]) !== 0;
-	checkMeosError();
-	return _r;
+export function tbool_value_n(temp: Ptr, n: number): boolean | null {
+	return readAnswer(_out => call<number>('tbool_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => _v.getInt32(0, true) !== 0);
 }
 
 export function tbool_values(temp: Ptr, count: Ptr): Ptr {
@@ -6515,10 +6504,8 @@ export function temporal_timestamps(temp: Ptr, count: Ptr): Ptr {
 	return _r;
 }
 
-export function temporal_timestamptz_n(temp: Ptr, n: number): TimestampTz {
-	const _r = call<bigint>('temporal_timestamptz_n_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function temporal_timestamptz_n(temp: Ptr, n: number): TimestampTz | null {
+	return readAnswer(_out => call<number>('temporal_timestamptz_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
 export function temporal_upper_inc(temp: Ptr): boolean {
@@ -6563,16 +6550,12 @@ export function tfloat_value(temp: Ptr): number {
 	return _r;
 }
 
-export function tfloat_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean, value: Ptr): boolean {
-	const _r = call<number>('tfloat_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(value)]) !== 0;
-	checkMeosError();
-	return _r;
+export function tfloat_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): number | null {
+	return readAnswer(_out => call<number>('tfloat_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function tfloat_value_n(temp: Ptr, n: number): number {
-	const _r = call<number>('tfloat_value_n_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function tfloat_value_n(temp: Ptr, n: number): number | null {
+	return readAnswer(_out => call<number>('tfloat_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
 export function tfloat_values(temp: Ptr, count: Ptr): Ptr {
@@ -6653,28 +6636,20 @@ export function tbigint_value(temp: Ptr): bigint {
 	return _r;
 }
 
-export function tbigint_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean, value: Ptr): boolean {
-	const _r = call<number>('tbigint_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(value)]) !== 0;
-	checkMeosError();
-	return _r;
+export function tbigint_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): bigint | null {
+	return readAnswer(_out => call<number>('tbigint_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
-export function tint_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean, value: Ptr): boolean {
-	const _r = call<number>('tint_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(value)]) !== 0;
-	checkMeosError();
-	return _r;
+export function tint_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): number | null {
+	return readAnswer(_out => call<number>('tint_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => _v.getInt32(0, true));
 }
 
-export function tint_value_n(temp: Ptr, n: number): number {
-	const _r = call<number>('tint_value_n_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function tint_value_n(temp: Ptr, n: number): number | null {
+	return readAnswer(_out => call<number>('tint_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => _v.getInt32(0, true));
 }
 
-export function tbigint_value_n(temp: Ptr, n: bigint): bigint {
-	const _r = call<bigint>('tbigint_value_n_w', 'bigint', [ptrArgType(), 'bigint'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function tbigint_value_n(temp: Ptr, n: bigint): bigint | null {
+	return readAnswer(_out => call<number>('tbigint_value_n_w', 'number', [ptrArgType(), 'bigint', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
 export function tint_values(temp: Ptr, count: Ptr): Ptr {
@@ -6756,15 +6731,11 @@ export function ttext_value(temp: Ptr): string {
 }
 
 export function ttext_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): string | null {
-	const _p = callPtr('ttext_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
-	checkMeosError();
-	return takeString(_p);
+	return readAnswer(_out => call<number>('ttext_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => takeString(Number(_v.getBigUint64(0, true))));
 }
 
 export function ttext_value_n(temp: Ptr, n: number): string | null {
-	const _p = callPtr('ttext_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return takeString(_p);
+	return readAnswer(_out => call<number>('ttext_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => takeString(Number(_v.getBigUint64(0, true))));
 }
 
 export function ttext_values(temp: Ptr, count: Ptr): Ptr {
@@ -7271,10 +7242,10 @@ export function always_eq_tbool_bool(temp: Ptr, b: boolean): number {
 	return _r;
 }
 
-export function always_eq_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function always_eq_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_eq_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function always_eq_text_ttext(txt: string, temp: Ptr): number {
@@ -7325,10 +7296,10 @@ export function always_ge_int_tint(i: number, temp: Ptr): number {
 	return _r;
 }
 
-export function always_ge_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function always_ge_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_ge_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function always_ge_text_ttext(txt: string, temp: Ptr): number {
@@ -7379,10 +7350,10 @@ export function always_gt_int_tint(i: number, temp: Ptr): number {
 	return _r;
 }
 
-export function always_gt_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function always_gt_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_gt_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function always_gt_text_ttext(txt: string, temp: Ptr): number {
@@ -7433,10 +7404,10 @@ export function always_le_int_tint(i: number, temp: Ptr): number {
 	return _r;
 }
 
-export function always_le_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function always_le_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_le_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function always_le_text_ttext(txt: string, temp: Ptr): number {
@@ -7487,10 +7458,10 @@ export function always_lt_int_tint(i: number, temp: Ptr): number {
 	return _r;
 }
 
-export function always_lt_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function always_lt_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_lt_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function always_lt_text_ttext(txt: string, temp: Ptr): number {
@@ -7553,10 +7524,10 @@ export function always_ne_tbool_bool(temp: Ptr, b: boolean): number {
 	return _r;
 }
 
-export function always_ne_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function always_ne_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_ne_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function always_ne_text_ttext(txt: string, temp: Ptr): number {
@@ -7595,46 +7566,46 @@ export function always_ne_ttext_text(temp: Ptr, txt: string): number {
 	return _r;
 }
 
-export function always_overlaps_tbox_tnumber(bbox: Ptr, temp: Ptr): number {
+export function always_overlaps_tbox_tnumber(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function always_overlaps_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_overlaps_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_temporal_tstzspan(temp: Ptr, s: Ptr): number {
+export function always_overlaps_temporal_tstzspan(temp: Ptr, s: Ptr): number | null {
 	const _r = call<number>('always_overlaps_temporal_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(s)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_temporal_tstzspanset(temp: Ptr, ss: Ptr): number {
+export function always_overlaps_temporal_tstzspanset(temp: Ptr, ss: Ptr): number | null {
 	const _r = call<number>('always_overlaps_temporal_tstzspanset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(ss)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tnumber_tbox(temp: Ptr, bbox: Ptr): number {
+export function always_overlaps_tnumber_tbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tstzspan_temporal(s: Ptr, temp: Ptr): number {
+export function always_overlaps_tstzspan_temporal(s: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tstzspan_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tstzspanset_temporal(ss: Ptr, temp: Ptr): number {
+export function always_overlaps_tstzspanset_temporal(ss: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tstzspanset_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(ss), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function ever_eq_bool_tbool(b: boolean, temp: Ptr): number {
@@ -7661,10 +7632,10 @@ export function ever_eq_tbool_bool(temp: Ptr, b: boolean): number {
 	return _r;
 }
 
-export function ever_eq_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function ever_eq_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_eq_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function ever_eq_text_ttext(txt: string, temp: Ptr): number {
@@ -7715,10 +7686,10 @@ export function ever_ge_int_tint(i: number, temp: Ptr): number {
 	return _r;
 }
 
-export function ever_ge_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function ever_ge_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_ge_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function ever_ge_text_ttext(txt: string, temp: Ptr): number {
@@ -7769,10 +7740,10 @@ export function ever_gt_int_tint(i: number, temp: Ptr): number {
 	return _r;
 }
 
-export function ever_gt_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function ever_gt_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_gt_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function ever_gt_text_ttext(txt: string, temp: Ptr): number {
@@ -7823,10 +7794,10 @@ export function ever_le_int_tint(i: number, temp: Ptr): number {
 	return _r;
 }
 
-export function ever_le_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function ever_le_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_le_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function ever_le_text_ttext(txt: string, temp: Ptr): number {
@@ -7877,10 +7848,10 @@ export function ever_lt_int_tint(i: number, temp: Ptr): number {
 	return _r;
 }
 
-export function ever_lt_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function ever_lt_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_lt_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function ever_lt_text_ttext(txt: string, temp: Ptr): number {
@@ -7943,10 +7914,10 @@ export function ever_ne_tbool_bool(temp: Ptr, b: boolean): number {
 	return _r;
 }
 
-export function ever_ne_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function ever_ne_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_ne_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function ever_ne_text_ttext(txt: string, temp: Ptr): number {
@@ -7985,46 +7956,46 @@ export function ever_ne_ttext_text(temp: Ptr, txt: string): number {
 	return _r;
 }
 
-export function ever_overlaps_tbox_tnumber(bbox: Ptr, temp: Ptr): number {
+export function ever_overlaps_tbox_tnumber(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tbox_tnumber_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_temporal_temporal(temp1: Ptr, temp2: Ptr): number {
+export function ever_overlaps_temporal_temporal(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_temporal_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_temporal_tstzspan(temp: Ptr, s: Ptr): number {
+export function ever_overlaps_temporal_tstzspan(temp: Ptr, s: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_temporal_tstzspan_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(s)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_temporal_tstzspanset(temp: Ptr, ss: Ptr): number {
+export function ever_overlaps_temporal_tstzspanset(temp: Ptr, ss: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_temporal_tstzspanset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(ss)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tnumber_tbox(temp: Ptr, bbox: Ptr): number {
+export function ever_overlaps_tnumber_tbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tnumber_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tstzspan_temporal(s: Ptr, temp: Ptr): number {
+export function ever_overlaps_tstzspan_temporal(s: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tstzspan_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tstzspanset_temporal(ss: Ptr, temp: Ptr): number {
+export function ever_overlaps_tstzspanset_temporal(ss: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tstzspanset_temporal_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(ss), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function teq_bigint_tbigint(i: bigint, temp: Ptr): Ptr {
@@ -9437,10 +9408,10 @@ export function nad_bigintspan_tbox(s: Ptr, bbox: Ptr): bigint {
 	return _r;
 }
 
-export function nad_tbox_tbox(box1: Ptr, box2: Ptr): number {
+export function nad_tbox_tbox(box1: Ptr, box2: Ptr): number | null {
 	const _r = call<number>('nad_tbox_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box1), ptrArgVal(box2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function nad_floatspan_tbox(s: Ptr, bbox: Ptr): number {
@@ -9467,16 +9438,16 @@ export function nad_tfloat_floatspan(temp: Ptr, s: Ptr): number {
 	return _r;
 }
 
-export function nad_tfloat_tfloat(temp1: Ptr, temp2: Ptr): number {
+export function nad_tfloat_tfloat(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('nad_tfloat_tfloat_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tfloat_tbox(temp: Ptr, bbox: Ptr): number {
+export function nad_tfloat_tbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('nad_tfloat_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function nad_tbigint_bigint(temp: Ptr, i: bigint): bigint {
@@ -9491,16 +9462,16 @@ export function nad_tbigint_bigintspan(temp: Ptr, s: Ptr): bigint {
 	return _r;
 }
 
-export function nad_tbigint_tbox(temp: Ptr, bbox: Ptr): bigint {
+export function nad_tbigint_tbox(temp: Ptr, bbox: Ptr): bigint | null {
 	const _r = call<bigint>('nad_tbigint_tbox_w', 'bigint', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0n ? null : _r;
 }
 
-export function nad_tbigint_tbigint(temp1: Ptr, temp2: Ptr): bigint {
+export function nad_tbigint_tbigint(temp1: Ptr, temp2: Ptr): bigint | null {
 	const _r = call<bigint>('nad_tbigint_tbigint_w', 'bigint', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0n ? null : _r;
 }
 
 export function nad_tint_int(temp: Ptr, i: number): number {
@@ -9515,16 +9486,16 @@ export function nad_tint_intspan(temp: Ptr, s: Ptr): number {
 	return _r;
 }
 
-export function nad_tint_tbox(temp: Ptr, bbox: Ptr): number {
+export function nad_tint_tbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('nad_tint_tbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tint_tint(temp1: Ptr, temp2: Ptr): number {
+export function nad_tint_tint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('nad_tint_tint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function skiplist_free(list: Ptr): void {
@@ -9868,10 +9839,10 @@ export function temporal_tsample(temp: Ptr, duration: Ptr, torigin: TimestampTz,
 	return _r;
 }
 
-export function temporal_dyn_time_warp_distance(temp1: Ptr, temp2: Ptr, spheroid: boolean): number {
+export function temporal_dyn_time_warp_distance(temp1: Ptr, temp2: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('temporal_dyn_time_warp_distance_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function temporal_dyn_time_warp_path(temp1: Ptr, temp2: Ptr, spheroid: boolean, count: Ptr): Ptr {
@@ -9880,10 +9851,10 @@ export function temporal_dyn_time_warp_path(temp1: Ptr, temp2: Ptr, spheroid: bo
 	return _r;
 }
 
-export function temporal_frechet_distance(temp1: Ptr, temp2: Ptr, spheroid: boolean): number {
+export function temporal_frechet_distance(temp1: Ptr, temp2: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('temporal_frechet_distance_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function temporal_frechet_distance_path(temp1: Ptr, temp2: Ptr, spheroid: boolean, count: Ptr): Ptr {
@@ -9892,22 +9863,22 @@ export function temporal_frechet_distance_path(temp1: Ptr, temp2: Ptr, spheroid:
 	return _r;
 }
 
-export function temporal_hausdorff_distance(temp1: Ptr, temp2: Ptr, spheroid: boolean): number {
+export function temporal_hausdorff_distance(temp1: Ptr, temp2: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('temporal_hausdorff_distance_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function temporal_average_hausdorff_distance(temp1: Ptr, temp2: Ptr, spheroid: boolean): number {
+export function temporal_average_hausdorff_distance(temp1: Ptr, temp2: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('temporal_average_hausdorff_distance_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function temporal_lcss_distance(temp1: Ptr, temp2: Ptr, epsilon: number, spheroid: boolean): number {
+export function temporal_lcss_distance(temp1: Ptr, temp2: Ptr, epsilon: number, spheroid: boolean): number | null {
 	const _r = call<number>('temporal_lcss_distance_w', 'number', [ptrArgType(), ptrArgType(), 'number', 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), epsilon, spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function temporal_extended_kalman_filter(temp: Ptr, gate: number, q: number, variance: number, to_drop: boolean): Ptr {
@@ -10388,10 +10359,10 @@ export function geo_mem_size(gs: Ptr): number {
 	return _r;
 }
 
-export function geo_area(gs: Ptr, spheroid: boolean): number {
+export function geo_area(gs: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('geo_area_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(gs), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function geo_centroid(gs: Ptr, spheroid: boolean): Ptr {
@@ -10400,16 +10371,16 @@ export function geo_centroid(gs: Ptr, spheroid: boolean): Ptr {
 	return _r;
 }
 
-export function geo_length(gs: Ptr, spheroid: boolean): number {
+export function geo_length(gs: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('geo_length_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(gs), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function geo_perimeter(gs: Ptr, spheroid: boolean): number {
+export function geo_perimeter(gs: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('geo_perimeter_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(gs), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function geo_typename(geotype: number): string {
@@ -10418,10 +10389,8 @@ export function geo_typename(geotype: number): string {
 	return _r;
 }
 
-export function geom_azimuth(gs1: Ptr, gs2: Ptr): number {
-	const _r = call<number>('geom_azimuth_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
-	checkMeosError();
-	return _r;
+export function geom_azimuth(gs1: Ptr, gs2: Ptr): number | null {
+	return readAnswer(_out => call<number>('geom_azimuth_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
 export function line_num_points(gs: Ptr): number {
@@ -10676,10 +10645,10 @@ export function line_interpolate_point(gs: Ptr, distance_fraction: number, repea
 	return _r;
 }
 
-export function line_locate_point(gs1: Ptr, gs2: Ptr): number {
+export function line_locate_point(gs1: Ptr, gs2: Ptr): number | null {
 	const _r = call<number>('line_locate_point_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function line_substring(gs: Ptr, origin: number, to: number): Ptr {
@@ -10770,16 +10739,16 @@ export function geo_split_n_stboxes(gs: Ptr, box_count: number, count: Ptr): Ptr
 	return _r;
 }
 
-export function geo_distance(gs1: Ptr, gs2: Ptr, spheroid: boolean): number {
+export function geo_distance(gs1: Ptr, gs2: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('geo_distance_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(gs1), ptrArgVal(gs2), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function geo_max_distance(gs1: Ptr, gs2: Ptr): number {
+export function geo_max_distance(gs1: Ptr, gs2: Ptr): number | null {
 	const _r = call<number>('geo_max_distance_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function geo_shortestline(gs1: Ptr, gs2: Ptr, spheroid: boolean): Ptr {
@@ -10872,10 +10841,8 @@ export function geoset_start_value(s: Ptr): Ptr {
 	return _r;
 }
 
-export function geoset_value_n(s: Ptr, n: number): Ptr {
-	const _r = callPtr('geoset_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function geoset_value_n(s: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('geoset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function geoset_values(s: Ptr, count: Ptr): Ptr {
@@ -10938,16 +10905,16 @@ export function union_set_geo(s: Ptr, gs: Ptr): Ptr {
 	return _r;
 }
 
-export function distance_geoset_geoset(s1: Ptr, s2: Ptr, spheroid: boolean): number {
+export function distance_geoset_geoset(s1: Ptr, s2: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('distance_geoset_geoset_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(s1), ptrArgVal(s2), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function distance_set_geo(s: Ptr, gs: Ptr, spheroid: boolean): number {
+export function distance_set_geo(s: Ptr, gs: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('distance_set_geo_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(s), ptrArgVal(gs), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function spatialset_set_srid(s: Ptr, srid: number): Ptr {
@@ -11116,10 +11083,10 @@ export function tstzspanset_to_stbox(ss: Ptr): Ptr {
 	return _r;
 }
 
-export function stbox_area(bbox: Ptr, spheroid: boolean): number {
+export function stbox_area(bbox: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('stbox_area_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(bbox), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function stbox_hash(bbox: Ptr): number {
@@ -11158,76 +11125,56 @@ export function stbox_isgeodetic(bbox: Ptr): boolean {
 	return _r;
 }
 
-export function stbox_perimeter(bbox: Ptr, spheroid: boolean): number {
+export function stbox_perimeter(bbox: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('stbox_perimeter_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(bbox), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function stbox_tmax(bbox: Ptr): TimestampTz {
-	const _r = call<bigint>('stbox_tmax_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function stbox_tmax(bbox: Ptr): TimestampTz | null {
+	return readAnswer(_out => call<number>('stbox_tmax_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
-export function stbox_tmax_inc(bbox: Ptr): boolean {
-	const _r = call<number>('stbox_tmax_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
-	checkMeosError();
-	return _r;
+export function stbox_tmax_inc(bbox: Ptr): boolean | null {
+	return readAnswer(_out => call<number>('stbox_tmax_inc_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getInt32(0, true) !== 0);
 }
 
-export function stbox_tmin(bbox: Ptr): TimestampTz {
-	const _r = call<bigint>('stbox_tmin_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function stbox_tmin(bbox: Ptr): TimestampTz | null {
+	return readAnswer(_out => call<number>('stbox_tmin_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
-export function stbox_tmin_inc(bbox: Ptr): boolean {
-	const _r = call<number>('stbox_tmin_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
-	checkMeosError();
-	return _r;
+export function stbox_tmin_inc(bbox: Ptr): boolean | null {
+	return readAnswer(_out => call<number>('stbox_tmin_inc_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getInt32(0, true) !== 0);
 }
 
-export function stbox_volume(bbox: Ptr): number {
+export function stbox_volume(bbox: Ptr): number | null {
 	const _r = call<number>('stbox_volume_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function stbox_xmax(bbox: Ptr): number {
-	const _r = call<number>('stbox_xmax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function stbox_xmax(bbox: Ptr): number | null {
+	return readAnswer(_out => call<number>('stbox_xmax_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function stbox_xmin(bbox: Ptr): number {
-	const _r = call<number>('stbox_xmin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function stbox_xmin(bbox: Ptr): number | null {
+	return readAnswer(_out => call<number>('stbox_xmin_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function stbox_ymax(bbox: Ptr): number {
-	const _r = call<number>('stbox_ymax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function stbox_ymax(bbox: Ptr): number | null {
+	return readAnswer(_out => call<number>('stbox_ymax_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function stbox_ymin(bbox: Ptr): number {
-	const _r = call<number>('stbox_ymin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function stbox_ymin(bbox: Ptr): number | null {
+	return readAnswer(_out => call<number>('stbox_ymin_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function stbox_zmax(bbox: Ptr): number {
-	const _r = call<number>('stbox_zmax_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function stbox_zmax(bbox: Ptr): number | null {
+	return readAnswer(_out => call<number>('stbox_zmax_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function stbox_zmin(bbox: Ptr): number {
-	const _r = call<number>('stbox_zmin_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function stbox_zmin(bbox: Ptr): number | null {
+	return readAnswer(_out => call<number>('stbox_zmin_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
 export function stbox_expand_space(bbox: Ptr, d: number): Ptr {
@@ -11926,10 +11873,8 @@ export function tpoint_as_mvtgeom(temp: Ptr, bounds: Ptr, extent: number, buffer
 	return _r;
 }
 
-export function tpoint_tfloat_to_geomeas(tpoint: Ptr, measure: Ptr, segmentize: boolean): Ptr {
-	const _r = callPtr('tpoint_tfloat_to_geomeas_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(tpoint), ptrArgVal(measure), segmentize ? 1 : 0]);
-	checkMeosError();
-	return _r;
+export function tpoint_tfloat_to_geomeas(tpoint: Ptr, measure: Ptr, segmentize: boolean): Ptr | null {
+	return readAnswer(_out => call<number>('tpoint_tfloat_to_geomeas_w', 'number', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(tpoint), ptrArgVal(measure), segmentize ? 1 : 0, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function tpoint_to_geomeas(tpoint: Ptr, segmentize: boolean): Ptr {
@@ -11944,10 +11889,8 @@ export function tspatial_to_stbox(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function bearing_point_point(gs1: Ptr, gs2: Ptr): number {
-	const _r = call<number>('bearing_point_point_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
-	checkMeosError();
-	return _r;
+export function bearing_point_point(gs1: Ptr, gs2: Ptr): number | null {
+	return readAnswer(_out => call<number>('bearing_point_point_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
 export function bearing_point_tpoint(gs: Ptr, temp: Ptr): Ptr {
@@ -11986,10 +11929,10 @@ export function tgeo_end_value(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tgeo_space_time_volume(temp: Ptr, spheroid: boolean): number {
+export function tgeo_space_time_volume(temp: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('tgeo_space_time_volume_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(temp), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function tgeo_start_value(temp: Ptr): Ptr {
@@ -12010,16 +11953,12 @@ export function tgeo_value(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tgeo_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
-	const _r = callPtr('tgeo_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
-	checkMeosError();
-	return _r;
+export function tgeo_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr | null {
+	return readAnswer(_out => call<number>('tgeo_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
-export function tgeo_value_n(temp: Ptr, n: number): Ptr {
-	const _r = callPtr('tgeo_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function tgeo_value_n(temp: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('tgeo_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function tgeo_values(temp: Ptr, count: Ptr): Ptr {
@@ -12052,10 +11991,8 @@ export function tpoint_cumulative_length(temp: Ptr, spheroid: boolean): Ptr {
 	return _r;
 }
 
-export function tpoint_direction(temp: Ptr): number {
-	const _r = call<number>('tpoint_direction_w', 'number', [ptrArgType()], [ptrArgVal(temp)]);
-	checkMeosError();
-	return _r;
+export function tpoint_direction(temp: Ptr): number | null {
+	return readAnswer(_out => call<number>('tpoint_direction_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
 export function tpoint_get_x(temp: Ptr): Ptr {
@@ -12088,10 +12025,10 @@ export function tpoint_is_simple(temp: Ptr): boolean {
 	return _r;
 }
 
-export function tpoint_length(temp: Ptr, spheroid: boolean): number {
+export function tpoint_length(temp: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('tpoint_length_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(temp), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function tpoint_speed(temp: Ptr, spheroid: boolean): Ptr {
@@ -12268,112 +12205,112 @@ export function tpoint_minus_elevation(temp: Ptr, s: Ptr): Ptr {
 	return _r;
 }
 
-export function always_eq_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function always_eq_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_eq_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function always_eq_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('always_eq_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function always_eq_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_eq_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function always_ne_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_ne_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function always_ne_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('always_ne_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function always_ne_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_ne_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_stbox_tgeo(bbox: Ptr, temp: Ptr): number {
+export function always_overlaps_stbox_tgeo(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_overlaps_stbox_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tgeo_stbox(temp: Ptr, bbox: Ptr): number {
+export function always_overlaps_tgeo_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tgeo_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function always_overlaps_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function ever_eq_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_eq_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function ever_eq_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('ever_eq_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function ever_eq_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_eq_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function ever_ne_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_ne_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function ever_ne_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('ever_ne_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function ever_ne_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_ne_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_stbox_tgeo(bbox: Ptr, temp: Ptr): number {
+export function ever_overlaps_stbox_tgeo(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_stbox_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tgeo_stbox(temp: Ptr, bbox: Ptr): number {
+export function ever_overlaps_tgeo_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tgeo_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function ever_overlaps_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function teq_geo_tgeo(gs: Ptr, temp: Ptr): Ptr {
@@ -12832,244 +12769,244 @@ export function right_tspatial_tspatial(temp1: Ptr, temp2: Ptr): boolean {
 	return _r;
 }
 
-export function acontains_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function acontains_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('acontains_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acontains_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function acontains_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('acontains_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acontains_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function acontains_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('acontains_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acovers_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function acovers_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('acovers_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acovers_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function acovers_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('acovers_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acovers_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function acovers_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('acovers_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adisjoint_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function adisjoint_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('adisjoint_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adisjoint_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function adisjoint_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('adisjoint_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adisjoint_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function adisjoint_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('adisjoint_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adwithin_geo_tgeo(gs: Ptr, temp: Ptr, dist: number, spheroid: boolean): number {
+export function adwithin_geo_tgeo(gs: Ptr, temp: Ptr, dist: number, spheroid: boolean): number | null {
 	const _r = call<number>('adwithin_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType(), 'number', 'number'], [ptrArgVal(gs), ptrArgVal(temp), dist, spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adwithin_tgeo_geo(temp: Ptr, gs: Ptr, dist: number, spheroid: boolean): number {
+export function adwithin_tgeo_geo(temp: Ptr, gs: Ptr, dist: number, spheroid: boolean): number | null {
 	const _r = call<number>('adwithin_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType(), 'number', 'number'], [ptrArgVal(temp), ptrArgVal(gs), dist, spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adwithin_tgeo_tgeo(temp1: Ptr, temp2: Ptr, dist: number, spheroid: boolean): number {
+export function adwithin_tgeo_tgeo(temp1: Ptr, temp2: Ptr, dist: number, spheroid: boolean): number | null {
 	const _r = call<number>('adwithin_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType(), 'number', 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), dist, spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function aintersects_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function aintersects_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('aintersects_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function aintersects_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function aintersects_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('aintersects_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function aintersects_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function aintersects_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('aintersects_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function atouches_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function atouches_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('atouches_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function atouches_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function atouches_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('atouches_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function atouches_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function atouches_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('atouches_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function atouches_tpoint_geo(temp: Ptr, gs: Ptr): number {
+export function atouches_tpoint_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('atouches_tpoint_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function atouches_geo_tpoint(gs: Ptr, temp: Ptr): number {
+export function atouches_geo_tpoint(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('atouches_geo_tpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function econtains_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function econtains_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('econtains_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function econtains_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function econtains_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('econtains_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function econtains_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function econtains_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('econtains_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ecovers_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function ecovers_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ecovers_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ecovers_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function ecovers_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('ecovers_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ecovers_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function ecovers_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ecovers_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edisjoint_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function edisjoint_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('edisjoint_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edisjoint_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function edisjoint_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('edisjoint_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edisjoint_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function edisjoint_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('edisjoint_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edwithin_geo_tgeo(gs: Ptr, temp: Ptr, dist: number, spheroid: boolean): number {
+export function edwithin_geo_tgeo(gs: Ptr, temp: Ptr, dist: number, spheroid: boolean): number | null {
 	const _r = call<number>('edwithin_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType(), 'number', 'number'], [ptrArgVal(gs), ptrArgVal(temp), dist, spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edwithin_tgeo_geo(temp: Ptr, gs: Ptr, dist: number, spheroid: boolean): number {
+export function edwithin_tgeo_geo(temp: Ptr, gs: Ptr, dist: number, spheroid: boolean): number | null {
 	const _r = call<number>('edwithin_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType(), 'number', 'number'], [ptrArgVal(temp), ptrArgVal(gs), dist, spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edwithin_tgeo_tgeo(temp1: Ptr, temp2: Ptr, dist: number, spheroid: boolean): number {
+export function edwithin_tgeo_tgeo(temp1: Ptr, temp2: Ptr, dist: number, spheroid: boolean): number | null {
 	const _r = call<number>('edwithin_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType(), 'number', 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), dist, spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function eintersects_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function eintersects_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('eintersects_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function eintersects_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function eintersects_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('eintersects_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function eintersects_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function eintersects_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('eintersects_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function etouches_geo_tgeo(gs: Ptr, temp: Ptr): number {
+export function etouches_geo_tgeo(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('etouches_geo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function etouches_tgeo_geo(temp: Ptr, gs: Ptr): number {
+export function etouches_tgeo_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('etouches_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function etouches_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number {
+export function etouches_tgeo_tgeo(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('etouches_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function etouches_tpoint_geo(temp: Ptr, gs: Ptr): number {
+export function etouches_tpoint_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('etouches_tpoint_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function etouches_geo_tpoint(gs: Ptr, temp: Ptr): number {
+export function etouches_geo_tpoint(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('etouches_geo_tpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function tcontains_geo_tgeo(gs: Ptr, temp: Ptr): Ptr {
@@ -13312,16 +13249,16 @@ export function distance_tstzspanset_stbox(ss: Ptr, bbox: Ptr): Ptr {
 	return _r;
 }
 
-export function nad_stbox_geo(bbox: Ptr, gs: Ptr, spheroid: boolean): number {
+export function nad_stbox_geo(bbox: Ptr, gs: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('nad_stbox_geo_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(bbox), ptrArgVal(gs), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_stbox_stbox(box1: Ptr, box2: Ptr, spheroid: boolean): number {
+export function nad_stbox_stbox(box1: Ptr, box2: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('nad_stbox_stbox_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(box1), ptrArgVal(box2), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function stbox_spatial_distance(box1: Ptr, box2: Ptr): number {
@@ -13330,22 +13267,22 @@ export function stbox_spatial_distance(box1: Ptr, box2: Ptr): number {
 	return _r;
 }
 
-export function nad_tgeo_geo(temp: Ptr, gs: Ptr, spheroid: boolean): number {
+export function nad_tgeo_geo(temp: Ptr, gs: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('nad_tgeo_geo_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(gs), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tgeo_stbox(temp: Ptr, bbox: Ptr, spheroid: boolean): number {
+export function nad_tgeo_stbox(temp: Ptr, bbox: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('nad_tgeo_stbox_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(bbox), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tgeo_tgeo(temp1: Ptr, temp2: Ptr, spheroid: boolean): number {
+export function nad_tgeo_tgeo(temp1: Ptr, temp2: Ptr, spheroid: boolean): number | null {
 	const _r = call<number>('nad_tgeo_tgeo_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function nai_tgeo_geo(temp: Ptr, gs: Ptr, spheroid: boolean): Ptr {
@@ -13372,10 +13309,10 @@ export function shortestline_tgeo_tgeo(temp1: Ptr, temp2: Ptr, spheroid: boolean
 	return _r;
 }
 
-export function mindistance_tgeoarr_tgeoarr(arr1: Ptr, count1: number, arr2: Ptr, count2: number, spheroid: boolean): number {
+export function mindistance_tgeoarr_tgeoarr(arr1: Ptr, count1: number, arr2: Ptr, count2: number, spheroid: boolean): number | null {
 	const _r = call<number>('mindistance_tgeoarr_tgeoarr_w', 'number', [ptrArgType(), 'number', ptrArgType(), 'number', 'number'], [ptrArgVal(arr1), count1, ptrArgVal(arr2), count2, spheroid ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function tpoint_tcentroid_combinefn(state1: Ptr, state2: Ptr): Ptr {
@@ -13611,10 +13548,10 @@ export function cbuffer_point(cb: Ptr): Ptr {
 	return _r;
 }
 
-export function cbuffer_radius(cb: Ptr): number {
+export function cbuffer_radius(cb: Ptr): number | null {
 	const _r = call<number>('cbuffer_radius_w', 'number', [ptrArgType()], [ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function cbuffer_round(cb: Ptr, maxdd: number): Ptr {
@@ -13653,40 +13590,40 @@ export function cbuffer_transform_pipeline(cb: Ptr, pipelinestr: string, srid: n
 	return _r;
 }
 
-export function contains_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr): number {
+export function contains_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr): number | null {
 	const _r = call<number>('contains_cbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb1), ptrArgVal(cb2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function covers_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr): number {
+export function covers_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr): number | null {
 	const _r = call<number>('covers_cbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb1), ptrArgVal(cb2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function disjoint_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr): number {
+export function disjoint_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr): number | null {
 	const _r = call<number>('disjoint_cbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb1), ptrArgVal(cb2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function dwithin_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr, dist: number): number {
+export function dwithin_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr, dist: number): number | null {
 	const _r = call<number>('dwithin_cbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(cb1), ptrArgVal(cb2), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function intersects_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr): number {
+export function intersects_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr): number | null {
 	const _r = call<number>('intersects_cbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb1), ptrArgVal(cb2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function touches_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr): number {
+export function touches_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr): number | null {
 	const _r = call<number>('touches_cbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb1), ptrArgVal(cb2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function cbuffer_tstzspan_to_stbox(cb: Ptr, s: Ptr): Ptr {
@@ -13701,16 +13638,16 @@ export function cbuffer_timestamptz_to_stbox(cb: Ptr, t: TimestampTz): Ptr {
 	return _r;
 }
 
-export function distance_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr): number {
+export function distance_cbuffer_cbuffer(cb1: Ptr, cb2: Ptr): number | null {
 	const _r = call<number>('distance_cbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb1), ptrArgVal(cb2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function distance_cbuffer_geo(cb: Ptr, gs: Ptr): number {
+export function distance_cbuffer_geo(cb: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('distance_cbuffer_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function distance_cbuffer_stbox(cb: Ptr, bbox: Ptr): number {
@@ -13719,10 +13656,10 @@ export function distance_cbuffer_stbox(cb: Ptr, bbox: Ptr): number {
 	return _r;
 }
 
-export function nad_cbuffer_stbox(cb: Ptr, bbox: Ptr): number {
+export function nad_cbuffer_stbox(cb: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('nad_cbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function cbuffer_cmp(cb1: Ptr, cb2: Ptr): number {
@@ -13797,10 +13734,8 @@ export function cbufferset_start_value(s: Ptr): Ptr {
 	return _r;
 }
 
-export function cbufferset_value_n(s: Ptr, n: number): Ptr {
-	const _r = callPtr('cbufferset_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function cbufferset_value_n(s: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('cbufferset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function cbufferset_values(s: Ptr, count: Ptr): Ptr {
@@ -13935,10 +13870,10 @@ export function tcbuffer_radius(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tcbuffer_space_time_volume(temp: Ptr): number {
+export function tcbuffer_space_time_volume(temp: Ptr): number | null {
 	const _r = call<number>('tcbuffer_space_time_volume_w', 'number', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function tcbuffer_traversed_area(temp: Ptr, unary_union: boolean): Ptr {
@@ -13965,16 +13900,12 @@ export function tcbuffer_value(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tcbuffer_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
-	const _r = callPtr('tcbuffer_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
-	checkMeosError();
-	return _r;
+export function tcbuffer_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr | null {
+	return readAnswer(_out => call<number>('tcbuffer_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
-export function tcbuffer_value_n(temp: Ptr, n: number): Ptr {
-	const _r = callPtr('tcbuffer_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function tcbuffer_value_n(temp: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('tcbuffer_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function tcbuffer_values(temp: Ptr, count: Ptr): Ptr {
@@ -14091,28 +14022,28 @@ export function tdistance_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): Ptr {
 	return _r;
 }
 
-export function nad_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function nad_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('nad_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tcbuffer_geo(temp: Ptr, gs: Ptr): number {
+export function nad_tcbuffer_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('nad_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tcbuffer_stbox(temp: Ptr, bbox: Ptr): number {
+export function nad_tcbuffer_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('nad_tcbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function nad_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('nad_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function mindistance_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr, threshold: number): number {
@@ -14121,10 +14052,10 @@ export function mindistance_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr, threshold:
 	return _r;
 }
 
-export function mindistance_tcbufferarr_tcbufferarr(arr1: Ptr, count1: number, arr2: Ptr, count2: number): number {
+export function mindistance_tcbufferarr_tcbufferarr(arr1: Ptr, count1: number, arr2: Ptr, count2: number): number | null {
 	const _r = call<number>('mindistance_tcbufferarr_tcbufferarr_w', 'number', [ptrArgType(), 'number', ptrArgType(), 'number'], [ptrArgVal(arr1), count1, ptrArgVal(arr2), count2]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function nai_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): Ptr {
@@ -14163,112 +14094,112 @@ export function shortestline_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): Ptr {
 	return _r;
 }
 
-export function always_eq_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function always_eq_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_eq_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function always_eq_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('always_eq_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function always_eq_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_eq_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function always_ne_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_ne_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function always_ne_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('always_ne_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function always_ne_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_ne_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_stbox_tcbuffer(bbox: Ptr, temp: Ptr): number {
+export function always_overlaps_stbox_tcbuffer(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_overlaps_stbox_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tcbuffer_stbox(temp: Ptr, bbox: Ptr): number {
+export function always_overlaps_tcbuffer_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tcbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function always_overlaps_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function ever_eq_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_eq_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function ever_eq_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('ever_eq_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function ever_eq_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_eq_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function ever_ne_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_ne_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function ever_ne_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('ever_ne_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function ever_ne_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_ne_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_stbox_tcbuffer(bbox: Ptr, temp: Ptr): number {
+export function ever_overlaps_stbox_tcbuffer(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_stbox_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tcbuffer_stbox(temp: Ptr, bbox: Ptr): number {
+export function ever_overlaps_tcbuffer_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tcbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function ever_overlaps_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function teq_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): Ptr {
@@ -14295,364 +14226,364 @@ export function tne_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): Ptr {
 	return _r;
 }
 
-export function acontains_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function acontains_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('acontains_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acontains_geo_tcbuffer(gs: Ptr, temp: Ptr): number {
+export function acontains_geo_tcbuffer(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('acontains_geo_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acontains_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function acontains_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('acontains_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acontains_tcbuffer_geo(temp: Ptr, gs: Ptr): number {
+export function acontains_tcbuffer_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('acontains_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acontains_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function acontains_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('acontains_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acovers_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function acovers_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('acovers_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acovers_geo_tcbuffer(gs: Ptr, temp: Ptr): number {
+export function acovers_geo_tcbuffer(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('acovers_geo_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acovers_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function acovers_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('acovers_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acovers_tcbuffer_geo(temp: Ptr, gs: Ptr): number {
+export function acovers_tcbuffer_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('acovers_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acovers_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function acovers_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('acovers_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adisjoint_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function adisjoint_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('adisjoint_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adisjoint_geo_tcbuffer(gs: Ptr, temp: Ptr): number {
+export function adisjoint_geo_tcbuffer(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('adisjoint_geo_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adisjoint_tcbuffer_geo(temp: Ptr, gs: Ptr): number {
+export function adisjoint_tcbuffer_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('adisjoint_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adisjoint_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function adisjoint_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('adisjoint_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adisjoint_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function adisjoint_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('adisjoint_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adwithin_cbuffer_tcbuffer(cb: Ptr, temp: Ptr, dist: number): number {
+export function adwithin_cbuffer_tcbuffer(cb: Ptr, temp: Ptr, dist: number): number | null {
 	const _r = call<number>('adwithin_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(cb), ptrArgVal(temp), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adwithin_geo_tcbuffer(gs: Ptr, temp: Ptr, dist: number): number {
+export function adwithin_geo_tcbuffer(gs: Ptr, temp: Ptr, dist: number): number | null {
 	const _r = call<number>('adwithin_geo_tcbuffer_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(gs), ptrArgVal(temp), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adwithin_tcbuffer_geo(temp: Ptr, gs: Ptr, dist: number): number {
+export function adwithin_tcbuffer_geo(temp: Ptr, gs: Ptr, dist: number): number | null {
 	const _r = call<number>('adwithin_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(gs), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adwithin_tcbuffer_cbuffer(temp: Ptr, cb: Ptr, dist: number): number {
+export function adwithin_tcbuffer_cbuffer(temp: Ptr, cb: Ptr, dist: number): number | null {
 	const _r = call<number>('adwithin_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(cb), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adwithin_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr, dist: number): number {
+export function adwithin_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr, dist: number): number | null {
 	const _r = call<number>('adwithin_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function aintersects_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function aintersects_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('aintersects_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function aintersects_geo_tcbuffer(gs: Ptr, temp: Ptr): number {
+export function aintersects_geo_tcbuffer(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('aintersects_geo_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function aintersects_tcbuffer_geo(temp: Ptr, gs: Ptr): number {
+export function aintersects_tcbuffer_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('aintersects_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function aintersects_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function aintersects_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('aintersects_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function aintersects_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function aintersects_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('aintersects_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function atouches_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function atouches_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('atouches_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function atouches_geo_tcbuffer(gs: Ptr, temp: Ptr): number {
+export function atouches_geo_tcbuffer(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('atouches_geo_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function atouches_tcbuffer_geo(temp: Ptr, gs: Ptr): number {
+export function atouches_tcbuffer_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('atouches_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function atouches_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function atouches_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('atouches_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function atouches_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function atouches_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('atouches_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function econtains_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function econtains_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('econtains_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function econtains_geo_tcbuffer(gs: Ptr, temp: Ptr): number {
+export function econtains_geo_tcbuffer(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('econtains_geo_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function econtains_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function econtains_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('econtains_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function econtains_tcbuffer_geo(temp: Ptr, gs: Ptr): number {
+export function econtains_tcbuffer_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('econtains_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function econtains_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function econtains_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('econtains_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ecovers_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function ecovers_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ecovers_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ecovers_geo_tcbuffer(gs: Ptr, temp: Ptr): number {
+export function ecovers_geo_tcbuffer(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ecovers_geo_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ecovers_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function ecovers_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('ecovers_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ecovers_tcbuffer_geo(temp: Ptr, gs: Ptr): number {
+export function ecovers_tcbuffer_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('ecovers_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ecovers_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function ecovers_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ecovers_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edisjoint_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function edisjoint_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('edisjoint_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edisjoint_geo_tcbuffer(gs: Ptr, temp: Ptr): number {
+export function edisjoint_geo_tcbuffer(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('edisjoint_geo_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edisjoint_tcbuffer_geo(temp: Ptr, gs: Ptr): number {
+export function edisjoint_tcbuffer_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('edisjoint_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edisjoint_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function edisjoint_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('edisjoint_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edisjoint_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function edisjoint_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('edisjoint_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edwithin_cbuffer_tcbuffer(cb: Ptr, temp: Ptr, dist: number): number {
+export function edwithin_cbuffer_tcbuffer(cb: Ptr, temp: Ptr, dist: number): number | null {
 	const _r = call<number>('edwithin_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(cb), ptrArgVal(temp), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edwithin_geo_tcbuffer(gs: Ptr, temp: Ptr, dist: number): number {
+export function edwithin_geo_tcbuffer(gs: Ptr, temp: Ptr, dist: number): number | null {
 	const _r = call<number>('edwithin_geo_tcbuffer_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(gs), ptrArgVal(temp), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edwithin_tcbuffer_geo(temp: Ptr, gs: Ptr, dist: number): number {
+export function edwithin_tcbuffer_geo(temp: Ptr, gs: Ptr, dist: number): number | null {
 	const _r = call<number>('edwithin_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(gs), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edwithin_tcbuffer_cbuffer(temp: Ptr, cb: Ptr, dist: number): number {
+export function edwithin_tcbuffer_cbuffer(temp: Ptr, cb: Ptr, dist: number): number | null {
 	const _r = call<number>('edwithin_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(cb), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edwithin_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr, dist: number): number {
+export function edwithin_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr, dist: number): number | null {
 	const _r = call<number>('edwithin_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function eintersects_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function eintersects_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('eintersects_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function eintersects_geo_tcbuffer(gs: Ptr, temp: Ptr): number {
+export function eintersects_geo_tcbuffer(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('eintersects_geo_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function eintersects_tcbuffer_geo(temp: Ptr, gs: Ptr): number {
+export function eintersects_tcbuffer_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('eintersects_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function eintersects_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function eintersects_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('eintersects_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function eintersects_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function eintersects_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('eintersects_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function etouches_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number {
+export function etouches_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('etouches_cbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function etouches_geo_tcbuffer(gs: Ptr, temp: Ptr): number {
+export function etouches_geo_tcbuffer(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('etouches_geo_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function etouches_tcbuffer_geo(temp: Ptr, gs: Ptr): number {
+export function etouches_tcbuffer_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('etouches_tcbuffer_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function etouches_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number {
+export function etouches_tcbuffer_cbuffer(temp: Ptr, cb: Ptr): number | null {
 	const _r = call<number>('etouches_tcbuffer_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function etouches_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number {
+export function etouches_tcbuffer_tcbuffer(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('etouches_tcbuffer_tcbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function tcontains_cbuffer_tcbuffer(cb: Ptr, temp: Ptr): Ptr {
@@ -14886,28 +14817,28 @@ export function tcellindex_minus_stbox(temp: Ptr, bbox: Ptr, border_inc: boolean
 	return _r;
 }
 
-export function ever_overlaps_tcellindex_stbox(temp: Ptr, bbox: Ptr): number {
+export function ever_overlaps_tcellindex_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tcellindex_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tcellindex_stbox(temp: Ptr, bbox: Ptr): number {
+export function always_overlaps_tcellindex_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tcellindex_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_stbox_tcellindex(bbox: Ptr, temp: Ptr): number {
+export function ever_overlaps_stbox_tcellindex(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_stbox_tcellindex_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_stbox_tcellindex(bbox: Ptr, temp: Ptr): number {
+export function always_overlaps_stbox_tcellindex(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_overlaps_stbox_tcellindex_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 
@@ -15179,10 +15110,8 @@ export function th3index_value(temp: Ptr): H3Index {
 	return _r;
 }
 
-export function th3index_value_n(temp: Ptr, n: number): H3Index {
-	const _r = BigInt.asUintN(64, call<bigint>('th3index_value_n_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(temp), n]));
-	checkMeosError();
-	return _r;
+export function th3index_value_n(temp: Ptr, n: number): H3Index | null {
+	return readAnswer(_out => call<number>('th3index_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => _v.getBigUint64(0, true));
 }
 
 export function th3index_values(temp: Ptr, count: Ptr): Ptr {
@@ -15197,10 +15126,8 @@ export function th3index_unnest(temp: Ptr, values: Ptr, count: Ptr): Ptr {
 	return _r;
 }
 
-export function th3index_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): H3Index {
-	const _r = BigInt.asUintN(64, call<bigint>('th3index_value_at_timestamptz_w', 'bigint', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]));
-	checkMeosError();
-	return _r;
+export function th3index_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): H3Index | null {
+	return readAnswer(_out => call<number>('th3index_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => _v.getBigUint64(0, true));
 }
 
 export function tbigint_to_th3index(temp: Ptr): Ptr {
@@ -15449,10 +15376,8 @@ export function h3indexset_start_value(s: Ptr): H3Index {
 	return _r;
 }
 
-export function h3indexset_value_n(s: Ptr, n: number): H3Index {
-	const _r = BigInt.asUintN(64, call<bigint>('h3indexset_value_n_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(s), n]));
-	checkMeosError();
-	return _r;
+export function h3indexset_value_n(s: Ptr, n: number): H3Index | null {
+	return readAnswer(_out => call<number>('h3indexset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => _v.getBigUint64(0, true));
 }
 
 export function h3indexset_values(s: Ptr, count: Ptr): Ptr {
@@ -15527,10 +15452,10 @@ export function h3indexset_cover_cells(cells: Ptr, resolution: number): Ptr {
 	return _r;
 }
 
-export function geo_to_h3index_cell(point: Ptr, resolution: number): H3Index {
+export function geo_to_h3index_cell(point: Ptr, resolution: number): H3Index | null {
 	const _r = BigInt.asUintN(64, call<bigint>('geo_to_h3index_cell_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(point), resolution]));
 	checkMeosError();
-	return _r;
+	return _r === 0n ? null : _r;
 }
 
 export function geo_to_h3index_set(gs: Ptr, resolution: number): Ptr {
@@ -15563,28 +15488,28 @@ export function h3index_tstzspan_to_stbox(cell: H3Index, s: Ptr): Ptr {
 	return _r;
 }
 
-export function ever_eq_h3indexset_th3index(cells: Ptr, th3idx: Ptr): number {
+export function ever_eq_h3indexset_th3index(cells: Ptr, th3idx: Ptr): number | null {
 	const _r = call<number>('ever_eq_h3indexset_th3index_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cells), ptrArgVal(th3idx)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_h3indexset_th3index(cells: Ptr, th3idx: Ptr): number {
+export function always_eq_h3indexset_th3index(cells: Ptr, th3idx: Ptr): number | null {
 	const _r = call<number>('always_eq_h3indexset_th3index_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cells), ptrArgVal(th3idx)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_th3index_h3indexset(th3idx: Ptr, cells: Ptr): number {
+export function ever_eq_th3index_h3indexset(th3idx: Ptr, cells: Ptr): number | null {
 	const _r = call<number>('ever_eq_th3index_h3indexset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(th3idx), ptrArgVal(cells)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_th3index_h3indexset(th3idx: Ptr, cells: Ptr): number {
+export function always_eq_th3index_h3indexset(th3idx: Ptr, cells: Ptr): number | null {
 	const _r = call<number>('always_eq_th3index_h3indexset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(th3idx), ptrArgVal(cells)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function th3index_are_neighbor_cells(origin: Ptr, dest: Ptr): Ptr {
@@ -16076,16 +16001,16 @@ export function jsonb_ne(jb1: Ptr, jb2: Ptr): boolean {
 	return _r;
 }
 
-export function jsonb_path_exists(jb: Ptr, jp: Ptr, vars: Ptr, silent: boolean, tz: boolean): number {
+export function jsonb_path_exists(jb: Ptr, jp: Ptr, vars: Ptr, silent: boolean, tz: boolean): number | null {
 	const _r = call<number>('jsonb_path_exists_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number', 'number'], [ptrArgVal(jb), ptrArgVal(jp), ptrArgVal(vars), silent ? 1 : 0, tz ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function jsonb_path_match(jb: Ptr, jp: Ptr, vars: Ptr, silent: boolean, tz: boolean): number {
+export function jsonb_path_match(jb: Ptr, jp: Ptr, vars: Ptr, silent: boolean, tz: boolean): number | null {
 	const _r = call<number>('jsonb_path_match_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number', 'number'], [ptrArgVal(jb), ptrArgVal(jp), ptrArgVal(vars), silent ? 1 : 0, tz ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function jsonb_path_query_all(jb: Ptr, jp: Ptr, vars: Ptr, silent: boolean, tz: boolean, count: Ptr): Ptr {
@@ -16170,10 +16095,8 @@ export function jsonbset_start_value(s: Ptr): Ptr {
 	return _r;
 }
 
-export function jsonbset_value_n(s: Ptr, n: number): Ptr {
-	const _r = callPtr('jsonbset_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function jsonbset_value_n(s: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('jsonbset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function jsonbset_values(s: Ptr, count: Ptr): Ptr {
@@ -16482,16 +16405,12 @@ export function tjsonb_value(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tjsonb_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
-	const _r = callPtr('tjsonb_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
-	checkMeosError();
-	return _r;
+export function tjsonb_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr | null {
+	return readAnswer(_out => call<number>('tjsonb_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
-export function tjsonb_value_n(temp: Ptr, n: number): Ptr {
-	const _r = callPtr('tjsonb_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function tjsonb_value_n(temp: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('tjsonb_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function tjsonb_values(temp: Ptr, count: Ptr): Ptr {
@@ -16812,76 +16731,76 @@ export function tjsonb_minus_value(temp: Ptr, jsb: Ptr): Ptr {
 	return _r;
 }
 
-export function always_eq_jsonb_tjsonb(jb: Ptr, temp: Ptr): number {
+export function always_eq_jsonb_tjsonb(jb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_eq_jsonb_tjsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(jb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tjsonb_jsonb(temp: Ptr, jb: Ptr): number {
+export function always_eq_tjsonb_jsonb(temp: Ptr, jb: Ptr): number | null {
 	const _r = call<number>('always_eq_tjsonb_jsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(jb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tjsonb_tjsonb(temp1: Ptr, temp2: Ptr): number {
+export function always_eq_tjsonb_tjsonb(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_eq_tjsonb_tjsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_jsonb_tjsonb(jb: Ptr, temp: Ptr): number {
+export function always_ne_jsonb_tjsonb(jb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_ne_jsonb_tjsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(jb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tjsonb_jsonb(temp: Ptr, jb: Ptr): number {
+export function always_ne_tjsonb_jsonb(temp: Ptr, jb: Ptr): number | null {
 	const _r = call<number>('always_ne_tjsonb_jsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(jb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tjsonb_tjsonb(temp1: Ptr, temp2: Ptr): number {
+export function always_ne_tjsonb_tjsonb(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_ne_tjsonb_tjsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_jsonb_tjsonb(jb: Ptr, temp: Ptr): number {
+export function ever_eq_jsonb_tjsonb(jb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_eq_jsonb_tjsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(jb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tjsonb_jsonb(temp: Ptr, jb: Ptr): number {
+export function ever_eq_tjsonb_jsonb(temp: Ptr, jb: Ptr): number | null {
 	const _r = call<number>('ever_eq_tjsonb_jsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(jb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tjsonb_tjsonb(temp1: Ptr, temp2: Ptr): number {
+export function ever_eq_tjsonb_tjsonb(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_eq_tjsonb_tjsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_jsonb_tjsonb(jb: Ptr, temp: Ptr): number {
+export function ever_ne_jsonb_tjsonb(jb: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_ne_jsonb_tjsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(jb), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tjsonb_jsonb(temp: Ptr, jb: Ptr): number {
+export function ever_ne_tjsonb_jsonb(temp: Ptr, jb: Ptr): number | null {
 	const _r = call<number>('ever_ne_tjsonb_jsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(jb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tjsonb_tjsonb(temp1: Ptr, temp2: Ptr): number {
+export function ever_ne_tjsonb_tjsonb(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_ne_tjsonb_tjsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function teq_jsonb_tjsonb(jb: Ptr, temp: Ptr): Ptr {
@@ -17347,10 +17266,8 @@ export function npointset_start_value(s: Ptr): Ptr {
 	return _r;
 }
 
-export function npointset_value_n(s: Ptr, n: number): Ptr {
-	const _r = callPtr('npointset_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function npointset_value_n(s: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('npointset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function npointset_values(s: Ptr, count: Ptr): Ptr {
@@ -17491,10 +17408,10 @@ export function tnpoint_end_value(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tnpoint_length(temp: Ptr): number {
+export function tnpoint_length(temp: Ptr): number | null {
 	const _r = call<number>('tnpoint_length_w', 'number', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function tnpoint_positions(temp: Ptr, count: Ptr): Ptr {
@@ -17539,16 +17456,12 @@ export function tnpoint_value(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tnpoint_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
-	const _r = callPtr('tnpoint_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
-	checkMeosError();
-	return _r;
+export function tnpoint_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr | null {
+	return readAnswer(_out => call<number>('tnpoint_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
-export function tnpoint_value_n(temp: Ptr, n: number): Ptr {
-	const _r = callPtr('tnpoint_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function tnpoint_value_n(temp: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('tnpoint_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function tnpoint_values(temp: Ptr, count: Ptr): Ptr {
@@ -17635,28 +17548,28 @@ export function tdistance_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): Ptr {
 	return _r;
 }
 
-export function nad_tnpoint_geo(temp: Ptr, gs: Ptr): number {
+export function nad_tnpoint_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('nad_tnpoint_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tnpoint_npoint(temp: Ptr, np: Ptr): number {
+export function nad_tnpoint_npoint(temp: Ptr, np: Ptr): number | null {
 	const _r = call<number>('nad_tnpoint_npoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(np)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tnpoint_stbox(temp: Ptr, bbox: Ptr): number {
+export function nad_tnpoint_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('nad_tnpoint_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number {
+export function nad_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('nad_tnpoint_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function nai_tnpoint_geo(temp: Ptr, gs: Ptr): Ptr {
@@ -17713,10 +17626,10 @@ export function always_eq_tnpoint_npoint(temp: Ptr, np: Ptr): number {
 	return _r;
 }
 
-export function always_eq_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number {
+export function always_eq_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_eq_tnpoint_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function always_ne_npoint_tnpoint(np: Ptr, temp: Ptr): number {
@@ -17731,28 +17644,28 @@ export function always_ne_tnpoint_npoint(temp: Ptr, np: Ptr): number {
 	return _r;
 }
 
-export function always_ne_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number {
+export function always_ne_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_ne_tnpoint_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_stbox_tnpoint(bbox: Ptr, temp: Ptr): number {
+export function always_overlaps_stbox_tnpoint(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_overlaps_stbox_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tnpoint_stbox(temp: Ptr, bbox: Ptr): number {
+export function always_overlaps_tnpoint_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tnpoint_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number {
+export function always_overlaps_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tnpoint_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function ever_eq_npoint_tnpoint(np: Ptr, temp: Ptr): number {
@@ -17767,10 +17680,10 @@ export function ever_eq_tnpoint_npoint(temp: Ptr, np: Ptr): number {
 	return _r;
 }
 
-export function ever_eq_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number {
+export function ever_eq_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_eq_tnpoint_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function ever_ne_npoint_tnpoint(np: Ptr, temp: Ptr): number {
@@ -17785,28 +17698,28 @@ export function ever_ne_tnpoint_npoint(temp: Ptr, np: Ptr): number {
 	return _r;
 }
 
-export function ever_ne_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number {
+export function ever_ne_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_ne_tnpoint_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_stbox_tnpoint(bbox: Ptr, temp: Ptr): number {
+export function ever_overlaps_stbox_tnpoint(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_stbox_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tnpoint_stbox(temp: Ptr, bbox: Ptr): number {
+export function ever_overlaps_tnpoint_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tnpoint_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number {
+export function ever_overlaps_tnpoint_tnpoint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tnpoint_tnpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function teq_tnpoint_npoint(temp: Ptr, np: Ptr): Ptr {
@@ -18012,28 +17925,20 @@ export function pcpoint_mem_size(pt: Ptr): number {
 	return _r;
 }
 
-export function pcpoint_get_x(pt: Ptr, output: Ptr): boolean {
-	const _r = call<number>('pcpoint_get_x_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(output)]) !== 0;
-	checkMeosError();
-	return _r;
+export function pcpoint_get_x(pt: Ptr): number | null {
+	return readAnswer(_out => call<number>('pcpoint_get_x_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function pcpoint_get_y(pt: Ptr, output: Ptr): boolean {
-	const _r = call<number>('pcpoint_get_y_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(output)]) !== 0;
-	checkMeosError();
-	return _r;
+export function pcpoint_get_y(pt: Ptr): number | null {
+	return readAnswer(_out => call<number>('pcpoint_get_y_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function pcpoint_get_z(pt: Ptr, output: Ptr): boolean {
-	const _r = call<number>('pcpoint_get_z_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(output)]) !== 0;
-	checkMeosError();
-	return _r;
+export function pcpoint_get_z(pt: Ptr): number | null {
+	return readAnswer(_out => call<number>('pcpoint_get_z_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function pcpoint_get_dim(pt: Ptr, name: string, output: Ptr): boolean {
-	const _r = call<number>('pcpoint_get_dim_w', 'number', [ptrArgType(), 'string', ptrArgType()], [ptrArgVal(pt), name, ptrArgVal(output)]) !== 0;
-	checkMeosError();
-	return _r;
+export function pcpoint_get_dim(pt: Ptr, name: string): number | null {
+	return readAnswer(_out => call<number>('pcpoint_get_dim_w', 'number', [ptrArgType(), 'string', ptrArgType()], [ptrArgVal(pt), name, ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
 export function pcpoint_to_tpcbox(pt: Ptr): Ptr {
@@ -18087,10 +17992,10 @@ export function meos_pc_schema_clear(): void {
 	checkMeosError();
 }
 
-export function meos_pc_schema_srid(pcid: number): number {
+export function meos_pc_schema_srid(pcid: number): number | null {
 	const _r = call<number>('meos_pc_schema_srid_w', 'number', ['number'], [pcid]);
 	checkMeosError();
-	return _r;
+	return _r === 1000001 ? null : _r;
 }
 
 export function meos_pc_schema_compression(pcid: number): string {
@@ -18099,10 +18004,10 @@ export function meos_pc_schema_compression(pcid: number): string {
 	return _r;
 }
 
-export function meos_pc_schema_ndims(pcid: number): number {
+export function meos_pc_schema_ndims(pcid: number): number | null {
 	const _r = call<number>('meos_pc_schema_ndims_w', 'number', ['number'], [pcid]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function meos_set_pointcloud_schemas_xml(path: string | null): void {
@@ -18351,10 +18256,8 @@ export function pcpointset_end_value(s: Ptr): Ptr {
 	return _r;
 }
 
-export function pcpointset_value_n(s: Ptr, n: number): Ptr {
-	const _r = callPtr('pcpointset_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function pcpointset_value_n(s: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('pcpointset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function pcpointset_values(s: Ptr, count: Ptr): Ptr {
@@ -18447,10 +18350,8 @@ export function pcpatchset_end_value(s: Ptr): Ptr {
 	return _r;
 }
 
-export function pcpatchset_value_n(s: Ptr, n: number): Ptr {
-	const _r = callPtr('pcpatchset_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function pcpatchset_value_n(s: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('pcpatchset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function pcpatchset_values(s: Ptr, count: Ptr): Ptr {
@@ -18691,28 +18592,20 @@ export function tpcbox_zmax(bbox: Ptr): number {
 	return _r;
 }
 
-export function tpcbox_tmin(bbox: Ptr): TimestampTz {
-	const _r = call<bigint>('tpcbox_tmin_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function tpcbox_tmin(bbox: Ptr): TimestampTz | null {
+	return readAnswer(_out => call<number>('tpcbox_tmin_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
-export function tpcbox_tmin_inc(bbox: Ptr): boolean {
-	const _r = call<number>('tpcbox_tmin_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
-	checkMeosError();
-	return _r;
+export function tpcbox_tmin_inc(bbox: Ptr): boolean | null {
+	return readAnswer(_out => call<number>('tpcbox_tmin_inc_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getInt32(0, true) !== 0);
 }
 
-export function tpcbox_tmax(bbox: Ptr): TimestampTz {
-	const _r = call<bigint>('tpcbox_tmax_w', 'bigint', [ptrArgType()], [ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
+export function tpcbox_tmax(bbox: Ptr): TimestampTz | null {
+	return readAnswer(_out => call<number>('tpcbox_tmax_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
-export function tpcbox_tmax_inc(bbox: Ptr): boolean {
-	const _r = call<number>('tpcbox_tmax_inc_w', 'number', [ptrArgType()], [ptrArgVal(bbox)]) !== 0;
-	checkMeosError();
-	return _r;
+export function tpcbox_tmax_inc(bbox: Ptr): boolean | null {
+	return readAnswer(_out => call<number>('tpcbox_tmax_inc_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(_out)]), _v => _v.getInt32(0, true) !== 0);
 }
 
 export function tpcbox_srid(bbox: Ptr): number {
@@ -19051,10 +18944,8 @@ export function tpcpoint_get_dim(temp: Ptr, name: string): Ptr {
 	return _r;
 }
 
-export function tpcpoint_value_n(temp: Ptr, n: number): Ptr {
-	const _r = callPtr('tpcpoint_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function tpcpoint_value_n(temp: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('tpcpoint_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function tpcpoint_values(temp: Ptr, count: Ptr): Ptr {
@@ -19069,10 +18960,8 @@ export function tpcpoint_unnest(temp: Ptr, values: Ptr, count: Ptr): Ptr {
 	return _r;
 }
 
-export function tpcpoint_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
-	const _r = callPtr('tpcpoint_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
-	checkMeosError();
-	return _r;
+export function tpcpoint_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr | null {
+	return readAnswer(_out => call<number>('tpcpoint_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function tpcpoint_at_value(temp: Ptr, pt: Ptr): Ptr {
@@ -19153,10 +19042,8 @@ export function tpcpatch_value(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tpcpatch_value_n(temp: Ptr, n: number): Ptr {
-	const _r = callPtr('tpcpatch_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function tpcpatch_value_n(temp: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('tpcpatch_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function tpcpatch_values(temp: Ptr, count: Ptr): Ptr {
@@ -19171,10 +19058,8 @@ export function tpcpatch_unnest(temp: Ptr, values: Ptr, count: Ptr): Ptr {
 	return _r;
 }
 
-export function tpcpatch_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
-	const _r = callPtr('tpcpatch_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
-	checkMeosError();
-	return _r;
+export function tpcpatch_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr | null {
+	return readAnswer(_out => call<number>('tpcpatch_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function tpcpatch_at_value(temp: Ptr, pa: Ptr): Ptr {
@@ -19243,196 +19128,196 @@ export function tpcpatch_swath(temp: Ptr, maxt: Ptr): Ptr {
 	return _r;
 }
 
-export function ever_eq_pcpoint_tpcpoint(pt: Ptr, temp: Ptr): number {
+export function ever_eq_pcpoint_tpcpoint(pt: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_eq_pcpoint_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tpcpoint_pcpoint(temp: Ptr, pt: Ptr): number {
+export function ever_eq_tpcpoint_pcpoint(temp: Ptr, pt: Ptr): number | null {
 	const _r = call<number>('ever_eq_tpcpoint_pcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pt)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tpcpoint_tpcpoint(temp1: Ptr, temp2: Ptr): number {
+export function ever_eq_tpcpoint_tpcpoint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_eq_tpcpoint_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_pcpoint_tpcpoint(pt: Ptr, temp: Ptr): number {
+export function ever_ne_pcpoint_tpcpoint(pt: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_ne_pcpoint_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tpcpoint_pcpoint(temp: Ptr, pt: Ptr): number {
+export function ever_ne_tpcpoint_pcpoint(temp: Ptr, pt: Ptr): number | null {
 	const _r = call<number>('ever_ne_tpcpoint_pcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pt)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tpcpoint_tpcpoint(temp1: Ptr, temp2: Ptr): number {
+export function ever_ne_tpcpoint_tpcpoint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_ne_tpcpoint_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_pcpoint_tpcpoint(pt: Ptr, temp: Ptr): number {
+export function always_eq_pcpoint_tpcpoint(pt: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_eq_pcpoint_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tpcpoint_pcpoint(temp: Ptr, pt: Ptr): number {
+export function always_eq_tpcpoint_pcpoint(temp: Ptr, pt: Ptr): number | null {
 	const _r = call<number>('always_eq_tpcpoint_pcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pt)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tpcpoint_tpcpoint(temp1: Ptr, temp2: Ptr): number {
+export function always_eq_tpcpoint_tpcpoint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_eq_tpcpoint_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_pcpoint_tpcpoint(pt: Ptr, temp: Ptr): number {
+export function always_ne_pcpoint_tpcpoint(pt: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_ne_pcpoint_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pt), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tpcpoint_pcpoint(temp: Ptr, pt: Ptr): number {
+export function always_ne_tpcpoint_pcpoint(temp: Ptr, pt: Ptr): number | null {
 	const _r = call<number>('always_ne_tpcpoint_pcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pt)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tpcpoint_tpcpoint(temp1: Ptr, temp2: Ptr): number {
+export function always_ne_tpcpoint_tpcpoint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_ne_tpcpoint_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tpcbox_tpcpoint(bbox: Ptr, temp: Ptr): number {
+export function ever_overlaps_tpcbox_tpcpoint(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tpcbox_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tpcpoint_tpcbox(temp: Ptr, bbox: Ptr): number {
+export function ever_overlaps_tpcpoint_tpcbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tpcpoint_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tpcbox_tpcpoint(bbox: Ptr, temp: Ptr): number {
+export function always_overlaps_tpcbox_tpcpoint(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tpcbox_tpcpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tpcpoint_tpcbox(temp: Ptr, bbox: Ptr): number {
+export function always_overlaps_tpcpoint_tpcbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tpcpoint_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_pcpatch_tpcpatch(pa: Ptr, temp: Ptr): number {
+export function ever_eq_pcpatch_tpcpatch(pa: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_eq_pcpatch_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pa), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tpcpatch_pcpatch(temp: Ptr, pa: Ptr): number {
+export function ever_eq_tpcpatch_pcpatch(temp: Ptr, pa: Ptr): number | null {
 	const _r = call<number>('ever_eq_tpcpatch_pcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pa)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tpcpatch_tpcpatch(temp1: Ptr, temp2: Ptr): number {
+export function ever_eq_tpcpatch_tpcpatch(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_eq_tpcpatch_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_pcpatch_tpcpatch(pa: Ptr, temp: Ptr): number {
+export function ever_ne_pcpatch_tpcpatch(pa: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_ne_pcpatch_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pa), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tpcpatch_pcpatch(temp: Ptr, pa: Ptr): number {
+export function ever_ne_tpcpatch_pcpatch(temp: Ptr, pa: Ptr): number | null {
 	const _r = call<number>('ever_ne_tpcpatch_pcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pa)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tpcpatch_tpcpatch(temp1: Ptr, temp2: Ptr): number {
+export function ever_ne_tpcpatch_tpcpatch(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_ne_tpcpatch_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_pcpatch_tpcpatch(pa: Ptr, temp: Ptr): number {
+export function always_eq_pcpatch_tpcpatch(pa: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_eq_pcpatch_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pa), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tpcpatch_pcpatch(temp: Ptr, pa: Ptr): number {
+export function always_eq_tpcpatch_pcpatch(temp: Ptr, pa: Ptr): number | null {
 	const _r = call<number>('always_eq_tpcpatch_pcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pa)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tpcpatch_tpcpatch(temp1: Ptr, temp2: Ptr): number {
+export function always_eq_tpcpatch_tpcpatch(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_eq_tpcpatch_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_pcpatch_tpcpatch(pa: Ptr, temp: Ptr): number {
+export function always_ne_pcpatch_tpcpatch(pa: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_ne_pcpatch_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pa), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tpcpatch_pcpatch(temp: Ptr, pa: Ptr): number {
+export function always_ne_tpcpatch_pcpatch(temp: Ptr, pa: Ptr): number | null {
 	const _r = call<number>('always_ne_tpcpatch_pcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pa)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tpcpatch_tpcpatch(temp1: Ptr, temp2: Ptr): number {
+export function always_ne_tpcpatch_tpcpatch(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_ne_tpcpatch_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tpcbox_tpcpatch(bbox: Ptr, temp: Ptr): number {
+export function ever_overlaps_tpcbox_tpcpatch(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tpcbox_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tpcpatch_tpcbox(temp: Ptr, bbox: Ptr): number {
+export function ever_overlaps_tpcpatch_tpcbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tpcpatch_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tpcbox_tpcpatch(bbox: Ptr, temp: Ptr): number {
+export function always_overlaps_tpcbox_tpcpatch(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tpcbox_tpcpatch_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tpcpatch_tpcbox(temp: Ptr, bbox: Ptr): number {
+export function always_overlaps_tpcpatch_tpcbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tpcpatch_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function teq_pcpoint_tpcpoint(pt: Ptr, temp: Ptr): Ptr {
@@ -19861,22 +19746,22 @@ export function overafter_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): boole
 	return _r;
 }
 
-export function nad_tpcbox_tpcbox(box1: Ptr, box2: Ptr): number {
+export function nad_tpcbox_tpcbox(box1: Ptr, box2: Ptr): number | null {
 	const _r = call<number>('nad_tpcbox_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(box1), ptrArgVal(box2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): number {
+export function nad_tpointcloud_tpcbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('nad_tpointcloud_tpcbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): number {
+export function nad_tpointcloud_tpointcloud(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('nad_tpointcloud_tpointcloud_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function tpc_extent_transfn(state: Ptr, temp: Ptr): Ptr {
@@ -19909,10 +19794,10 @@ export function eintersects_tpcpoint_geo(temp: Ptr, gs: Ptr): boolean {
 	return _r;
 }
 
-export function nad_tpcpoint_geo(temp: Ptr, gs: Ptr): number {
+export function nad_tpcpoint_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('nad_tpcpoint_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 
@@ -20292,22 +20177,22 @@ export function pose_timestamptz_to_stbox(pose: Ptr, t: TimestampTz): Ptr {
 	return _r;
 }
 
-export function distance_pose_geo(pose: Ptr, gs: Ptr): number {
+export function distance_pose_geo(pose: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('distance_pose_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pose), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function distance_pose_pose(pose1: Ptr, pose2: Ptr): number {
+export function distance_pose_pose(pose1: Ptr, pose2: Ptr): number | null {
 	const _r = call<number>('distance_pose_pose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pose1), ptrArgVal(pose2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function distance_pose_stbox(pose: Ptr, bbox: Ptr): number {
+export function distance_pose_stbox(pose: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('distance_pose_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pose), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function pose_cmp(pose1: Ptr, pose2: Ptr): number {
@@ -20382,10 +20267,8 @@ export function poseset_start_value(s: Ptr): Ptr {
 	return _r;
 }
 
-export function poseset_value_n(s: Ptr, n: number): Ptr {
-	const _r = callPtr('poseset_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function poseset_value_n(s: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('poseset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function poseset_values(s: Ptr, count: Ptr): Ptr {
@@ -20580,16 +20463,12 @@ export function tpose_value(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tpose_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
-	const _r = callPtr('tpose_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
-	checkMeosError();
-	return _r;
+export function tpose_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr | null {
+	return readAnswer(_out => call<number>('tpose_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
-export function tpose_value_n(temp: Ptr, n: number): Ptr {
-	const _r = callPtr('tpose_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function tpose_value_n(temp: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('tpose_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function tpose_values(temp: Ptr, count: Ptr): Ptr {
@@ -20670,28 +20549,28 @@ export function tdistance_tpose_tpose(temp1: Ptr, temp2: Ptr): Ptr {
 	return _r;
 }
 
-export function nad_tpose_geo(temp: Ptr, gs: Ptr): number {
+export function nad_tpose_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('nad_tpose_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tpose_pose(temp: Ptr, pose: Ptr): number {
+export function nad_tpose_pose(temp: Ptr, pose: Ptr): number | null {
 	const _r = call<number>('nad_tpose_pose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pose)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tpose_stbox(temp: Ptr, bbox: Ptr): number {
+export function nad_tpose_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('nad_tpose_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tpose_tpose(temp1: Ptr, temp2: Ptr): number {
+export function nad_tpose_tpose(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('nad_tpose_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function nai_tpose_geo(temp: Ptr, gs: Ptr): Ptr {
@@ -20730,112 +20609,112 @@ export function shortestline_tpose_tpose(temp1: Ptr, temp2: Ptr): Ptr {
 	return _r;
 }
 
-export function always_eq_pose_tpose(pose: Ptr, temp: Ptr): number {
+export function always_eq_pose_tpose(pose: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_eq_pose_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pose), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tpose_pose(temp: Ptr, pose: Ptr): number {
+export function always_eq_tpose_pose(temp: Ptr, pose: Ptr): number | null {
 	const _r = call<number>('always_eq_tpose_pose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pose)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tpose_tpose(temp1: Ptr, temp2: Ptr): number {
+export function always_eq_tpose_tpose(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_eq_tpose_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_pose_tpose(pose: Ptr, temp: Ptr): number {
+export function always_ne_pose_tpose(pose: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_ne_pose_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pose), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tpose_pose(temp: Ptr, pose: Ptr): number {
+export function always_ne_tpose_pose(temp: Ptr, pose: Ptr): number | null {
 	const _r = call<number>('always_ne_tpose_pose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pose)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tpose_tpose(temp1: Ptr, temp2: Ptr): number {
+export function always_ne_tpose_tpose(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_ne_tpose_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_stbox_tpose(bbox: Ptr, temp: Ptr): number {
+export function always_overlaps_stbox_tpose(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_overlaps_stbox_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tpose_stbox(temp: Ptr, bbox: Ptr): number {
+export function always_overlaps_tpose_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tpose_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tpose_tpose(temp1: Ptr, temp2: Ptr): number {
+export function always_overlaps_tpose_tpose(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tpose_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_pose_tpose(pose: Ptr, temp: Ptr): number {
+export function ever_eq_pose_tpose(pose: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_eq_pose_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pose), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tpose_pose(temp: Ptr, pose: Ptr): number {
+export function ever_eq_tpose_pose(temp: Ptr, pose: Ptr): number | null {
 	const _r = call<number>('ever_eq_tpose_pose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pose)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tpose_tpose(temp1: Ptr, temp2: Ptr): number {
+export function ever_eq_tpose_tpose(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_eq_tpose_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_pose_tpose(pose: Ptr, temp: Ptr): number {
+export function ever_ne_pose_tpose(pose: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_ne_pose_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pose), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tpose_pose(temp: Ptr, pose: Ptr): number {
+export function ever_ne_tpose_pose(temp: Ptr, pose: Ptr): number | null {
 	const _r = call<number>('ever_ne_tpose_pose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pose)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tpose_tpose(temp1: Ptr, temp2: Ptr): number {
+export function ever_ne_tpose_tpose(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_ne_tpose_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_stbox_tpose(bbox: Ptr, temp: Ptr): number {
+export function ever_overlaps_stbox_tpose(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_stbox_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tpose_stbox(temp: Ptr, bbox: Ptr): number {
+export function ever_overlaps_tpose_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tpose_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tpose_tpose(temp1: Ptr, temp2: Ptr): number {
+export function ever_overlaps_tpose_tpose(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tpose_tpose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function teq_pose_tpose(pose: Ptr, temp: Ptr): Ptr {
@@ -21124,22 +21003,22 @@ export function posechain_ge(pc1: Ptr, pc2: Ptr): boolean {
 	return _r;
 }
 
-export function distance_posechain_geo(pc: Ptr, gs: Ptr): number {
+export function distance_posechain_geo(pc: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('distance_posechain_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pc), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function distance_posechain_posechain(pc1: Ptr, pc2: Ptr): number {
+export function distance_posechain_posechain(pc1: Ptr, pc2: Ptr): number | null {
 	const _r = call<number>('distance_posechain_posechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pc1), ptrArgVal(pc2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function distance_posechain_stbox(pc: Ptr, bbox: Ptr): number {
+export function distance_posechain_stbox(pc: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('distance_posechain_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(pc), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function posechainset_in(str: string): Ptr {
@@ -21172,10 +21051,8 @@ export function posechainset_start_value(s: Ptr): Ptr {
 	return _r;
 }
 
-export function posechainset_value_n(s: Ptr, n: number): Ptr {
-	const _r = callPtr('posechainset_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(s), n]);
-	checkMeosError();
-	return _r;
+export function posechainset_value_n(s: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('posechainset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function posechainset_values(s: Ptr, count: Ptr): Ptr {
@@ -21328,16 +21205,12 @@ export function tposechain_value(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tposechain_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
-	const _r = callPtr('tposechain_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
-	checkMeosError();
-	return _r;
+export function tposechain_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr | null {
+	return readAnswer(_out => call<number>('tposechain_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
-export function tposechain_value_n(temp: Ptr, n: number): Ptr {
-	const _r = callPtr('tposechain_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function tposechain_value_n(temp: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('tposechain_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function tposechain_values(temp: Ptr, count: Ptr): Ptr {
@@ -21424,28 +21297,28 @@ export function tdistance_tposechain_tposechain(temp1: Ptr, temp2: Ptr): Ptr {
 	return _r;
 }
 
-export function nad_tposechain_geo(temp: Ptr, gs: Ptr): number {
+export function nad_tposechain_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('nad_tposechain_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tposechain_posechain(temp: Ptr, pc: Ptr): number {
+export function nad_tposechain_posechain(temp: Ptr, pc: Ptr): number | null {
 	const _r = call<number>('nad_tposechain_posechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(pc)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tposechain_stbox(temp: Ptr, bbox: Ptr): number {
+export function nad_tposechain_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('nad_tposechain_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_tposechain_tposechain(temp1: Ptr, temp2: Ptr): number {
+export function nad_tposechain_tposechain(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('nad_tposechain_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function nai_tposechain_geo(temp: Ptr, gs: Ptr): Ptr {
@@ -21484,100 +21357,100 @@ export function shortestline_tposechain_tposechain(temp1: Ptr, temp2: Ptr): Ptr 
 	return _r;
 }
 
-export function always_eq_posechain_tposechain(posechain: Ptr, temp: Ptr): number {
+export function always_eq_posechain_tposechain(posechain: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_eq_posechain_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(posechain), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tposechain_posechain(temp: Ptr, posechain: Ptr): number {
+export function always_eq_tposechain_posechain(temp: Ptr, posechain: Ptr): number | null {
 	const _r = call<number>('always_eq_tposechain_posechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(posechain)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tposechain_tposechain(temp1: Ptr, temp2: Ptr): number {
+export function always_eq_tposechain_tposechain(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_eq_tposechain_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_posechain_tposechain(posechain: Ptr, temp: Ptr): number {
+export function always_ne_posechain_tposechain(posechain: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_ne_posechain_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(posechain), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tposechain_posechain(temp: Ptr, posechain: Ptr): number {
+export function always_ne_tposechain_posechain(temp: Ptr, posechain: Ptr): number | null {
 	const _r = call<number>('always_ne_tposechain_posechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(posechain)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_tposechain_tposechain(temp1: Ptr, temp2: Ptr): number {
+export function always_ne_tposechain_tposechain(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_ne_tposechain_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_stbox_tposechain(bbox: Ptr, temp: Ptr): number {
+export function always_overlaps_stbox_tposechain(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_overlaps_stbox_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_tposechain_stbox(temp: Ptr, bbox: Ptr): number {
+export function always_overlaps_tposechain_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('always_overlaps_tposechain_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_posechain_tposechain(posechain: Ptr, temp: Ptr): number {
+export function ever_eq_posechain_tposechain(posechain: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_eq_posechain_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(posechain), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tposechain_posechain(temp: Ptr, posechain: Ptr): number {
+export function ever_eq_tposechain_posechain(temp: Ptr, posechain: Ptr): number | null {
 	const _r = call<number>('ever_eq_tposechain_posechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(posechain)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tposechain_tposechain(temp1: Ptr, temp2: Ptr): number {
+export function ever_eq_tposechain_tposechain(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_eq_tposechain_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_posechain_tposechain(posechain: Ptr, temp: Ptr): number {
+export function ever_ne_posechain_tposechain(posechain: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_ne_posechain_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(posechain), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tposechain_posechain(temp: Ptr, posechain: Ptr): number {
+export function ever_ne_tposechain_posechain(temp: Ptr, posechain: Ptr): number | null {
 	const _r = call<number>('ever_ne_tposechain_posechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(posechain)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_tposechain_tposechain(temp1: Ptr, temp2: Ptr): number {
+export function ever_ne_tposechain_tposechain(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_ne_tposechain_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_stbox_tposechain(bbox: Ptr, temp: Ptr): number {
+export function ever_overlaps_stbox_tposechain(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_stbox_tposechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_tposechain_stbox(temp: Ptr, bbox: Ptr): number {
+export function ever_overlaps_tposechain_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_tposechain_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function teq_posechain_tposechain(posechain: Ptr, temp: Ptr): Ptr {
@@ -21741,10 +21614,10 @@ export function quadbin_cell_to_children(cell: Quadbin, resolution: number, coun
 	return _r;
 }
 
-export function quadbin_cell_sibling(cell: Quadbin, direction: string): Quadbin {
+export function quadbin_cell_sibling(cell: Quadbin, direction: string): Quadbin | null {
 	const _r = BigInt.asUintN(64, call<bigint>('quadbin_cell_sibling_w', 'bigint', ['bigint', 'string'], [cell, direction]));
 	checkMeosError();
-	return _r;
+	return _r === 0n ? null : _r;
 }
 
 export function quadbin_k_ring(cell: Quadbin, k: number, count: Ptr): Ptr {
@@ -21783,28 +21656,28 @@ export function quadbin_cell_to_geom(cell: Quadbin): Ptr {
 	return _r;
 }
 
-export function ever_eq_quadbinset_tquadbin(cells: Ptr, tqb: Ptr): number {
+export function ever_eq_quadbinset_tquadbin(cells: Ptr, tqb: Ptr): number | null {
 	const _r = call<number>('ever_eq_quadbinset_tquadbin_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cells), ptrArgVal(tqb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_quadbinset_tquadbin(cells: Ptr, tqb: Ptr): number {
+export function always_eq_quadbinset_tquadbin(cells: Ptr, tqb: Ptr): number | null {
 	const _r = call<number>('always_eq_quadbinset_tquadbin_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cells), ptrArgVal(tqb)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_tquadbin_quadbinset(tqb: Ptr, cells: Ptr): number {
+export function ever_eq_tquadbin_quadbinset(tqb: Ptr, cells: Ptr): number | null {
 	const _r = call<number>('ever_eq_tquadbin_quadbinset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(tqb), ptrArgVal(cells)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_tquadbin_quadbinset(tqb: Ptr, cells: Ptr): number {
+export function always_eq_tquadbin_quadbinset(tqb: Ptr, cells: Ptr): number | null {
 	const _r = call<number>('always_eq_tquadbin_quadbinset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(tqb), ptrArgVal(cells)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function quadbin_to_stbox(cell: Quadbin): Ptr {
@@ -21911,10 +21784,8 @@ export function quadbinset_start_value(s: Ptr): Quadbin {
 	return _r;
 }
 
-export function quadbinset_value_n(s: Ptr, n: number): Quadbin {
-	const _r = BigInt.asUintN(64, call<bigint>('quadbinset_value_n_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(s), n]));
-	checkMeosError();
-	return _r;
+export function quadbinset_value_n(s: Ptr, n: number): Quadbin | null {
+	return readAnswer(_out => call<number>('quadbinset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => _v.getBigUint64(0, true));
 }
 
 export function quadbinset_values(s: Ptr, count: Ptr): Ptr {
@@ -22049,10 +21920,8 @@ export function tquadbin_value(temp: Ptr): Quadbin {
 	return _r;
 }
 
-export function tquadbin_value_n(temp: Ptr, n: number): Quadbin {
-	const _r = BigInt.asUintN(64, call<bigint>('tquadbin_value_n_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(temp), n]));
-	checkMeosError();
-	return _r;
+export function tquadbin_value_n(temp: Ptr, n: number): Quadbin | null {
+	return readAnswer(_out => call<number>('tquadbin_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => _v.getBigUint64(0, true));
 }
 
 export function tquadbin_values(temp: Ptr, count: Ptr): Ptr {
@@ -22067,10 +21936,8 @@ export function tquadbin_unnest(temp: Ptr, values: Ptr, count: Ptr): Ptr {
 	return _r;
 }
 
-export function tquadbin_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Quadbin {
-	const _r = BigInt.asUintN(64, call<bigint>('tquadbin_value_at_timestamptz_w', 'bigint', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]));
-	checkMeosError();
-	return _r;
+export function tquadbin_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Quadbin | null {
+	return readAnswer(_out => call<number>('tquadbin_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => _v.getBigUint64(0, true));
 }
 
 export function quadbin_to_set(cell: Quadbin): Ptr {
@@ -22368,10 +22235,8 @@ export function raquet_band_has_nodata_value(rq: Ptr): boolean {
 	return _r;
 }
 
-export function raquet_band_nodata_value(rq: Ptr): number {
-	const _r = call<number>('raquet_band_nodata_value_w', 'number', [ptrArgType()], [ptrArgVal(rq)]);
-	checkMeosError();
-	return _r;
+export function raquet_band_nodata_value(rq: Ptr): number | null {
+	return readAnswer(_out => call<number>('raquet_band_nodata_value_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(rq), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
 export function raquet_pixels(rq: Ptr, size_out: Ptr): Ptr {
@@ -22560,10 +22425,8 @@ export function raster_band_has_nodata_value(rast: Ptr, band: number): boolean {
 	return _r;
 }
 
-export function raster_band_nodata_value(rast: Ptr, band: number): number {
-	const _r = call<number>('raster_band_nodata_value_w', 'number', [ptrArgType(), 'number'], [ptrArgVal(rast), band]);
-	checkMeosError();
-	return _r;
+export function raster_band_nodata_value(rast: Ptr, band: number): number | null {
+	return readAnswer(_out => call<number>('raster_band_nodata_value_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(rast), band, ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
 export function raster_band_pixels(rast: Ptr, band: number, size_out: Ptr): Ptr {
@@ -22578,34 +22441,24 @@ export function bandstats_count(stats: Ptr): bigint {
 	return _r;
 }
 
-export function bandstats_sum(stats: Ptr): number {
-	const _r = call<number>('bandstats_sum_w', 'number', [ptrArgType()], [ptrArgVal(stats)]);
-	checkMeosError();
-	return _r;
+export function bandstats_sum(stats: Ptr): number | null {
+	return readAnswer(_out => call<number>('bandstats_sum_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function bandstats_mean(stats: Ptr): number {
-	const _r = call<number>('bandstats_mean_w', 'number', [ptrArgType()], [ptrArgVal(stats)]);
-	checkMeosError();
-	return _r;
+export function bandstats_mean(stats: Ptr): number | null {
+	return readAnswer(_out => call<number>('bandstats_mean_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function bandstats_stddev(stats: Ptr): number {
-	const _r = call<number>('bandstats_stddev_w', 'number', [ptrArgType()], [ptrArgVal(stats)]);
-	checkMeosError();
-	return _r;
+export function bandstats_stddev(stats: Ptr): number | null {
+	return readAnswer(_out => call<number>('bandstats_stddev_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function bandstats_min(stats: Ptr): number {
-	const _r = call<number>('bandstats_min_w', 'number', [ptrArgType()], [ptrArgVal(stats)]);
-	checkMeosError();
-	return _r;
+export function bandstats_min(stats: Ptr): number | null {
+	return readAnswer(_out => call<number>('bandstats_min_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
-export function bandstats_max(stats: Ptr): number {
-	const _r = call<number>('bandstats_max_w', 'number', [ptrArgType()], [ptrArgVal(stats)]);
-	checkMeosError();
-	return _r;
+export function bandstats_max(stats: Ptr): number | null {
+	return readAnswer(_out => call<number>('bandstats_max_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(_out)]), _v => _v.getFloat64(0, true));
 }
 
 export function bandstats_in(str: string): Ptr {
@@ -23004,16 +22857,16 @@ export function raster_minus_value(traj: Ptr, rast: Ptr, band: number, vspan: Pt
 	return _r;
 }
 
-export function eraster_value(traj: Ptr, rast: Ptr, band: number, vspan: Ptr): number {
+export function eraster_value(traj: Ptr, rast: Ptr, band: number, vspan: Ptr): number | null {
 	const _r = call<number>('eraster_value_w', 'number', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(traj), ptrArgVal(rast), band, ptrArgVal(vspan)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function araster_value(traj: Ptr, rast: Ptr, band: number, vspan: Ptr): number {
+export function araster_value(traj: Ptr, rast: Ptr, band: number, vspan: Ptr): number | null {
 	const _r = call<number>('araster_value_w', 'number', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(traj), ptrArgVal(rast), band, ptrArgVal(vspan)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function raster_value_gdal(traj: Ptr, path: string, band: number): Ptr {
@@ -23034,16 +22887,16 @@ export function raster_minus_value_gdal(traj: Ptr, path: string, band: number, v
 	return _r;
 }
 
-export function eraster_value_gdal(traj: Ptr, path: string, band: number, vspan: Ptr): number {
+export function eraster_value_gdal(traj: Ptr, path: string, band: number, vspan: Ptr): number | null {
 	const _r = call<number>('eraster_value_gdal_w', 'number', [ptrArgType(), 'string', 'number', ptrArgType()], [ptrArgVal(traj), path, band, ptrArgVal(vspan)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function araster_value_gdal(traj: Ptr, path: string, band: number, vspan: Ptr): number {
+export function araster_value_gdal(traj: Ptr, path: string, band: number, vspan: Ptr): number | null {
 	const _r = call<number>('araster_value_gdal_w', 'number', [ptrArgType(), 'string', 'number', ptrArgType()], [ptrArgVal(traj), path, band, ptrArgVal(vspan)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function raster_tile_value_quadbin(traj: Ptr, pixels: Ptr, pixels_size: bigint, width: number, height: number, quadbin: Quadbin, pixtype: number, nodata: number, has_nodata: boolean): Ptr {
@@ -23080,16 +22933,16 @@ export function raster_tile_minus_value(traj: Ptr, rq: Ptr, vspan: Ptr): Ptr {
 	return _r;
 }
 
-export function eraster_tile_value(traj: Ptr, rq: Ptr, vspan: Ptr): number {
+export function eraster_tile_value(traj: Ptr, rq: Ptr, vspan: Ptr): number | null {
 	const _r = call<number>('eraster_tile_value_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(traj), ptrArgVal(rq), ptrArgVal(vspan)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function araster_tile_value(traj: Ptr, rq: Ptr, vspan: Ptr): number {
+export function araster_tile_value(traj: Ptr, rq: Ptr, vspan: Ptr): number | null {
 	const _r = call<number>('araster_tile_value_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(traj), ptrArgVal(rq), ptrArgVal(vspan)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function raster_tile_at_value_array(traj: Ptr, rqarr: Ptr, count: number, vspan: Ptr): Ptr {
@@ -23104,16 +22957,16 @@ export function raster_tile_minus_value_array(traj: Ptr, rqarr: Ptr, count: numb
 	return _r;
 }
 
-export function eraster_tile_value_array(traj: Ptr, rqarr: Ptr, count: number, vspan: Ptr): number {
+export function eraster_tile_value_array(traj: Ptr, rqarr: Ptr, count: number, vspan: Ptr): number | null {
 	const _r = call<number>('eraster_tile_value_array_w', 'number', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(traj), ptrArgVal(rqarr), count, ptrArgVal(vspan)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function araster_tile_value_array(traj: Ptr, rqarr: Ptr, count: number, vspan: Ptr): number {
+export function araster_tile_value_array(traj: Ptr, rqarr: Ptr, count: number, vspan: Ptr): number | null {
 	const _r = call<number>('araster_tile_value_array_w', 'number', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(traj), ptrArgVal(rqarr), count, ptrArgVal(vspan)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function raster_value_series(traj: Ptr, rasts: Ptr, spans: Ptr, count: number, band: number): Ptr {
@@ -23134,16 +22987,16 @@ export function raster_minus_value_series(traj: Ptr, rasts: Ptr, spans: Ptr, cou
 	return _r;
 }
 
-export function eraster_value_series(traj: Ptr, rasts: Ptr, spans: Ptr, count: number, band: number, vspan: Ptr): number {
+export function eraster_value_series(traj: Ptr, rasts: Ptr, spans: Ptr, count: number, band: number, vspan: Ptr): number | null {
 	const _r = call<number>('eraster_value_series_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number', 'number', ptrArgType()], [ptrArgVal(traj), ptrArgVal(rasts), ptrArgVal(spans), count, band, ptrArgVal(vspan)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function araster_value_series(traj: Ptr, rasts: Ptr, spans: Ptr, count: number, band: number, vspan: Ptr): number {
+export function araster_value_series(traj: Ptr, rasts: Ptr, spans: Ptr, count: number, band: number, vspan: Ptr): number | null {
 	const _r = call<number>('araster_value_series_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number', 'number', ptrArgType()], [ptrArgVal(traj), ptrArgVal(rasts), ptrArgVal(spans), count, band, ptrArgVal(vspan)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function raster_tile_value_series(traj: Ptr, rqarr: Ptr, spans: Ptr, count: number): Ptr {
@@ -23164,16 +23017,16 @@ export function raster_tile_minus_value_series(traj: Ptr, rqarr: Ptr, spans: Ptr
 	return _r;
 }
 
-export function eraster_tile_value_series(traj: Ptr, rqarr: Ptr, spans: Ptr, count: number, vspan: Ptr): number {
+export function eraster_tile_value_series(traj: Ptr, rqarr: Ptr, spans: Ptr, count: number, vspan: Ptr): number | null {
 	const _r = call<number>('eraster_tile_value_series_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(traj), ptrArgVal(rqarr), ptrArgVal(spans), count, ptrArgVal(vspan)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function araster_tile_value_series(traj: Ptr, rqarr: Ptr, spans: Ptr, count: number, vspan: Ptr): number {
+export function araster_tile_value_series(traj: Ptr, rqarr: Ptr, spans: Ptr, count: number, vspan: Ptr): number | null {
 	const _r = call<number>('araster_tile_value_series_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(traj), ptrArgVal(rqarr), ptrArgVal(spans), count, ptrArgVal(vspan)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 
@@ -23299,10 +23152,10 @@ export function trgeometry_roll(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function trgeometry_space_time_volume(temp: Ptr): number {
+export function trgeometry_space_time_volume(temp: Ptr): number | null {
 	const _r = call<number>('trgeometry_space_time_volume_w', 'number', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function trgeometry_start_value(temp: Ptr): Ptr {
@@ -23329,16 +23182,12 @@ export function trgeometry_unnest(temp: Ptr, values: Ptr, count: Ptr): Ptr {
 	return _r;
 }
 
-export function trgeometry_value_n(temp: Ptr, n: number): Ptr {
-	const _r = callPtr('trgeometry_value_n_w', [ptrArgType(), 'number'], [ptrArgVal(temp), n]);
-	checkMeosError();
-	return _r;
+export function trgeometry_value_n(temp: Ptr, n: number): Ptr | null {
+	return readAnswer(_out => call<number>('trgeometry_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
-export function trgeometry_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr {
-	const _r = callPtr('trgeometry_value_at_timestamptz_w', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]);
-	checkMeosError();
-	return _r;
+export function trgeometry_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): Ptr | null {
+	return readAnswer(_out => call<number>('trgeometry_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
 export function trgeometry_traversed_area(temp: Ptr, unary_union: boolean): Ptr {
@@ -23419,10 +23268,10 @@ export function trgeometry_split_each_n_stboxes(temp: Ptr, elem_count: number, c
 	return _r;
 }
 
-export function trgeometry_length(temp: Ptr): number {
+export function trgeometry_length(temp: Ptr): number | null {
 	const _r = call<number>('trgeometry_length_w', 'number', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function trgeometry_cumulative_length(temp: Ptr): Ptr {
@@ -23563,28 +23412,28 @@ export function nad_stbox_trgeometry(bbox: Ptr, temp: Ptr): number {
 	return _r;
 }
 
-export function nad_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function nad_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('nad_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_trgeometry_stbox(temp: Ptr, bbox: Ptr): number {
+export function nad_trgeometry_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('nad_trgeometry_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_trgeometry_tpoint(temp1: Ptr, temp2: Ptr): number {
+export function nad_trgeometry_tpoint(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('nad_trgeometry_tpoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function nad_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number {
+export function nad_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('nad_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function nai_trgeometry_geo(temp: Ptr, gs: Ptr): Ptr {
@@ -23677,100 +23526,100 @@ export function tdwithin_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr, dist: num
 	return _r;
 }
 
-export function always_eq_geo_trgeometry(gs: Ptr, temp: Ptr): number {
+export function always_eq_geo_trgeometry(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_eq_geo_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function always_eq_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('always_eq_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number {
+export function always_eq_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_eq_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_geo_trgeometry(gs: Ptr, temp: Ptr): number {
+export function always_ne_geo_trgeometry(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_ne_geo_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function always_ne_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('always_ne_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_ne_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number {
+export function always_ne_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('always_ne_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_stbox_trgeometry(bbox: Ptr, temp: Ptr): number {
+export function always_overlaps_stbox_trgeometry(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_overlaps_stbox_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_overlaps_trgeometry_stbox(temp: Ptr, bbox: Ptr): number {
+export function always_overlaps_trgeometry_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('always_overlaps_trgeometry_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_geo_trgeometry(gs: Ptr, temp: Ptr): number {
+export function ever_eq_geo_trgeometry(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_eq_geo_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function ever_eq_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('ever_eq_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number {
+export function ever_eq_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_eq_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_geo_trgeometry(gs: Ptr, temp: Ptr): number {
+export function ever_ne_geo_trgeometry(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_ne_geo_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function ever_ne_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('ever_ne_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_ne_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number {
+export function ever_ne_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('ever_ne_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_stbox_trgeometry(bbox: Ptr, temp: Ptr): number {
+export function ever_overlaps_stbox_trgeometry(bbox: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_stbox_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(bbox), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_overlaps_trgeometry_stbox(temp: Ptr, bbox: Ptr): number {
+export function ever_overlaps_trgeometry_stbox(temp: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('ever_overlaps_trgeometry_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bbox)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function teq_geo_trgeometry(gs: Ptr, temp: Ptr): Ptr {
@@ -23797,124 +23646,124 @@ export function tne_trgeometry_geo(temp: Ptr, gs: Ptr): Ptr {
 	return _r;
 }
 
-export function econtains_geo_trgeometry(gs: Ptr, temp: Ptr): number {
+export function econtains_geo_trgeometry(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('econtains_geo_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acontains_geo_trgeometry(gs: Ptr, temp: Ptr): number {
+export function acontains_geo_trgeometry(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('acontains_geo_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ecovers_geo_trgeometry(gs: Ptr, temp: Ptr): number {
+export function ecovers_geo_trgeometry(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ecovers_geo_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acovers_geo_trgeometry(gs: Ptr, temp: Ptr): number {
+export function acovers_geo_trgeometry(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('acovers_geo_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ecovers_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function ecovers_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('ecovers_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function acovers_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function acovers_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('acovers_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edisjoint_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function edisjoint_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('edisjoint_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adisjoint_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function adisjoint_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('adisjoint_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function eintersects_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function eintersects_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('eintersects_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function aintersects_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function aintersects_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('aintersects_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function etouches_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function etouches_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('etouches_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function atouches_trgeometry_geo(temp: Ptr, gs: Ptr): number {
+export function atouches_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('atouches_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edwithin_trgeometry_geo(temp: Ptr, gs: Ptr, dist: number): number {
+export function edwithin_trgeometry_geo(temp: Ptr, gs: Ptr, dist: number): number | null {
 	const _r = call<number>('edwithin_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(gs), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adwithin_trgeometry_geo(temp: Ptr, gs: Ptr, dist: number): number {
+export function adwithin_trgeometry_geo(temp: Ptr, gs: Ptr, dist: number): number | null {
 	const _r = call<number>('adwithin_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(gs), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edisjoint_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number {
+export function edisjoint_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('edisjoint_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adisjoint_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number {
+export function adisjoint_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('adisjoint_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function eintersects_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number {
+export function eintersects_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('eintersects_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function aintersects_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number {
+export function aintersects_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
 	const _r = call<number>('aintersects_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function edwithin_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr, dist: number): number {
+export function edwithin_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr, dist: number): number | null {
 	const _r = call<number>('edwithin_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function adwithin_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr, dist: number): number {
+export function adwithin_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr, dist: number): number | null {
 	const _r = call<number>('adwithin_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp1), ptrArgVal(temp2), dist]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 
@@ -24130,28 +23979,28 @@ export function s2cell_cell_to_geog(cell: S2CellId): Ptr {
 	return _r;
 }
 
-export function ever_eq_s2cellset_ts2cell(cells: Ptr, temp: Ptr): number {
+export function ever_eq_s2cellset_ts2cell(cells: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ever_eq_s2cellset_ts2cell_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cells), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_s2cellset_ts2cell(cells: Ptr, temp: Ptr): number {
+export function always_eq_s2cellset_ts2cell(cells: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('always_eq_s2cellset_ts2cell_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cells), ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function ever_eq_ts2cell_s2cellset(temp: Ptr, cells: Ptr): number {
+export function ever_eq_ts2cell_s2cellset(temp: Ptr, cells: Ptr): number | null {
 	const _r = call<number>('ever_eq_ts2cell_s2cellset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cells)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
-export function always_eq_ts2cell_s2cellset(temp: Ptr, cells: Ptr): number {
+export function always_eq_ts2cell_s2cellset(temp: Ptr, cells: Ptr): number | null {
 	const _r = call<number>('always_eq_ts2cell_s2cellset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(cells)]);
 	checkMeosError();
-	return _r;
+	return _r < 0 ? null : _r;
 }
 
 export function s2cell_to_stbox(cell: S2CellId): Ptr {
@@ -24232,10 +24081,8 @@ export function s2cellset_start_value(s: Ptr): S2CellId {
 	return _r;
 }
 
-export function s2cellset_value_n(s: Ptr, n: number): S2CellId {
-	const _r = BigInt.asUintN(64, call<bigint>('s2cellset_value_n_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(s), n]));
-	checkMeosError();
-	return _r;
+export function s2cellset_value_n(s: Ptr, n: number): S2CellId | null {
+	return readAnswer(_out => call<number>('s2cellset_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(s), n, ptrArgVal(_out)]), _v => _v.getBigUint64(0, true));
 }
 
 export function s2cellset_values(s: Ptr, count: Ptr): Ptr {
@@ -24370,10 +24217,8 @@ export function ts2cell_value(temp: Ptr): S2CellId {
 	return _r;
 }
 
-export function ts2cell_value_n(temp: Ptr, n: number): S2CellId {
-	const _r = BigInt.asUintN(64, call<bigint>('ts2cell_value_n_w', 'bigint', [ptrArgType(), 'number'], [ptrArgVal(temp), n]));
-	checkMeosError();
-	return _r;
+export function ts2cell_value_n(temp: Ptr, n: number): S2CellId | null {
+	return readAnswer(_out => call<number>('ts2cell_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => _v.getBigUint64(0, true));
 }
 
 export function ts2cell_values(temp: Ptr, count: Ptr): Ptr {
@@ -24388,10 +24233,8 @@ export function ts2cell_unnest(temp: Ptr, values: Ptr, count: Ptr): Ptr {
 	return _r;
 }
 
-export function ts2cell_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): S2CellId {
-	const _r = BigInt.asUintN(64, call<bigint>('ts2cell_value_at_timestamptz_w', 'bigint', [ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), t, strict ? 1 : 0]));
-	checkMeosError();
-	return _r;
+export function ts2cell_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): S2CellId | null {
+	return readAnswer(_out => call<number>('ts2cell_value_at_timestamptz_w', 'number', [ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), t, strict ? 1 : 0, ptrArgVal(_out)]), _v => _v.getBigUint64(0, true));
 }
 
 export function s2cell_to_set(cell: S2CellId): Ptr {

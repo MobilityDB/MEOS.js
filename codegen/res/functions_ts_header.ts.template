@@ -134,6 +134,31 @@ export function readString(write: (sizeOut: Ptr) => Ptr): string {
 	}
 }
 
+/**
+ * The value a MEOS function writes through its one out-parameter, or null where
+ * the `bool` it returns is false, which the catalog states as no answer
+ * (`shape.noAnswer` "false").
+ *
+ * `call(slot)` receives the address of an 8-byte slot the C wrapper writes the
+ * value into, and answers the flag, as readString passes its size slot. The
+ * error state is checked once the call returns, and the slot is freed with
+ * `_meos_free`; `read` reads the value from it only when the flag is set.
+ */
+export function readAnswer<T>(call: (slot: Ptr) => number, read: (v: DataView) => T): T | null {
+	const mod = getModule();
+	const slot: Ptr = heapCopy(new Uint8Array(8));
+	try {
+		const found = call(slot) !== 0;
+		checkMeosError();
+		if (!found) return null;
+		// Read the heap after the call: a growth during it replaces the view
+		const heap = mod.HEAPU8;
+		return read(new DataView(heap.buffer, heap.byteOffset + slot, 8));
+	} finally {
+		(mod._meos_free as (p: bigint) => void)(BigInt(slot));
+	}
+}
+
 // --- Casts of the time types of JavaScript through the MEOS conversions ---
 //
 // Each cast calls the generated wrapper of a MEOS conversion and builds the

@@ -850,8 +850,9 @@ class Generator {
 
 		const call = `F.${fname}(${sig.params.map(p => args.get(p.name)!).join(', ')})`;
 		// A null answer is an answer only where the catalog says MEOS returns one
-		// (`nullableResult`), or where the wrapper folds a bool+result call.
-		const nullable = shape.nullableResult !== undefined || sig.folded;
+		// (`nullableResult`), where the wrapper folds a bool+result call, or where
+		// the catalog states MEOS answers nothing (`noAnswerTest`, a false `bool`).
+		const nullable = shape.nullableResult !== undefined || sig.folded || sig.noAnswer;
 		let ret: string;
 		let body: string[];
 
@@ -1187,11 +1188,18 @@ class Generator {
 
 	/** The return: #map_return of MEOS.NET. A value struct is read and its buffer freed. */
 	private returned(sig: WrapperSignature, nullable: boolean): { ts: string; wrap: string } | undefined {
-		if (sig.ret !== 'Ptr') {
-			const value = this.valueClass(sig.ret);
-			if (value) return { ts: value, wrap: `new ${value}($)` };
+		// The value the flat wrapper answers, which answers null where MEOS
+		// answers nothing (`noAnswer`): a value built from it is built only
+		// from a present one.
+		const answered = sig.noAnswer ? sig.ret.replace(/ \| null$/, '') : sig.ret;
+		const orNull = (ts: string, build: string) => sig.noAnswer
+			? { ts: `${ts} | null`, wrap: `((_a) => _a === null ? null : ${build.replace('$', '_a')})($)` }
+			: { ts, wrap: build };
+		if (answered !== 'Ptr') {
+			const value = this.valueClass(answered);
+			if (value) return orNull(value, `new ${value}($)`);
 			const text = this.flatText(sig.retCanonical);
-			return text ? { ts: 'string', wrap: `F.${text.name}($)!` } : { ts: sig.ret, wrap: '$' };
+			return text ? orNull('string', `F.${text.name}($)!`) : { ts: sig.ret, wrap: '$' };
 		}
 		const cls = this.m.classForCtype(sig.retCanonical);
 		const root = cls && this.rootOf(cls);
@@ -1202,7 +1210,7 @@ class Generator {
 			this.usedStructs.add(vs);
 			return nullable ? { ts: `${vs} | null`, wrap: `_take${vs}($)` } : { ts: vs, wrap: `_take${vs}($)!` };
 		}
-		if (clean(sig.retCanonical) === 'void *') return { ts: 'Ptr', wrap: '$' };
+		if (clean(sig.retCanonical) === 'void *') return { ts: sig.ret, wrap: '$' };
 		return undefined;
 	}
 
@@ -1389,7 +1397,7 @@ class Generator {
 			lines.push(`function _put${name}(value: ${name}): Ptr {`, `\tconst ptr = _alloc(${s.size});`, `\tconst _v = _view(ptr, ${s.size});`);
 			for (const f of s.fields) lines.push(`\t${f.r.write.replace('{o}', String(f.offset)).replace('{x}', `value.${f.name}`)};`);
 			lines.push('\treturn ptr;', '}', '');
-			lines.push(`function _take${name}(ptr: Ptr): ${name} | null {`, '\tif (!ptr) return null;',
+			lines.push(`function _take${name}(ptr: Ptr | null): ${name} | null {`, '\tif (!ptr) return null;',
 				'\ttry {', `\t\treturn _read${name}(ptr);`, '\t} finally {', '\t\t_free(ptr);', '\t}', '}', '');
 		}
 		return lines.join('\n');
@@ -2200,8 +2208,8 @@ class Generator {
 				lines.push(`\t\tdefault: return new ${root}(ptr);`, '\t}', '}', '');
 			}
 			lines.push(
-				`/** As wrap${root}, answering null for a null pointer. */`,
-				`export function wrap${root}OrNull(ptr: Ptr): ${root} | null {`,
+				`/** As wrap${root}, answering null for a null pointer or no answer. */`,
+				`export function wrap${root}OrNull(ptr: Ptr | null): ${root} | null {`,
 				`\treturn ptr ? wrap${root}(ptr) : null;`,
 				'}',
 				'',

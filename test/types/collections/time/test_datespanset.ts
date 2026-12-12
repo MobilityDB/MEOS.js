@@ -108,8 +108,12 @@ describe('DateSpanSet - Accessors', () => {
 		assert.equal(ss.endDate(), ss.upper());
 	});
 
-	it('dateN(0) equals startDate()', () => {
-		assert.equal(ss.dateN(0), ss.startDate());
+	it('dateN(1) equals startDate(), as MEOS counts from 1', () => {
+		assert.equal(ss.dateN(1), ss.startDate());
+	});
+
+	it('dateN(0) answers null: MEOS counts from 1', () => {
+		assert.equal(ss.dateN(0), null);
 	});
 
 	it('startSpan() matches first span WKT', () => {

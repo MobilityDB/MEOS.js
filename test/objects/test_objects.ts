@@ -264,7 +264,7 @@ describe('generated object layer: SQL defaults', () => {
 		// the overloads STBox.nad chooses among by the arguments' types
 		using a = STBox.fromText('STBOX X((1,1),(2,2))');
 		using b = STBox.fromText('STBOX X((5,5),(6,6))');
-		assert.ok(Math.abs(a.nad(b) - Math.sqrt(18)) < 1e-9);
+		assert.ok(Math.abs(a.nad(b)! - Math.sqrt(18)) < 1e-9);
 		assert.equal(a.nad(b), a.nad(b, true));
 		using c = STBox.fromText('STBOX X((1,1),(3,3))');
 		using d = STBox.fromText('STBOX X((2,2),(4,4))');

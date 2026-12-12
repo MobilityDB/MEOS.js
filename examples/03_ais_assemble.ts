@@ -64,7 +64,7 @@ export function run(): number {
 		sogs.push(TSequence.make(sogInstants[i], true, true, 'Linear', true) as TFloat);
 		print(`MMSI: ${mmsis[i]}, Number of input instants: ${tripInstants[i].length}\n`);
 		print(`  Trip -> Number of instants: ${trips[i].numInstants()}, ` +
-			`Distance travelled ${trips[i].length(true).toFixed(6)}\n`);
+			`Distance travelled ${trips[i].length(true)!.toFixed(6)}\n`);
 		print(`  SOG -> Number of instants: ${sogs[i].numInstants()}, ` +
 			`Time-weighted average ${sogs[i].twAvg().toFixed(6)}\n`);
 	}

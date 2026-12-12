@@ -195,14 +195,14 @@ describe('TGeomPoint - Movement analysis', () => {
 
 	it('length is positive for a sequence with two different points', () => {
 		const t = TGeomPoint.fromText(SEQ_WKT);
-		assert.ok(t.length(true) > 0);
+		assert.ok(t.length(true)! > 0);
 		t.free();
 	});
 
 	it('direction returns a finite number', () => {
 		const t = TGeomPoint.fromText(SEQ_WKT);
 		const d = t.direction();
-		assert.ok(isFinite(d));
+		assert.ok(d !== null && isFinite(d));
 		t.free();
 	});
 
@@ -280,7 +280,7 @@ describe('TGeomPoint - Distance', () => {
 		const t = TGeomPoint.fromText(INST_WKT);
 		using p = geom('POINT(4 5)');
 		const d = t.nad(p, true);
-		assert.ok(d >= 0);
+		assert.ok(d !== null && d >= 0);
 		t.free();
 	});
 
@@ -397,7 +397,7 @@ describe('TGeomPoint - large temporal (wasm stack regression)', () => {
 			// walk every instant through indirect MEOS calls complete without a
 			// wasm trap.
 			assert.ok(t.numInstants() > 2500, `expected a large temporal, got ${t.numInstants()}`);
-			assert.ok(t.length(true) > 0);
+			assert.ok(t.length(true)! > 0);
 			const v = t.valueAtTimestamptz(t.startTimestamptz(), true);
 			assert.ok(v !== null && v.toString().includes('POINT'));
 			v?.free();

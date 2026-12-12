@@ -55,7 +55,7 @@ describe('generated object layer: grid cells held by value', () => {
 		assert.equal(s.values().map(String).join(','), children.map(String).sort().join(','));
 		const h = H3Index.fromText('8a2a1072b59ffff');
 		using hs = H3IndexSet.make([h]);
-		assert.equal(hs.valueN(1).eq(h), true);
+		assert.equal(hs.valueN(1)!.eq(h), true);
 		assert.equal(hs.contains(h), true);
 	});
 });
