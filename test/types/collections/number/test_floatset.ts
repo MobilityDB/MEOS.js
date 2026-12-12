@@ -87,13 +87,13 @@ describe('FloatSet - Accessors', () => {
 
 	it('valueN(0) equals startValue', () => {
 		const s = FloatSet.fromText(`{${V1}, ${V2}, ${V3}}`);
-		assert.ok(Math.abs(s.valueN(1) - s.startValue()) < 1e-9);
+		assert.ok(Math.abs(s.valueN(1)! - s.startValue()) < 1e-9);
 		s.free();
 	});
 
 	it('valueN(n-1) equals endValue', () => {
 		const s = FloatSet.fromText(`{${V1}, ${V2}, ${V3}}`);
-		assert.ok(Math.abs(s.valueN(3) - s.endValue()) < 1e-9);
+		assert.ok(Math.abs(s.valueN(3)! - s.endValue()) < 1e-9);
 		s.free();
 	});
 

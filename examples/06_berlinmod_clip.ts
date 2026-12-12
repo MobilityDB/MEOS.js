@@ -107,13 +107,13 @@ export function run(): number {
 		print('*');
 		const veh = Number(f[1]) - 1;
 		const trip = Temporal.fromHexWKB(f[4]) as TPoint;
-		let km = trip.length(true) / 1000;
+		let km = trip.length(true)! / 1000;
 		distance[veh][0] += km;
 		distance[NUM_VEHICLES][0] += km;
 		for (let i = 0; i < NUM_COMMUNES; i++) {
 			const atgeom = trip.atGeom(communes[i]);
 			if (atgeom !== null) {
-				km = atgeom.length(true) / 1000;
+				km = atgeom.length(true)! / 1000;
 				distance[veh][i + 1] += km;
 				distance[veh][NUM_COMMUNES + 1] += km;
 				distance[NUM_VEHICLES][i + 1] += km;
@@ -122,7 +122,7 @@ export function run(): number {
 		}
 		const minusgeom = trip.minusGeom(brussels);
 		if (minusgeom !== null) {
-			km = minusgeom.length(true) / 1000;
+			km = minusgeom.length(true)! / 1000;
 			distance[veh][NUM_COMMUNES + 2] += km;
 			distance[NUM_VEHICLES][NUM_COMMUNES + 2] += km;
 		}

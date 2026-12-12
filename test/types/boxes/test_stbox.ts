@@ -197,7 +197,7 @@ describe('STBox - Accessors', () => {
 		const b = STBox.fromText(WKT_T);
 		assert.ok(b.tMin() !== 0n);
 		assert.ok(b.tMax() !== 0n);
-		assert.ok(b.tMax() > b.tMin());
+		assert.ok(b.tMax()! > b.tMin()!);
 		b.free();
 	});
 
@@ -277,7 +277,7 @@ describe('STBox - shiftTime, scaleTime and shiftScaleTime', () => {
 		const b = STBox.fromText(WKT_XT);
 		const shift = { time: 0n, day: 1, month: 0 }; // 1 day
 		const r = b.shiftTime(shift);
-		assert.ok(r.tMin() > b.tMin());
+		assert.ok(r.tMin()! > b.tMin()!);
 		b.free();
 		r.free();
 	});
@@ -287,7 +287,7 @@ describe('STBox - shiftTime, scaleTime and shiftScaleTime', () => {
 		const dur = { time: 0n, day: 2, month: 0 }; // 2 days
 		const r = b.scaleTime(dur);
 		assert.equal(r.tMin(), b.tMin());
-		assert.ok(r.tMax() > b.tMax());
+		assert.ok(r.tMax()! > b.tMax()!);
 		b.free();
 		r.free();
 	});
@@ -297,8 +297,8 @@ describe('STBox - shiftTime, scaleTime and shiftScaleTime', () => {
 		const shift = { time: 0n, day: 1, month: 0 }; // 1 day
 		const dur = { time: 0n, day: 2, month: 0 };   // 2 days
 		const r = b.shiftScaleTime(shift, dur);
-		assert.ok(r.tMin() > b.tMin());
-		assert.ok(r.tMax() > b.tMax());
+		assert.ok(r.tMin()! > b.tMin()!);
+		assert.ok(r.tMax()! > b.tMax()!);
 		b.free();
 		r.free();
 	});
@@ -404,7 +404,7 @@ describe('STBox - Distance', () => {
 	it('distance is positive for disjoint boxes', () => {
 		const a = STBox.fromText('STBOX X((1,1),(2,2))');
 		const b = STBox.fromText('STBOX X((5,5),(6,6))');
-		assert.ok(a.nad(b) > 0);
+		assert.ok(a.nad(b)! > 0);
 		a.free();
 		b.free();
 	});

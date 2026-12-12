@@ -54,7 +54,17 @@ interface IdlFunction {
 	family: string;
 	returnType: ReturnType;
 	params: Param[];
-	shape?: { outParams?: string[]; nullable?: string[] };
+	shape?: {
+		outParams?: string[];
+		nullable?: string[];
+		noAnswer?: string;
+		noAnswerTest?: NoAnswerTest;
+	};
+}
+/** The test a scalar result answers nothing by: `result <op> value`. */
+interface NoAnswerTest {
+	op: '<' | '==';
+	value: number;
 }
 interface IdlEnum {
 	name: string;
@@ -348,6 +358,50 @@ interface BoolResultInfo {
 	cWrapRet: string;
 	/** TypeScript return type for the generated TS wrapper. */
 	tsWrapRet: string;
+	/**
+	 * The C type the wrapper writes the answer through when MEOS answers nothing
+	 * with a false `bool` (#answersOutParam), or undefined where the wrapper
+	 * returns the value itself.
+	 */
+	cOut?: string;
+}
+
+/**
+ * The test the catalog states a scalar result answers nothing by
+ * (`shape.noAnswerTest`), or undefined.
+ */
+function noAnswerTest(fn: IdlFunction): NoAnswerTest | undefined {
+	const t = fn.shape?.noAnswerTest;
+	if (!t) return undefined;
+	if (t.op !== '<' && t.op !== '==')
+		types.unresolved.push(`${fn.name}: no-answer test '${t.op}' has no TypeScript comparison`);
+	return t;
+}
+
+/**
+ * Whether the catalog states a `bool` function answers through its one
+ * out-parameter and answers nothing when the `bool` is false
+ * (`shape.noAnswer` "false" with one `shape.outParams`).
+ */
+function answersOutParam(fn: IdlFunction): boolean {
+	return fn.shape?.noAnswer === 'false' && (fn.shape.outParams ?? []).length === 1;
+}
+
+/**
+ * The C type a no-answer wrapper writes the value through, and how the
+ * TypeScript wrapper reads it from the 8-byte slot it passes: a pointer and a
+ * 64-bit integer whole, a floating point as a double, every narrower integer as
+ * an int.
+ */
+function outSlot(m: Mapped, ptrType: string | undefined): { c: string; read: string } {
+	if (m.kind === 'text') return { c: 'char *', read: 'takeString(Number(_v.getBigUint64(0, true)))' };
+	if (ptrType !== undefined) return { c: ptrType, read: 'Number(_v.getBigUint64(0, true))' };
+	if (m.kind === 'int64') return { c: 'long long', read: '_v.getBigInt64(0, true)' };
+	if (m.kind === 'uint64') return { c: 'unsigned long long', read: '_v.getBigUint64(0, true)' };
+	if (m.kind === 'bool') return { c: 'int', read: '_v.getInt32(0, true) !== 0' };
+	if (m.kind === 'uint32') return { c: 'unsigned int', read: '_v.getUint32(0, true)' };
+	if (m.name === 'double' || m.name === 'float') return { c: 'double', read: '_v.getFloat64(0, true)' };
+	return { c: 'int', read: '_v.getInt32(0, true)' };
 }
 
 /**
@@ -381,6 +435,20 @@ interface BoolResultInfo {
  *        }
  *   TS:  export function spanset_find_value(ss: Ptr, d: Ptr): Ptr { ... }
  *
+ * Where the catalog states a false `bool` answers nothing (`shape.noAnswer`
+ * "false" with one `shape.outParams`), that parameter is the result whatever its
+ * name, and the wrappers keep the flag instead of folding it into a 0 or NULL
+ * that is also a value: the C wrapper returns the flag and writes the value
+ * through a slot the TypeScript wrapper passes (`cOut`), and the TypeScript
+ * wrapper answers the value or null (readAnswer).
+ *   _w:  int bigintset_value_n_w(const Set * s, int n, long long *_out) {
+ *          int64_t r;
+ *          if (!bigintset_value_n(s, n, &r)) return 0;
+ *          *_out = (long long) r;
+ *          return 1;
+ *        }
+ *   TS:  export function bigintset_value_n(s: Ptr, n: number): bigint | null { ... }
+ *
  * Returns null if the function does not match the pattern.
  */
 function detectBoolResult(fn: IdlFunction): BoolResultInfo | null {
@@ -393,7 +461,10 @@ function detectBoolResult(fn: IdlFunction): BoolResultInfo | null {
 	// answer whatever its name, `text **value` of ttext_value_at_timestamptz as
 	// `text **result` of ttext_value_n.
 	const outs = fn.shape?.outParams ?? [];
-	const rp = fn.params.find(p => {
+	// The catalog names the parameter MEOS answers through when a false `bool`
+	// answers nothing, whatever its name and its pointer depth.
+	const answer = answersOutParam(fn);
+	const rp = answer ? fn.params.find(p => p.name === outs[0]) : fn.params.find(p => {
 		const c = clean(p.canonical ?? '');
 		if (p.name !== 'result') return outs.length === 1 && outs[0] === p.name && c.includes('**');
 		return c.includes('**') || (c.endsWith('*') && !/^\s*const\b/.test(p.canonical));
@@ -405,6 +476,13 @@ function detectBoolResult(fn: IdlFunction): BoolResultInfo | null {
 	if (clean(rp.canonical).includes('**')) {
 		const ptrType = clean(rp.cType).replace(/\*$/, '').trim();
 		const result = types.mapPointee(rp, where);
+		if (answer) {
+			const ts = result.kind === 'text' ? 'string' : 'Ptr';
+			return {
+				resultParam: rp, resultBaseType: ptrType, result, cWrapRet: 'int',
+				tsWrapRet: `${ts} | null`, cOut: outSlot(result, ptrType).c,
+			};
+		}
 		// A `text *` MEOS writes is a string to the caller, converted by the C
 		// wrapper as a `text *` return is, and absent where MEOS answers false.
 		if (result.kind === 'text') {
@@ -432,6 +510,11 @@ function detectBoolResult(fn: IdlFunction): BoolResultInfo | null {
 	else if (m.kind === 'bool') cRet = 'int';
 	else cRet = base;
 
+	if (answer)
+		return {
+			resultParam: rp, resultBaseType: base, result: m, cWrapRet: 'int',
+			tsWrapRet: `${m.ts} | null`, cOut: outSlot(m, undefined).c,
+		};
 	return {
 		resultParam: rp,
 		resultBaseType: base,
@@ -578,12 +661,16 @@ function stringSizeOut(fn: IdlFunction): string | undefined {
 function generateCWrapper(fn: IdlFunction): string {
 	const boolResult = detectBoolResult(fn);
 	if (boolResult) {
-		const { resultParam, resultBaseType, result, cWrapRet } = boolResult;
+		const { resultParam, resultBaseType, result, cWrapRet, cOut } = boolResult;
 		const visible = fn.params.filter(
 			p => p !== resultParam && !OUTPUT_SIZE_PARAMS.has(p.name)
 		);
 		const hasSzOut = fn.params.some(p => OUTPUT_SIZE_PARAMS.has(p.name));
-		const sig = visible.map(p => `${cWrapParamType(p.cType, argOf(fn, p))} ${p.name}`).join(', ');
+		const sigParts = visible.map(p => `${cWrapParamType(p.cType, argOf(fn, p))} ${p.name}`);
+		// A false `bool` that answers nothing keeps the flag as the return and
+		// writes the value through the slot the TypeScript wrapper passes.
+		if (cOut !== undefined) sigParts.push(`${cOut} *_out`);
+		const sig = sigParts.join(', ');
 		const args = fn.params
 			.map(p => {
 				if (p === resultParam) return '&r';
@@ -596,6 +683,20 @@ function generateCWrapper(fn: IdlFunction): string {
 		if (result.kind === 'text') castRet = 'text_to_cstring(r)';
 		else if (cWrapRet === 'long long') castRet = '(long long) r';
 		else if (result.kind === 'bool') castRet = '(int) r';
+		if (cOut !== undefined) {
+			const value = result.kind === 'text' ? 'text_to_cstring(r)'
+				: cOut.endsWith('*') ? 'r' : `(${cOut}) r`;
+			return [
+				'EMSCRIPTEN_KEEPALIVE',
+				`int ${fn.name}_w(${sig}) {`,
+				...(hasSzOut ? ['  size_t sz;'] : []),
+				`  ${resultBaseType} r;`,
+				`  if (!${fn.name}(${args})) return 0;`,
+				`  *_out = ${value};`,
+				'  return 1;',
+				'}',
+			].join('\n');
+		}
 		const lines = [
 			'EMSCRIPTEN_KEEPALIVE',
 			`${cWrapRet} ${fn.name}_w(${sig}) {`,
@@ -744,6 +845,22 @@ function toCallArg(name: string, m: Mapped): string {
 	return name;
 }
 
+/**
+ * The condition on `_r` under which a scalar result answers nothing, read from
+ * the catalog's `shape.noAnswerTest`, or undefined. A 64-bit result compares
+ * with a BigInt.
+ */
+function noAnswerCheck(fn: IdlFunction, m: Mapped): string | undefined {
+	const t = noAnswerTest(fn);
+	if (!t) return undefined;
+	const scalar = m.kind === 'number' || m.kind === 'uint32' || is64(m);
+	if (!scalar || m.ts === 'boolean') {
+		types.unresolved.push(`${fn.name}: no-answer test on a ${m.name} result, which is not a scalar`);
+		return undefined;
+	}
+	return `_r ${t.op === '==' ? '===' : t.op} ${is64(m) ? `${t.value}n` : t.value}`;
+}
+
 /** The expression a wrapper returns for a scalar ccall hands back as 'number'. */
 function fromNumber(m: Mapped, expr: string): string {
 	// ccall reads a wasm i32 as signed, so an unsigned 32-bit value above 2^31
@@ -821,6 +938,9 @@ const safeName = (n: string) => (TS_KEYWORDS.has(n) ? `${n}_` : n);
  *        return call<number>('stbox_xmax_w', 'number', ['number'], [box]);
  *      }
  *
+ *    Where the catalog states a false `bool` answers nothing, the wrapper passes
+ *    an 8-byte slot through readAnswer and answers its value or null.
+ *
  * 2. Normal path: return type determines the ccall tag and TS return type:
  *    - void    		-> call with no return value
  *    - bool    		-> ccall returns 'number'; compare !== 0 for boolean
@@ -858,6 +978,20 @@ function generateTsWrapper(fn: IdlFunction): string {
 		return toCallArg(safeName(p.name), m);
 	}).join(', ')}]`;
 
+	if (boolResult?.cOut !== undefined) {
+		// The flag MEOS returns says whether it wrote the value: readAnswer passes
+		// the slot, checks the error state, and reads the slot or answers null.
+		const { result, tsWrapRet, resultParam } = boolResult;
+		const ptrType = clean(resultParam.canonical).includes('**') ? boolResult.resultBaseType : undefined;
+		const read = outSlot(result, ptrType).read;
+		const types_ = argTypes.replace(/\]$/, `${visible.length ? ', ' : ''}ptrArgType()]`);
+		const vals = argVals.replace(/\]$/, `${visible.length ? ', ' : ''}ptrArgVal(_out)]`);
+		return [
+			`export function ${fn.name}(${params}): ${tsWrapRet} {`,
+			`\treturn readAnswer(_out => call<number>('${fn.name}_w', 'number', ${types_}, ${vals}), _v => ${read});`,
+			'}',
+		].join('\n');
+	}
 	if (boolResult) {
 		const { result, tsWrapRet } = boolResult;
 		const lines = [`export function ${fn.name}(${params}): ${tsWrapRet} {`];
@@ -893,8 +1027,11 @@ function generateTsWrapper(fn: IdlFunction): string {
 	const retTs = tsType(ret);
 	const emRet = emRetType(ret);
 	const emRetStr = emRet === null ? 'null' : `'${emRet}'`;
+	// A scalar the catalog states answers nothing by a test answers null then.
+	const absent = noAnswerCheck(fn, ret);
+	const answer = absent ? `${absent} ? null : _r` : '_r';
 
-	const lines: string[] = [`export function ${fn.name}(${params}): ${retTs} {`];
+	const lines: string[] = [`export function ${fn.name}(${params}): ${absent ? `${retTs} | null` : retTs} {`];
 	if (ret.kind === 'void') {
 		lines.push(`\tcall<void>('${fn.name}_w', null, ${argTypes}, ${argVals});`);
 		lines.push(`\tcheckMeosError();`);
@@ -919,13 +1056,13 @@ function generateTsWrapper(fn: IdlFunction): string {
 			`\tconst _r = ${from64(ret, `call<bigint>('${fn.name}_w', 'bigint', ${argTypes}, ${argVals})`)};`
 		);
 		lines.push(`\tcheckMeosError();`);
-		lines.push(`\treturn _r;`);
+		lines.push(`\treturn ${answer};`);
 	} else {
 		lines.push(
 			`\tconst _r = ${fromNumber(ret, `call<${retTs}>('${fn.name}_w', ${emRetStr}, ${argTypes}, ${argVals})`)};`
 		);
 		lines.push(`\tcheckMeosError();`);
-		lines.push(`\treturn _r;`);
+		lines.push(`\treturn ${answer};`);
 	}
 	lines.push('}');
 	return lines.join('\n');
@@ -993,6 +1130,12 @@ export interface WrapperSignature {
 	retCanonical: string;
 	/** The wrapper answers the value of a bool+result call (absent as 0/null). */
 	folded: boolean;
+	/**
+	 * The wrapper answers null where the catalog states MEOS answers nothing
+	 * (`shape.noAnswerTest`, or a false `bool` beside its one out-parameter),
+	 * and `ret` ends in ` | null`.
+	 */
+	noAnswer: boolean;
 }
 
 /**
@@ -1018,13 +1161,15 @@ export function emittedSignatures(idl: Idl): Map<string, WrapperSignature> {
 			out.set(fn.name, {
 				params, ret: boolResult.tsWrapRet, retKind: boolResult.result.kind,
 				retCanonical: clean(boolResult.resultParam.canonical).replace(/\*\s*$/, '').trim(),
-				folded: true,
+				folded: true, noAnswer: boolResult.cOut !== undefined,
 			});
 		} else {
 			const r = retOf(fn);
+			const absent = !sizeOut && noAnswerCheck(fn, r) !== undefined;
 			out.set(fn.name, {
-				params, ret: sizeOut ? 'string' : r.ts, retKind: sizeOut ? 'string' : r.kind,
-				retCanonical: clean(fn.returnType.canonical), folded: false,
+				params, ret: sizeOut ? 'string' : absent ? `${r.ts} | null` : r.ts,
+				retKind: sizeOut ? 'string' : r.kind,
+				retCanonical: clean(fn.returnType.canonical), folded: false, noAnswer: absent,
 			});
 		}
 	}
@@ -1247,8 +1392,9 @@ function assertEveryWrapperChecksForErrors(tsOut: string): void {
 		const name = /^export function (\w+)/.exec(block)?.[1];
 		if (!name || ALLOWED.has(name)) continue;
 		const callsMeos = /\bcall(<[^>]*>)?\(|\bcallPtr\(/.test(block);
-		// readString checks once the writer it is given has returned
-		const checks = block.includes('checkMeosError()') || block.includes('return readString(');
+		// readString and readAnswer check once the call they are given has returned
+		const checks = block.includes('checkMeosError()') || block.includes('return readString(')
+			|| block.includes('return readAnswer(');
 		if (callsMeos && !checks) offenders.push(name);
 	}
 

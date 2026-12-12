@@ -35,7 +35,7 @@ describe('generated object layer: an answered array of structs holding MEOS valu
 		for (const p of polygons) {
 			assert.ok(p.geom);
 			// A pixel of one degree by one degree covers an area of 1.
-			assert.ok(Math.abs(p.geom.area(false) - 1) < 0.001);
+			assert.ok(Math.abs(p.geom.area(false)! - 1) < 0.001);
 			assert.equal(p.geom.SRID(), 4326);
 			assert.match(p.geom.toString(), /^POLYGON/);
 			p.geom.free();

@@ -168,7 +168,7 @@ describe('TGeogPoint - Movement analysis', () => {
 	it('length is positive (geodetic metres)', () => {
 		const t = TGeogPoint.fromText(SEQ_WKT);
 		const l = t.length(true);
-		assert.ok(l > 0, `Expected positive length, got ${l}`);
+		assert.ok(l !== null && l > 0, `Expected positive length, got ${l}`);
 		t.free();
 	});
 
@@ -195,7 +195,7 @@ describe('TGeogPoint - Distance', () => {
 		const t = TGeogPoint.fromText(INST_WKT);
 		using b = geog(BERLIN);
 		const d = t.nad(b, true);
-		assert.ok(d > 0, `Expected positive NAD, got ${d}`);
+		assert.ok(d !== null && d > 0, `Expected positive NAD, got ${d}`);
 		t.free();
 	});
 
