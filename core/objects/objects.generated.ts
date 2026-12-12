@@ -4703,6 +4703,11 @@ export class Geo extends Value {
 		return wrapTemporalOrNull(F.bearing_point_tpoint(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
+	/** MEOS: acontains_geo_tgeo */
+	aContains(temp: TGeo): number {
+		return F.acontains_geo_tgeo(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: acovers_geo_tgeo */
 	aCovers(temp: TGeo): number {
 		return F.acovers_geo_tgeo(this.ptr, temp.ptr);
@@ -4733,6 +4738,11 @@ export class Geo extends Value {
 		return F.aintersects_geo_tgeo(this.ptr, temp.ptr);
 	}
 
+	/** MEOS: acontains_geo_tgeo */
+	alwaysContains(temp: TGeo): number {
+		return F.acontains_geo_tgeo(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: acovers_geo_tgeo */
 	alwaysCovers(temp: TGeo): number {
 		return F.acovers_geo_tgeo(this.ptr, temp.ptr);
@@ -4761,6 +4771,11 @@ export class Geo extends Value {
 	/** MEOS: always_ne_geo_tgeo */
 	alwaysNotEqual(temp: TGeo): number {
 		return F.always_ne_geo_tgeo(this.ptr, temp.ptr);
+	}
+
+	/** MEOS: atouches_geo_tpoint */
+	alwaysTouches(temp: TPoint): number {
+		return F.atouches_geo_tpoint(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: always_ne_geo_tgeo */
@@ -4808,6 +4823,11 @@ export class Geo extends Value {
 		return F.geo_as_text(this.ptr, maxdd);
 	}
 
+	/** MEOS: atouches_geo_tpoint */
+	aTouches(temp: TPoint): number {
+		return F.atouches_geo_tpoint(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: bearing_point_point, bearing_point_tpoint, chosen by the arguments' types */
 	bearing(gs2: Geo | TPoint): number | Temporal | null {
 		if (gs2 instanceof TPoint) return this._bearing_point_tpoint(gs2 as TPoint);
@@ -4825,14 +4845,39 @@ export class Geo extends Value {
 		return F.contained_geo_set(this.ptr, s.ptr);
 	}
 
+	/** MEOS: geo_contains */
+	contains(gs2: Geo): boolean {
+		return F.geo_contains(this.ptr, gs2.ptr);
+	}
+
 	/** MEOS: geo_copy */
 	copy(): Geo {
 		return wrapGeo(F.geo_copy(this.ptr)) as Geo;
 	}
 
+	/** MEOS: geo_covers */
+	covers(gs2: Geo): boolean {
+		return F.geo_covers(this.ptr, gs2.ptr);
+	}
+
+	/** MEOS: geo_disjoint */
+	disjoint(gs2: Geo, spheroid: boolean): boolean {
+		return F.geo_disjoint(this.ptr, gs2.ptr, spheroid);
+	}
+
 	/** MEOS: geo_distance */
 	distance(gs2: Geo, spheroid: boolean): number {
 		return F.geo_distance(this.ptr, gs2.ptr, spheroid);
+	}
+
+	/** MEOS: geo_dwithin */
+	dwithin(gs2: Geo, dist: number, spheroid: boolean): boolean {
+		return F.geo_dwithin(this.ptr, gs2.ptr, dist, spheroid);
+	}
+
+	/** MEOS: econtains_geo_tgeo */
+	eContains(temp: TGeo): number {
+		return F.econtains_geo_tgeo(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: ecovers_geo_tgeo */
@@ -4870,6 +4915,16 @@ export class Geo extends Value {
 		return F.geo_equals(this.ptr, gs2.ptr);
 	}
 
+	/** MEOS: etouches_geo_tpoint */
+	eTouches(temp: TPoint): number {
+		return F.etouches_geo_tpoint(this.ptr, temp.ptr);
+	}
+
+	/** MEOS: econtains_geo_tgeo */
+	everContains(temp: TGeo): number {
+		return F.econtains_geo_tgeo(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: ecovers_geo_tgeo */
 	everCovers(temp: TGeo): number {
 		return F.ecovers_geo_tgeo(this.ptr, temp.ptr);
@@ -4900,6 +4955,11 @@ export class Geo extends Value {
 		return F.ever_ne_geo_tgeo(this.ptr, temp.ptr);
 	}
 
+	/** MEOS: etouches_geo_tpoint */
+	everTouches(temp: TPoint): number {
+		return F.etouches_geo_tpoint(this.ptr, temp.ptr);
+	}
+
 	/** MEOS: geo_geometry_n */
 	geometryN(n: number): this | null {
 		return wrapGeoOrNull(F.geo_geometry_n(this.ptr, n)) as this | null;
@@ -4908,6 +4968,11 @@ export class Geo extends Value {
 	/** MEOS: intersection_geo_set */
 	intersection(s: GeoSet): Set | null {
 		return wrapSetOrNull(F.intersection_geo_set(this.ptr, s.ptr)) as Set | null;
+	}
+
+	/** MEOS: geo_intersects */
+	intersects(gs2: Geo, spheroid: boolean): boolean {
+		return F.geo_intersects(this.ptr, gs2.ptr, spheroid);
 	}
 
 	/** MEOS: geo_is_empty */
@@ -4923,6 +4988,11 @@ export class Geo extends Value {
 	/** MEOS: geo_length */
 	length(spheroid: boolean): number {
 		return F.geo_length(this.ptr, spheroid);
+	}
+
+	/** MEOS: geo_max_distance */
+	maxDistance(gs2: Geo): number {
+		return F.geo_max_distance(this.ptr, gs2.ptr);
 	}
 
 	/** MEOS: geo_mem_size */
@@ -5033,6 +5103,16 @@ export class Geo extends Value {
 	/** MEOS: geo_points */
 	points(): this | null {
 		return wrapGeoOrNull(F.geo_points(this.ptr)) as this | null;
+	}
+
+	/** MEOS: geo_relate */
+	relate(gs2: Geo): string {
+		return F.geo_relate(this.ptr, gs2.ptr);
+	}
+
+	/** MEOS: geo_relate_pattern */
+	relatePattern(gs2: Geo, patt: string): boolean {
+		return F.geo_relate_pattern(this.ptr, gs2.ptr, patt);
 	}
 
 	/** MEOS: geo_reverse */
@@ -5170,6 +5250,11 @@ export class Geo extends Value {
 		}
 	}
 
+	/** MEOS: tcontains_geo_tgeo */
+	tContains(temp: TGeo): Temporal | null {
+		return wrapTemporalOrNull(F.tcontains_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+	}
+
 	/** MEOS: tcovers_geo_tgeo */
 	tCovers(temp: TGeo): Temporal | null {
 		return wrapTemporalOrNull(F.tcovers_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
@@ -5183,6 +5268,11 @@ export class Geo extends Value {
 	/** MEOS: tdwithin_geo_tgeo */
 	tDwithin(temp: TGeo, dist: number, spheroid: boolean): Temporal | null {
 		return wrapTemporalOrNull(F.tdwithin_geo_tgeo(this.ptr, temp.ptr, dist, spheroid)) as Temporal | null;
+	}
+
+	/** MEOS: tcontains_geo_tgeo */
+	temporalContains(temp: TGeo): Temporal | null {
+		return wrapTemporalOrNull(F.tcontains_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: tcovers_geo_tgeo */
@@ -5213,6 +5303,11 @@ export class Geo extends Value {
 	/** MEOS: tne_geo_tgeo */
 	temporalNotEqual(temp: TGeo): Temporal | null {
 		return wrapTemporalOrNull(F.tne_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+	}
+
+	/** MEOS: ttouches_geo_tgeo */
+	temporalTouches(temp: TGeo): Temporal | null {
+		return wrapTemporalOrNull(F.ttouches_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: teq_geo_tgeo */
@@ -5270,6 +5365,11 @@ export class Geo extends Value {
 		return wrapSTBoxOrNull(F.geo_to_stbox(this.ptr)) as STBox | null;
 	}
 
+	/** MEOS: geo_touches */
+	touches(gs2: Geo): boolean {
+		return F.geo_touches(this.ptr, gs2.ptr);
+	}
+
 	/** MEOS: geo_transform */
 	transform(srid_to: number): this {
 		return wrapGeo(F.geo_transform(this.ptr, srid_to)) as this;
@@ -5288,6 +5388,11 @@ export class Geo extends Value {
 	/** MEOS: geo_transscale */
 	transscale(deltax: number, deltay: number, xfactor: number, yfactor: number): this {
 		return wrapGeo(F.geo_transscale(this.ptr, deltax, deltay, xfactor, yfactor)) as this;
+	}
+
+	/** MEOS: ttouches_geo_tgeo */
+	tTouches(temp: TGeo): Temporal | null {
+		return wrapTemporalOrNull(F.ttouches_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: union_geo_set */
@@ -5639,39 +5744,19 @@ export class Geography extends Geo {
 		return this.asGeoJSON(option, maxdd, srs);
 	}
 
-	/** MEOS: geog_covers */
-	covers(gs2: Geo): boolean {
-		return F.geog_covers(this.ptr, gs2.ptr);
-	}
-
-	/** MEOS: geog_disjoint */
-	disjoint(gs2: Geo, use_spheroid: boolean): boolean {
-		return F.geog_disjoint(this.ptr, gs2.ptr, use_spheroid);
-	}
-
-	/** MEOS: geog_distance */
-	override distance(g2: Geo, use_spheroid: boolean): number {
-		return F.geog_distance(this.ptr, g2.ptr, use_spheroid);
-	}
-
-	/** MEOS: geog_dwithin */
-	dwithin(g2: Geo, tolerance: number, use_spheroid: boolean = true): boolean {
-		return F.geog_dwithin(this.ptr, g2.ptr, tolerance, use_spheroid);
-	}
-
 	/** MEOS: intersection_geo_set, which answers a GeogSet for a Geography */
 	override intersection(s: GeoSet): GeogSet | null {
 		return super.intersection(s) as GeogSet | null;
 	}
 
-	/** MEOS: geog_intersects */
-	intersects(gs2: Geo, use_spheroid: boolean): boolean {
-		return F.geog_intersects(this.ptr, gs2.ptr, use_spheroid);
-	}
-
 	/** MEOS: minus_geo_set, which answers a GeogSet for a Geography */
 	override minus(s: GeoSet): GeogSet | null {
 		return super.minus(s) as GeogSet | null;
+	}
+
+	/** MEOS: tcontains_geo_tgeo, which answers a TBool for a Geography */
+	override tContains(temp: TGeo): TBool | null {
+		return super.tContains(temp) as TBool | null;
 	}
 
 	/** MEOS: tcovers_geo_tgeo, which answers a TBool for a Geography */
@@ -5687,6 +5772,11 @@ export class Geography extends Geo {
 	/** MEOS: tdwithin_geo_tgeo, which answers a TBool for a Geography */
 	override tDwithin(temp: TGeo, dist: number, spheroid: boolean): TBool | null {
 		return super.tDwithin(temp, dist, spheroid) as TBool | null;
+	}
+
+	/** MEOS: tcontains_geo_tgeo, which answers a TBool for a Geography */
+	override temporalContains(temp: TGeo): TBool | null {
+		return super.temporalContains(temp) as TBool | null;
 	}
 
 	/** MEOS: tcovers_geo_tgeo, which answers a TBool for a Geography */
@@ -5719,6 +5809,11 @@ export class Geography extends Geo {
 		return super.temporalNotEqual(temp) as TBool | null;
 	}
 
+	/** MEOS: ttouches_geo_tgeo, which answers a TBool for a Geography */
+	override temporalTouches(temp: TGeo): TBool | null {
+		return super.temporalTouches(temp) as TBool | null;
+	}
+
 	/** MEOS: teq_geo_tgeo, which answers a TBool for a Geography */
 	override tEqual(temp: TGeo): TBool | null {
 		return super.tEqual(temp) as TBool | null;
@@ -5747,6 +5842,11 @@ export class Geography extends Geo {
 	/** MEOS: geo_to_set, which answers a GeogSet for a Geography */
 	override toSet(): GeogSet {
 		return super.toSet() as GeogSet;
+	}
+
+	/** MEOS: ttouches_geo_tgeo, which answers a TBool for a Geography */
+	override tTouches(temp: TGeo): TBool | null {
+		return super.tTouches(temp) as TBool | null;
 	}
 
 	/** MEOS: union_geo_set, which answers a GeogSet for a Geography */
@@ -5881,11 +5981,6 @@ export class Geometry extends Geo {
 		return F.acontains_geo_tcbuffer(this.ptr, temp.ptr);
 	}
 
-	/** MEOS: acontains_geo_tgeo */
-	private _acontains_geo_tgeo(temp: TGeo): number {
-		return F.acontains_geo_tgeo(this.ptr, temp.ptr);
-	}
-
 	/** MEOS: acontains_geo_trgeometry */
 	private _acontains_geo_trgeometry(temp: TRGeometry): number {
 		return F.acontains_geo_trgeometry(this.ptr, temp.ptr);
@@ -5936,19 +6031,9 @@ export class Geometry extends Geo {
 		return F.atouches_geo_tgeo(this.ptr, temp.ptr);
 	}
 
-	/** MEOS: atouches_geo_tpoint */
-	private _atouches_geo_tpoint(temp: TGeomPoint): number {
-		return F.atouches_geo_tpoint(this.ptr, temp.ptr);
-	}
-
 	/** MEOS: econtains_geo_tcbuffer */
 	private _econtains_geo_tcbuffer(temp: TCBuffer): number {
 		return F.econtains_geo_tcbuffer(this.ptr, temp.ptr);
-	}
-
-	/** MEOS: econtains_geo_tgeo */
-	private _econtains_geo_tgeo(temp: TGeo): number {
-		return F.econtains_geo_tgeo(this.ptr, temp.ptr);
 	}
 
 	/** MEOS: econtains_geo_trgeometry */
@@ -5991,11 +6076,6 @@ export class Geometry extends Geo {
 		return F.etouches_geo_tgeo(this.ptr, temp.ptr);
 	}
 
-	/** MEOS: etouches_geo_tpoint */
-	private _etouches_geo_tpoint(temp: TGeomPoint): number {
-		return F.etouches_geo_tpoint(this.ptr, temp.ptr);
-	}
-
 	/** MEOS: ever_eq_geo_trgeometry */
 	private _ever_eq_geo_trgeometry(temp: TRGeometry): number {
 		return F.ever_eq_geo_trgeometry(this.ptr, temp.ptr);
@@ -6009,11 +6089,6 @@ export class Geometry extends Geo {
 	/** MEOS: tcontains_geo_tcbuffer */
 	private _tcontains_geo_tcbuffer(temp: TCBuffer): Temporal | null {
 		return wrapTemporalOrNull(F.tcontains_geo_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
-	}
-
-	/** MEOS: tcontains_geo_tgeo */
-	private _tcontains_geo_tgeo(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tcontains_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
 	/** MEOS: tcovers_geo_tcbuffer */
@@ -6066,17 +6141,11 @@ export class Geometry extends Geo {
 		return wrapTemporalOrNull(F.ttouches_geo_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
 	}
 
-	/** MEOS: ttouches_geo_tgeo */
-	private _ttouches_geo_tgeo(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.ttouches_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
-	}
-
-	/** MEOS: acontains_geo_tgeo, acontains_geo_tcbuffer, acontains_geo_trgeometry, chosen by the arguments' types */
-	aContains(temp: TGeo | TCBuffer | TRGeometry): number {
-		if (temp instanceof TGeo) return this._acontains_geo_tgeo(temp as TGeo);
+	/** MEOS: acontains_geo_tcbuffer, acontains_geo_trgeometry, chosen by the arguments' types */
+	override aContains(temp: TCBuffer | TRGeometry | TGeo): number {
 		if (temp instanceof TCBuffer) return this._acontains_geo_tcbuffer(temp as TCBuffer);
 		if (temp instanceof TRGeometry) return this._acontains_geo_trgeometry(temp as TRGeometry);
-		throw new TypeError(`Geometry.aContains: no overload takes these arguments`);
+		return super.aContains(temp as TGeo);
 	}
 
 	/** MEOS: acovers_geo_tcbuffer, acovers_geo_trgeometry, chosen by the arguments' types */
@@ -6110,12 +6179,11 @@ export class Geometry extends Geo {
 		return super.aIntersects(temp as TGeo);
 	}
 
-	/** MEOS: acontains_geo_tgeo, acontains_geo_tcbuffer, acontains_geo_trgeometry, chosen by the arguments' types */
-	alwaysContains(temp: TGeo | TCBuffer | TRGeometry): number {
-		if (temp instanceof TGeo) return this._acontains_geo_tgeo(temp as TGeo);
+	/** MEOS: acontains_geo_tcbuffer, acontains_geo_trgeometry, chosen by the arguments' types */
+	override alwaysContains(temp: TCBuffer | TRGeometry | TGeo): number {
 		if (temp instanceof TCBuffer) return this._acontains_geo_tcbuffer(temp as TCBuffer);
 		if (temp instanceof TRGeometry) return this._acontains_geo_trgeometry(temp as TRGeometry);
-		throw new TypeError(`Geometry.alwaysContains: no overload takes these arguments`);
+		return super.alwaysContains(temp as TGeo);
 	}
 
 	/** MEOS: acovers_geo_tcbuffer, acovers_geo_trgeometry, chosen by the arguments' types */
@@ -6155,12 +6223,11 @@ export class Geometry extends Geo {
 		return super.alwaysNotEqual(temp as TGeo);
 	}
 
-	/** MEOS: atouches_geo_tgeo, atouches_geo_tpoint, atouches_geo_tcbuffer, chosen by the arguments' types */
-	alwaysTouches(temp: TGeometry | TGeomPoint | TCBuffer): number {
-		if (temp instanceof TGeomPoint) return this._atouches_geo_tpoint(temp as TGeomPoint);
+	/** MEOS: atouches_geo_tgeo, atouches_geo_tcbuffer, chosen by the arguments' types */
+	override alwaysTouches(temp: TGeometry | TCBuffer | TPoint): number {
 		if (temp instanceof TGeometry) return this._atouches_geo_tgeo(temp as TGeometry);
 		if (temp instanceof TCBuffer) return this._atouches_geo_tcbuffer(temp as TCBuffer);
-		throw new TypeError(`Geometry.alwaysTouches: no overload takes these arguments`);
+		return super.alwaysTouches(temp as TPoint);
 	}
 
 	/** MEOS: always_ne_geo_trgeometry, chosen by the arguments' types */
@@ -6174,12 +6241,11 @@ export class Geometry extends Geo {
 		return this.asGeoJSON(option, maxdd, srs);
 	}
 
-	/** MEOS: atouches_geo_tgeo, atouches_geo_tpoint, atouches_geo_tcbuffer, chosen by the arguments' types */
-	aTouches(temp: TGeometry | TGeomPoint | TCBuffer): number {
-		if (temp instanceof TGeomPoint) return this._atouches_geo_tpoint(temp as TGeomPoint);
+	/** MEOS: atouches_geo_tgeo, atouches_geo_tcbuffer, chosen by the arguments' types */
+	override aTouches(temp: TGeometry | TCBuffer | TPoint): number {
 		if (temp instanceof TGeometry) return this._atouches_geo_tgeo(temp as TGeometry);
 		if (temp instanceof TCBuffer) return this._atouches_geo_tcbuffer(temp as TCBuffer);
-		throw new TypeError(`Geometry.aTouches: no overload takes these arguments`);
+		return super.aTouches(temp as TPoint);
 	}
 
 	/** MEOS: geom_azimuth */
@@ -6197,19 +6263,9 @@ export class Geometry extends Geo {
 		return wrapGeoOrNull(F.geom_buffer(this.ptr, size, options)) as this | null;
 	}
 
-	/** MEOS: geom_contains */
-	contains(gs2: Geo): boolean {
-		return F.geom_contains(this.ptr, gs2.ptr);
-	}
-
 	/** MEOS: geom_convex_hull */
 	convexHull(): this | null {
 		return wrapGeoOrNull(F.geom_convex_hull(this.ptr)) as this | null;
-	}
-
-	/** MEOS: geom_covers */
-	covers(gs2: Geo): boolean {
-		return F.geom_covers(this.ptr, gs2.ptr);
 	}
 
 	/** MEOS: geom_difference2d */
@@ -6217,42 +6273,11 @@ export class Geometry extends Geo {
 		return wrapGeoOrNull(F.geom_difference2d(this.ptr, gs2.ptr)) as this | null;
 	}
 
-	/** MEOS: geom_disjoint */
-	disjoint(gs2: Geo): boolean {
-		return F.geom_disjoint(this.ptr, gs2.ptr);
-	}
-
-	/** MEOS: geom_disjoint2d */
-	disjoint2d(gs2: Geo): boolean {
-		return F.geom_disjoint2d(this.ptr, gs2.ptr);
-	}
-
-	/** MEOS: geom_distance */
-	override distance(gs2: Geo): number {
-		return F.geom_distance(this.ptr, gs2.ptr);
-	}
-
-	/** MEOS: geom_distance2d */
-	distance2d(gs2: Geo): number {
-		return F.geom_distance2d(this.ptr, gs2.ptr);
-	}
-
-	/** MEOS: geom_distance3d */
-	distance3d(gs2: Geo): number {
-		return F.geom_distance3d(this.ptr, gs2.ptr);
-	}
-
-	/** MEOS: geom_dwithin */
-	dwithin(gs2: Geo, dist: number): boolean {
-		return F.geom_dwithin(this.ptr, gs2.ptr, dist);
-	}
-
-	/** MEOS: econtains_geo_tgeo, econtains_geo_tcbuffer, econtains_geo_trgeometry, chosen by the arguments' types */
-	eContains(temp: TGeo | TCBuffer | TRGeometry): number {
-		if (temp instanceof TGeo) return this._econtains_geo_tgeo(temp as TGeo);
+	/** MEOS: econtains_geo_tcbuffer, econtains_geo_trgeometry, chosen by the arguments' types */
+	override eContains(temp: TCBuffer | TRGeometry | TGeo): number {
 		if (temp instanceof TCBuffer) return this._econtains_geo_tcbuffer(temp as TCBuffer);
 		if (temp instanceof TRGeometry) return this._econtains_geo_trgeometry(temp as TRGeometry);
-		throw new TypeError(`Geometry.eContains: no overload takes these arguments`);
+		return super.eContains(temp as TGeo);
 	}
 
 	/** MEOS: ecovers_geo_tcbuffer, ecovers_geo_trgeometry, chosen by the arguments' types */
@@ -6292,20 +6317,18 @@ export class Geometry extends Geo {
 		return super.eNotEqual(temp as TGeo);
 	}
 
-	/** MEOS: etouches_geo_tgeo, etouches_geo_tpoint, etouches_geo_tcbuffer, chosen by the arguments' types */
-	eTouches(temp: TGeometry | TGeomPoint | TCBuffer): number {
-		if (temp instanceof TGeomPoint) return this._etouches_geo_tpoint(temp as TGeomPoint);
+	/** MEOS: etouches_geo_tgeo, etouches_geo_tcbuffer, chosen by the arguments' types */
+	override eTouches(temp: TGeometry | TCBuffer | TPoint): number {
 		if (temp instanceof TGeometry) return this._etouches_geo_tgeo(temp as TGeometry);
 		if (temp instanceof TCBuffer) return this._etouches_geo_tcbuffer(temp as TCBuffer);
-		throw new TypeError(`Geometry.eTouches: no overload takes these arguments`);
+		return super.eTouches(temp as TPoint);
 	}
 
-	/** MEOS: econtains_geo_tgeo, econtains_geo_tcbuffer, econtains_geo_trgeometry, chosen by the arguments' types */
-	everContains(temp: TGeo | TCBuffer | TRGeometry): number {
-		if (temp instanceof TGeo) return this._econtains_geo_tgeo(temp as TGeo);
+	/** MEOS: econtains_geo_tcbuffer, econtains_geo_trgeometry, chosen by the arguments' types */
+	override everContains(temp: TCBuffer | TRGeometry | TGeo): number {
 		if (temp instanceof TCBuffer) return this._econtains_geo_tcbuffer(temp as TCBuffer);
 		if (temp instanceof TRGeometry) return this._econtains_geo_trgeometry(temp as TRGeometry);
-		throw new TypeError(`Geometry.everContains: no overload takes these arguments`);
+		return super.everContains(temp as TGeo);
 	}
 
 	/** MEOS: ecovers_geo_tcbuffer, ecovers_geo_trgeometry, chosen by the arguments' types */
@@ -6345,12 +6368,11 @@ export class Geometry extends Geo {
 		return super.everNotEqual(temp as TGeo);
 	}
 
-	/** MEOS: etouches_geo_tgeo, etouches_geo_tpoint, etouches_geo_tcbuffer, chosen by the arguments' types */
-	everTouches(temp: TGeometry | TGeomPoint | TCBuffer): number {
-		if (temp instanceof TGeomPoint) return this._etouches_geo_tpoint(temp as TGeomPoint);
+	/** MEOS: etouches_geo_tgeo, etouches_geo_tcbuffer, chosen by the arguments' types */
+	override everTouches(temp: TGeometry | TCBuffer | TPoint): number {
 		if (temp instanceof TGeometry) return this._etouches_geo_tgeo(temp as TGeometry);
 		if (temp instanceof TCBuffer) return this._etouches_geo_tcbuffer(temp as TCBuffer);
-		throw new TypeError(`Geometry.everTouches: no overload takes these arguments`);
+		return super.everTouches(temp as TPoint);
 	}
 
 	/** MEOS: intersection_geo_set, which answers a GeomSet for a Geometry */
@@ -6368,19 +6390,9 @@ export class Geometry extends Geo {
 		return wrapGeo(F.geom_intersection2d_coll(this.ptr, gs2.ptr)) as Geo;
 	}
 
-	/** MEOS: geom_intersects */
-	intersects(gs2: Geo): boolean {
-		return F.geom_intersects(this.ptr, gs2.ptr);
-	}
-
 	/** MEOS: geom_is_simple */
 	isSimple(): boolean {
 		return F.geom_is_simple(this.ptr);
-	}
-
-	/** MEOS: geom_max_distance */
-	maxDistance(gs2: Geo): number {
-		return F.geom_max_distance(this.ptr, gs2.ptr);
 	}
 
 	/** MEOS: geom_minimum_bounding_radius */
@@ -6404,36 +6416,15 @@ export class Geometry extends Geo {
 		return wrapGeoOrNull(F.geom_oriented_envelope(this.ptr)) as this | null;
 	}
 
-	/** MEOS: geom_relate */
-	relate(gs2: Geo): string {
-		return F.geom_relate(this.ptr, gs2.ptr);
-	}
-
-	/** MEOS: geom_relate_pattern */
-	relatePattern(gs2: Geo, patt: string): boolean {
-		return F.geom_relate_pattern(this.ptr, gs2.ptr, patt);
-	}
-
-	/** MEOS: geom_shortestline2d */
-	shortestline2d(gs2: Geo): Geo {
-		return wrapGeo(F.geom_shortestline2d(this.ptr, gs2.ptr)) as Geo;
-	}
-
-	/** MEOS: geom_shortestline3d */
-	shortestline3d(gs2: Geo): Geo {
-		return wrapGeo(F.geom_shortestline3d(this.ptr, gs2.ptr)) as Geo;
-	}
-
 	/** MEOS: geom_symdifference2d */
 	symdifference2d(gs2: Geo): this | null {
 		return wrapGeoOrNull(F.geom_symdifference2d(this.ptr, gs2.ptr)) as this | null;
 	}
 
-	/** MEOS: tcontains_geo_tgeo, tcontains_geo_tcbuffer, chosen by the arguments' types */
-	tContains(temp: TGeo | TCBuffer): Temporal | null {
-		if (temp instanceof TGeo) return this._tcontains_geo_tgeo(temp as TGeo);
+	/** MEOS: tcontains_geo_tcbuffer, chosen by the arguments' types */
+	override tContains(temp: TCBuffer | TGeo): Temporal | null {
 		if (temp instanceof TCBuffer) return this._tcontains_geo_tcbuffer(temp as TCBuffer);
-		throw new TypeError(`Geometry.tContains: no overload takes these arguments`);
+		return super.tContains(temp as TGeo);
 	}
 
 	/** MEOS: tcovers_geo_tcbuffer, chosen by the arguments' types */
@@ -6456,11 +6447,10 @@ export class Geometry extends Geo {
 		return super.tDwithin(temp as TGeo, dist as number, arg2 as boolean);
 	}
 
-	/** MEOS: tcontains_geo_tgeo, tcontains_geo_tcbuffer, chosen by the arguments' types */
-	temporalContains(temp: TGeo | TCBuffer): Temporal | null {
-		if (temp instanceof TGeo) return this._tcontains_geo_tgeo(temp as TGeo);
+	/** MEOS: tcontains_geo_tcbuffer, chosen by the arguments' types */
+	override temporalContains(temp: TCBuffer | TGeo): Temporal | null {
 		if (temp instanceof TCBuffer) return this._tcontains_geo_tcbuffer(temp as TCBuffer);
-		throw new TypeError(`Geometry.temporalContains: no overload takes these arguments`);
+		return super.temporalContains(temp as TGeo);
 	}
 
 	/** MEOS: tcovers_geo_tcbuffer, chosen by the arguments' types */
@@ -6502,11 +6492,10 @@ export class Geometry extends Geo {
 		return super.temporalNotEqual(temp as TGeo);
 	}
 
-	/** MEOS: ttouches_geo_tgeo, ttouches_geo_tcbuffer, chosen by the arguments' types */
-	temporalTouches(temp: TGeo | TCBuffer): Temporal | null {
-		if (temp instanceof TGeo) return this._ttouches_geo_tgeo(temp as TGeo);
+	/** MEOS: ttouches_geo_tcbuffer, chosen by the arguments' types */
+	override temporalTouches(temp: TCBuffer | TGeo): Temporal | null {
 		if (temp instanceof TCBuffer) return this._ttouches_geo_tcbuffer(temp as TCBuffer);
-		throw new TypeError(`Geometry.temporalTouches: no overload takes these arguments`);
+		return super.temporalTouches(temp as TGeo);
 	}
 
 	/** MEOS: teq_geo_trgeometry, chosen by the arguments' types */
@@ -6558,16 +6547,10 @@ export class Geometry extends Geo {
 		return super.toSet() as GeomSet;
 	}
 
-	/** MEOS: geom_touches */
-	touches(gs2: Geo): boolean {
-		return F.geom_touches(this.ptr, gs2.ptr);
-	}
-
-	/** MEOS: ttouches_geo_tgeo, ttouches_geo_tcbuffer, chosen by the arguments' types */
-	tTouches(temp: TGeo | TCBuffer): Temporal | null {
-		if (temp instanceof TGeo) return this._ttouches_geo_tgeo(temp as TGeo);
+	/** MEOS: ttouches_geo_tcbuffer, chosen by the arguments' types */
+	override tTouches(temp: TCBuffer | TGeo): Temporal | null {
 		if (temp instanceof TCBuffer) return this._ttouches_geo_tcbuffer(temp as TCBuffer);
-		throw new TypeError(`Geometry.tTouches: no overload takes these arguments`);
+		return super.tTouches(temp as TGeo);
 	}
 
 	/** MEOS: geom_unary_union */
@@ -22370,7 +22353,7 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: ttouches_tgeo_geo */
-	temporalTouches(gs: Geometry): Temporal | null {
+	temporalTouches(gs: Geo): Temporal | null {
 		return wrapTemporalOrNull(F.ttouches_tgeo_geo(this.ptr, gs.ptr)) as Temporal | null;
 	}
 
@@ -22431,7 +22414,7 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: ttouches_tgeo_geo */
-	tTouches(gs: Geometry): Temporal | null {
+	tTouches(gs: Geo): Temporal | null {
 		return wrapTemporalOrNull(F.ttouches_tgeo_geo(this.ptr, gs.ptr)) as Temporal | null;
 	}
 
@@ -22536,6 +22519,11 @@ export class TGeo extends TSpatial {
  */
 export class TPoint extends TGeo {
 
+	/** MEOS: atouches_tpoint_geo */
+	alwaysTouches(gs: Geo): number {
+		return F.atouches_tpoint_geo(this.ptr, gs.ptr);
+	}
+
 	/** MEOS: tpoint_angular_difference */
 	angularDifference(): Temporal | null {
 		return wrapTemporalOrNull(F.tpoint_angular_difference(this.ptr)) as Temporal | null;
@@ -22566,6 +22554,11 @@ export class TPoint extends TGeo {
 	/** MEOS: tpoint_at_elevation */
 	atElevation(s: Span): this | null {
 		return wrapTemporalOrNull(F.tpoint_at_elevation(this.ptr, s.ptr)) as this | null;
+	}
+
+	/** MEOS: atouches_tpoint_geo */
+	aTouches(gs: Geo): number {
+		return F.atouches_tpoint_geo(this.ptr, gs.ptr);
 	}
 
 	/** MEOS: tpoint_azimuth */
@@ -22623,6 +22616,16 @@ export class TPoint extends TGeo {
 	/** MEOS: tpoint_direction */
 	direction(): number {
 		return F.tpoint_direction(this.ptr);
+	}
+
+	/** MEOS: etouches_tpoint_geo */
+	eTouches(gs: Geo): number {
+		return F.etouches_tpoint_geo(this.ptr, gs.ptr);
+	}
+
+	/** MEOS: etouches_tpoint_geo */
+	everTouches(gs: Geo): number {
+		return F.etouches_tpoint_geo(this.ptr, gs.ptr);
 	}
 
 	/** MEOS: tpoint_get_x */
@@ -22951,6 +22954,11 @@ export class TGeogPoint extends TPoint {
 		return super.temporalNotEqual(gs) as TBool | null;
 	}
 
+	/** MEOS: ttouches_tgeo_geo, which answers a TBool for a TGeogPoint */
+	override temporalTouches(gs: Geo): TBool | null {
+		return super.temporalTouches(gs) as TBool | null;
+	}
+
 	/** MEOS: teq_tgeo_geo, which answers a TBool for a TGeogPoint */
 	override tEqual(gs: Geo | Temporal): TBool | null {
 		return super.tEqual(gs) as TBool | null;
@@ -23019,6 +23027,11 @@ export class TGeogPoint extends TPoint {
 	/** MEOS: tpoint_trajectory, which answers a Geography for a TGeogPoint */
 	override trajectory(unary_union: boolean = false): Geography {
 		return super.trajectory(unary_union) as Geography;
+	}
+
+	/** MEOS: ttouches_tgeo_geo, which answers a TBool for a TGeogPoint */
+	override tTouches(gs: Geo): TBool | null {
+		return super.tTouches(gs) as TBool | null;
 	}
 
 	/** MEOS: tgeo_value, which answers a Geography for a TGeogPoint */
@@ -23621,19 +23634,9 @@ export class TGeomPoint extends TPoint {
 		return wrapTemporalOrNull(F.bearing_tpoint_tpoint(this.ptr, temp2.ptr)) as Temporal | null;
 	}
 
-	/** MEOS: atouches_tpoint_geo */
-	alwaysTouches(gs: Geometry): number {
-		return F.atouches_tpoint_geo(this.ptr, gs.ptr);
-	}
-
 	/** MEOS: tpoint_angular_difference, which answers a TFloat for a TGeomPoint */
 	override angularDifference(): TFloat | null {
 		return super.angularDifference() as TFloat | null;
-	}
-
-	/** MEOS: atouches_tpoint_geo */
-	aTouches(gs: Geometry): number {
-		return F.atouches_tpoint_geo(this.ptr, gs.ptr);
 	}
 
 	/** MEOS: tpoint_azimuth, which answers a TFloat for a TGeomPoint */
@@ -23660,16 +23663,6 @@ export class TGeomPoint extends TPoint {
 	/** MEOS: tgeo_end_value, which answers a Geometry for a TGeomPoint */
 	override endValue(): Geometry {
 		return super.endValue() as Geometry;
-	}
-
-	/** MEOS: etouches_tpoint_geo */
-	eTouches(gs: Geometry): number {
-		return F.etouches_tpoint_geo(this.ptr, gs.ptr);
-	}
-
-	/** MEOS: etouches_tpoint_geo */
-	everTouches(gs: Geometry): number {
-		return F.etouches_tpoint_geo(this.ptr, gs.ptr);
 	}
 
 	/** MEOS: tpoint_get_x, which answers a TFloat for a TGeomPoint */
@@ -23823,7 +23816,7 @@ export class TGeomPoint extends TPoint {
 	}
 
 	/** MEOS: ttouches_tgeo_geo, which answers a TBool for a TGeomPoint */
-	override temporalTouches(gs: Geometry): TBool | null {
+	override temporalTouches(gs: Geo): TBool | null {
 		return super.temporalTouches(gs) as TBool | null;
 	}
 
@@ -23903,7 +23896,7 @@ export class TGeomPoint extends TPoint {
 	}
 
 	/** MEOS: ttouches_tgeo_geo, which answers a TBool for a TGeomPoint */
-	override tTouches(gs: Geometry): TBool | null {
+	override tTouches(gs: Geo): TBool | null {
 		return super.tTouches(gs) as TBool | null;
 	}
 
@@ -24433,9 +24426,9 @@ export class TGeometry extends TGeo {
 	}
 
 	/** MEOS: ttouches_tgeo_tgeo, chosen by the arguments' types */
-	override temporalTouches(temp2: TGeometry | Geometry): Temporal | null {
+	override temporalTouches(temp2: TGeometry | Geo): Temporal | null {
 		if (temp2 instanceof TGeometry) return this._ttouches_tgeo_tgeo(temp2 as TGeometry);
-		return super.temporalTouches(temp2 as Geometry);
+		return super.temporalTouches(temp2 as Geo);
 	}
 
 	/** MEOS: teq_tgeo_geo, which answers a TBool for a TGeometry */
@@ -24489,9 +24482,9 @@ export class TGeometry extends TGeo {
 	}
 
 	/** MEOS: ttouches_tgeo_tgeo, chosen by the arguments' types */
-	override tTouches(temp2: TGeometry | Geometry): Temporal | null {
+	override tTouches(temp2: TGeometry | Geo): Temporal | null {
 		if (temp2 instanceof TGeometry) return this._ttouches_tgeo_tgeo(temp2 as TGeometry);
-		return super.tTouches(temp2 as Geometry);
+		return super.tTouches(temp2 as Geo);
 	}
 
 	/** MEOS: tgeo_value, which answers a Geometry for a TGeometry */

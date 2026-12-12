@@ -38,6 +38,14 @@ export const WKT_ISO = 1;
 export const WKT_SFSQL = 2;
 /** The C macro WKT_EXTENDED of meos_geo.h */
 export const WKT_EXTENDED = 4;
+/** The C macro SRID_MAXIMUM of meos_geo.h */
+export const SRID_MAXIMUM = 999999;
+/** The C macro SRID_USER_MAXIMUM of meos_geo.h */
+export const SRID_USER_MAXIMUM = 998999;
+/** The C macro SRID_UNKNOWN of meos_geo.h */
+export const SRID_UNKNOWN = 0;
+/** The C macro SRID_INVALID of meos_geo.h */
+export const SRID_INVALID = 1000001;
 
 // === meos_internal.h ===
 
@@ -70,8 +78,8 @@ export const SKIPLIST_MAXLEVEL = 32;
 
 // === meos_internal_geo.h ===
 
-/** The C macro LWFLAG_VERSBIT2 of meos_internal_geo.h */
-export const LWFLAG_VERSBIT2 = 128;
+/** The C macro G2FLAG_EXTENDED of meos_internal_geo.h */
+export const G2FLAG_EXTENDED = 16;
 
 // === meos_s2cell.h ===
 
@@ -195,31 +203,20 @@ export const MEOS_WARNING = 19;
 /** The value MEOS_ERROR of the enum errorLevel of meos.h */
 export const MEOS_ERROR = 21;
 
-// === tempSubtype of meos.h ===
-
-/** The value ANYTEMPSUBTYPE of the enum tempSubtype of meos.h */
-export const ANYTEMPSUBTYPE = 0;
-/** The value TINSTANT of the enum tempSubtype of meos.h */
-export const TINSTANT = 1;
-/** The value TSEQUENCE of the enum tempSubtype of meos.h */
-export const TSEQUENCE = 2;
-/** The value TSEQUENCESET of the enum tempSubtype of meos.h */
-export const TSEQUENCESET = 3;
-
-// === spatialRel of meos_geo.h ===
-
-/** The value INTERSECTS of the enum spatialRel of meos_geo.h */
-export const INTERSECTS = 0;
-/** The value CONTAINS of the enum spatialRel of meos_geo.h */
-export const CONTAINS = 1;
-/** The value TOUCHES of the enum spatialRel of meos_geo.h */
-export const TOUCHES = 2;
-/** The value COVERS of the enum spatialRel of meos_geo.h */
-export const COVERS = 3;
-
 // === SkipListType of meos_internal.h ===
 
 /** The value SKIPLIST_TEMPORAL of the enum SkipListType of meos_internal.h */
 export const SKIPLIST_TEMPORAL = 0;
 /** The value SKIPLIST_KEYVALUE of the enum SkipListType of meos_internal.h */
 export const SKIPLIST_KEYVALUE = 1;
+
+// === spatialRel of meos_internal_geo.h ===
+
+/** The value INTERSECTS of the enum spatialRel of meos_internal_geo.h */
+export const INTERSECTS = 0;
+/** The value CONTAINS of the enum spatialRel of meos_internal_geo.h */
+export const CONTAINS = 1;
+/** The value TOUCHES of the enum spatialRel of meos_internal_geo.h */
+export const TOUCHES = 2;
+/** The value COVERS of the enum spatialRel of meos_internal_geo.h */
+export const COVERS = 3;
