@@ -15620,7 +15620,7 @@ export class Temporal extends MeosObject {
 }
 
 /**
- * Non-numeric, non-spatial temporal types (step/discrete interpolation only). A real MEOS grouping (talpha_type) with no user-facing class name in PyMEOS — see corrections.
+ * Non-numeric, non-spatial temporal types (step/discrete interpolation only). A real MEOS grouping (talpha_type) with no user-facing class name in MEOS — see corrections.
  */
 export class TAlpha extends Temporal {
 
