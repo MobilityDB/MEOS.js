@@ -116,7 +116,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Docker Hub refuses the anonymous pulls of the hosted runners (an
+      # authentication error or 429 Too Many Requests), so the BuildKit image and every docker.io base image
+      # the Dockerfile names (emscripten/emsdk) come from mirror.gcr.io, the
+      # public cache of Docker Hub, with no credential.
       - uses: docker/setup-buildx-action@v4
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
 
       # The MEOS the module embeds is built at the commit the committed wrappers
       # were generated from, read from GAP-LEDGER.md as the job above reads it, and
