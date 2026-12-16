@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../core/runtime/meos.js';
-import { Raster } from '../../core/objects/objects.generated.js';
+import { Raster, TBool, TBox, TFloat, TsTzSpan } from '../../core/objects/objects.generated.js';
 
 // An aggregate of the catalog's `aggregates`, read by the object layer
 // (codegen/ObjectGenerator.ts) as a static method of the class of its values:
@@ -46,5 +46,29 @@ describe('generated object layer: an aggregate over the values of a class', () =
 	it('answers NULL over no values', () => {
 		assert.equal(Raster.rasterUnion([], 1, 'MEAN'), null);
 		assert.equal(Raster.summaryStatsAgg([], 1, true), null);
+		assert.equal(TFloat.extent([]), null);
+		assert.equal(TBool.extent([]), null);
+	});
+});
+
+// An aggregate the catalog states without a final function answers its state,
+// as 'states the statistics of a band over the tiles' answers its final
+// function's result; each answer the one PyMEOS's
+// tests/aggregators/aggregators_test.py states for the same values.
+describe('generated object layer: an aggregate without a final function', () => {
+	it('answers the box of temporal numbers as their extent', () => {
+		const floats = [TFloat.fromText('[1@2000-01-01, 3@2000-01-03]')!, TFloat.fromText('[2@2000-01-02, 2@2000-01-04]')!];
+		using extent = TFloat.extent(floats as TFloat[])!;
+		using expected = TBox.fromText('TBOXFLOAT XT([1, 3],[2000-01-01, 2000-01-04])')!;
+		assert.equal(extent.toString(), expected.toString());
+		floats.forEach(f => f[Symbol.dispose]());
+	});
+
+	it('answers the period of temporal booleans as their extent', () => {
+		const bools = [TBool.fromText('[t@2000-01-01, f@2000-01-03]')!, TBool.fromText('[t@2000-01-02, t@2000-01-04]')!];
+		using extent = TBool.extent(bools as TBool[])!;
+		using expected = TsTzSpan.fromText('[2000-01-01, 2000-01-04]')!;
+		assert.equal(extent.toString(), expected.toString());
+		bools.forEach(b => b[Symbol.dispose]());
 	});
 });

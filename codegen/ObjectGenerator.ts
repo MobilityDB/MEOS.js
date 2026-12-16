@@ -1497,7 +1497,10 @@ class Generator {
 	 * transition takes its values as (#aggregateClass). The method threads the
 	 * transition over the values from a NULL state,
 	 * as MEOS's C callers do, and answers the final function's result; the final
-	 * function frees the state. An aggregate two transitions serve under one name
+	 * function frees the state. An aggregate the catalog states without a final
+	 * function (extent) answers its state, as PostgreSQL answers an aggregate with
+	 * no FINALFUNC and as the aggregates of PyMEOS's tools/oo_codegen/classgen.py
+	 * do: the value the transition returns. An aggregate two transitions serve under one name
 	 * over this class has no method of its own: its overloads take the same
 	 * values and nothing tells them apart.
 	 */
@@ -1515,11 +1518,11 @@ class Generator {
 	private aggregateMethods(cls: string): Emitted[] {
 		const ctype = this.m.ctype.get(cls);
 		if (!ctype) return [];
-		const byName = new Map<string, { agg: CatalogAggregate; transition: string; final: string }[]>();
+		const byName = new Map<string, { agg: CatalogAggregate; transition: string; final?: string }[]>();
 		for (const agg of this.m.idl.aggregates ?? []) {
 			const transition = agg.transition?.meos, final = agg.final?.meos;
 			const sig = transition && this.sigs.get(transition);
-			if (!transition || !final || !sig || sig.params.length < 2) continue;
+			if (!transition || !sig || sig.params.length < 2) continue;
 			if (this.aggregateClass(agg, sig.params[1].canonical) !== cls) continue;
 			const name = agg.altSqlName ?? agg.sqlName;
 			const seen = byName.get(name) ?? [];
@@ -1534,9 +1537,10 @@ class Generator {
 				continue;
 			}
 			const { transition, final } = overloads[0];
-			const tsig = this.sigs.get(transition)!, fsig = this.sigs.get(final);
+			// With no final function the state is the answer, typed by the transition
+			const tsig = this.sigs.get(transition)!, fsig = final ? this.sigs.get(final) : tsig;
 			const state = tsig.params[0];
-			if (state.ts !== 'Ptr' || tsig.ret !== 'Ptr' || !fsig || fsig.params.length !== 1) {
+			if (state.ts !== 'Ptr' || tsig.ret !== 'Ptr' || !fsig || (final && fsig.params.length !== 1)) {
 				this.defer(cls, name, 'aggregate state not threadable',
 					`${transition} and ${final ?? 'no final'} do not pass one state pointer`);
 				continue;
@@ -1574,10 +1578,12 @@ class Generator {
 				...(teardown.length
 					? ['try {', `\t${loop}`, '} finally {', ...teardown.map(t => `\t${t}`), '}']
 					: [loop]),
-				`return ${ret.wrap.replace('$', `F.${final}(_state)`)};`,
+				`return ${ret.wrap.replace('$', final ? `F.${final}(_state)` : '_state')};`,
 			];
 			out.push({ fn: transition, name, isStatic: true, params, ret: ret.ts, body,
-				doc: `Aggregate ${name}: MEOS ${transition} over the values, then ${final}` });
+				doc: final
+					? `Aggregate ${name}: MEOS ${transition} over the values, then ${final}`
+					: `Aggregate ${name}: MEOS ${transition} over the values, its state the answer` });
 		}
 		return out;
 	}
