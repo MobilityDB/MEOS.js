@@ -370,7 +370,7 @@ MeosArray * index_result_create_w() {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int index_result_id_w(const MeosArray * result, int n, int64_t * id) {
+int index_result_id_w(const MeosArray * result, int n, int64 * id) {
   return (int) index_result_id(result, n, id);
 }
 
@@ -420,7 +420,7 @@ int rtree_num_entries_w(const RTree * rtree) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t rtree_mem_size_w(const RTree * rtree) {
+int64 rtree_mem_size_w(const RTree * rtree) {
   return rtree_mem_size(rtree);
 }
 
@@ -430,22 +430,22 @@ int rtree_height_w(const RTree * rtree) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int rtree_insert_w(RTree * rtree, void * bbox, int64_t id) {
+int rtree_insert_w(RTree * rtree, void * bbox, int64 id) {
   return (int) rtree_insert(rtree, bbox, id);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int rtree_load_w(RTree * rtree, const void * boxes, const int64_t * ids, int count) {
+int rtree_load_w(RTree * rtree, const void * boxes, const int64 * ids, int count) {
   return (int) rtree_load(rtree, boxes, ids, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int rtree_insert_temporal_w(RTree * rtree, const Temporal * temp, int64_t id) {
+int rtree_insert_temporal_w(RTree * rtree, const Temporal * temp, int64 id) {
   return (int) rtree_insert_temporal(rtree, temp, id);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int rtree_insert_temporal_split_w(RTree * rtree, const Temporal * temp, int64_t id, int maxboxes) {
+int rtree_insert_temporal_split_w(RTree * rtree, const Temporal * temp, int64 id, int maxboxes) {
   return (int) rtree_insert_temporal_split(rtree, temp, id, maxboxes);
 }
 
@@ -475,7 +475,7 @@ RTreeNNCursor * rtree_nn_cursor_open_w(const RTree * rtree, const void * query) 
 }
 
 EMSCRIPTEN_KEEPALIVE
-int rtree_nn_cursor_next_w(RTreeNNCursor * cursor, int64_t * id_out, double * dist_out) {
+int rtree_nn_cursor_next_w(RTreeNNCursor * cursor, int64 * id_out, double * dist_out) {
   return (int) rtree_nn_cursor_next(cursor, id_out, dist_out);
 }
 
@@ -540,7 +540,7 @@ int sptree_num_entries_w(const SPTree * sptree) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t sptree_mem_size_w(const SPTree * sptree) {
+int64 sptree_mem_size_w(const SPTree * sptree) {
   return sptree_mem_size(sptree);
 }
 
@@ -550,22 +550,22 @@ int sptree_height_w(const SPTree * sptree) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int sptree_insert_w(SPTree * sptree, void * bbox, int64_t id) {
+int sptree_insert_w(SPTree * sptree, void * bbox, int64 id) {
   return (int) sptree_insert(sptree, bbox, id);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int sptree_load_w(SPTree * sptree, const void * boxes, const int64_t * ids, int count) {
+int sptree_load_w(SPTree * sptree, const void * boxes, const int64 * ids, int count) {
   return (int) sptree_load(sptree, boxes, ids, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int sptree_insert_temporal_w(SPTree * sptree, const Temporal * temp, int64_t id) {
+int sptree_insert_temporal_w(SPTree * sptree, const Temporal * temp, int64 id) {
   return (int) sptree_insert_temporal(sptree, temp, id);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int sptree_insert_temporal_split_w(SPTree * sptree, const Temporal * temp, int64_t id, int maxboxes) {
+int sptree_insert_temporal_split_w(SPTree * sptree, const Temporal * temp, int64 id, int maxboxes) {
   return (int) sptree_insert_temporal_split(sptree, temp, id, maxboxes);
 }
 
@@ -595,7 +595,7 @@ SPNNCursor * sptree_nn_cursor_open_w(const SPTree * sptree, const void * query) 
 }
 
 EMSCRIPTEN_KEEPALIVE
-int sptree_nn_cursor_next_w(SPNNCursor * cursor, int64_t * id_out, double * dist_out) {
+int sptree_nn_cursor_next_w(SPNNCursor * cursor, int64 * id_out, double * dist_out) {
   return (int) sptree_nn_cursor_next(cursor, id_out, dist_out);
 }
 
@@ -680,7 +680,7 @@ Set * bigintset_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * bigintspan_expand_w(const Span * s, int64_t value) {
+Span * bigintspan_expand_w(const Span * s, int64 value) {
   return bigintspan_expand(s, value);
 }
 
@@ -845,12 +845,12 @@ SpanSet * tstzspanset_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * bigintset_make_w(const int64_t * values, int count) {
+Set * bigintset_make_w(const int64 * values, int count) {
   return bigintset_make(values, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * bigintspan_make_w(int64_t lower, int64_t upper, int lower_inc, int upper_inc) {
+Span * bigintspan_make_w(int64 lower, int64 upper, int lower_inc, int upper_inc) {
   return bigintspan_make(lower, upper, (bool) lower_inc, (bool) upper_inc);
 }
 
@@ -920,17 +920,17 @@ Span * tstzspan_make_w(long long lower, long long upper, int lower_inc, int uppe
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * bigint_to_set_w(int64_t i) {
+Set * bigint_to_set_w(int64 i) {
   return bigint_to_set(i);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * bigint_to_span_w(int64_t i) {
+Span * bigint_to_span_w(int64 i) {
   return bigint_to_span(i);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * bigint_to_spanset_w(int64_t i) {
+SpanSet * bigint_to_spanset_w(int64 i) {
   return bigint_to_spanset(i);
 }
 
@@ -1060,12 +1060,12 @@ SpanSet * intspanset_to_floatspanset_w(const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Interval * interval_from_parts_w(int32 months, int32 days, int64_t us) {
+Interval * interval_from_parts_w(int32 months, int32 days, int64 us) {
   return interval_from_parts(months, days, us);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int interval_to_parts_w(const Interval * interv, int32 * months, int32 * days, int64_t * us) {
+int interval_to_parts_w(const Interval * interv, int32 * months, int32 * days, int64 * us) {
   return (int) interval_to_parts(interv, months, days, us);
 }
 
@@ -1090,7 +1090,7 @@ Set * text_to_set_w(const char * txt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t timestamp_to_unix_us_w(long long ts) {
+int64 timestamp_to_unix_us_w(long long ts) {
   return timestamp_to_unix_us((Timestamp) ts);
 }
 
@@ -1110,12 +1110,12 @@ SpanSet * timestamptz_to_spanset_w(long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t timestamptz_to_unix_ms_w(long long t) {
+int64 timestamptz_to_unix_ms_w(long long t) {
   return timestamptz_to_unix_ms((TimestampTz) t);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t timestamptz_to_unix_us_w(long long t) {
+int64 timestamptz_to_unix_us_w(long long t) {
   return timestamptz_to_unix_us((TimestampTz) t);
 }
 
@@ -1140,70 +1140,70 @@ DateADT unix_days_to_date_w(int32 days) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-long long unix_ms_to_timestamptz_w(int64_t ms) {
+long long unix_ms_to_timestamptz_w(int64 ms) {
   return unix_ms_to_timestamptz(ms);
 }
 
 EMSCRIPTEN_KEEPALIVE
-long long unix_us_to_timestamp_w(int64_t us) {
+long long unix_us_to_timestamp_w(int64 us) {
   return unix_us_to_timestamp(us);
 }
 
 EMSCRIPTEN_KEEPALIVE
-long long unix_us_to_timestamptz_w(int64_t us) {
+long long unix_us_to_timestamptz_w(int64 us) {
   return unix_us_to_timestamptz(us);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t bigintset_end_value_w(const Set * s) {
+int64 bigintset_end_value_w(const Set * s) {
   return bigintset_end_value(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t bigintset_start_value_w(const Set * s) {
+int64 bigintset_start_value_w(const Set * s) {
   return bigintset_start_value(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
 int bigintset_value_n_w(const Set * s, int n, long long *_out) {
-  int64_t r;
+  int64 r;
   if (!bigintset_value_n(s, n, &r)) return 0;
   *_out = (long long) r;
   return 1;
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t * bigintset_values_w(const Set * s, int * count) {
+int64 * bigintset_values_w(const Set * s, int * count) {
   return bigintset_values(s, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t bigintspan_lower_w(const Span * s) {
+int64 bigintspan_lower_w(const Span * s) {
   return bigintspan_lower(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t bigintspan_upper_w(const Span * s) {
+int64 bigintspan_upper_w(const Span * s) {
   return bigintspan_upper(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t bigintspan_width_w(const Span * s) {
+int64 bigintspan_width_w(const Span * s) {
   return bigintspan_width(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t bigintspanset_lower_w(const SpanSet * ss) {
+int64 bigintspanset_lower_w(const SpanSet * ss) {
   return bigintspanset_lower(ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t bigintspanset_upper_w(const SpanSet * ss) {
+int64 bigintspanset_upper_w(const SpanSet * ss) {
   return bigintspanset_upper(ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t bigintspanset_width_w(const SpanSet * ss, int boundspan) {
+int64 bigintspanset_width_w(const SpanSet * ss, int boundspan) {
   return bigintspanset_width(ss, (bool) boundspan);
 }
 
@@ -1395,12 +1395,12 @@ int intspanset_width_w(const SpanSet * ss, int boundspan) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t set_hash_w(const Set * s) {
+uint32 set_hash_w(const Set * s) {
   return set_hash(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t set_hash_extended_w(const Set * s, uint64_t seed) {
+uint64 set_hash_extended_w(const Set * s, uint64 seed) {
   return set_hash_extended(s, seed);
 }
 
@@ -1415,12 +1415,12 @@ int set_num_values_w(const Set * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t span_hash_w(const Span * s) {
+uint32 span_hash_w(const Span * s) {
   return span_hash(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t span_hash_extended_w(const Span * s, uint64_t seed) {
+uint64 span_hash_extended_w(const Span * s, uint64 seed) {
   return span_hash_extended(s, seed);
 }
 
@@ -1440,12 +1440,12 @@ Span * spanset_end_span_w(const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t spanset_hash_w(const SpanSet * ss) {
+uint32 spanset_hash_w(const SpanSet * ss) {
   return spanset_hash(ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t spanset_hash_extended_w(const SpanSet * ss, uint64_t seed) {
+uint64 spanset_hash_extended_w(const SpanSet * ss, uint64 seed) {
   return spanset_hash_extended(ss, seed);
 }
 
@@ -1598,47 +1598,47 @@ long long tstzspanset_upper_w(const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * bigintset_scale_w(const Set * s, int64_t width) {
+Set * bigintset_scale_w(const Set * s, int64 width) {
   return bigintset_scale(s, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * bigintset_shift_scale_w(const Set * s, int64_t shift, int64_t width) {
+Set * bigintset_shift_scale_w(const Set * s, int64 shift, int64 width) {
   return bigintset_shift_scale(s, shift, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * bigintset_shift_w(const Set * s, int64_t shift) {
+Set * bigintset_shift_w(const Set * s, int64 shift) {
   return bigintset_shift(s, shift);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * bigintspan_scale_w(const Span * s, int64_t width) {
+Span * bigintspan_scale_w(const Span * s, int64 width) {
   return bigintspan_scale(s, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * bigintspan_shift_scale_w(const Span * s, int64_t shift, int64_t width) {
+Span * bigintspan_shift_scale_w(const Span * s, int64 shift, int64 width) {
   return bigintspan_shift_scale(s, shift, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * bigintspan_shift_w(const Span * s, int64_t shift) {
+Span * bigintspan_shift_w(const Span * s, int64 shift) {
   return bigintspan_shift(s, shift);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * bigintspanset_scale_w(const SpanSet * ss, int64_t width) {
+SpanSet * bigintspanset_scale_w(const SpanSet * ss, int64 width) {
   return bigintspanset_scale(ss, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * bigintspanset_shift_scale_w(const SpanSet * ss, int64_t shift, int64_t width) {
+SpanSet * bigintspanset_shift_scale_w(const SpanSet * ss, int64 shift, int64 width) {
   return bigintspanset_shift_scale(ss, shift, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * bigintspanset_shift_w(const SpanSet * ss, int64_t shift) {
+SpanSet * bigintspanset_shift_w(const SpanSet * ss, int64 shift) {
   return bigintspanset_shift(ss, shift);
 }
 
@@ -2128,7 +2128,7 @@ Span * spanset_split_n_spans_w(const SpanSet * ss, int span_count, int * count) 
 }
 
 EMSCRIPTEN_KEEPALIVE
-int adjacent_span_bigint_w(const Span * s, int64_t i) {
+int adjacent_span_bigint_w(const Span * s, int64 i) {
   return (int) adjacent_span_bigint(s, i);
 }
 
@@ -2163,12 +2163,12 @@ int adjacent_span_timestamptz_w(const Span * s, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int adjacent_bigint_span_w(int64_t i, const Span * s) {
+int adjacent_bigint_span_w(int64 i, const Span * s) {
   return (int) adjacent_bigint_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int adjacent_bigint_spanset_w(int64_t i, const SpanSet * ss) {
+int adjacent_bigint_spanset_w(int64 i, const SpanSet * ss) {
   return (int) adjacent_bigint_spanset(i, ss);
 }
 
@@ -2213,7 +2213,7 @@ int adjacent_timestamptz_spanset_w(long long t, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int adjacent_spanset_bigint_w(const SpanSet * ss, int64_t i) {
+int adjacent_spanset_bigint_w(const SpanSet * ss, int64 i) {
   return (int) adjacent_spanset_bigint(ss, i);
 }
 
@@ -2248,17 +2248,17 @@ int adjacent_spanset_spanset_w(const SpanSet * ss1, const SpanSet * ss2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contained_bigint_set_w(int64_t i, const Set * s) {
+int contained_bigint_set_w(int64 i, const Set * s) {
   return (int) contained_bigint_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contained_bigint_span_w(int64_t i, const Span * s) {
+int contained_bigint_span_w(int64 i, const Span * s) {
   return (int) contained_bigint_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contained_bigint_spanset_w(int64_t i, const SpanSet * ss) {
+int contained_bigint_spanset_w(int64 i, const SpanSet * ss) {
   return (int) contained_bigint_spanset(i, ss);
 }
 
@@ -2353,7 +2353,7 @@ int contained_timestamptz_spanset_w(long long t, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contains_set_bigint_w(const Set * s, int64_t i) {
+int contains_set_bigint_w(const Set * s, int64 i) {
   return (int) contains_set_bigint(s, i);
 }
 
@@ -2388,7 +2388,7 @@ int contains_set_timestamptz_w(const Set * s, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contains_span_bigint_w(const Span * s, int64_t i) {
+int contains_span_bigint_w(const Span * s, int64 i) {
   return (int) contains_span_bigint(s, i);
 }
 
@@ -2423,7 +2423,7 @@ int contains_span_timestamptz_w(const Span * s, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contains_spanset_bigint_w(const SpanSet * ss, int64_t i) {
+int contains_spanset_bigint_w(const SpanSet * ss, int64 i) {
   return (int) contains_spanset_bigint(ss, i);
 }
 
@@ -2608,17 +2608,17 @@ int before_timestamptz_spanset_w(long long t, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int left_bigint_set_w(int64_t i, const Set * s) {
+int left_bigint_set_w(int64 i, const Set * s) {
   return (int) left_bigint_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int left_bigint_span_w(int64_t i, const Span * s) {
+int left_bigint_span_w(int64 i, const Span * s) {
   return (int) left_bigint_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int left_bigint_spanset_w(int64_t i, const SpanSet * ss) {
+int left_bigint_spanset_w(int64 i, const SpanSet * ss) {
   return (int) left_bigint_spanset(i, ss);
 }
 
@@ -2653,7 +2653,7 @@ int left_int_spanset_w(int i, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int left_set_bigint_w(const Set * s, int64_t i) {
+int left_set_bigint_w(const Set * s, int64 i) {
   return (int) left_set_bigint(s, i);
 }
 
@@ -2678,7 +2678,7 @@ int left_set_text_w(const Set * s, const char * txt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int left_span_bigint_w(const Span * s, int64_t i) {
+int left_span_bigint_w(const Span * s, int64 i) {
   return (int) left_span_bigint(s, i);
 }
 
@@ -2703,7 +2703,7 @@ int left_span_spanset_w(const Span * s, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int left_spanset_bigint_w(const SpanSet * ss, int64_t i) {
+int left_spanset_bigint_w(const SpanSet * ss, int64 i) {
   return (int) left_spanset_bigint(ss, i);
 }
 
@@ -2853,17 +2853,17 @@ int overbefore_timestamptz_spanset_w(long long t, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overleft_bigint_set_w(int64_t i, const Set * s) {
+int overleft_bigint_set_w(int64 i, const Set * s) {
   return (int) overleft_bigint_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overleft_bigint_span_w(int64_t i, const Span * s) {
+int overleft_bigint_span_w(int64 i, const Span * s) {
   return (int) overleft_bigint_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overleft_bigint_spanset_w(int64_t i, const SpanSet * ss) {
+int overleft_bigint_spanset_w(int64 i, const SpanSet * ss) {
   return (int) overleft_bigint_spanset(i, ss);
 }
 
@@ -2898,7 +2898,7 @@ int overleft_int_spanset_w(int i, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overleft_set_bigint_w(const Set * s, int64_t i) {
+int overleft_set_bigint_w(const Set * s, int64 i) {
   return (int) overleft_set_bigint(s, i);
 }
 
@@ -2923,7 +2923,7 @@ int overleft_set_text_w(const Set * s, const char * txt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overleft_span_bigint_w(const Span * s, int64_t i) {
+int overleft_span_bigint_w(const Span * s, int64 i) {
   return (int) overleft_span_bigint(s, i);
 }
 
@@ -2948,7 +2948,7 @@ int overleft_span_spanset_w(const Span * s, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overleft_spanset_bigint_w(const SpanSet * ss, int64_t i) {
+int overleft_spanset_bigint_w(const SpanSet * ss, int64 i) {
   return (int) overleft_spanset_bigint(ss, i);
 }
 
@@ -2978,17 +2978,17 @@ int overleft_text_set_w(const char * txt, const Set * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overright_bigint_set_w(int64_t i, const Set * s) {
+int overright_bigint_set_w(int64 i, const Set * s) {
   return (int) overright_bigint_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overright_bigint_span_w(int64_t i, const Span * s) {
+int overright_bigint_span_w(int64 i, const Span * s) {
   return (int) overright_bigint_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overright_bigint_spanset_w(int64_t i, const SpanSet * ss) {
+int overright_bigint_spanset_w(int64 i, const SpanSet * ss) {
   return (int) overright_bigint_spanset(i, ss);
 }
 
@@ -3023,7 +3023,7 @@ int overright_int_spanset_w(int i, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overright_set_bigint_w(const Set * s, int64_t i) {
+int overright_set_bigint_w(const Set * s, int64 i) {
   return (int) overright_set_bigint(s, i);
 }
 
@@ -3048,7 +3048,7 @@ int overright_set_text_w(const Set * s, const char * txt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overright_span_bigint_w(const Span * s, int64_t i) {
+int overright_span_bigint_w(const Span * s, int64 i) {
   return (int) overright_span_bigint(s, i);
 }
 
@@ -3073,7 +3073,7 @@ int overright_span_spanset_w(const Span * s, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overright_spanset_bigint_w(const SpanSet * ss, int64_t i) {
+int overright_spanset_bigint_w(const SpanSet * ss, int64 i) {
   return (int) overright_spanset_bigint(ss, i);
 }
 
@@ -3103,17 +3103,17 @@ int overright_text_set_w(const char * txt, const Set * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int right_bigint_set_w(int64_t i, const Set * s) {
+int right_bigint_set_w(int64 i, const Set * s) {
   return (int) right_bigint_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int right_bigint_span_w(int64_t i, const Span * s) {
+int right_bigint_span_w(int64 i, const Span * s) {
   return (int) right_bigint_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int right_bigint_spanset_w(int64_t i, const SpanSet * ss) {
+int right_bigint_spanset_w(int64 i, const SpanSet * ss) {
   return (int) right_bigint_spanset(i, ss);
 }
 
@@ -3148,7 +3148,7 @@ int right_int_spanset_w(int i, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int right_set_bigint_w(const Set * s, int64_t i) {
+int right_set_bigint_w(const Set * s, int64 i) {
   return (int) right_set_bigint(s, i);
 }
 
@@ -3173,7 +3173,7 @@ int right_set_text_w(const Set * s, const char * txt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int right_span_bigint_w(const Span * s, int64_t i) {
+int right_span_bigint_w(const Span * s, int64 i) {
   return (int) right_span_bigint(s, i);
 }
 
@@ -3198,7 +3198,7 @@ int right_span_spanset_w(const Span * s, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int right_spanset_bigint_w(const SpanSet * ss, int64_t i) {
+int right_spanset_bigint_w(const SpanSet * ss, int64 i) {
   return (int) right_spanset_bigint(ss, i);
 }
 
@@ -3228,17 +3228,17 @@ int right_text_set_w(const char * txt, const Set * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * intersection_bigint_set_w(int64_t i, const Set * s) {
+Set * intersection_bigint_set_w(int64 i, const Set * s) {
   return intersection_bigint_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * intersection_bigint_span_w(int64_t i, const Span * s) {
+Span * intersection_bigint_span_w(int64 i, const Span * s) {
   return intersection_bigint_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * intersection_bigint_spanset_w(int64_t i, const SpanSet * ss) {
+SpanSet * intersection_bigint_spanset_w(int64 i, const SpanSet * ss) {
   return intersection_bigint_spanset(i, ss);
 }
 
@@ -3288,7 +3288,7 @@ SpanSet * intersection_int_spanset_w(int i, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * intersection_set_bigint_w(const Set * s, int64_t i) {
+Set * intersection_set_bigint_w(const Set * s, int64 i) {
   return intersection_set_bigint(s, i);
 }
 
@@ -3333,7 +3333,7 @@ Set * intersection_set_timestamptz_w(const Set * s, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * intersection_span_bigint_w(const Span * s, int64_t i) {
+Span * intersection_span_bigint_w(const Span * s, int64 i) {
   return intersection_span_bigint(s, i);
 }
 
@@ -3373,7 +3373,7 @@ Span * intersection_span_timestamptz_w(const Span * s, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * intersection_spanset_bigint_w(const SpanSet * ss, int64_t i) {
+SpanSet * intersection_spanset_bigint_w(const SpanSet * ss, int64 i) {
   return intersection_spanset_bigint(ss, i);
 }
 
@@ -3433,17 +3433,17 @@ SpanSet * intersection_timestamptz_spanset_w(long long t, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * minus_bigint_set_w(int64_t i, const Set * s) {
+Set * minus_bigint_set_w(int64 i, const Set * s) {
   return minus_bigint_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * minus_bigint_span_w(int64_t i, const Span * s) {
+SpanSet * minus_bigint_span_w(int64 i, const Span * s) {
   return minus_bigint_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * minus_bigint_spanset_w(int64_t i, const SpanSet * ss) {
+SpanSet * minus_bigint_spanset_w(int64 i, const SpanSet * ss) {
   return minus_bigint_spanset(i, ss);
 }
 
@@ -3493,7 +3493,7 @@ SpanSet * minus_int_spanset_w(int i, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * minus_set_bigint_w(const Set * s, int64_t i) {
+Set * minus_set_bigint_w(const Set * s, int64 i) {
   return minus_set_bigint(s, i);
 }
 
@@ -3538,7 +3538,7 @@ Set * minus_set_timestamptz_w(const Set * s, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * minus_span_bigint_w(const Span * s, int64_t i) {
+SpanSet * minus_span_bigint_w(const Span * s, int64 i) {
   return minus_span_bigint(s, i);
 }
 
@@ -3578,7 +3578,7 @@ SpanSet * minus_span_timestamptz_w(const Span * s, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * minus_spanset_bigint_w(const SpanSet * ss, int64_t i) {
+SpanSet * minus_spanset_bigint_w(const SpanSet * ss, int64 i) {
   return minus_spanset_bigint(ss, i);
 }
 
@@ -3638,17 +3638,17 @@ SpanSet * minus_timestamptz_spanset_w(long long t, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * union_bigint_set_w(int64_t i, const Set * s) {
+Set * union_bigint_set_w(int64 i, const Set * s) {
   return union_bigint_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * union_bigint_span_w(int64_t i, const Span * s) {
+SpanSet * union_bigint_span_w(int64 i, const Span * s) {
   return union_bigint_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * union_bigint_spanset_w(int64_t i, SpanSet * ss) {
+SpanSet * union_bigint_spanset_w(int64 i, SpanSet * ss) {
   return union_bigint_spanset(i, ss);
 }
 
@@ -3698,7 +3698,7 @@ SpanSet * union_int_spanset_w(int i, SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * union_set_bigint_w(const Set * s, int64_t i) {
+Set * union_set_bigint_w(const Set * s, int64 i) {
   return union_set_bigint(s, i);
 }
 
@@ -3743,7 +3743,7 @@ Set * union_set_timestamptz_w(const Set * s, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * union_span_bigint_w(const Span * s, int64_t i) {
+SpanSet * union_span_bigint_w(const Span * s, int64 i) {
   return union_span_bigint(s, i);
 }
 
@@ -3783,7 +3783,7 @@ SpanSet * union_span_timestamptz_w(const Span * s, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * union_spanset_bigint_w(const SpanSet * ss, int64_t i) {
+SpanSet * union_spanset_bigint_w(const SpanSet * ss, int64 i) {
   return union_spanset_bigint(ss, i);
 }
 
@@ -3843,32 +3843,32 @@ SpanSet * union_timestamptz_spanset_w(long long t, SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t distance_bigintset_bigintset_w(const Set * s1, const Set * s2) {
+int64 distance_bigintset_bigintset_w(const Set * s1, const Set * s2) {
   return distance_bigintset_bigintset(s1, s2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t distance_bigintset_bigintspan_w(const Set * set, const Span * s) {
+int64 distance_bigintset_bigintspan_w(const Set * set, const Span * s) {
   return distance_bigintset_bigintspan(set, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t distance_bigintset_bigintspanset_w(const Set * set, const SpanSet * ss) {
+int64 distance_bigintset_bigintspanset_w(const Set * set, const SpanSet * ss) {
   return distance_bigintset_bigintspanset(set, ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t distance_bigintspan_bigintspan_w(const Span * s1, const Span * s2) {
+int64 distance_bigintspan_bigintspan_w(const Span * s1, const Span * s2) {
   return distance_bigintspan_bigintspan(s1, s2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t distance_bigintspanset_bigintspan_w(const SpanSet * ss, const Span * s) {
+int64 distance_bigintspanset_bigintspan_w(const SpanSet * ss, const Span * s) {
   return distance_bigintspanset_bigintspan(ss, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t distance_bigintspanset_bigintspanset_w(const SpanSet * ss1, const SpanSet * ss2) {
+int64 distance_bigintspanset_bigintspanset_w(const SpanSet * ss1, const SpanSet * ss2) {
   return distance_bigintspanset_bigintspanset(ss1, ss2);
 }
 
@@ -3963,7 +3963,7 @@ int distance_intspanset_intspanset_w(const SpanSet * ss1, const SpanSet * ss2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t distance_set_bigint_w(const Set * s, int64_t i) {
+int64 distance_set_bigint_w(const Set * s, int64 i) {
   return distance_set_bigint(s, i);
 }
 
@@ -3988,7 +3988,7 @@ Interval * distance_set_timestamptz_w(const Set * s, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t distance_span_bigint_w(const Span * s, int64_t i) {
+int64 distance_span_bigint_w(const Span * s, int64 i) {
   return distance_span_bigint(s, i);
 }
 
@@ -4013,7 +4013,7 @@ Interval * distance_span_timestamptz_w(const Span * s, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t distance_spanset_bigint_w(const SpanSet * ss, int64_t i) {
+int64 distance_spanset_bigint_w(const SpanSet * ss, int64 i) {
   return distance_spanset_bigint(ss, i);
 }
 
@@ -4068,12 +4068,12 @@ Interval * distance_tstzspanset_tstzspanset_w(const SpanSet * ss1, const SpanSet
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * bigint_extent_transfn_w(Span * state, int64_t i) {
+Span * bigint_extent_transfn_w(Span * state, int64 i) {
   return bigint_extent_transfn(state, i);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * bigint_union_transfn_w(Set * state, int64_t i) {
+Set * bigint_union_transfn_w(Set * state, int64 i) {
   return bigint_union_transfn(state, i);
 }
 
@@ -4193,22 +4193,22 @@ Set * timestamptz_union_transfn_w(Set * state, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t bigint_get_bin_w(int64_t value, int64_t vsize, int64_t vorigin) {
+int64 bigint_get_bin_w(int64 value, int64 vsize, int64 vorigin) {
   return bigint_get_bin(value, vsize, vorigin);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * bigintspan_bins_w(const Span * s, int64_t vsize, int64_t vorigin, int border_inc, int * count) {
+Span * bigintspan_bins_w(const Span * s, int64 vsize, int64 vorigin, int border_inc, int * count) {
   return bigintspan_bins(s, vsize, vorigin, (bool) border_inc, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * bigintspan_get_bin_w(int64_t value, int64_t vsize, int64_t vorigin) {
+Span * bigintspan_get_bin_w(int64 value, int64 vsize, int64 vorigin) {
   return bigintspan_get_bin(value, vsize, vorigin);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * bigintspanset_bins_w(const SpanSet * ss, int64_t vsize, int64_t vorigin, int border_inc, int * count) {
+Span * bigintspanset_bins_w(const SpanSet * ss, int64 vsize, int64 vorigin, int border_inc, int * count) {
   return bigintspanset_bins(ss, vsize, vorigin, (bool) border_inc, count);
 }
 
@@ -4338,7 +4338,7 @@ TBox * int_timestamptz_to_tbox_w(int i, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * bigint_timestamptz_to_tbox_w(int64_t i, long long t) {
+TBox * bigint_timestamptz_to_tbox_w(int64 i, long long t) {
   return bigint_timestamptz_to_tbox(i, (TimestampTz) t);
 }
 
@@ -4348,7 +4348,7 @@ TBox * int_tstzspan_to_tbox_w(int i, const Span * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * bigint_tstzspan_to_tbox_w(int64_t i, const Span * s) {
+TBox * bigint_tstzspan_to_tbox_w(int64 i, const Span * s) {
   return bigint_tstzspan_to_tbox(i, s);
 }
 
@@ -4383,7 +4383,7 @@ TBox * int_to_tbox_w(int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * bigint_to_tbox_w(int64_t i) {
+TBox * bigint_to_tbox_w(int64 i) {
   return bigint_to_tbox(i);
 }
 
@@ -4433,12 +4433,12 @@ TBox * timestamptz_to_tbox_w(long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t tbox_hash_w(const TBox * bbox) {
+uint32 tbox_hash_w(const TBox * bbox) {
   return tbox_hash(bbox);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t tbox_hash_extended_w(const TBox * bbox, uint64_t seed) {
+uint64 tbox_hash_extended_w(const TBox * bbox, uint64 seed) {
   return tbox_hash_extended(bbox, seed);
 }
 
@@ -4539,7 +4539,7 @@ int tboxint_xmax_w(const TBox * bbox) {
 
 EMSCRIPTEN_KEEPALIVE
 long long tboxbigint_xmax_w(const TBox * bbox) {
-  int64_t r;
+  int64 r;
   if (!tboxbigint_xmax(bbox, &r)) return 0;
   return (long long) r;
 }
@@ -4553,7 +4553,7 @@ int tboxint_xmin_w(const TBox * bbox) {
 
 EMSCRIPTEN_KEEPALIVE
 long long tboxbigint_xmin_w(const TBox * bbox) {
-  int64_t r;
+  int64 r;
   if (!tboxbigint_xmin(bbox, &r)) return 0;
   return (long long) r;
 }
@@ -4624,22 +4624,22 @@ TBox * tbox_shift_time_w(const TBox * bbox, const Interval * shift) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbigintbox_expand_w(const TBox * bbox, int64_t i) {
+TBox * tbigintbox_expand_w(const TBox * bbox, int64 i) {
   return tbigintbox_expand(bbox, i);
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbigintbox_scale_value_w(const TBox * bbox, int64_t width) {
+TBox * tbigintbox_scale_value_w(const TBox * bbox, int64 width) {
   return tbigintbox_scale_value(bbox, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbigintbox_shift_scale_value_w(const TBox * bbox, int64_t shift, int64_t width) {
+TBox * tbigintbox_shift_scale_value_w(const TBox * bbox, int64 shift, int64 width) {
   return tbigintbox_shift_scale_value(bbox, shift, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbigintbox_shift_value_w(const TBox * bbox, int64_t shift) {
+TBox * tbigintbox_shift_value_w(const TBox * bbox, int64 shift) {
   return tbigintbox_shift_value(bbox, shift);
 }
 
@@ -5199,7 +5199,7 @@ Temporal * tint_from_base_temp_w(int i, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tbigint_from_base_temp_w(int64_t i, const Temporal * temp) {
+Temporal * tbigint_from_base_temp_w(int64 i, const Temporal * temp) {
   return tbigint_from_base_temp(i, temp);
 }
 
@@ -5209,7 +5209,7 @@ TInstant * tintinst_make_w(int i, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TInstant * tbigintinst_make_w(int64_t i, long long t) {
+TInstant * tbigintinst_make_w(int64 i, long long t) {
   return tbigintinst_make(i, (TimestampTz) t);
 }
 
@@ -5219,7 +5219,7 @@ TSequence * tintseq_from_base_tstzset_w(int i, const Set * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TSequence * tbigintseq_from_base_tstzset_w(int64_t i, const Set * s) {
+TSequence * tbigintseq_from_base_tstzset_w(int64 i, const Set * s) {
   return tbigintseq_from_base_tstzset(i, s);
 }
 
@@ -5229,7 +5229,7 @@ TSequence * tintseq_from_base_tstzspan_w(int i, const Span * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TSequence * tbigintseq_from_base_tstzspan_w(int64_t i, const Span * s) {
+TSequence * tbigintseq_from_base_tstzspan_w(int64 i, const Span * s) {
   return tbigintseq_from_base_tstzspan(i, s);
 }
 
@@ -5239,7 +5239,7 @@ TSequenceSet * tintseqset_from_base_tstzspanset_w(int i, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TSequenceSet * tbigintseqset_from_base_tstzspanset_w(int64_t i, const SpanSet * ss) {
+TSequenceSet * tbigintseqset_from_base_tstzspanset_w(int64 i, const SpanSet * ss) {
   return tbigintseqset_from_base_tstzspanset(i, ss);
 }
 
@@ -5395,12 +5395,12 @@ long long temporal_end_timestamptz_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t temporal_hash_w(const Temporal * temp) {
+uint32 temporal_hash_w(const Temporal * temp) {
   return temporal_hash(temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t temporal_hash_extended_w(const Temporal * temp, uint64_t seed) {
+uint64 temporal_hash_extended_w(const Temporal * temp, uint64 seed) {
   return temporal_hash_extended(temp, seed);
 }
 
@@ -5599,7 +5599,7 @@ int tint_end_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t tbigint_end_value_w(const Temporal * temp) {
+int64 tbigint_end_value_w(const Temporal * temp) {
   return tbigint_end_value(temp);
 }
 
@@ -5609,7 +5609,7 @@ int tint_max_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t tbigint_max_value_w(const Temporal * temp) {
+int64 tbigint_max_value_w(const Temporal * temp) {
   return tbigint_max_value(temp);
 }
 
@@ -5619,7 +5619,7 @@ int tint_min_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t tbigint_min_value_w(const Temporal * temp) {
+int64 tbigint_min_value_w(const Temporal * temp) {
   return tbigint_min_value(temp);
 }
 
@@ -5629,7 +5629,7 @@ int tint_start_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t tbigint_start_value_w(const Temporal * temp) {
+int64 tbigint_start_value_w(const Temporal * temp) {
   return tbigint_start_value(temp);
 }
 
@@ -5639,13 +5639,13 @@ int tint_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t tbigint_value_w(const Temporal * temp) {
+int64 tbigint_value_w(const Temporal * temp) {
   return tbigint_value(temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
 int tbigint_value_at_timestamptz_w(const Temporal * temp, long long t, int strict, long long *_out) {
-  int64_t r;
+  int64 r;
   if (!tbigint_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, &r)) return 0;
   *_out = (long long) r;
   return 1;
@@ -5669,7 +5669,7 @@ int tint_value_n_w(const Temporal * temp, int n, int *_out) {
 
 EMSCRIPTEN_KEEPALIVE
 int tbigint_value_n_w(const Temporal * temp, int n, long long *_out) {
-  int64_t r;
+  int64 r;
   if (!tbigint_value_n(temp, n, &r)) return 0;
   *_out = (long long) r;
   return 1;
@@ -5686,12 +5686,12 @@ SpanSet ** tint_unnest_w(const Temporal * temp, int ** values, int * count) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t * tbigint_values_w(const Temporal * temp, int * count) {
+int64 * tbigint_values_w(const Temporal * temp, int * count) {
   return tbigint_values(temp, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet ** tbigint_unnest_w(const Temporal * temp, int64_t ** values, int * count) {
+SpanSet ** tbigint_unnest_w(const Temporal * temp, int64 ** values, int * count) {
   return tbigint_unnest(temp, values, count);
 }
 
@@ -5892,7 +5892,7 @@ Temporal * tint_scale_value_w(const Temporal * temp, int width) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tbigint_scale_value_w(const Temporal * temp, int64_t width) {
+Temporal * tbigint_scale_value_w(const Temporal * temp, int64 width) {
   return tbigint_scale_value(temp, width);
 }
 
@@ -5902,7 +5902,7 @@ Temporal * tint_shift_scale_value_w(const Temporal * temp, int shift, int width)
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tbigint_shift_scale_value_w(const Temporal * temp, int64_t shift, int64_t width) {
+Temporal * tbigint_shift_scale_value_w(const Temporal * temp, int64 shift, int64 width) {
   return tbigint_shift_scale_value(temp, shift, width);
 }
 
@@ -5912,7 +5912,7 @@ Temporal * tint_shift_value_w(const Temporal * temp, int shift) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tbigint_shift_value_w(const Temporal * temp, int64_t shift) {
+Temporal * tbigint_shift_value_w(const Temporal * temp, int64 shift) {
   return tbigint_shift_value(temp, shift);
 }
 
@@ -5967,12 +5967,12 @@ Temporal * temporal_update_w(const Temporal * temp1, const Temporal * temp2, int
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tbigint_at_value_w(const Temporal * temp, int64_t i) {
+Temporal * tbigint_at_value_w(const Temporal * temp, int64 i) {
   return tbigint_at_value(temp, i);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tbigint_minus_value_w(const Temporal * temp, int64_t i) {
+Temporal * tbigint_minus_value_w(const Temporal * temp, int64 i) {
   return tbigint_minus_value(temp, i);
 }
 
@@ -6207,12 +6207,12 @@ int always_eq_tint_int_w(const Temporal * temp, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_eq_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+int always_eq_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return always_eq_bigint_tbigint(i, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_eq_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int always_eq_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return always_eq_tbigint_bigint(temp, i);
 }
 
@@ -6252,12 +6252,12 @@ int always_ge_tint_int_w(const Temporal * temp, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_ge_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+int always_ge_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return always_ge_bigint_tbigint(i, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_ge_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int always_ge_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return always_ge_tbigint_bigint(temp, i);
 }
 
@@ -6297,12 +6297,12 @@ int always_gt_tint_int_w(const Temporal * temp, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_gt_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+int always_gt_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return always_gt_bigint_tbigint(i, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_gt_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int always_gt_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return always_gt_tbigint_bigint(temp, i);
 }
 
@@ -6342,12 +6342,12 @@ int always_le_tint_int_w(const Temporal * temp, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_le_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+int always_le_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return always_le_bigint_tbigint(i, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_le_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int always_le_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return always_le_tbigint_bigint(temp, i);
 }
 
@@ -6387,12 +6387,12 @@ int always_lt_tint_int_w(const Temporal * temp, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_lt_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+int always_lt_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return always_lt_bigint_tbigint(i, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_lt_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int always_lt_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return always_lt_tbigint_bigint(temp, i);
 }
 
@@ -6442,12 +6442,12 @@ int always_ne_tint_int_w(const Temporal * temp, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_ne_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+int always_ne_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return always_ne_bigint_tbigint(i, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_ne_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int always_ne_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return always_ne_tbigint_bigint(temp, i);
 }
 
@@ -6532,12 +6532,12 @@ int ever_eq_tint_int_w(const Temporal * temp, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_eq_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+int ever_eq_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return ever_eq_bigint_tbigint(i, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_eq_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int ever_eq_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return ever_eq_tbigint_bigint(temp, i);
 }
 
@@ -6577,12 +6577,12 @@ int ever_ge_tint_int_w(const Temporal * temp, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_ge_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+int ever_ge_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return ever_ge_bigint_tbigint(i, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_ge_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int ever_ge_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return ever_ge_tbigint_bigint(temp, i);
 }
 
@@ -6622,12 +6622,12 @@ int ever_gt_tint_int_w(const Temporal * temp, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_gt_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+int ever_gt_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return ever_gt_bigint_tbigint(i, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_gt_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int ever_gt_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return ever_gt_tbigint_bigint(temp, i);
 }
 
@@ -6667,12 +6667,12 @@ int ever_le_tint_int_w(const Temporal * temp, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_le_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+int ever_le_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return ever_le_bigint_tbigint(i, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_le_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int ever_le_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return ever_le_tbigint_bigint(temp, i);
 }
 
@@ -6712,12 +6712,12 @@ int ever_lt_tint_int_w(const Temporal * temp, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_lt_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+int ever_lt_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return ever_lt_bigint_tbigint(i, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_lt_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int ever_lt_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return ever_lt_tbigint_bigint(temp, i);
 }
 
@@ -6767,12 +6767,12 @@ int ever_ne_tint_int_w(const Temporal * temp, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_ne_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+int ever_ne_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return ever_ne_bigint_tbigint(i, temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_ne_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int ever_ne_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return ever_ne_tbigint_bigint(temp, i);
 }
 
@@ -6817,7 +6817,7 @@ int ever_overlaps_tstzspanset_temporal_w(const SpanSet * ss, const Temporal * te
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * teq_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+Temporal * teq_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return teq_bigint_tbigint(i, temp);
 }
 
@@ -6837,7 +6837,7 @@ Temporal * teq_int_tint_w(int i, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * teq_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+Temporal * teq_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return teq_tbigint_bigint(temp, i);
 }
 
@@ -6872,7 +6872,7 @@ Temporal * teq_ttext_text_w(const Temporal * temp, const char * txt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tge_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+Temporal * tge_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return tge_bigint_tbigint(i, temp);
 }
 
@@ -6897,7 +6897,7 @@ Temporal * tge_text_ttext_w(const char * txt, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tge_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+Temporal * tge_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return tge_tbigint_bigint(temp, i);
 }
 
@@ -6917,7 +6917,7 @@ Temporal * tge_ttext_text_w(const Temporal * temp, const char * txt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tgt_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+Temporal * tgt_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return tgt_bigint_tbigint(i, temp);
 }
 
@@ -6942,7 +6942,7 @@ Temporal * tgt_text_ttext_w(const char * txt, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tgt_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+Temporal * tgt_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return tgt_tbigint_bigint(temp, i);
 }
 
@@ -6962,7 +6962,7 @@ Temporal * tgt_ttext_text_w(const Temporal * temp, const char * txt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tle_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+Temporal * tle_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return tle_bigint_tbigint(i, temp);
 }
 
@@ -6987,7 +6987,7 @@ Temporal * tle_text_ttext_w(const char * txt, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tle_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+Temporal * tle_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return tle_tbigint_bigint(temp, i);
 }
 
@@ -7007,7 +7007,7 @@ Temporal * tle_ttext_text_w(const Temporal * temp, const char * txt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tlt_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+Temporal * tlt_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return tlt_bigint_tbigint(i, temp);
 }
 
@@ -7032,7 +7032,7 @@ Temporal * tlt_text_ttext_w(const char * txt, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tlt_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+Temporal * tlt_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return tlt_tbigint_bigint(temp, i);
 }
 
@@ -7052,7 +7052,7 @@ Temporal * tlt_ttext_text_w(const Temporal * temp, const char * txt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tne_bigint_tbigint_w(int64_t i, const Temporal * temp) {
+Temporal * tne_bigint_tbigint_w(int64 i, const Temporal * temp) {
   return tne_bigint_tbigint(i, temp);
 }
 
@@ -7072,7 +7072,7 @@ Temporal * tne_int_tint_w(int i, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tne_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+Temporal * tne_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return tne_tbigint_bigint(temp, i);
 }
 
@@ -7742,12 +7742,12 @@ Temporal * add_tint_int_w(const Temporal * tnumber, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * add_bigint_tbigint_w(int64_t i, const Temporal * tnumber) {
+Temporal * add_bigint_tbigint_w(int64 i, const Temporal * tnumber) {
   return add_bigint_tbigint(i, tnumber);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * add_tbigint_bigint_w(const Temporal * tnumber, int64_t i) {
+Temporal * add_tbigint_bigint_w(const Temporal * tnumber, int64 i) {
   return add_tbigint_bigint(tnumber, i);
 }
 
@@ -7777,12 +7777,12 @@ Temporal * div_tint_int_w(const Temporal * tnumber, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * div_bigint_tbigint_w(int64_t i, const Temporal * tnumber) {
+Temporal * div_bigint_tbigint_w(int64 i, const Temporal * tnumber) {
   return div_bigint_tbigint(i, tnumber);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * div_tbigint_bigint_w(const Temporal * tnumber, int64_t i) {
+Temporal * div_tbigint_bigint_w(const Temporal * tnumber, int64 i) {
   return div_tbigint_bigint(tnumber, i);
 }
 
@@ -7812,12 +7812,12 @@ Temporal * mul_tint_int_w(const Temporal * tnumber, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * mul_bigint_tbigint_w(int64_t i, const Temporal * tnumber) {
+Temporal * mul_bigint_tbigint_w(int64 i, const Temporal * tnumber) {
   return mul_bigint_tbigint(i, tnumber);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * mul_tbigint_bigint_w(const Temporal * tnumber, int64_t i) {
+Temporal * mul_tbigint_bigint_w(const Temporal * tnumber, int64 i) {
   return mul_tbigint_bigint(tnumber, i);
 }
 
@@ -7847,12 +7847,12 @@ Temporal * sub_tint_int_w(const Temporal * tnumber, int i) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * sub_bigint_tbigint_w(int64_t i, const Temporal * tnumber) {
+Temporal * sub_bigint_tbigint_w(int64 i, const Temporal * tnumber) {
   return sub_bigint_tbigint(i, tnumber);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * sub_tbigint_bigint_w(const Temporal * tnumber, int64_t i) {
+Temporal * sub_tbigint_bigint_w(const Temporal * tnumber, int64 i) {
   return sub_tbigint_bigint(tnumber, i);
 }
 
@@ -7987,7 +7987,7 @@ Interval * distance_tstzspanset_tbox_w(const SpanSet * ss, const TBox * bbox) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t nad_bigintspan_tbox_w(const Span * s, const TBox * bbox) {
+int64 nad_bigintspan_tbox_w(const Span * s, const TBox * bbox) {
   return nad_bigintspan_tbox(s, bbox);
 }
 
@@ -8027,22 +8027,22 @@ double nad_tfloat_tbox_w(const Temporal * temp, const TBox * bbox) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t nad_tbigint_bigint_w(const Temporal * temp, int64_t i) {
+int64 nad_tbigint_bigint_w(const Temporal * temp, int64 i) {
   return nad_tbigint_bigint(temp, i);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t nad_tbigint_bigintspan_w(const Temporal * temp, const Span * s) {
+int64 nad_tbigint_bigintspan_w(const Temporal * temp, const Span * s) {
   return nad_tbigint_bigintspan(temp, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t nad_tbigint_tbox_w(const Temporal * temp, const TBox * bbox) {
+int64 nad_tbigint_tbox_w(const Temporal * temp, const TBox * bbox) {
   return nad_tbigint_tbox(temp, bbox);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t nad_tbigint_tbigint_w(const Temporal * temp1, const Temporal * temp2) {
+int64 nad_tbigint_tbigint_w(const Temporal * temp1, const Temporal * temp2) {
   return nad_tbigint_tbigint(temp1, temp2);
 }
 
@@ -8462,27 +8462,27 @@ TBox * tbigint_time_boxes_w(const Temporal * temp, const Interval * duration, lo
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * tbigint_value_bins_w(const Temporal * temp, int64_t vsize, int64_t vorigin, int border_inc, int * count) {
+Span * tbigint_value_bins_w(const Temporal * temp, int64 vsize, int64 vorigin, int border_inc, int * count) {
   return tbigint_value_bins(temp, vsize, vorigin, (bool) border_inc, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbigint_value_boxes_w(const Temporal * temp, int64_t vsize, int64_t vorigin, int border_inc, int * count) {
+TBox * tbigint_value_boxes_w(const Temporal * temp, int64 vsize, int64 vorigin, int border_inc, int * count) {
   return tbigint_value_boxes(temp, vsize, vorigin, (bool) border_inc, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal ** tbigint_value_split_w(const Temporal * temp, int64_t vsize, int64_t vorigin, int border_inc, int64_t ** bins, int * count) {
+Temporal ** tbigint_value_split_w(const Temporal * temp, int64 vsize, int64 vorigin, int border_inc, int64 ** bins, int * count) {
   return tbigint_value_split(temp, vsize, vorigin, (bool) border_inc, bins, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbigint_value_time_boxes_w(const Temporal * temp, int64_t vsize, const Interval * duration, int64_t vorigin, long long torigin, int border_inc, int * count) {
+TBox * tbigint_value_time_boxes_w(const Temporal * temp, int64 vsize, const Interval * duration, int64 vorigin, long long torigin, int border_inc, int * count) {
   return tbigint_value_time_boxes(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal ** tbigint_value_time_split_w(const Temporal * temp, int64_t vsize, const Interval * duration, int64_t vorigin, long long torigin, int border_inc, int64_t ** value_bins, TimestampTz ** time_bins, int * count) {
+Temporal ** tbigint_value_time_split_w(const Temporal * temp, int64 vsize, const Interval * duration, int64 vorigin, long long torigin, int border_inc, int64 ** value_bins, TimestampTz ** time_bins, int * count) {
   return tbigint_value_time_split(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, value_bins, time_bins, count);
 }
 
@@ -8492,12 +8492,12 @@ TBox * tbigintbox_time_tiles_w(const TBox * bbox, const Interval * duration, lon
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbigintbox_value_tiles_w(const TBox * bbox, int64_t vsize, int64_t vorigin, int border_inc, int * count) {
+TBox * tbigintbox_value_tiles_w(const TBox * bbox, int64 vsize, int64 vorigin, int border_inc, int * count) {
   return tbigintbox_value_tiles(bbox, vsize, vorigin, (bool) border_inc, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbigintbox_value_time_tiles_w(const TBox * bbox, int64_t vsize, const Interval * duration, int64_t vorigin, long long torigin, int border_inc, int * count) {
+TBox * tbigintbox_value_time_tiles_w(const TBox * bbox, int64 vsize, const Interval * duration, int64 vorigin, long long torigin, int border_inc, int * count) {
   return tbigintbox_value_time_tiles(bbox, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, count);
 }
 
@@ -9431,12 +9431,12 @@ double stbox_area_w(const STBox * bbox, int spheroid) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t stbox_hash_w(const STBox * bbox) {
+uint32 stbox_hash_w(const STBox * bbox) {
   return stbox_hash(bbox);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t stbox_hash_extended_w(const STBox * bbox, uint64_t seed) {
+uint64 stbox_hash_extended_w(const STBox * bbox, uint64 seed) {
   return stbox_hash_extended(bbox, seed);
 }
 
@@ -10131,7 +10131,7 @@ Temporal * tgeompoint_to_tgeometry_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * tpoint_as_mvtgeom_w(const Temporal * temp, const STBox * bounds, int32_t extent, int32_t buffer, int clip_geom, int64_t ** timesarr, int * count) {
+GSERIALIZED * tpoint_as_mvtgeom_w(const Temporal * temp, const STBox * bounds, int32_t extent, int32_t buffer, int clip_geom, int64 ** timesarr, int * count) {
   return tpoint_as_mvtgeom(temp, bounds, extent, buffer, (bool) clip_geom, timesarr, count);
 }
 
@@ -11544,12 +11544,12 @@ Cbuffer * geom_to_cbuffer_w(const GSERIALIZED * gs) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t cbuffer_hash_w(const Cbuffer * cb) {
+uint32 cbuffer_hash_w(const Cbuffer * cb) {
   return cbuffer_hash(cb);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t cbuffer_hash_extended_w(const Cbuffer * cb, uint64_t seed) {
+uint64 cbuffer_hash_extended_w(const Cbuffer * cb, uint64 seed) {
   return cbuffer_hash_extended(cb, seed);
 }
 
@@ -12664,7 +12664,7 @@ uint64_t h3index_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t bigint_to_h3index_w(int64_t i) {
+uint64_t bigint_to_h3index_w(int64 i) {
   return bigint_to_h3index(i);
 }
 
@@ -12724,12 +12724,12 @@ int h3index_cmp_w(uint64_t a, uint64_t b) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t h3index_hash_w(uint64_t cell) {
+uint32 h3index_hash_w(uint64_t cell) {
   return h3index_hash(cell);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t h3index_hash_extended_w(uint64_t cell, uint64_t seed) {
+uint64 h3index_hash_extended_w(uint64_t cell, uint64 seed) {
   return h3index_hash_extended(cell, seed);
 }
 
@@ -13392,7 +13392,7 @@ int32 jsonb_to_int32_w(const Jsonb * jb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t jsonb_to_int64_w(const Jsonb * jb) {
+int64 jsonb_to_int64_w(const Jsonb * jb) {
   return jsonb_to_int64(jb);
 }
 
@@ -13552,12 +13552,12 @@ char * jsonb_extract_path_text_w(const Jsonb * jb, text ** path_elems, int path_
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t jsonb_hash_w(const Jsonb * jb) {
+uint32 jsonb_hash_w(const Jsonb * jb) {
   return jsonb_hash(jb);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t jsonb_hash_extended_w(const Jsonb * jb, uint64_t seed) {
+uint64 jsonb_hash_extended_w(const Jsonb * jb, uint64 seed) {
   return jsonb_hash_extended(jb, seed);
 }
 
@@ -14500,7 +14500,7 @@ Npoint * npoint_copy_w(const Npoint * np) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Npoint * npoint_make_w(int64_t rid, double pos) {
+Npoint * npoint_make_w(int64 rid, double pos) {
   return npoint_make(rid, pos);
 }
 
@@ -14510,7 +14510,7 @@ Nsegment * nsegment_copy_w(const Nsegment * ns) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Nsegment * nsegment_make_w(int64_t rid, double pos1, double pos2) {
+Nsegment * nsegment_make_w(int64 rid, double pos1, double pos2) {
   return nsegment_make(rid, pos1, pos2);
 }
 
@@ -14565,12 +14565,12 @@ STBox * nsegment_to_stbox_w(const Nsegment * ns) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t npoint_hash_w(const Npoint * np) {
+uint32 npoint_hash_w(const Npoint * np) {
   return npoint_hash(np);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t npoint_hash_extended_w(const Npoint * np, uint64_t seed) {
+uint64 npoint_hash_extended_w(const Npoint * np, uint64 seed) {
   return npoint_hash_extended(np, seed);
 }
 
@@ -14580,7 +14580,7 @@ double npoint_position_w(const Npoint * np) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t npoint_route_w(const Npoint * np) {
+int64 npoint_route_w(const Npoint * np) {
   return npoint_route(np);
 }
 
@@ -14590,7 +14590,7 @@ double nsegment_end_position_w(const Nsegment * ns) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t nsegment_route_w(const Nsegment * ns) {
+int64 nsegment_route_w(const Nsegment * ns) {
   return nsegment_route(ns);
 }
 
@@ -14600,17 +14600,17 @@ double nsegment_start_position_w(const Nsegment * ns) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int route_exists_w(int64_t rid) {
+int route_exists_w(int64 rid) {
   return (int) route_exists(rid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-const GSERIALIZED * route_geom_w(int64_t rid) {
+const GSERIALIZED * route_geom_w(int64 rid) {
   return route_geom(rid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-double route_length_w(int64_t rid) {
+double route_length_w(int64 rid) {
   return route_length(rid);
 }
 
@@ -14705,12 +14705,12 @@ int nsegment_gt_w(const Nsegment * ns1, const Nsegment * ns2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t nsegment_hash_w(const Nsegment * ns) {
+uint32 nsegment_hash_w(const Nsegment * ns) {
   return nsegment_hash(ns);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t nsegment_hash_extended_w(const Nsegment * ns, uint64_t seed) {
+uint64 nsegment_hash_extended_w(const Nsegment * ns, uint64 seed) {
   return nsegment_hash_extended(ns, seed);
 }
 
@@ -14898,7 +14898,7 @@ Nsegment ** tnpoint_positions_w(const Temporal * temp, int * count) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t tnpoint_route_w(const Temporal * temp) {
+int64 tnpoint_route_w(const Temporal * temp) {
   return tnpoint_route(temp);
 }
 
@@ -15169,7 +15169,7 @@ Temporal * tne_tnpoint_npoint_w(const Temporal * temp, const Npoint * np) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contained_rid_bigint_tnpoint_w(int64_t rid, const Temporal * temp) {
+int contained_rid_bigint_tnpoint_w(int64 rid, const Temporal * temp) {
   return (int) contained_rid_bigint_tnpoint(rid, temp);
 }
 
@@ -15199,7 +15199,7 @@ int contains_rid_bigintset_tnpoint_w(const Set * s, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contains_rid_tnpoint_bigint_w(const Temporal * temp, int64_t rid) {
+int contains_rid_tnpoint_bigint_w(const Temporal * temp, int64 rid) {
   return (int) contains_rid_tnpoint_bigint(temp, rid);
 }
 
@@ -15234,7 +15234,7 @@ int overlaps_rid_tnpoint_tnpoint_w(const Temporal * temp1, const Temporal * temp
 }
 
 EMSCRIPTEN_KEEPALIVE
-int same_rid_bigint_tnpoint_w(int64_t rid, const Temporal * temp) {
+int same_rid_bigint_tnpoint_w(int64 rid, const Temporal * temp) {
   return (int) same_rid_bigint_tnpoint(rid, temp);
 }
 
@@ -15249,7 +15249,7 @@ int same_rid_npoint_tnpoint_w(const Npoint * np, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int same_rid_tnpoint_bigint_w(const Temporal * temp, int64_t rid) {
+int same_rid_tnpoint_bigint_w(const Temporal * temp, int64 rid) {
   return (int) same_rid_tnpoint_bigint(temp, rid);
 }
 
@@ -15317,12 +15317,12 @@ uint32_t pcpoint_get_pcid_w(const Pcpoint * pt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t pcpoint_hash_w(const Pcpoint * pt) {
+uint32 pcpoint_hash_w(const Pcpoint * pt) {
   return pcpoint_hash(pt);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t pcpoint_hash_extended_w(const Pcpoint * pt, uint64_t seed) {
+uint64 pcpoint_hash_extended_w(const Pcpoint * pt, uint64 seed) {
   return pcpoint_hash_extended(pt, seed);
 }
 
@@ -15544,12 +15544,12 @@ Pcpoint ** pcpatch_points_w(const Pcpatch * pa, int * count) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t pcpatch_hash_w(const Pcpatch * pa) {
+uint32 pcpatch_hash_w(const Pcpatch * pa) {
   return pcpatch_hash(pa);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t pcpatch_hash_extended_w(const Pcpatch * pa, uint64_t seed) {
+uint64 pcpatch_hash_extended_w(const Pcpatch * pa, uint64 seed) {
   return pcpatch_hash_extended(pa, seed);
 }
 
@@ -16416,7 +16416,7 @@ uint32_t tpcpatch_end_num_points_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t tpcpatch_num_points_w(const Temporal * temp) {
+int64 tpcpatch_num_points_w(const Temporal * temp) {
   return tpcpatch_num_points(temp);
 }
 
@@ -17219,12 +17219,12 @@ STBox * pose_to_stbox_w(const Pose * pose) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t pose_hash_w(const Pose * pose) {
+uint32 pose_hash_w(const Pose * pose) {
   return pose_hash(pose);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t pose_hash_extended_w(const Pose * pose, uint64_t seed) {
+uint64 pose_hash_extended_w(const Pose * pose, uint64 seed) {
   return pose_hash_extended(pose, seed);
 }
 
@@ -17943,12 +17943,12 @@ Pose ** posechain_poses_w(const PoseChain * pc, int * count) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t posechain_hash_w(const PoseChain * pc) {
+uint32 posechain_hash_w(const PoseChain * pc) {
   return posechain_hash(pc);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t posechain_hash_extended_w(const PoseChain * pc, uint64_t seed) {
+uint64 posechain_hash_extended_w(const PoseChain * pc, uint64 seed) {
   return posechain_hash_extended(pc, seed);
 }
 
@@ -18470,7 +18470,7 @@ uint64_t quadbin_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t bigint_to_quadbin_w(int64_t i) {
+uint64_t bigint_to_quadbin_w(int64 i) {
   return bigint_to_quadbin(i);
 }
 
@@ -18515,12 +18515,12 @@ int quadbin_cmp_w(uint64_t a, uint64_t b) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t quadbin_hash_w(uint64_t cell) {
+uint32 quadbin_hash_w(uint64_t cell) {
   return quadbin_hash(cell);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t quadbin_hash_extended_w(uint64_t cell, uint64_t seed) {
+uint64 quadbin_hash_extended_w(uint64_t cell, uint64 seed) {
   return quadbin_hash_extended(cell, seed);
 }
 
@@ -19115,12 +19115,12 @@ uint8_t * raquet_pixels_w(const Raquet * rq, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t raquet_hash_w(const Raquet * rq) {
+uint32 raquet_hash_w(const Raquet * rq) {
   return raquet_hash(rq);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t raquet_hash_extended_w(const Raquet * rq, uint64_t seed) {
+uint64 raquet_hash_extended_w(const Raquet * rq, uint64 seed) {
   return raquet_hash_extended(rq, seed);
 }
 
@@ -19283,7 +19283,7 @@ uint8_t * raster_band_pixels_w(const Raster * rast, int band, size_t * size_out)
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t bandstats_count_w(const BandStats * stats) {
+int64 bandstats_count_w(const BandStats * stats) {
   return bandstats_count(stats);
 }
 
@@ -19598,12 +19598,12 @@ int raster_ne_w(const Raster * rast1, const Raster * rast2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t raster_hash_w(const Raster * rast) {
+uint32 raster_hash_w(const Raster * rast) {
   return raster_hash(rast);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t raster_hash_extended_w(const Raster * rast, uint64_t seed) {
+uint64 raster_hash_extended_w(const Raster * rast, uint64 seed) {
   return raster_hash_extended(rast, seed);
 }
 
@@ -20465,7 +20465,7 @@ uint64_t s2cell_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t bigint_to_s2cell_w(int64_t i) {
+uint64_t bigint_to_s2cell_w(int64 i) {
   return bigint_to_s2cell(i);
 }
 
@@ -20510,12 +20510,12 @@ int s2cell_cmp_w(uint64_t a, uint64_t b) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t s2cell_hash_w(uint64_t cell) {
+uint32 s2cell_hash_w(uint64_t cell) {
   return s2cell_hash(cell);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t s2cell_hash_extended_w(uint64_t cell, uint64_t seed) {
+uint64 s2cell_hash_extended_w(uint64_t cell, uint64 seed) {
   return s2cell_hash_extended(cell, seed);
 }
 
@@ -21017,12 +21017,12 @@ int bool_gt_w(int arg1, int arg2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t bool_hash_w(int arg) {
+uint32 bool_hash_w(int arg) {
   return bool_hash((bool) arg);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t bool_hash_extended_w(int arg, int64_t seed) {
+uint64 bool_hash_extended_w(int arg, int64 seed) {
   return bool_hash_extended((bool) arg, seed);
 }
 
@@ -21087,12 +21087,12 @@ int32 cmp_timestamptz_date_w(long long tstz, DateADT date) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t date_hash_w(DateADT date) {
+uint32 date_hash_w(DateADT date) {
   return date_hash(date);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t date_hash_extended_w(DateADT date, int64_t seed) {
+uint64 date_hash_extended_w(DateADT date, int64 seed) {
   return date_hash_extended(date, seed);
 }
 
@@ -21360,12 +21360,12 @@ float8 float8_floor_w(float8 num) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t float8_hash_w(float8 num) {
+uint32 float8_hash_w(float8 num) {
   return float8_hash(num);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t float8_hash_extended_w(float8 num, uint64_t seed) {
+uint64 float8_hash_extended_w(float8 num, uint64 seed) {
   return float8_hash_extended(num, seed);
 }
 
@@ -21443,7 +21443,7 @@ int32 add_int32_int32_w(int32 num1, int32 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t add_int64_int64_w(int64_t num1, int64_t num2) {
+int64 add_int64_int64_w(int64 num1, int64 num2) {
   return add_int64_int64(num1, num2);
 }
 
@@ -21453,7 +21453,7 @@ int32 div_int32_int32_w(int32 num1, int32 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t div_int64_int64_w(int64_t num1, int64_t num2) {
+int64 div_int64_int64_w(int64 num1, int64 num2) {
   return div_int64_int64(num1, num2);
 }
 
@@ -21463,17 +21463,17 @@ int eq_int32_int32_w(int32 num1, int32 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int eq_int32_int64_w(int32 num1, int64_t num2) {
+int eq_int32_int64_w(int32 num1, int64 num2) {
   return (int) eq_int32_int64(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int eq_int64_int32_w(int64_t num1, int32 num2) {
+int eq_int64_int32_w(int64 num1, int32 num2) {
   return (int) eq_int64_int32(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int eq_int64_int64_w(int64_t num1, int64_t num2) {
+int eq_int64_int64_w(int64 num1, int64 num2) {
   return (int) eq_int64_int64(num1, num2);
 }
 
@@ -21483,17 +21483,17 @@ int ge_int32_int32_w(int32 num1, int32 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ge_int32_int64_w(int32 num1, int64_t num2) {
+int ge_int32_int64_w(int32 num1, int64 num2) {
   return (int) ge_int32_int64(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ge_int64_int32_w(int64_t num1, int32 num2) {
+int ge_int64_int32_w(int64 num1, int32 num2) {
   return (int) ge_int64_int32(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ge_int64_int64_w(int64_t num1, int64_t num2) {
+int ge_int64_int64_w(int64 num1, int64 num2) {
   return (int) ge_int64_int64(num1, num2);
 }
 
@@ -21503,17 +21503,17 @@ int gt_int32_int32_w(int32 num1, int32 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int gt_int32_int64_w(int32 num1, int64_t num2) {
+int gt_int32_int64_w(int32 num1, int64 num2) {
   return (int) gt_int32_int64(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int gt_int64_int32_w(int64_t num1, int32 num2) {
+int gt_int64_int32_w(int64 num1, int32 num2) {
   return (int) gt_int64_int32(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int gt_int64_int64_w(int64_t num1, int64_t num2) {
+int gt_int64_int64_w(int64 num1, int64 num2) {
   return (int) gt_int64_int64(num1, num2);
 }
 
@@ -21528,12 +21528,12 @@ int int32_cmp_w(int32 l, int32 r) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t int32_hash_w(int32 val) {
+uint32 int32_hash_w(int32 val) {
   return int32_hash(val);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t int32_hash_extended_w(int32 val, uint64_t seed) {
+uint64 int32_hash_extended_w(int32 val, uint64 seed) {
   return int32_hash_extended(val, seed);
 }
 
@@ -21548,32 +21548,32 @@ char * int32_out_w(int32 num, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t int64_abs_w(int64_t num) {
+int64 int64_abs_w(int64 num) {
   return int64_abs(num);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int int64_cmp_w(int64_t l, int64_t r) {
+int int64_cmp_w(int64 l, int64 r) {
   return int64_cmp(l, r);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t int64_hash_w(int64_t num) {
+uint32 int64_hash_w(int64 num) {
   return int64_hash(num);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t int64_hash_extended_w(int64_t num, uint64_t seed) {
+uint64 int64_hash_extended_w(int64 num, uint64 seed) {
   return int64_hash_extended(num, seed);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t int64_in_w(const char * str) {
+int64 int64_in_w(const char * str) {
   return int64_in(str);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * int64_out_w(int64_t num, size_t * size_out) {
+char * int64_out_w(int64 num, size_t * size_out) {
   return int64_out(num, size_out);
 }
 
@@ -21583,17 +21583,17 @@ int le_int32_int32_w(int32 num1, int32 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int le_int32_int64_w(int32 num1, int64_t num2) {
+int le_int32_int64_w(int32 num1, int64 num2) {
   return (int) le_int32_int64(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int le_int64_int32_w(int64_t num1, int32 num2) {
+int le_int64_int32_w(int64 num1, int32 num2) {
   return (int) le_int64_int32(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int le_int64_int64_w(int64_t num1, int64_t num2) {
+int le_int64_int64_w(int64 num1, int64 num2) {
   return (int) le_int64_int64(num1, num2);
 }
 
@@ -21603,17 +21603,17 @@ int lt_int32_int32_w(int32 num1, int32 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int lt_int32_int64_w(int32 num1, int64_t num2) {
+int lt_int32_int64_w(int32 num1, int64 num2) {
   return (int) lt_int32_int64(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int lt_int64_int32_w(int64_t num1, int32 num2) {
+int lt_int64_int32_w(int64 num1, int32 num2) {
   return (int) lt_int64_int32(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int lt_int64_int64_w(int64_t num1, int64_t num2) {
+int lt_int64_int64_w(int64 num1, int64 num2) {
   return (int) lt_int64_int64(num1, num2);
 }
 
@@ -21623,7 +21623,7 @@ int32 minus_int32_int32_w(int32 num1, int32 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t minus_int64_int64_w(int64_t num1, int64_t num2) {
+int64 minus_int64_int64_w(int64 num1, int64 num2) {
   return minus_int64_int64(num1, num2);
 }
 
@@ -21633,7 +21633,7 @@ int32 mul_int32_int32_w(int32 num1, int32 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int64_t mul_int64_int64_w(int64_t num1, int64_t num2) {
+int64 mul_int64_int64_w(int64 num1, int64 num2) {
   return mul_int64_int64(num1, num2);
 }
 
@@ -21643,17 +21643,17 @@ int ne_int32_int32_w(int32 num1, int32 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ne_int32_int64_w(int32 num1, int64_t num2) {
+int ne_int32_int64_w(int32 num1, int64 num2) {
   return (int) ne_int32_int64(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ne_int64_int32_w(int64_t num1, int32 num2) {
+int ne_int64_int32_w(int64 num1, int32 num2) {
   return (int) ne_int64_int32(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ne_int64_int64_w(int64_t num1, int64_t num2) {
+int ne_int64_int64_w(int64 num1, int64 num2) {
   return (int) ne_int64_int64(num1, num2);
 }
 
@@ -21691,12 +21691,12 @@ int interval_gt_w(const Interval * interv1, const Interval * interv2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t interval_hash_w(const Interval * interv) {
+uint32 interval_hash_w(const Interval * interv) {
   return interval_hash(interv);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t interval_hash_extended_w(const Interval * interv, uint64_t seed) {
+uint64 interval_hash_extended_w(const Interval * interv, uint64 seed) {
   return interval_hash_extended(interv, seed);
 }
 
@@ -21804,12 +21804,12 @@ int text_gt_w(const char * txt1, const char * txt2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t text_hash_w(const char * txt, Oid collid) {
+uint32 text_hash_w(const char * txt, Oid collid) {
   return text_hash(cstring_to_text(txt), collid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t text_hash_extended_w(const char * txt, uint64_t seed, Oid collid) {
+uint64 text_hash_extended_w(const char * txt, uint64 seed, Oid collid) {
   return text_hash_extended(cstring_to_text(txt), seed, collid);
 }
 
@@ -21897,7 +21897,7 @@ int time_eq_w(TimeADT time1, TimeADT time2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TimeADT time_from_parts_w(int64_t us) {
+TimeADT time_from_parts_w(int64 us) {
   return time_from_parts(us);
 }
 
@@ -21912,12 +21912,12 @@ int time_gt_w(TimeADT time1, TimeADT time2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t time_hash_w(TimeADT time) {
+uint32 time_hash_w(TimeADT time) {
   return time_hash(time);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t time_hash_extended_w(TimeADT time, int32 seed) {
+uint64 time_hash_extended_w(TimeADT time, int32 seed) {
   return time_hash_extended(time, seed);
 }
 
@@ -21972,7 +21972,7 @@ Interval * time_to_interval_w(TimeADT time) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int time_to_parts_w(TimeADT time, int64_t * us) {
+int time_to_parts_w(TimeADT time, int64 * us) {
   return (int) time_to_parts(time, us);
 }
 
@@ -22022,12 +22022,12 @@ int timetz_gt_w(const TimeTzADT * timetz1, const TimeTzADT * timetz2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t timetz_hash_w(const TimeTzADT * timetz) {
+uint32 timetz_hash_w(const TimeTzADT * timetz) {
   return timetz_hash(timetz);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t timetz_hash_extended_w(const TimeTzADT * timetz, int64_t seed) {
+uint64 timetz_hash_extended_w(const TimeTzADT * timetz, int64 seed) {
   return timetz_hash_extended(timetz, seed);
 }
 
@@ -22067,7 +22067,7 @@ TimeTzADT * timetz_copy_w(const TimeTzADT * timetz) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TimeTzADT * timetz_from_parts_w(int64_t us, int32 offset) {
+TimeTzADT * timetz_from_parts_w(int64 us, int32 offset) {
   return timetz_from_parts(us, offset);
 }
 
@@ -22097,7 +22097,7 @@ TimeTzADT * timetz_smaller_w(const TimeTzADT * timetz1, const TimeTzADT * timetz
 }
 
 EMSCRIPTEN_KEEPALIVE
-int timetz_to_parts_w(const TimeTzADT * timetz, int64_t * us, int32 * offset) {
+int timetz_to_parts_w(const TimeTzADT * timetz, int64 * us, int32 * offset) {
   return (int) timetz_to_parts(timetz, us, offset);
 }
 
@@ -22285,12 +22285,12 @@ long long timestamp_bin_w(long long ts, const Interval * stride, long long origi
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t timestamp_hash_w(long long ts) {
+uint32 timestamp_hash_w(long long ts) {
   return timestamp_hash((Timestamp) ts);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t timestamp_hash_extended_w(long long tstz, uint64_t seed) {
+uint64 timestamp_hash_extended_w(long long tstz, uint64 seed) {
   return timestamp_hash_extended((TimestampTz) tstz, seed);
 }
 
@@ -22372,12 +22372,12 @@ long long timestamptz_bin_w(long long tstz, const Interval * stride, long long o
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t timestamptz_hash_w(long long tstz) {
+uint32 timestamptz_hash_w(long long tstz) {
   return timestamptz_hash((TimestampTz) tstz);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t timestamptz_hash_extended_w(long long tstz, uint64_t seed) {
+uint64 timestamptz_hash_extended_w(long long tstz, uint64 seed) {
   return timestamptz_hash_extended((TimestampTz) tstz, seed);
 }
 
