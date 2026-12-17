@@ -1,3 +1,28 @@
+/*****************************************************************************
+ *
+ * This MobilityDB code is provided under The PostgreSQL License.
+ * Copyright (c) 2020-2026, Université libre de Bruxelles and MobilityDB
+ * contributors
+ *
+ * Permission to use, copy, modify, and distribute this software and its
+ * documentation for any purpose, without fee, and without a written
+ * agreement is hereby granted, provided that the above copyright notice and
+ * this paragraph and the following two paragraphs appear in all copies.
+ *
+ * IN NO EVENT SHALL UNIVERSITE LIBRE DE BRUXELLES BE LIABLE TO ANY PARTY FOR
+ * DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, INCLUDING
+ * LOST PROFITS, ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION,
+ * EVEN IF UNIVERSITE LIBRE DE BRUXELLES HAS BEEN ADVISED OF THE POSSIBILITY
+ * OF SUCH DAMAGE.
+ *
+ * UNIVERSITE LIBRE DE BRUXELLES SPECIFICALLY DISCLAIMS ANY WARRANTIES,
+ * INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
+ * AND FITNESS FOR A PARTICULAR PURPOSE. THE SOFTWARE PROVIDED HEREUNDER IS ON
+ * AN "AS IS" BASIS, AND UNIVERSITE LIBRE DE BRUXELLES HAS NO OBLIGATIONS TO
+ * PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+ *
+ *****************************************************************************/
+
 /**
  * Generates three output files from src/builder/res/meos-idl.json:
  *
@@ -31,6 +56,21 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * The licence banner every source file of the repository opens with, then one empty
+ * line: the root LICENSE in the C comment form, seventy-seven stars opening and closing
+ * it, as MobilityDB and MEOS.NET keep it in their tools/license/banner.txt. The files
+ * `npm run generate` writes open with it, ahead of their marker.
+ */
+export const LICENSE_BANNER = [
+	'/' + '*'.repeat(77),
+	' *',
+	...fs.readFileSync(path.resolve(__dirname, '../LICENSE'), 'utf-8')
+		.replace(/\n$/, '').split('\n').map(line => (line ? ` * ${line}` : ' *')),
+	' *',
+	' ' + '*'.repeat(77) + '/',
+].join('\n') + '\n\n';
 
 // -------------------------------------------------------------------------
 // IDL SCHEMA
@@ -1217,7 +1257,7 @@ function main(): void {
 	// The marker banner is emitted here rather than stored in the source templates
 	// (which are hand-edited). Its text is assembled from parts so this generator is
 	// not itself flagged by tooling that scans for the marker.
-	const BANNER = '/* AUTO-GENERATED - DO NOT ' + 'EDIT. Run: npm run generate */\n';
+	const BANNER = LICENSE_BANNER + '/* AUTO-GENERATED - DO NOT ' + 'EDIT. Run: npm run generate */\n';
 	let cOut = BANNER + fs.readFileSync(
 		path.resolve(__dirname, 'res/bindings_c_header.c.template'),
 		'utf-8'
