@@ -891,6 +891,13 @@ export class Set extends Collection {
 		throw new TypeError(`Set.union: no overload takes these arguments`);
 	}
 
+	/** Aggregate extent: MEOS set_extent_transfn over the values, its state the answer */
+	static extent(values: Set[]): Span | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.set_extent_transfn(_state, _v.ptr);
+		return wrapSpanOrNull(_state) as Span | null;
+	}
+
 	/** MEOS: set_from_wkb */
 	static fromBinary(wkb: Uint8Array): Set {
 		const _wkb = _bytes(wkb);
@@ -1483,6 +1490,13 @@ export class Span extends Collection {
 	/** MEOS: span_upper_inc */
 	upperInc(): boolean {
 		return F.span_upper_inc(this.ptr);
+	}
+
+	/** Aggregate extent: MEOS span_extent_transfn over the values, its state the answer */
+	static extent(values: Span[]): Span | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.span_extent_transfn(_state, _v.ptr);
+		return wrapSpanOrNull(_state) as Span | null;
 	}
 
 	/** MEOS: span_from_wkb */
@@ -2225,6 +2239,13 @@ export class SpanSet extends Collection {
 	/** MEOS: spanset_upper_inc */
 	upperInc(): boolean {
 		return F.spanset_upper_inc(this.ptr);
+	}
+
+	/** Aggregate extent: MEOS spanset_extent_transfn over the values, its state the answer */
+	static extent(values: SpanSet[]): Span | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.spanset_extent_transfn(_state, _v.ptr);
+		return wrapSpanOrNull(_state) as Span | null;
 	}
 
 	/** MEOS: spanset_from_wkb */
@@ -14205,6 +14226,13 @@ export class STBox extends Box {
 		return F.stbox_zmin(this.ptr);
 	}
 
+	/** Aggregate extent: MEOS stbox_extent_transfn over the values, its state the answer */
+	static extent(values: STBox[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.stbox_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
+	}
+
 	/** MEOS: stbox_from_wkb */
 	static fromBinary(wkb: Uint8Array): STBox {
 		const _wkb = _bytes(wkb);
@@ -17062,6 +17090,13 @@ export class TBigInt extends TNumber {
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer */
+	static extent(values: TBigInt[]): TBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tnumber_extent_transfn(_state, _v.ptr);
+		return wrapTBoxOrNull(_state) as TBox | null;
+	}
+
 	/** MEOS: tbigint_from_base_temp */
 	static fromBaseTemp(i: bigint, temp: Temporal): TBigInt {
 		return wrapTemporal(F.tbigint_from_base_temp(i, temp.ptr)) as TBigInt;
@@ -17586,6 +17621,13 @@ export class TBool extends TAlpha {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer */
+	static extent(values: TBool[]): Span | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.temporal_extent_transfn(_state, _v.ptr);
+		return wrapSpanOrNull(_state) as Span | null;
 	}
 
 	/** MEOS: tbool_from_base_temp */
@@ -18637,6 +18679,13 @@ export class TBox extends Box {
 	/** MEOS: tbox_xmin_inc */
 	xMinInc(): boolean | null {
 		return F.tbox_xmin_inc(this.ptr);
+	}
+
+	/** Aggregate extent: MEOS tbox_extent_transfn over the values, its state the answer */
+	static extent(values: TBox[]): TBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tbox_extent_transfn(_state, _v.ptr);
+		return wrapTBoxOrNull(_state) as TBox | null;
 	}
 
 	/** MEOS: bigint_to_tbox */
@@ -20226,6 +20275,13 @@ export class TCBuffer extends TSpatial {
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
+	static extent(values: TCBuffer[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
+	}
+
 	/** MEOS: tcbuffer_from_base_temp */
 	static fromBaseTemp(cb: CBuffer, temp: Temporal): TCBuffer {
 		return wrapTemporal(F.tcbuffer_from_base_temp(cb.ptr, temp.ptr)) as TCBuffer;
@@ -21276,6 +21332,13 @@ export class TFloat extends TNumber {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer */
+	static extent(values: TFloat[]): TBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tnumber_extent_transfn(_state, _v.ptr);
+		return wrapTBoxOrNull(_state) as TBox | null;
 	}
 
 	/** MEOS: tfloat_from_base_temp */
@@ -23031,6 +23094,13 @@ export class TGeogPoint extends TPoint {
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
+	static extent(values: TGeogPoint[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
+	}
+
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeogPoint */
 	static fromBinary(wkb: Uint8Array): TGeogPoint {
 		return _ofClass(super.fromBinary(wkb), TGeogPoint);
@@ -23385,6 +23455,13 @@ export class TGeography extends TGeo {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
+	static extent(values: TGeography[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeography */
@@ -23900,6 +23977,13 @@ export class TGeomPoint extends TPoint {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
+	static extent(values: TGeomPoint[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeomPoint */
@@ -24482,6 +24566,13 @@ export class TGeometry extends TGeo {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
+	static extent(values: TGeometry[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeometry */
@@ -25104,6 +25195,13 @@ export class TH3Index extends TCellIndex {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
+	static extent(values: TH3Index[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: th3index_from_base_temp */
@@ -26092,6 +26190,13 @@ export class TInt extends TNumber {
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer */
+	static extent(values: TInt[]): TBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tnumber_extent_transfn(_state, _v.ptr);
+		return wrapTBoxOrNull(_state) as TBox | null;
+	}
+
 	/** MEOS: tint_from_base_temp */
 	static fromBaseTemp(i: number, temp: Temporal): TInt {
 		return wrapTemporal(F.tint_from_base_temp(i, temp.ptr)) as TInt;
@@ -26853,6 +26958,13 @@ export class TJsonb extends TAlpha {
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer */
+	static extent(values: TJsonb[]): Span | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.temporal_extent_transfn(_state, _v.ptr);
+		return wrapSpanOrNull(_state) as Span | null;
+	}
+
 	/** MEOS: tjsonb_from_base_temp */
 	static fromBaseTemp(jsonb: Jsonb, temp: Temporal): TJsonb {
 		return wrapTemporal(F.tjsonb_from_base_temp(jsonb.ptr, temp.ptr)) as TJsonb;
@@ -27598,6 +27710,13 @@ export class TNPoint extends TSpatial {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
+	static extent(values: TNPoint[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: tnpoint_from_base_temp */
@@ -28422,6 +28541,13 @@ export class TPCBox extends Box {
 		return F.tpcbox_zmin(this.ptr);
 	}
 
+	/** Aggregate extent: MEOS tpcbox_extent_transfn over the values, its state the answer */
+	static extent(values: TPCBox[]): TPCBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tpcbox_extent_transfn(_state, _v.ptr);
+		return wrapTPCBoxOrNull(_state) as TPCBox | null;
+	}
+
 	/** MEOS: tpcbox_from_wkb */
 	static fromBinary(wkb: Uint8Array): TPCBox {
 		const _wkb = _bytes(wkb);
@@ -28819,6 +28945,13 @@ export class TPCPatch extends TSpatial {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS tpc_extent_transfn over the values, its state the answer */
+	static extent(values: TPCPatch[]): TPCBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tpc_extent_transfn(_state, _v.ptr);
+		return wrapTPCBoxOrNull(_state) as TPCBox | null;
 	}
 
 	/** MEOS: tpcpatch_from_base_temp */
@@ -29401,6 +29534,13 @@ export class TPCPoint extends TSpatial {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS tpc_extent_transfn over the values, its state the answer */
+	static extent(values: TPCPoint[]): TPCBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tpc_extent_transfn(_state, _v.ptr);
+		return wrapTPCBoxOrNull(_state) as TPCBox | null;
 	}
 
 	/** MEOS: tpcpoint_from_base_temp */
@@ -30183,6 +30323,13 @@ export class TPose extends TSpatial {
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
+	static extent(values: TPose[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
+	}
+
 	/** MEOS: tpose_from_base_temp */
 	static fromBaseTemp(pose: Pose, temp: Temporal): TPose {
 		return wrapTemporal(F.tpose_from_base_temp(pose.ptr, temp.ptr)) as TPose;
@@ -30709,6 +30856,13 @@ export class TPoseChain extends TSpatial {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
+	static extent(values: TPoseChain[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: tposechain_from_base_temp */
@@ -31448,6 +31602,13 @@ export class TQuadbin extends TCellIndex {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
+	static extent(values: TQuadbin[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: tquadbin_from_base_temp */
@@ -32700,6 +32861,13 @@ export class TRGeometry extends TSpatial {
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
+	static extent(values: TRGeometry[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
+	}
+
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TRGeometry */
 	static fromBinary(wkb: Uint8Array): TRGeometry {
 		return _ofClass(super.fromBinary(wkb), TRGeometry);
@@ -33267,6 +33435,13 @@ export class TS2Cell extends TCellIndex {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
+	static extent(values: TS2Cell[]): STBox | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: ts2cell_from_base_temp */
@@ -34062,6 +34237,13 @@ export class TText extends TAlpha {
 		let _state: Ptr = 0;
 		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer */
+	static extent(values: TText[]): Span | null {
+		let _state: Ptr = 0;
+		for (const _v of values) _state = F.temporal_extent_transfn(_state, _v.ptr);
+		return wrapSpanOrNull(_state) as Span | null;
 	}
 
 	/** MEOS: ttext_from_base_temp */
