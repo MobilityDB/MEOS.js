@@ -50,7 +50,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "PostgreSQL",
   "peerDependencies": {
     "@deck.gl/core": ">=9",
     "@deck.gl/geo-layers": ">=9"
