@@ -6673,8 +6673,8 @@ export function tint_value_n(temp: Ptr, n: number): number | null {
 	return readAnswer(_out => call<number>('tint_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => _v.getInt32(0, true));
 }
 
-export function tbigint_value_n(temp: Ptr, n: bigint): bigint | null {
-	return readAnswer(_out => call<number>('tbigint_value_n_w', 'number', [ptrArgType(), 'bigint', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
+export function tbigint_value_n(temp: Ptr, n: number): bigint | null {
+	return readAnswer(_out => call<number>('tbigint_value_n_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(temp), n, ptrArgVal(_out)]), _v => _v.getBigInt64(0, true));
 }
 
 export function tint_values(temp: Ptr, count: Ptr): Ptr {

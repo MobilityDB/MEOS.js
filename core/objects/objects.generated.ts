@@ -16982,7 +16982,7 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: tbigint_value_n */
-	valueN(n: bigint): bigint | null {
+	valueN(n: number): bigint | null {
 		return F.tbigint_value_n(this.ptr, n);
 	}
 
