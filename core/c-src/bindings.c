@@ -5668,7 +5668,7 @@ int tint_value_n_w(const Temporal * temp, int n, int *_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int tbigint_value_n_w(const Temporal * temp, int64_t n, long long *_out) {
+int tbigint_value_n_w(const Temporal * temp, int n, long long *_out) {
   int64_t r;
   if (!tbigint_value_n(temp, n, &r)) return 0;
   *_out = (long long) r;
