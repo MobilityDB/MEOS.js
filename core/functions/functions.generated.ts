@@ -10526,6 +10526,18 @@ export function geo_srid(gs: Ptr): number {
 	return _r;
 }
 
+export function srid_srs(srid: number, short_crs: boolean): string {
+	const _r = call<string>('srid_srs_w', 'string', ['number', 'number'], [srid, short_crs ? 1 : 0]);
+	checkMeosError();
+	return _r;
+}
+
+export function srs_srid(srs: string): number {
+	const _r = call<number>('srs_srid_w', 'number', ['string'], [srs]);
+	checkMeosError();
+	return _r;
+}
+
 export function geo_transform(geom: Ptr, srid_to: number): Ptr {
 	const _r = callPtr('geo_transform_w', [ptrArgType(), 'number'], [ptrArgVal(geom), srid_to]);
 	checkMeosError();

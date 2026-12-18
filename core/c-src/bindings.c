@@ -8923,6 +8923,16 @@ int32 geo_srid_w(const GSERIALIZED * gs) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+const char * srid_srs_w(int32 srid, int short_crs) {
+  return srid_srs(srid, (bool) short_crs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 srs_srid_w(const char * srs) {
+  return srs_srid(srs);
+}
+
+EMSCRIPTEN_KEEPALIVE
 GSERIALIZED * geo_transform_w(const GSERIALIZED * geom, int32 srid_to) {
   return geo_transform(geom, srid_to);
 }
