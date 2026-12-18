@@ -750,12 +750,12 @@ SpanSet * intspanset_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * set_as_hexwkb_w(const Set * s, uint8_t variant, size_t * size_out) {
+char * set_as_hexwkb_w(const Set * s, uint8 variant, size_t * size_out) {
   return set_as_hexwkb(s, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * set_as_wkb_w(const Set * s, uint8_t variant, size_t * size_out) {
+uint8 * set_as_wkb_w(const Set * s, uint8 variant, size_t * size_out) {
   return set_as_wkb(s, variant, size_out);
 }
 
@@ -765,7 +765,7 @@ Set * set_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * set_from_wkb_w(const uint8_t * wkb, size_t size) {
+Set * set_from_wkb_w(const uint8 * wkb, size_t size) {
   return set_from_wkb(wkb, size);
 }
 
@@ -775,12 +775,12 @@ char * set_out_w(const Set * s, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * span_as_hexwkb_w(const Span * s, uint8_t variant, size_t * size_out) {
+char * span_as_hexwkb_w(const Span * s, uint8 variant, size_t * size_out) {
   return span_as_hexwkb(s, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * span_as_wkb_w(const Span * s, uint8_t variant, size_t * size_out) {
+uint8 * span_as_wkb_w(const Span * s, uint8 variant, size_t * size_out) {
   return span_as_wkb(s, variant, size_out);
 }
 
@@ -790,7 +790,7 @@ Span * span_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * span_from_wkb_w(const uint8_t * wkb, size_t size) {
+Span * span_from_wkb_w(const uint8 * wkb, size_t size) {
   return span_from_wkb(wkb, size);
 }
 
@@ -800,12 +800,12 @@ char * span_out_w(const Span * s, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * spanset_as_hexwkb_w(const SpanSet * ss, uint8_t variant, size_t * size_out) {
+char * spanset_as_hexwkb_w(const SpanSet * ss, uint8 variant, size_t * size_out) {
   return spanset_as_hexwkb(ss, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * spanset_as_wkb_w(const SpanSet * ss, uint8_t variant, size_t * size_out) {
+uint8 * spanset_as_wkb_w(const SpanSet * ss, uint8 variant, size_t * size_out) {
   return spanset_as_wkb(ss, variant, size_out);
 }
 
@@ -815,7 +815,7 @@ SpanSet * spanset_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * spanset_from_wkb_w(const uint8_t * wkb, size_t size) {
+SpanSet * spanset_from_wkb_w(const uint8 * wkb, size_t size) {
   return spanset_from_wkb(wkb, size);
 }
 
@@ -875,12 +875,12 @@ Span * floatspan_make_w(double lower, double upper, int lower_inc, int upper_inc
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * intset_make_w(const int * values, int count) {
+Set * intset_make_w(const int32 * values, int count) {
   return intset_make(values, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * intspan_make_w(int lower, int upper, int lower_inc, int upper_inc) {
+Span * intspan_make_w(int32 lower, int32 upper, int lower_inc, int upper_inc) {
   return intspan_make(lower, upper, (bool) lower_inc, (bool) upper_inc);
 }
 
@@ -1015,17 +1015,17 @@ SpanSet * floatspanset_to_intspanset_w(const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * int_to_set_w(int i) {
+Set * int_to_set_w(int32 i) {
   return int_to_set(i);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * int_to_span_w(int i) {
+Span * int_to_span_w(int32 i) {
   return int_to_span(i);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * int_to_spanset_w(int i) {
+SpanSet * int_to_spanset_w(int32 i) {
   return int_to_spanset(i);
 }
 
@@ -1342,55 +1342,55 @@ double floatspanset_width_w(const SpanSet * ss, int boundspan) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int intset_end_value_w(const Set * s) {
+int32 intset_end_value_w(const Set * s) {
   return intset_end_value(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int intset_start_value_w(const Set * s) {
+int32 intset_start_value_w(const Set * s) {
   return intset_start_value(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
 int intset_value_n_w(const Set * s, int n, int *_out) {
-  int r;
+  int32 r;
   if (!intset_value_n(s, n, &r)) return 0;
   *_out = (int) r;
   return 1;
 }
 
 EMSCRIPTEN_KEEPALIVE
-int * intset_values_w(const Set * s, int * count) {
+int32 * intset_values_w(const Set * s, int * count) {
   return intset_values(s, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int intspan_lower_w(const Span * s) {
+int32 intspan_lower_w(const Span * s) {
   return intspan_lower(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int intspan_upper_w(const Span * s) {
+int32 intspan_upper_w(const Span * s) {
   return intspan_upper(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int intspan_width_w(const Span * s) {
+int32 intspan_width_w(const Span * s) {
   return intspan_width(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int intspanset_lower_w(const SpanSet * ss) {
+int32 intspanset_lower_w(const SpanSet * ss) {
   return intspanset_lower(ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int intspanset_upper_w(const SpanSet * ss) {
+int32 intspanset_upper_w(const SpanSet * ss) {
   return intspanset_upper(ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int intspanset_width_w(const SpanSet * ss, int boundspan) {
+int32 intspanset_width_w(const SpanSet * ss, int boundspan) {
   return intspanset_width(ss, (bool) boundspan);
 }
 
@@ -1803,47 +1803,47 @@ SpanSet * floatspanset_shift_w(const SpanSet * ss, double shift) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * intset_scale_w(const Set * s, int width) {
+Set * intset_scale_w(const Set * s, int32 width) {
   return intset_scale(s, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * intset_shift_scale_w(const Set * s, int shift, int width) {
+Set * intset_shift_scale_w(const Set * s, int32 shift, int32 width) {
   return intset_shift_scale(s, shift, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * intset_shift_w(const Set * s, int shift) {
+Set * intset_shift_w(const Set * s, int32 shift) {
   return intset_shift(s, shift);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * intspan_scale_w(const Span * s, int width) {
+Span * intspan_scale_w(const Span * s, int32 width) {
   return intspan_scale(s, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * intspan_shift_scale_w(const Span * s, int shift, int width) {
+Span * intspan_shift_scale_w(const Span * s, int32 shift, int32 width) {
   return intspan_shift_scale(s, shift, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * intspan_shift_w(const Span * s, int shift) {
+Span * intspan_shift_w(const Span * s, int32 shift) {
   return intspan_shift(s, shift);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * intspanset_scale_w(const SpanSet * ss, int width) {
+SpanSet * intspanset_scale_w(const SpanSet * ss, int32 width) {
   return intspanset_scale(ss, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * intspanset_shift_scale_w(const SpanSet * ss, int shift, int width) {
+SpanSet * intspanset_shift_scale_w(const SpanSet * ss, int32 shift, int32 width) {
   return intspanset_shift_scale(ss, shift, width);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * intspanset_shift_w(const SpanSet * ss, int shift) {
+SpanSet * intspanset_shift_w(const SpanSet * ss, int32 shift) {
   return intspanset_shift(ss, shift);
 }
 
@@ -1983,7 +1983,7 @@ int set_ne_w(const Set * s1, const Set * s2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * set_sortkey_w(const Set * s, size_t * size) {
+uint8 * set_sortkey_w(const Set * s, size_t * size) {
   return set_sortkey(s, size);
 }
 
@@ -2023,7 +2023,7 @@ int span_ne_w(const Span * s1, const Span * s2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * span_sortkey_w(const Span * s, size_t * size) {
+uint8 * span_sortkey_w(const Span * s, size_t * size) {
   return span_sortkey(s, size);
 }
 
@@ -2063,7 +2063,7 @@ int spanset_ne_w(const SpanSet * ss1, const SpanSet * ss2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * spanset_sortkey_w(const SpanSet * ss, size_t * size) {
+uint8 * spanset_sortkey_w(const SpanSet * ss, size_t * size) {
   return spanset_sortkey(ss, size);
 }
 
@@ -2143,7 +2143,7 @@ int adjacent_span_float_w(const Span * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int adjacent_span_int_w(const Span * s, int i) {
+int adjacent_span_int_w(const Span * s, int32 i) {
   return (int) adjacent_span_int(s, i);
 }
 
@@ -2193,12 +2193,12 @@ int adjacent_float_spanset_w(double d, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int adjacent_int_span_w(int i, const Span * s) {
+int adjacent_int_span_w(int32 i, const Span * s) {
   return (int) adjacent_int_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int adjacent_int_spanset_w(int i, const SpanSet * ss) {
+int adjacent_int_spanset_w(int32 i, const SpanSet * ss) {
   return (int) adjacent_int_spanset(i, ss);
 }
 
@@ -2228,7 +2228,7 @@ int adjacent_spanset_float_w(const SpanSet * ss, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int adjacent_spanset_int_w(const SpanSet * ss, int i) {
+int adjacent_spanset_int_w(const SpanSet * ss, int32 i) {
   return (int) adjacent_spanset_int(ss, i);
 }
 
@@ -2293,17 +2293,17 @@ int contained_float_spanset_w(double d, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contained_int_set_w(int i, const Set * s) {
+int contained_int_set_w(int32 i, const Set * s) {
   return (int) contained_int_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contained_int_span_w(int i, const Span * s) {
+int contained_int_span_w(int32 i, const Span * s) {
   return (int) contained_int_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contained_int_spanset_w(int i, const SpanSet * ss) {
+int contained_int_spanset_w(int32 i, const SpanSet * ss) {
   return (int) contained_int_spanset(i, ss);
 }
 
@@ -2368,7 +2368,7 @@ int contains_set_float_w(const Set * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contains_set_int_w(const Set * s, int i) {
+int contains_set_int_w(const Set * s, int32 i) {
   return (int) contains_set_int(s, i);
 }
 
@@ -2403,7 +2403,7 @@ int contains_span_float_w(const Span * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contains_span_int_w(const Span * s, int i) {
+int contains_span_int_w(const Span * s, int32 i) {
   return (int) contains_span_int(s, i);
 }
 
@@ -2438,7 +2438,7 @@ int contains_spanset_float_w(const SpanSet * ss, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int contains_spanset_int_w(const SpanSet * ss, int i) {
+int contains_spanset_int_w(const SpanSet * ss, int32 i) {
   return (int) contains_spanset_int(ss, i);
 }
 
@@ -2638,17 +2638,17 @@ int left_float_spanset_w(double d, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int left_int_set_w(int i, const Set * s) {
+int left_int_set_w(int32 i, const Set * s) {
   return (int) left_int_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int left_int_span_w(int i, const Span * s) {
+int left_int_span_w(int32 i, const Span * s) {
   return (int) left_int_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int left_int_spanset_w(int i, const SpanSet * ss) {
+int left_int_spanset_w(int32 i, const SpanSet * ss) {
   return (int) left_int_spanset(i, ss);
 }
 
@@ -2663,7 +2663,7 @@ int left_set_float_w(const Set * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int left_set_int_w(const Set * s, int i) {
+int left_set_int_w(const Set * s, int32 i) {
   return (int) left_set_int(s, i);
 }
 
@@ -2688,7 +2688,7 @@ int left_span_float_w(const Span * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int left_span_int_w(const Span * s, int i) {
+int left_span_int_w(const Span * s, int32 i) {
   return (int) left_span_int(s, i);
 }
 
@@ -2713,7 +2713,7 @@ int left_spanset_float_w(const SpanSet * ss, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int left_spanset_int_w(const SpanSet * ss, int i) {
+int left_spanset_int_w(const SpanSet * ss, int32 i) {
   return (int) left_spanset_int(ss, i);
 }
 
@@ -2883,17 +2883,17 @@ int overleft_float_spanset_w(double d, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overleft_int_set_w(int i, const Set * s) {
+int overleft_int_set_w(int32 i, const Set * s) {
   return (int) overleft_int_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overleft_int_span_w(int i, const Span * s) {
+int overleft_int_span_w(int32 i, const Span * s) {
   return (int) overleft_int_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overleft_int_spanset_w(int i, const SpanSet * ss) {
+int overleft_int_spanset_w(int32 i, const SpanSet * ss) {
   return (int) overleft_int_spanset(i, ss);
 }
 
@@ -2908,7 +2908,7 @@ int overleft_set_float_w(const Set * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overleft_set_int_w(const Set * s, int i) {
+int overleft_set_int_w(const Set * s, int32 i) {
   return (int) overleft_set_int(s, i);
 }
 
@@ -2933,7 +2933,7 @@ int overleft_span_float_w(const Span * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overleft_span_int_w(const Span * s, int i) {
+int overleft_span_int_w(const Span * s, int32 i) {
   return (int) overleft_span_int(s, i);
 }
 
@@ -2958,7 +2958,7 @@ int overleft_spanset_float_w(const SpanSet * ss, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overleft_spanset_int_w(const SpanSet * ss, int i) {
+int overleft_spanset_int_w(const SpanSet * ss, int32 i) {
   return (int) overleft_spanset_int(ss, i);
 }
 
@@ -3008,17 +3008,17 @@ int overright_float_spanset_w(double d, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overright_int_set_w(int i, const Set * s) {
+int overright_int_set_w(int32 i, const Set * s) {
   return (int) overright_int_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overright_int_span_w(int i, const Span * s) {
+int overright_int_span_w(int32 i, const Span * s) {
   return (int) overright_int_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overright_int_spanset_w(int i, const SpanSet * ss) {
+int overright_int_spanset_w(int32 i, const SpanSet * ss) {
   return (int) overright_int_spanset(i, ss);
 }
 
@@ -3033,7 +3033,7 @@ int overright_set_float_w(const Set * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overright_set_int_w(const Set * s, int i) {
+int overright_set_int_w(const Set * s, int32 i) {
   return (int) overright_set_int(s, i);
 }
 
@@ -3058,7 +3058,7 @@ int overright_span_float_w(const Span * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overright_span_int_w(const Span * s, int i) {
+int overright_span_int_w(const Span * s, int32 i) {
   return (int) overright_span_int(s, i);
 }
 
@@ -3083,7 +3083,7 @@ int overright_spanset_float_w(const SpanSet * ss, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int overright_spanset_int_w(const SpanSet * ss, int i) {
+int overright_spanset_int_w(const SpanSet * ss, int32 i) {
   return (int) overright_spanset_int(ss, i);
 }
 
@@ -3133,17 +3133,17 @@ int right_float_spanset_w(double d, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int right_int_set_w(int i, const Set * s) {
+int right_int_set_w(int32 i, const Set * s) {
   return (int) right_int_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int right_int_span_w(int i, const Span * s) {
+int right_int_span_w(int32 i, const Span * s) {
   return (int) right_int_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int right_int_spanset_w(int i, const SpanSet * ss) {
+int right_int_spanset_w(int32 i, const SpanSet * ss) {
   return (int) right_int_spanset(i, ss);
 }
 
@@ -3158,7 +3158,7 @@ int right_set_float_w(const Set * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int right_set_int_w(const Set * s, int i) {
+int right_set_int_w(const Set * s, int32 i) {
   return (int) right_set_int(s, i);
 }
 
@@ -3183,7 +3183,7 @@ int right_span_float_w(const Span * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int right_span_int_w(const Span * s, int i) {
+int right_span_int_w(const Span * s, int32 i) {
   return (int) right_span_int(s, i);
 }
 
@@ -3208,7 +3208,7 @@ int right_spanset_float_w(const SpanSet * ss, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int right_spanset_int_w(const SpanSet * ss, int i) {
+int right_spanset_int_w(const SpanSet * ss, int32 i) {
   return (int) right_spanset_int(ss, i);
 }
 
@@ -3273,17 +3273,17 @@ SpanSet * intersection_float_spanset_w(double d, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * intersection_int_set_w(int i, const Set * s) {
+Set * intersection_int_set_w(int32 i, const Set * s) {
   return intersection_int_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * intersection_int_span_w(int i, const Span * s) {
+Span * intersection_int_span_w(int32 i, const Span * s) {
   return intersection_int_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * intersection_int_spanset_w(int i, const SpanSet * ss) {
+SpanSet * intersection_int_spanset_w(int32 i, const SpanSet * ss) {
   return intersection_int_spanset(i, ss);
 }
 
@@ -3303,7 +3303,7 @@ Set * intersection_set_float_w(const Set * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * intersection_set_int_w(const Set * s, int i) {
+Set * intersection_set_int_w(const Set * s, int32 i) {
   return intersection_set_int(s, i);
 }
 
@@ -3348,7 +3348,7 @@ Span * intersection_span_float_w(const Span * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * intersection_span_int_w(const Span * s, int i) {
+Span * intersection_span_int_w(const Span * s, int32 i) {
   return intersection_span_int(s, i);
 }
 
@@ -3388,7 +3388,7 @@ SpanSet * intersection_spanset_float_w(const SpanSet * ss, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * intersection_spanset_int_w(const SpanSet * ss, int i) {
+SpanSet * intersection_spanset_int_w(const SpanSet * ss, int32 i) {
   return intersection_spanset_int(ss, i);
 }
 
@@ -3478,17 +3478,17 @@ SpanSet * minus_float_spanset_w(double d, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * minus_int_set_w(int i, const Set * s) {
+Set * minus_int_set_w(int32 i, const Set * s) {
   return minus_int_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * minus_int_span_w(int i, const Span * s) {
+SpanSet * minus_int_span_w(int32 i, const Span * s) {
   return minus_int_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * minus_int_spanset_w(int i, const SpanSet * ss) {
+SpanSet * minus_int_spanset_w(int32 i, const SpanSet * ss) {
   return minus_int_spanset(i, ss);
 }
 
@@ -3508,7 +3508,7 @@ Set * minus_set_float_w(const Set * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * minus_set_int_w(const Set * s, int i) {
+Set * minus_set_int_w(const Set * s, int32 i) {
   return minus_set_int(s, i);
 }
 
@@ -3553,7 +3553,7 @@ SpanSet * minus_span_float_w(const Span * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * minus_span_int_w(const Span * s, int i) {
+SpanSet * minus_span_int_w(const Span * s, int32 i) {
   return minus_span_int(s, i);
 }
 
@@ -3593,7 +3593,7 @@ SpanSet * minus_spanset_float_w(const SpanSet * ss, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * minus_spanset_int_w(const SpanSet * ss, int i) {
+SpanSet * minus_spanset_int_w(const SpanSet * ss, int32 i) {
   return minus_spanset_int(ss, i);
 }
 
@@ -3683,17 +3683,17 @@ SpanSet * union_float_spanset_w(double d, SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * union_int_set_w(int i, const Set * s) {
+Set * union_int_set_w(int32 i, const Set * s) {
   return union_int_set(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * union_int_span_w(int i, const Span * s) {
+SpanSet * union_int_span_w(int32 i, const Span * s) {
   return union_int_span(i, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * union_int_spanset_w(int i, SpanSet * ss) {
+SpanSet * union_int_spanset_w(int32 i, SpanSet * ss) {
   return union_int_spanset(i, ss);
 }
 
@@ -3713,7 +3713,7 @@ Set * union_set_float_w(const Set * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * union_set_int_w(const Set * s, int i) {
+Set * union_set_int_w(const Set * s, int32 i) {
   return union_set_int(s, i);
 }
 
@@ -3758,7 +3758,7 @@ SpanSet * union_span_float_w(const Span * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * union_span_int_w(const Span * s, int i) {
+SpanSet * union_span_int_w(const Span * s, int32 i) {
   return union_span_int(s, i);
 }
 
@@ -3798,7 +3798,7 @@ SpanSet * union_spanset_float_w(const SpanSet * ss, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * union_spanset_int_w(const SpanSet * ss, int i) {
+SpanSet * union_spanset_int_w(const SpanSet * ss, int32 i) {
   return union_spanset_int(ss, i);
 }
 
@@ -3933,32 +3933,32 @@ double distance_floatspanset_floatspanset_w(const SpanSet * ss1, const SpanSet *
 }
 
 EMSCRIPTEN_KEEPALIVE
-int distance_intset_intset_w(const Set * s1, const Set * s2) {
+int32 distance_intset_intset_w(const Set * s1, const Set * s2) {
   return distance_intset_intset(s1, s2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int distance_intset_intspan_w(const Set * set, const Span * s) {
+int32 distance_intset_intspan_w(const Set * set, const Span * s) {
   return distance_intset_intspan(set, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int distance_intset_intspanset_w(const Set * set, const SpanSet * ss) {
+int32 distance_intset_intspanset_w(const Set * set, const SpanSet * ss) {
   return distance_intset_intspanset(set, ss);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int distance_intspan_intspan_w(const Span * s1, const Span * s2) {
+int32 distance_intspan_intspan_w(const Span * s1, const Span * s2) {
   return distance_intspan_intspan(s1, s2);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int distance_intspanset_intspan_w(const SpanSet * ss, const Span * s) {
+int32 distance_intspanset_intspan_w(const SpanSet * ss, const Span * s) {
   return distance_intspanset_intspan(ss, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int distance_intspanset_intspanset_w(const SpanSet * ss1, const SpanSet * ss2) {
+int32 distance_intspanset_intspanset_w(const SpanSet * ss1, const SpanSet * ss2) {
   return distance_intspanset_intspanset(ss1, ss2);
 }
 
@@ -3978,7 +3978,7 @@ double distance_set_float_w(const Set * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int distance_set_int_w(const Set * s, int i) {
+int32 distance_set_int_w(const Set * s, int32 i) {
   return distance_set_int(s, i);
 }
 
@@ -4003,7 +4003,7 @@ double distance_span_float_w(const Span * s, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int distance_span_int_w(const Span * s, int i) {
+int32 distance_span_int_w(const Span * s, int32 i) {
   return distance_span_int(s, i);
 }
 
@@ -4028,7 +4028,7 @@ double distance_spanset_float_w(const SpanSet * ss, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int distance_spanset_int_w(const SpanSet * ss, int i) {
+int32 distance_spanset_int_w(const SpanSet * ss, int32 i) {
   return distance_spanset_int(ss, i);
 }
 
@@ -4098,7 +4098,7 @@ Set * float_union_transfn_w(Set * state, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * int_extent_transfn_w(Span * state, int i) {
+Span * int_extent_transfn_w(Span * state, int32 i) {
   return int_extent_transfn(state, i);
 }
 
@@ -4128,12 +4128,12 @@ Set * set_union_transfn_w(Set * state, Set * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * setstate_deserialize_w(const uint8_t * bytes, size_t size) {
+Set * setstate_deserialize_w(const uint8 * bytes, size_t size) {
   return setstate_deserialize(bytes, size);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * setstate_serialize_w(const Set * state, size_t * size_out) {
+uint8 * setstate_serialize_w(const Set * state, size_t * size_out) {
   return setstate_serialize(state, size_out);
 }
 
@@ -4168,12 +4168,12 @@ SpanSet * spanset_union_transfn_w(SpanSet * state, const SpanSet * ss) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * spansetstate_deserialize_w(const uint8_t * bytes, size_t size) {
+SpanSet * spansetstate_deserialize_w(const uint8 * bytes, size_t size) {
   return spansetstate_deserialize(bytes, size);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * spansetstate_serialize_w(const SpanSet * state, size_t * size_out) {
+uint8 * spansetstate_serialize_w(const SpanSet * state, size_t * size_out) {
   return spansetstate_serialize(state, size_out);
 }
 
@@ -4253,22 +4253,22 @@ Span * floatspanset_bins_w(const SpanSet * ss, double vsize, double vorigin, int
 }
 
 EMSCRIPTEN_KEEPALIVE
-int int_get_bin_w(int value, int vsize, int vorigin) {
+int32 int_get_bin_w(int32 value, int32 vsize, int32 vorigin) {
   return int_get_bin(value, vsize, vorigin);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * intspan_bins_w(const Span * s, int vsize, int vorigin, int border_inc, int * count) {
+Span * intspan_bins_w(const Span * s, int32 vsize, int32 vorigin, int border_inc, int * count) {
   return intspan_bins(s, vsize, vorigin, (bool) border_inc, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * intspan_get_bin_w(int value, int vsize, int vorigin) {
+Span * intspan_get_bin_w(int32 value, int32 vsize, int32 vorigin) {
   return intspan_get_bin(value, vsize, vorigin);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * intspanset_bins_w(const SpanSet * ss, int vsize, int vorigin, int border_inc, int * count) {
+Span * intspanset_bins_w(const SpanSet * ss, int32 vsize, int32 vorigin, int border_inc, int * count) {
   return intspanset_bins(ss, vsize, vorigin, (bool) border_inc, count);
 }
 
@@ -4293,12 +4293,12 @@ Span * tstzspanset_bins_w(const SpanSet * ss, const Interval * duration, long lo
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * tbox_as_hexwkb_w(const TBox * bbox, uint8_t variant, size_t * size_out) {
+char * tbox_as_hexwkb_w(const TBox * bbox, uint8 variant, size_t * size_out) {
   return tbox_as_hexwkb(bbox, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * tbox_as_wkb_w(const TBox * bbox, uint8_t variant, size_t * size_out) {
+uint8 * tbox_as_wkb_w(const TBox * bbox, uint8 variant, size_t * size_out) {
   return tbox_as_wkb(bbox, variant, size_out);
 }
 
@@ -4308,7 +4308,7 @@ TBox * tbox_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbox_from_wkb_w(const uint8_t * wkb, size_t size) {
+TBox * tbox_from_wkb_w(const uint8 * wkb, size_t size) {
   return tbox_from_wkb(wkb, size);
 }
 
@@ -4333,7 +4333,7 @@ TBox * float_tstzspan_to_tbox_w(double d, const Span * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * int_timestamptz_to_tbox_w(int i, long long t) {
+TBox * int_timestamptz_to_tbox_w(int32 i, long long t) {
   return int_timestamptz_to_tbox(i, (TimestampTz) t);
 }
 
@@ -4343,7 +4343,7 @@ TBox * bigint_timestamptz_to_tbox_w(int64 i, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * int_tstzspan_to_tbox_w(int i, const Span * s) {
+TBox * int_tstzspan_to_tbox_w(int32 i, const Span * s) {
   return int_tstzspan_to_tbox(i, s);
 }
 
@@ -4378,7 +4378,7 @@ TBox * float_to_tbox_w(double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * int_to_tbox_w(int i) {
+TBox * int_to_tbox_w(int32 i) {
   return int_to_tbox(i);
 }
 
@@ -5024,7 +5024,7 @@ int tbox_ne_w(const TBox * box1, const TBox * box2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * tbox_sortkey_w(const TBox * bbox, size_t * size) {
+uint8 * tbox_sortkey_w(const TBox * bbox, size_t * size) {
   return tbox_sortkey(bbox, size);
 }
 
@@ -5039,7 +5039,7 @@ Temporal * tbool_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * temporal_as_hexwkb_w(const Temporal * temp, uint8_t variant, size_t * size_out) {
+char * temporal_as_hexwkb_w(const Temporal * temp, uint8 variant, size_t * size_out) {
   return temporal_as_hexwkb(temp, variant, size_out);
 }
 
@@ -5049,12 +5049,12 @@ char * temporal_as_mfjson_w(const Temporal * temp, int option, int flags, int ma
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * temporal_as_wkb_w(const Temporal * temp, uint8_t variant, size_t * size_out) {
+uint8 * temporal_as_wkb_w(const Temporal * temp, uint8 variant, size_t * size_out) {
   return temporal_as_wkb(temp, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t wkb_variant_from_endian_w(const char * endian) {
+uint8 wkb_variant_from_endian_w(const char * endian) {
   return wkb_variant_from_endian(endian);
 }
 
@@ -5084,7 +5084,7 @@ Temporal * temporal_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * temporal_from_wkb_w(const uint8_t * wkb, size_t size) {
+Temporal * temporal_from_wkb_w(const uint8 * wkb, size_t size) {
   return temporal_from_wkb(wkb, size);
 }
 
@@ -5194,7 +5194,7 @@ TSequenceSet * tfloatseqset_from_base_tstzspanset_w(double d, const SpanSet * ss
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tint_from_base_temp_w(int i, const Temporal * temp) {
+Temporal * tint_from_base_temp_w(int32 i, const Temporal * temp) {
   return tint_from_base_temp(i, temp);
 }
 
@@ -5594,7 +5594,7 @@ long long tinstant_timestamptz_w(const TInstant * inst) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int tint_end_value_w(const Temporal * temp) {
+int32 tint_end_value_w(const Temporal * temp) {
   return tint_end_value(temp);
 }
 
@@ -5604,7 +5604,7 @@ int64 tbigint_end_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int tint_max_value_w(const Temporal * temp) {
+int32 tint_max_value_w(const Temporal * temp) {
   return tint_max_value(temp);
 }
 
@@ -5614,7 +5614,7 @@ int64 tbigint_max_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int tint_min_value_w(const Temporal * temp) {
+int32 tint_min_value_w(const Temporal * temp) {
   return tint_min_value(temp);
 }
 
@@ -5624,7 +5624,7 @@ int64 tbigint_min_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int tint_start_value_w(const Temporal * temp) {
+int32 tint_start_value_w(const Temporal * temp) {
   return tint_start_value(temp);
 }
 
@@ -5634,7 +5634,7 @@ int64 tbigint_start_value_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int tint_value_w(const Temporal * temp) {
+int32 tint_value_w(const Temporal * temp) {
   return tint_value(temp);
 }
 
@@ -5653,7 +5653,7 @@ int tbigint_value_at_timestamptz_w(const Temporal * temp, long long t, int stric
 
 EMSCRIPTEN_KEEPALIVE
 int tint_value_at_timestamptz_w(const Temporal * temp, long long t, int strict, int *_out) {
-  int r;
+  int32 r;
   if (!tint_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, &r)) return 0;
   *_out = (int) r;
   return 1;
@@ -5661,7 +5661,7 @@ int tint_value_at_timestamptz_w(const Temporal * temp, long long t, int strict, 
 
 EMSCRIPTEN_KEEPALIVE
 int tint_value_n_w(const Temporal * temp, int n, int *_out) {
-  int r;
+  int32 r;
   if (!tint_value_n(temp, n, &r)) return 0;
   *_out = (int) r;
   return 1;
@@ -5676,12 +5676,12 @@ int tbigint_value_n_w(const Temporal * temp, int n, long long *_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int * tint_values_w(const Temporal * temp, int * count) {
+int32 * tint_values_w(const Temporal * temp, int * count) {
   return tint_values(temp, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet ** tint_unnest_w(const Temporal * temp, int ** values, int * count) {
+SpanSet ** tint_unnest_w(const Temporal * temp, int32 ** values, int * count) {
   return tint_unnest(temp, values, count);
 }
 
@@ -5887,7 +5887,7 @@ Temporal * tfloat_shift_value_w(const Temporal * temp, double shift) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tint_scale_value_w(const Temporal * temp, int width) {
+Temporal * tint_scale_value_w(const Temporal * temp, int32 width) {
   return tint_scale_value(temp, width);
 }
 
@@ -5897,7 +5897,7 @@ Temporal * tbigint_scale_value_w(const Temporal * temp, int64 width) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tint_shift_scale_value_w(const Temporal * temp, int shift, int width) {
+Temporal * tint_shift_scale_value_w(const Temporal * temp, int32 shift, int32 width) {
   return tint_shift_scale_value(temp, shift, width);
 }
 
@@ -5907,7 +5907,7 @@ Temporal * tbigint_shift_scale_value_w(const Temporal * temp, int64 shift, int64
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tint_shift_value_w(const Temporal * temp, int shift) {
+Temporal * tint_shift_value_w(const Temporal * temp, int32 shift) {
   return tint_shift_value(temp, shift);
 }
 
@@ -6077,12 +6077,12 @@ Temporal * tfloat_minus_value_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tint_at_value_w(const Temporal * temp, int i) {
+Temporal * tint_at_value_w(const Temporal * temp, int32 i) {
   return tint_at_value(temp, i);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tint_minus_value_w(const Temporal * temp, int i) {
+Temporal * tint_minus_value_w(const Temporal * temp, int32 i) {
   return tint_minus_value(temp, i);
 }
 
@@ -6162,7 +6162,7 @@ int temporal_ne_w(const Temporal * temp1, const Temporal * temp2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * temporal_sortkey_w(const Temporal * temp, size_t * size) {
+uint8 * temporal_sortkey_w(const Temporal * temp, size_t * size) {
   return temporal_sortkey(temp, size);
 }
 
@@ -6177,7 +6177,7 @@ int always_eq_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_eq_int_tint_w(int i, const Temporal * temp) {
+int always_eq_int_tint_w(int32 i, const Temporal * temp) {
   return always_eq_int_tint(i, temp);
 }
 
@@ -6202,7 +6202,7 @@ int always_eq_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_eq_tint_int_w(const Temporal * temp, int i) {
+int always_eq_tint_int_w(const Temporal * temp, int32 i) {
   return always_eq_tint_int(temp, i);
 }
 
@@ -6227,7 +6227,7 @@ int always_ge_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_ge_int_tint_w(int i, const Temporal * temp) {
+int always_ge_int_tint_w(int32 i, const Temporal * temp) {
   return always_ge_int_tint(i, temp);
 }
 
@@ -6247,7 +6247,7 @@ int always_ge_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_ge_tint_int_w(const Temporal * temp, int i) {
+int always_ge_tint_int_w(const Temporal * temp, int32 i) {
   return always_ge_tint_int(temp, i);
 }
 
@@ -6272,7 +6272,7 @@ int always_gt_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_gt_int_tint_w(int i, const Temporal * temp) {
+int always_gt_int_tint_w(int32 i, const Temporal * temp) {
   return always_gt_int_tint(i, temp);
 }
 
@@ -6292,7 +6292,7 @@ int always_gt_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_gt_tint_int_w(const Temporal * temp, int i) {
+int always_gt_tint_int_w(const Temporal * temp, int32 i) {
   return always_gt_tint_int(temp, i);
 }
 
@@ -6317,7 +6317,7 @@ int always_le_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_le_int_tint_w(int i, const Temporal * temp) {
+int always_le_int_tint_w(int32 i, const Temporal * temp) {
   return always_le_int_tint(i, temp);
 }
 
@@ -6337,7 +6337,7 @@ int always_le_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_le_tint_int_w(const Temporal * temp, int i) {
+int always_le_tint_int_w(const Temporal * temp, int32 i) {
   return always_le_tint_int(temp, i);
 }
 
@@ -6362,7 +6362,7 @@ int always_lt_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_lt_int_tint_w(int i, const Temporal * temp) {
+int always_lt_int_tint_w(int32 i, const Temporal * temp) {
   return always_lt_int_tint(i, temp);
 }
 
@@ -6382,7 +6382,7 @@ int always_lt_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_lt_tint_int_w(const Temporal * temp, int i) {
+int always_lt_tint_int_w(const Temporal * temp, int32 i) {
   return always_lt_tint_int(temp, i);
 }
 
@@ -6412,7 +6412,7 @@ int always_ne_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_ne_int_tint_w(int i, const Temporal * temp) {
+int always_ne_int_tint_w(int32 i, const Temporal * temp) {
   return always_ne_int_tint(i, temp);
 }
 
@@ -6437,7 +6437,7 @@ int always_ne_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int always_ne_tint_int_w(const Temporal * temp, int i) {
+int always_ne_tint_int_w(const Temporal * temp, int32 i) {
   return always_ne_tint_int(temp, i);
 }
 
@@ -6502,7 +6502,7 @@ int ever_eq_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_eq_int_tint_w(int i, const Temporal * temp) {
+int ever_eq_int_tint_w(int32 i, const Temporal * temp) {
   return ever_eq_int_tint(i, temp);
 }
 
@@ -6527,7 +6527,7 @@ int ever_eq_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_eq_tint_int_w(const Temporal * temp, int i) {
+int ever_eq_tint_int_w(const Temporal * temp, int32 i) {
   return ever_eq_tint_int(temp, i);
 }
 
@@ -6552,7 +6552,7 @@ int ever_ge_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_ge_int_tint_w(int i, const Temporal * temp) {
+int ever_ge_int_tint_w(int32 i, const Temporal * temp) {
   return ever_ge_int_tint(i, temp);
 }
 
@@ -6572,7 +6572,7 @@ int ever_ge_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_ge_tint_int_w(const Temporal * temp, int i) {
+int ever_ge_tint_int_w(const Temporal * temp, int32 i) {
   return ever_ge_tint_int(temp, i);
 }
 
@@ -6597,7 +6597,7 @@ int ever_gt_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_gt_int_tint_w(int i, const Temporal * temp) {
+int ever_gt_int_tint_w(int32 i, const Temporal * temp) {
   return ever_gt_int_tint(i, temp);
 }
 
@@ -6617,7 +6617,7 @@ int ever_gt_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_gt_tint_int_w(const Temporal * temp, int i) {
+int ever_gt_tint_int_w(const Temporal * temp, int32 i) {
   return ever_gt_tint_int(temp, i);
 }
 
@@ -6642,7 +6642,7 @@ int ever_le_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_le_int_tint_w(int i, const Temporal * temp) {
+int ever_le_int_tint_w(int32 i, const Temporal * temp) {
   return ever_le_int_tint(i, temp);
 }
 
@@ -6662,7 +6662,7 @@ int ever_le_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_le_tint_int_w(const Temporal * temp, int i) {
+int ever_le_tint_int_w(const Temporal * temp, int32 i) {
   return ever_le_tint_int(temp, i);
 }
 
@@ -6687,7 +6687,7 @@ int ever_lt_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_lt_int_tint_w(int i, const Temporal * temp) {
+int ever_lt_int_tint_w(int32 i, const Temporal * temp) {
   return ever_lt_int_tint(i, temp);
 }
 
@@ -6707,7 +6707,7 @@ int ever_lt_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_lt_tint_int_w(const Temporal * temp, int i) {
+int ever_lt_tint_int_w(const Temporal * temp, int32 i) {
   return ever_lt_tint_int(temp, i);
 }
 
@@ -6737,7 +6737,7 @@ int ever_ne_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_ne_int_tint_w(int i, const Temporal * temp) {
+int ever_ne_int_tint_w(int32 i, const Temporal * temp) {
   return ever_ne_int_tint(i, temp);
 }
 
@@ -6762,7 +6762,7 @@ int ever_ne_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int ever_ne_tint_int_w(const Temporal * temp, int i) {
+int ever_ne_tint_int_w(const Temporal * temp, int32 i) {
   return ever_ne_tint_int(temp, i);
 }
 
@@ -6832,7 +6832,7 @@ Temporal * teq_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * teq_int_tint_w(int i, const Temporal * temp) {
+Temporal * teq_int_tint_w(int32 i, const Temporal * temp) {
   return teq_int_tint(i, temp);
 }
 
@@ -6862,7 +6862,7 @@ Temporal * teq_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * teq_tint_int_w(const Temporal * temp, int i) {
+Temporal * teq_tint_int_w(const Temporal * temp, int32 i) {
   return teq_tint_int(temp, i);
 }
 
@@ -6882,7 +6882,7 @@ Temporal * tge_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tge_int_tint_w(int i, const Temporal * temp) {
+Temporal * tge_int_tint_w(int32 i, const Temporal * temp) {
   return tge_int_tint(i, temp);
 }
 
@@ -6907,7 +6907,7 @@ Temporal * tge_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tge_tint_int_w(const Temporal * temp, int i) {
+Temporal * tge_tint_int_w(const Temporal * temp, int32 i) {
   return tge_tint_int(temp, i);
 }
 
@@ -6927,7 +6927,7 @@ Temporal * tgt_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tgt_int_tint_w(int i, const Temporal * temp) {
+Temporal * tgt_int_tint_w(int32 i, const Temporal * temp) {
   return tgt_int_tint(i, temp);
 }
 
@@ -6952,7 +6952,7 @@ Temporal * tgt_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tgt_tint_int_w(const Temporal * temp, int i) {
+Temporal * tgt_tint_int_w(const Temporal * temp, int32 i) {
   return tgt_tint_int(temp, i);
 }
 
@@ -6972,7 +6972,7 @@ Temporal * tle_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tle_int_tint_w(int i, const Temporal * temp) {
+Temporal * tle_int_tint_w(int32 i, const Temporal * temp) {
   return tle_int_tint(i, temp);
 }
 
@@ -6997,7 +6997,7 @@ Temporal * tle_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tle_tint_int_w(const Temporal * temp, int i) {
+Temporal * tle_tint_int_w(const Temporal * temp, int32 i) {
   return tle_tint_int(temp, i);
 }
 
@@ -7017,7 +7017,7 @@ Temporal * tlt_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tlt_int_tint_w(int i, const Temporal * temp) {
+Temporal * tlt_int_tint_w(int32 i, const Temporal * temp) {
   return tlt_int_tint(i, temp);
 }
 
@@ -7042,7 +7042,7 @@ Temporal * tlt_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tlt_tint_int_w(const Temporal * temp, int i) {
+Temporal * tlt_tint_int_w(const Temporal * temp, int32 i) {
   return tlt_tint_int(temp, i);
 }
 
@@ -7067,7 +7067,7 @@ Temporal * tne_float_tfloat_w(double d, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tne_int_tint_w(int i, const Temporal * temp) {
+Temporal * tne_int_tint_w(int32 i, const Temporal * temp) {
   return tne_int_tint(i, temp);
 }
 
@@ -7097,7 +7097,7 @@ Temporal * tne_tfloat_float_w(const Temporal * temp, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tne_tint_int_w(const Temporal * temp, int i) {
+Temporal * tne_tint_int_w(const Temporal * temp, int32 i) {
   return tne_tint_int(temp, i);
 }
 
@@ -7727,7 +7727,7 @@ Temporal * add_float_tfloat_w(double d, const Temporal * tnumber) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * add_int_tint_w(int i, const Temporal * tnumber) {
+Temporal * add_int_tint_w(int32 i, const Temporal * tnumber) {
   return add_int_tint(i, tnumber);
 }
 
@@ -7737,7 +7737,7 @@ Temporal * add_tfloat_float_w(const Temporal * tnumber, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * add_tint_int_w(const Temporal * tnumber, int i) {
+Temporal * add_tint_int_w(const Temporal * tnumber, int32 i) {
   return add_tint_int(tnumber, i);
 }
 
@@ -7762,7 +7762,7 @@ Temporal * div_float_tfloat_w(double d, const Temporal * tnumber) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * div_int_tint_w(int i, const Temporal * tnumber) {
+Temporal * div_int_tint_w(int32 i, const Temporal * tnumber) {
   return div_int_tint(i, tnumber);
 }
 
@@ -7772,7 +7772,7 @@ Temporal * div_tfloat_float_w(const Temporal * tnumber, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * div_tint_int_w(const Temporal * tnumber, int i) {
+Temporal * div_tint_int_w(const Temporal * tnumber, int32 i) {
   return div_tint_int(tnumber, i);
 }
 
@@ -7797,7 +7797,7 @@ Temporal * mul_float_tfloat_w(double d, const Temporal * tnumber) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * mul_int_tint_w(int i, const Temporal * tnumber) {
+Temporal * mul_int_tint_w(int32 i, const Temporal * tnumber) {
   return mul_int_tint(i, tnumber);
 }
 
@@ -7807,7 +7807,7 @@ Temporal * mul_tfloat_float_w(const Temporal * tnumber, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * mul_tint_int_w(const Temporal * tnumber, int i) {
+Temporal * mul_tint_int_w(const Temporal * tnumber, int32 i) {
   return mul_tint_int(tnumber, i);
 }
 
@@ -7832,7 +7832,7 @@ Temporal * sub_float_tfloat_w(double d, const Temporal * tnumber) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * sub_int_tint_w(int i, const Temporal * tnumber) {
+Temporal * sub_int_tint_w(int32 i, const Temporal * tnumber) {
   return sub_int_tint(i, tnumber);
 }
 
@@ -7842,7 +7842,7 @@ Temporal * sub_tfloat_float_w(const Temporal * tnumber, double d) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * sub_tint_int_w(const Temporal * tnumber, int i) {
+Temporal * sub_tint_int_w(const Temporal * tnumber, int32 i) {
   return sub_tint_int(tnumber, i);
 }
 
@@ -8002,7 +8002,7 @@ double nad_floatspan_tbox_w(const Span * s, const TBox * bbox) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int nad_intspan_tbox_w(const Span * s, const TBox * bbox) {
+int32 nad_intspan_tbox_w(const Span * s, const TBox * bbox) {
   return nad_intspan_tbox(s, bbox);
 }
 
@@ -8047,22 +8047,22 @@ int64 nad_tbigint_tbigint_w(const Temporal * temp1, const Temporal * temp2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int nad_tint_int_w(const Temporal * temp, int i) {
+int32 nad_tint_int_w(const Temporal * temp, int32 i) {
   return nad_tint_int(temp, i);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int nad_tint_intspan_w(const Temporal * temp, const Span * s) {
+int32 nad_tint_intspan_w(const Temporal * temp, const Span * s) {
   return nad_tint_intspan(temp, s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int nad_tint_tbox_w(const Temporal * temp, const TBox * bbox) {
+int32 nad_tint_tbox_w(const Temporal * temp, const TBox * bbox) {
   return nad_tint_tbox(temp, bbox);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int nad_tint_tint_w(const Temporal * temp1, const Temporal * temp2) {
+int32 nad_tint_tint_w(const Temporal * temp1, const Temporal * temp2) {
   return nad_tint_tint(temp1, temp2);
 }
 
@@ -8072,12 +8072,12 @@ void skiplist_free_w(SkipList * list) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-SkipList * taggstate_deserialize_w(const uint8_t * bytes, size_t size) {
+SkipList * taggstate_deserialize_w(const uint8 * bytes, size_t size) {
   return taggstate_deserialize(bytes, size);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * taggstate_serialize_w(SkipList * state, size_t * size_out) {
+uint8 * taggstate_serialize_w(SkipList * state, size_t * size_out) {
   return taggstate_serialize(state, size_out);
 }
 
@@ -8437,12 +8437,12 @@ int reachabilitystate_unreachable_w(const ReachabilityState * state) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-ReachabilityState * reachabilitystate_deserialize_w(const uint8_t * bytes, size_t size) {
+ReachabilityState * reachabilitystate_deserialize_w(const uint8 * bytes, size_t size) {
   return reachabilitystate_deserialize(bytes, size);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * reachabilitystate_serialize_w(const ReachabilityState * state, size_t * size_out) {
+uint8 * reachabilitystate_serialize_w(const ReachabilityState * state, size_t * size_out) {
   return reachabilitystate_serialize(state, size_out);
 }
 
@@ -8572,27 +8572,27 @@ TBox * tint_time_boxes_w(const Temporal * temp, const Interval * duration, long 
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * tint_value_bins_w(const Temporal * temp, int vsize, int vorigin, int border_inc, int * count) {
+Span * tint_value_bins_w(const Temporal * temp, int32 vsize, int32 vorigin, int border_inc, int * count) {
   return tint_value_bins(temp, vsize, vorigin, (bool) border_inc, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tint_value_boxes_w(const Temporal * temp, int vsize, int vorigin, int border_inc, int * count) {
+TBox * tint_value_boxes_w(const Temporal * temp, int32 vsize, int32 vorigin, int border_inc, int * count) {
   return tint_value_boxes(temp, vsize, vorigin, (bool) border_inc, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal ** tint_value_split_w(const Temporal * temp, int vsize, int vorigin, int border_inc, int ** bins, int * count) {
+Temporal ** tint_value_split_w(const Temporal * temp, int32 vsize, int32 vorigin, int border_inc, int32 ** bins, int * count) {
   return tint_value_split(temp, vsize, vorigin, (bool) border_inc, bins, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tint_value_time_boxes_w(const Temporal * temp, int vsize, const Interval * duration, int vorigin, long long torigin, int border_inc, int * count) {
+TBox * tint_value_time_boxes_w(const Temporal * temp, int32 vsize, const Interval * duration, int32 vorigin, long long torigin, int border_inc, int * count) {
   return tint_value_time_boxes(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal ** tint_value_time_split_w(const Temporal * temp, int vsize, const Interval * duration, int vorigin, long long torigin, int border_inc, int ** value_bins, TimestampTz ** time_bins, int * count) {
+Temporal ** tint_value_time_split_w(const Temporal * temp, int32 vsize, const Interval * duration, int32 vorigin, long long torigin, int border_inc, int32 ** value_bins, TimestampTz ** time_bins, int * count) {
   return tint_value_time_split(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, value_bins, time_bins, count);
 }
 
@@ -8615,7 +8615,7 @@ TBox * tintbox_value_time_tiles_w(const TBox * bbox, int vsize, const Interval *
 /* === meos_geo.h === */
 
 EMSCRIPTEN_KEEPALIVE
-BOX3D * box3d_make_w(double xmin, double xmax, double ymin, double ymax, double zmin, double zmax, int32_t srid) {
+BOX3D * box3d_make_w(double xmin, double xmax, double ymin, double ymax, double zmin, double zmax, int32 srid) {
   return box3d_make(xmin, xmax, ymin, ymax, zmin, zmax, srid);
 }
 
@@ -8645,7 +8645,7 @@ char * gbox_out_w(const GBOX * bbox, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * geo_as_ewkb_w(const GSERIALIZED * gs, uint8_t variant, size_t * size) {
+uint8 * geo_as_ewkb_w(const GSERIALIZED * gs, uint8 variant, size_t * size) {
   return geo_as_ewkb(gs, variant, size);
 }
 
@@ -8670,12 +8670,12 @@ char * geo_as_geojson_w(const GSERIALIZED * gs, int option, int maxdd, const cha
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * geo_as_hexewkb_w(const GSERIALIZED * gs, uint8_t variant, size_t * size_out) {
+char * geo_as_hexewkb_w(const GSERIALIZED * gs, uint8 variant, size_t * size_out) {
   return geo_as_hexewkb(gs, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * geo_as_hexwkb_w(const GSERIALIZED * gs, uint8_t variant, size_t * size_out) {
+char * geo_as_hexwkb_w(const GSERIALIZED * gs, uint8 variant, size_t * size_out) {
   return geo_as_hexwkb(gs, variant, size_out);
 }
 
@@ -8685,12 +8685,12 @@ char * geo_as_text_w(const GSERIALIZED * gs, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * geo_as_wkb_w(const GSERIALIZED * gs, uint8_t variant, size_t * size) {
+uint8 * geo_as_wkb_w(const GSERIALIZED * gs, uint8 variant, size_t * size) {
   return geo_as_wkb(gs, variant, size);
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geo_from_ewkb_w(const uint8_t * wkb, size_t wkb_size, int32_t srid) {
+GSERIALIZED * geo_from_ewkb_w(const uint8 * wkb, size_t wkb_size, int32 srid) {
   return geo_from_ewkb(wkb, wkb_size, srid);
 }
 
@@ -8700,7 +8700,7 @@ GSERIALIZED * geo_from_geojson_w(const char * geojson) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geo_from_text_w(const char * wkt, int32_t srid) {
+GSERIALIZED * geo_from_text_w(const char * wkt, int32 srid) {
   return geo_from_text(wkt, srid);
 }
 
@@ -8710,7 +8710,7 @@ char * geo_out_w(const GSERIALIZED * gs, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geog_from_ewkb_w(const uint8_t * wkb, size_t wkb_size) {
+GSERIALIZED * geog_from_ewkb_w(const uint8 * wkb, size_t wkb_size) {
   return geog_from_ewkb(wkb, wkb_size);
 }
 
@@ -8755,22 +8755,22 @@ GSERIALIZED * geo_copy_w(const GSERIALIZED * gs) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geogpoint_make2d_w(int32_t srid, double x, double y) {
+GSERIALIZED * geogpoint_make2d_w(int32 srid, double x, double y) {
   return geogpoint_make2d(srid, x, y);
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geogpoint_make3dz_w(int32_t srid, double x, double y, double z) {
+GSERIALIZED * geogpoint_make3dz_w(int32 srid, double x, double y, double z) {
   return geogpoint_make3dz(srid, x, y, z);
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geompoint_make2d_w(int32_t srid, double x, double y) {
+GSERIALIZED * geompoint_make2d_w(int32 srid, double x, double y) {
   return geompoint_make2d(srid, x, y);
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geompoint_make3dz_w(int32_t srid, double x, double y, double z) {
+GSERIALIZED * geompoint_make3dz_w(int32 srid, double x, double y, double z) {
   return geompoint_make3dz(srid, x, y, z);
 }
 
@@ -8913,22 +8913,22 @@ GSERIALIZED * geo_transscale_w(const GSERIALIZED * gs, double deltax, double del
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geo_set_srid_w(const GSERIALIZED * gs, int32_t srid) {
+GSERIALIZED * geo_set_srid_w(const GSERIALIZED * gs, int32 srid) {
   return geo_set_srid(gs, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t geo_srid_w(const GSERIALIZED * gs) {
+int32 geo_srid_w(const GSERIALIZED * gs) {
   return geo_srid(gs);
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geo_transform_w(const GSERIALIZED * geom, int32_t srid_to) {
+GSERIALIZED * geo_transform_w(const GSERIALIZED * geom, int32 srid_to) {
   return geo_transform(geom, srid_to);
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geo_transform_pipeline_w(const GSERIALIZED * gs, const char * pipelinestr, int32_t srid, int is_forward) {
+GSERIALIZED * geo_transform_pipeline_w(const GSERIALIZED * gs, const char * pipelinestr, int32 srid, int is_forward) {
   return geo_transform_pipeline(gs, pipelinestr, srid, (bool) is_forward);
 }
 
@@ -9163,7 +9163,7 @@ char * spatialset_as_text_w(const Set * set, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * spatialset_as_ewkb_w(const Set * s, uint8_t variant, size_t * size_out) {
+uint8 * spatialset_as_ewkb_w(const Set * s, uint8 variant, size_t * size_out) {
   return spatialset_as_ewkb(s, variant, size_out);
 }
 
@@ -9173,7 +9173,7 @@ char * spatialset_as_ewkt_w(const Set * set, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * spatialset_as_hexewkb_w(const Set * s, uint8_t variant, size_t * size_out) {
+char * spatialset_as_hexewkb_w(const Set * s, uint8 variant, size_t * size_out) {
   return spatialset_as_hexewkb(s, variant, size_out);
 }
 
@@ -9281,37 +9281,37 @@ double distance_set_geo_w(const Set * s, const GSERIALIZED * gs, int spheroid) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * spatialset_set_srid_w(const Set * s, int32_t srid) {
+Set * spatialset_set_srid_w(const Set * s, int32 srid) {
   return spatialset_set_srid(s, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t spatialset_srid_w(const Set * s) {
+int32 spatialset_srid_w(const Set * s) {
   return spatialset_srid(s);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * spatialset_transform_w(const Set * s, int32_t srid) {
+Set * spatialset_transform_w(const Set * s, int32 srid) {
   return spatialset_transform(s, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * spatialset_transform_pipeline_w(const Set * s, const char * pipelinestr, int32_t srid, int is_forward) {
+Set * spatialset_transform_pipeline_w(const Set * s, const char * pipelinestr, int32 srid, int is_forward) {
   return spatialset_transform_pipeline(s, pipelinestr, srid, (bool) is_forward);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * stbox_as_ewkb_w(const STBox * bbox, uint8_t variant, size_t * size_out) {
+uint8 * stbox_as_ewkb_w(const STBox * bbox, uint8 variant, size_t * size_out) {
   return stbox_as_ewkb(bbox, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * stbox_as_hexewkb_w(const STBox * bbox, uint8_t variant, size_t * size_out) {
+char * stbox_as_hexewkb_w(const STBox * bbox, uint8 variant, size_t * size_out) {
   return stbox_as_hexewkb(bbox, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * stbox_as_hexwkb_w(const STBox * bbox, uint8_t variant, size_t * size_out) {
+char * stbox_as_hexwkb_w(const STBox * bbox, uint8 variant, size_t * size_out) {
   return stbox_as_hexwkb(bbox, variant, size_out);
 }
 
@@ -9321,7 +9321,7 @@ char * stbox_as_text_w(const STBox * bbox, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * stbox_as_wkb_w(const STBox * bbox, uint8_t variant, size_t * size_out) {
+uint8 * stbox_as_wkb_w(const STBox * bbox, uint8 variant, size_t * size_out) {
   return stbox_as_wkb(bbox, variant, size_out);
 }
 
@@ -9331,7 +9331,7 @@ STBox * stbox_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * stbox_from_wkb_w(const uint8_t * wkb, size_t size) {
+STBox * stbox_from_wkb_w(const uint8 * wkb, size_t size) {
   return stbox_from_wkb(wkb, size);
 }
 
@@ -9361,7 +9361,7 @@ STBox * stbox_copy_w(const STBox * bbox) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * stbox_make_w(int hasx, int hasz, int geodetic, int32_t srid, double xmin, double xmax, double ymin, double ymax, double zmin, double zmax, const Span * s) {
+STBox * stbox_make_w(int hasx, int hasz, int geodetic, int32 srid, double xmin, double xmax, double ymin, double ymax, double zmin, double zmax, const Span * s) {
   return stbox_make((bool) hasx, (bool) hasz, (bool) geodetic, srid, xmin, xmax, ymin, ymax, zmin, zmax, s);
 }
 
@@ -9596,22 +9596,22 @@ STBox * stboxarr_round_w(const STBox * boxarr, int count, int maxdd) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * stbox_set_srid_w(const STBox * bbox, int32_t srid) {
+STBox * stbox_set_srid_w(const STBox * bbox, int32 srid) {
   return stbox_set_srid(bbox, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t stbox_srid_w(const STBox * bbox) {
+int32 stbox_srid_w(const STBox * bbox) {
   return stbox_srid(bbox);
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * stbox_transform_w(const STBox * bbox, int32_t srid) {
+STBox * stbox_transform_w(const STBox * bbox, int32 srid) {
   return stbox_transform(bbox, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * stbox_transform_pipeline_w(const STBox * bbox, const char * pipelinestr, int32_t srid, int is_forward) {
+STBox * stbox_transform_pipeline_w(const STBox * bbox, const char * pipelinestr, int32 srid, int is_forward) {
   return stbox_transform_pipeline(bbox, pipelinestr, srid, (bool) is_forward);
 }
 
@@ -9946,7 +9946,7 @@ int stbox_ne_w(const STBox * box1, const STBox * box2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * stbox_sortkey_w(const STBox * bbox, size_t * size) {
+uint8 * stbox_sortkey_w(const STBox * bbox, size_t * size) {
   return stbox_sortkey(bbox, size);
 }
 
@@ -9991,7 +9991,7 @@ Temporal * tgeompoint_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * tspatial_as_ewkb_w(const Temporal * temp, uint8_t variant, size_t * size_out) {
+uint8 * tspatial_as_ewkb_w(const Temporal * temp, uint8 variant, size_t * size_out) {
   return tspatial_as_ewkb(temp, variant, size_out);
 }
 
@@ -10001,7 +10001,7 @@ char * tspatial_as_ewkt_w(const Temporal * temp, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * tspatial_as_hexewkb_w(const Temporal * temp, uint8_t variant, size_t * size_out) {
+char * tspatial_as_hexewkb_w(const Temporal * temp, uint8 variant, size_t * size_out) {
   return tspatial_as_hexewkb(temp, variant, size_out);
 }
 
@@ -10066,7 +10066,7 @@ TSequence * tpointseq_from_base_tstzspan_w(const GSERIALIZED * gs, const Span * 
 }
 
 EMSCRIPTEN_KEEPALIVE
-TSequence * tpointseq_make_coords_w(const double * xcoords, const double * ycoords, const double * zcoords, const TimestampTz * times, int count, int32_t srid, int geodetic, int lower_inc, int upper_inc, interpType interp, int normalize) {
+TSequence * tpointseq_make_coords_w(const double * xcoords, const double * ycoords, const double * zcoords, const TimestampTz * times, int count, int32 srid, int geodetic, int lower_inc, int upper_inc, interpType interp, int normalize) {
   return tpointseq_make_coords(xcoords, ycoords, zcoords, times, count, srid, (bool) geodetic, (bool) lower_inc, (bool) upper_inc, interp, (bool) normalize);
 }
 
@@ -10131,7 +10131,7 @@ Temporal * tgeompoint_to_tgeometry_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * tpoint_as_mvtgeom_w(const Temporal * temp, const STBox * bounds, int32_t extent, int32_t buffer, int clip_geom, int64 ** timesarr, int * count) {
+GSERIALIZED * tpoint_as_mvtgeom_w(const Temporal * temp, const STBox * bounds, int32 extent, int32 buffer, int clip_geom, int64 ** timesarr, int * count) {
   return tpoint_as_mvtgeom(temp, bounds, extent, buffer, (bool) clip_geom, timesarr, count);
 }
 
@@ -10376,22 +10376,22 @@ Temporal ** tpoint_make_simple_w(const Temporal * temp, int * count) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t tspatial_srid_w(const Temporal * temp) {
+int32 tspatial_srid_w(const Temporal * temp) {
   return tspatial_srid(temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tspatial_set_srid_w(const Temporal * temp, int32_t srid) {
+Temporal * tspatial_set_srid_w(const Temporal * temp, int32 srid) {
   return tspatial_set_srid(temp, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tspatial_transform_w(const Temporal * temp, int32_t srid) {
+Temporal * tspatial_transform_w(const Temporal * temp, int32 srid) {
   return tspatial_transform(temp, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tspatial_transform_pipeline_w(const Temporal * temp, const char * pipelinestr, int32_t srid, int is_forward) {
+Temporal * tspatial_transform_pipeline_w(const Temporal * temp, const char * pipelinestr, int32 srid, int is_forward) {
   return tspatial_transform_pipeline(temp, pipelinestr, srid, (bool) is_forward);
 }
 
@@ -11426,22 +11426,22 @@ Temporal ** tgeo_space_time_split_w(const Temporal * temp, double xsize, double 
 }
 
 EMSCRIPTEN_KEEPALIVE
-int * geo_cluster_kmeans_w(const GSERIALIZED ** geoms, uint32_t ngeoms, uint32_t k, int * count) {
+int * geo_cluster_kmeans_w(const GSERIALIZED ** geoms, uint32 ngeoms, uint32 k, int * count) {
   return geo_cluster_kmeans(geoms, ngeoms, k, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t * geo_cluster_dbscan_w(const GSERIALIZED ** geoms, uint32_t ngeoms, double tolerance, int minpoints, int * count) {
+uint32 * geo_cluster_dbscan_w(const GSERIALIZED ** geoms, uint32 ngeoms, double tolerance, int minpoints, int * count) {
   return geo_cluster_dbscan(geoms, ngeoms, tolerance, minpoints, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED ** geo_cluster_intersecting_w(const GSERIALIZED ** geoms, uint32_t ngeoms, int * count) {
+GSERIALIZED ** geo_cluster_intersecting_w(const GSERIALIZED ** geoms, uint32 ngeoms, int * count) {
   return geo_cluster_intersecting(geoms, ngeoms, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED ** geo_cluster_within_w(const GSERIALIZED ** geoms, uint32_t ngeoms, double tolerance, int * count) {
+GSERIALIZED ** geo_cluster_within_w(const GSERIALIZED ** geoms, uint32 ngeoms, double tolerance, int * count) {
   return geo_cluster_within(geoms, ngeoms, tolerance, count);
 }
 
@@ -11449,7 +11449,7 @@ GSERIALIZED ** geo_cluster_within_w(const GSERIALIZED ** geoms, uint32_t ngeoms,
 /* === meos_cbuffer.h === */
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * cbuffer_as_ewkb_w(const Cbuffer * cb, uint8_t variant, size_t * size_out) {
+uint8 * cbuffer_as_ewkb_w(const Cbuffer * cb, uint8 variant, size_t * size_out) {
   return cbuffer_as_ewkb(cb, variant, size_out);
 }
 
@@ -11459,12 +11459,12 @@ char * cbuffer_as_ewkt_w(const Cbuffer * cb, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * cbuffer_as_hexewkb_w(const Cbuffer * cb, uint8_t variant, size_t * size_out) {
+char * cbuffer_as_hexewkb_w(const Cbuffer * cb, uint8 variant, size_t * size_out) {
   return cbuffer_as_hexewkb(cb, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * cbuffer_as_hexwkb_w(const Cbuffer * cb, uint8_t variant, size_t * size_out) {
+char * cbuffer_as_hexwkb_w(const Cbuffer * cb, uint8 variant, size_t * size_out) {
   return cbuffer_as_hexwkb(cb, variant, size_out);
 }
 
@@ -11484,7 +11484,7 @@ char ** cbufferarr_as_text_w(const Cbuffer ** cbarr, int count, int maxdd) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * cbuffer_as_wkb_w(const Cbuffer * cb, uint8_t variant, size_t * size_out) {
+uint8 * cbuffer_as_wkb_w(const Cbuffer * cb, uint8 variant, size_t * size_out) {
   return cbuffer_as_wkb(cb, variant, size_out);
 }
 
@@ -11494,7 +11494,7 @@ Cbuffer * cbuffer_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Cbuffer * cbuffer_from_wkb_w(const uint8_t * wkb, size_t size) {
+Cbuffer * cbuffer_from_wkb_w(const uint8 * wkb, size_t size) {
   return cbuffer_from_wkb(wkb, size);
 }
 
@@ -11579,22 +11579,22 @@ Cbuffer ** cbufferarr_round_w(const Cbuffer ** cbarr, int count, int maxdd) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Cbuffer * cbuffer_set_srid_w(const Cbuffer * cb, int32_t srid) {
+Cbuffer * cbuffer_set_srid_w(const Cbuffer * cb, int32 srid) {
   return cbuffer_set_srid(cb, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t cbuffer_srid_w(const Cbuffer * cb) {
+int32 cbuffer_srid_w(const Cbuffer * cb) {
   return cbuffer_srid(cb);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Cbuffer * cbuffer_transform_w(const Cbuffer * cb, int32_t srid) {
+Cbuffer * cbuffer_transform_w(const Cbuffer * cb, int32 srid) {
   return cbuffer_transform(cb, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Cbuffer * cbuffer_transform_pipeline_w(const Cbuffer * cb, const char * pipelinestr, int32_t srid, int is_forward) {
+Cbuffer * cbuffer_transform_pipeline_w(const Cbuffer * cb, const char * pipelinestr, int32 srid, int is_forward) {
   return cbuffer_transform_pipeline(cb, pipelinestr, srid, (bool) is_forward);
 }
 
@@ -12779,7 +12779,7 @@ Set * h3_get_icosahedron_faces_w(uint64_t cell) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t h3index_from_wkb_w(const uint8_t * wkb, size_t size) {
+uint64_t h3index_from_wkb_w(const uint8 * wkb, size_t size) {
   return h3index_from_wkb(wkb, size);
 }
 
@@ -12789,22 +12789,22 @@ uint64_t h3index_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * h3index_as_wkb_w(uint64_t cell, uint8_t variant, size_t * size_out) {
+uint8 * h3index_as_wkb_w(uint64_t cell, uint8 variant, size_t * size_out) {
   return h3index_as_wkb(cell, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * h3index_as_hexwkb_w(uint64_t cell, uint8_t variant, size_t * size_out) {
+char * h3index_as_hexwkb_w(uint64_t cell, uint8 variant, size_t * size_out) {
   return h3index_as_hexwkb(cell, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t h3index_get_resolution_w(uint64_t cell) {
+uint32 h3index_get_resolution_w(uint64_t cell) {
   return h3index_get_resolution(cell);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t h3index_cell_to_parent_w(uint64_t cell, uint32_t resolution) {
+uint64_t h3index_cell_to_parent_w(uint64_t cell, uint32 resolution) {
   return h3index_cell_to_parent(cell, resolution);
 }
 
@@ -14385,7 +14385,7 @@ Temporal * tne_tjsonb_jsonb_w(const Temporal * temp, const Jsonb * jb) {
 /* === meos_npoint.h === */
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * npoint_as_ewkb_w(const Npoint * np, uint8_t variant, size_t * size_out) {
+uint8 * npoint_as_ewkb_w(const Npoint * np, uint8 variant, size_t * size_out) {
   return npoint_as_ewkb(np, variant, size_out);
 }
 
@@ -14395,12 +14395,12 @@ char * npoint_as_ewkt_w(const Npoint * np, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * npoint_as_hexewkb_w(const Npoint * np, uint8_t variant, size_t * size_out) {
+char * npoint_as_hexewkb_w(const Npoint * np, uint8 variant, size_t * size_out) {
   return npoint_as_hexewkb(np, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * npoint_as_hexwkb_w(const Npoint * np, uint8_t variant, size_t * size_out) {
+char * npoint_as_hexwkb_w(const Npoint * np, uint8 variant, size_t * size_out) {
   return npoint_as_hexwkb(np, variant, size_out);
 }
 
@@ -14420,7 +14420,7 @@ char ** npointarr_as_text_w(const Npoint ** nparr, int count, int maxdd) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * npoint_as_wkb_w(const Npoint * np, uint8_t variant, size_t * size_out) {
+uint8 * npoint_as_wkb_w(const Npoint * np, uint8 variant, size_t * size_out) {
   return npoint_as_wkb(np, variant, size_out);
 }
 
@@ -14430,7 +14430,7 @@ Npoint * npoint_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Npoint * npoint_from_wkb_w(const uint8_t * wkb, size_t size) {
+Npoint * npoint_from_wkb_w(const uint8 * wkb, size_t size) {
   return npoint_from_wkb(wkb, size);
 }
 
@@ -14445,17 +14445,17 @@ char * npoint_out_w(const Npoint * np, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * nsegment_as_hexewkb_w(const Nsegment * ns, uint8_t variant, size_t * size_out) {
+char * nsegment_as_hexewkb_w(const Nsegment * ns, uint8 variant, size_t * size_out) {
   return nsegment_as_hexewkb(ns, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * nsegment_as_hexwkb_w(const Nsegment * ns, uint8_t variant, size_t * size_out) {
+char * nsegment_as_hexwkb_w(const Nsegment * ns, uint8 variant, size_t * size_out) {
   return nsegment_as_hexwkb(ns, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * nsegment_as_wkb_w(const Nsegment * ns, uint8_t variant, size_t * size_out) {
+uint8 * nsegment_as_wkb_w(const Nsegment * ns, uint8 variant, size_t * size_out) {
   return nsegment_as_wkb(ns, variant, size_out);
 }
 
@@ -14465,7 +14465,7 @@ Nsegment * nsegment_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Nsegment * nsegment_from_wkb_w(const uint8_t * wkb, size_t size) {
+Nsegment * nsegment_from_wkb_w(const uint8 * wkb, size_t size) {
   return nsegment_from_wkb(wkb, size);
 }
 
@@ -14480,7 +14480,7 @@ char * nsegment_out_w(const Nsegment * ns, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * nsegment_as_ewkb_w(const Nsegment * ns, uint8_t variant, size_t * size_out) {
+uint8 * nsegment_as_ewkb_w(const Nsegment * ns, uint8 variant, size_t * size_out) {
   return nsegment_as_ewkb(ns, variant, size_out);
 }
 
@@ -14625,17 +14625,17 @@ Nsegment * nsegment_round_w(const Nsegment * ns, int maxdd) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t get_srid_ways_w() {
+int32 get_srid_ways_w() {
   return get_srid_ways();
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t npoint_srid_w(const Npoint * np) {
+int32 npoint_srid_w(const Npoint * np) {
   return npoint_srid(np);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t nsegment_srid_w(const Nsegment * ns) {
+int32 nsegment_srid_w(const Nsegment * ns) {
   return nsegment_srid(ns);
 }
 
@@ -14730,7 +14730,7 @@ int nsegment_ne_w(const Nsegment * ns1, const Nsegment * ns2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * nsegment_sortkey_w(const Nsegment * ns, size_t * size) {
+uint8 * nsegment_sortkey_w(const Nsegment * ns, size_t * size) {
   return nsegment_sortkey(ns, size);
 }
 
@@ -15282,12 +15282,12 @@ char * pcpoint_hex_out_w(const Pcpoint * pt, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * pcpoint_as_hexwkb_w(const Pcpoint * pt, uint8_t variant, size_t * size_out) {
+char * pcpoint_as_hexwkb_w(const Pcpoint * pt, uint8 variant, size_t * size_out) {
   return pcpoint_as_hexwkb(pt, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * pcpoint_as_wkb_w(const Pcpoint * pt, uint8_t variant, size_t * size_out) {
+uint8 * pcpoint_as_wkb_w(const Pcpoint * pt, uint8 variant, size_t * size_out) {
   return pcpoint_as_wkb(pt, variant, size_out);
 }
 
@@ -15297,12 +15297,12 @@ Pcpoint * pcpoint_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pcpoint * pcpoint_from_wkb_w(const uint8_t * wkb, size_t size) {
+Pcpoint * pcpoint_from_wkb_w(const uint8 * wkb, size_t size) {
   return pcpoint_from_wkb(wkb, size);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pcpoint * pcpoint_make_w(uint32_t pcid, const double * values, int count) {
+Pcpoint * pcpoint_make_w(uint32 pcid, const double * values, int count) {
   return pcpoint_make(pcid, values, count);
 }
 
@@ -15312,7 +15312,7 @@ Pcpoint * pcpoint_copy_w(const Pcpoint * pt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t pcpoint_get_pcid_w(const Pcpoint * pt) {
+uint32 pcpoint_get_pcid_w(const Pcpoint * pt) {
   return pcpoint_get_pcid(pt);
 }
 
@@ -15369,37 +15369,37 @@ TPCBox * pcpoint_to_tpcbox_w(const Pcpoint * pt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pcpoint * pcpoint_transform_w(const Pcpoint * pt, uint32_t pcid) {
+Pcpoint * pcpoint_transform_w(const Pcpoint * pt, uint32 pcid) {
   return pcpoint_transform(pt, pcid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-PCSCHEMA * meos_pc_schema_w(uint32_t pcid) {
+PCSCHEMA * meos_pc_schema_w(uint32 pcid) {
   return meos_pc_schema(pcid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-void meos_pc_schema_register_w(uint32_t pcid, PCSCHEMA * schema) {
+void meos_pc_schema_register_w(uint32 pcid, PCSCHEMA * schema) {
   meos_pc_schema_register(pcid, schema);
 }
 
 EMSCRIPTEN_KEEPALIVE
-PCSCHEMA * meos_pc_schema_from_dims_w(uint32_t pcid, int32_t srid, const char * compression, const PCDimensionSpec * dims, int ndims) {
+PCSCHEMA * meos_pc_schema_from_dims_w(uint32 pcid, int32 srid, const char * compression, const PCDimensionSpec * dims, int ndims) {
   return meos_pc_schema_from_dims(pcid, srid, compression, dims, ndims);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int meos_pc_schema_register_dims_w(uint32_t pcid, int32_t srid, const char * compression, const PCDimensionSpec * dims, int ndims) {
+int meos_pc_schema_register_dims_w(uint32 pcid, int32 srid, const char * compression, const PCDimensionSpec * dims, int ndims) {
   return (int) meos_pc_schema_register_dims(pcid, srid, compression, dims, ndims);
 }
 
 EMSCRIPTEN_KEEPALIVE
-void meos_pc_schema_register_xml_w(uint32_t pcid, PCSCHEMA * schema, const char * xml_text) {
+void meos_pc_schema_register_xml_w(uint32 pcid, PCSCHEMA * schema, const char * xml_text) {
   meos_pc_schema_register_xml(pcid, schema, xml_text);
 }
 
 EMSCRIPTEN_KEEPALIVE
-const char * meos_pc_schema_xml_w(uint32_t pcid) {
+const char * meos_pc_schema_xml_w(uint32 pcid) {
   return meos_pc_schema_xml(pcid);
 }
 
@@ -15409,17 +15409,17 @@ void meos_pc_schema_clear_w() {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t meos_pc_schema_srid_w(uint32_t pcid) {
+int32 meos_pc_schema_srid_w(uint32 pcid) {
   return meos_pc_schema_srid(pcid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-const char * meos_pc_schema_compression_w(uint32_t pcid) {
+const char * meos_pc_schema_compression_w(uint32 pcid) {
   return meos_pc_schema_compression(pcid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t meos_pc_schema_ndims_w(uint32_t pcid) {
+int32 meos_pc_schema_ndims_w(uint32 pcid) {
   return meos_pc_schema_ndims(pcid);
 }
 
@@ -15489,12 +15489,12 @@ char * pcpatch_hex_out_w(const Pcpatch * pa, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * pcpatch_as_hexwkb_w(const Pcpatch * pa, uint8_t variant, size_t * size_out) {
+char * pcpatch_as_hexwkb_w(const Pcpatch * pa, uint8 variant, size_t * size_out) {
   return pcpatch_as_hexwkb(pa, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * pcpatch_as_wkb_w(const Pcpatch * pa, uint8_t variant, size_t * size_out) {
+uint8 * pcpatch_as_wkb_w(const Pcpatch * pa, uint8 variant, size_t * size_out) {
   return pcpatch_as_wkb(pa, variant, size_out);
 }
 
@@ -15504,7 +15504,7 @@ Pcpatch * pcpatch_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pcpatch * pcpatch_from_wkb_w(const uint8_t * wkb, size_t size) {
+Pcpatch * pcpatch_from_wkb_w(const uint8 * wkb, size_t size) {
   return pcpatch_from_wkb(wkb, size);
 }
 
@@ -15514,7 +15514,7 @@ Pcpatch * pcpatch_make_w(const Pcpoint ** points, int count) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pcpatch * pcpatch_make_coords_w(uint32_t pcid, const double * values, int count) {
+Pcpatch * pcpatch_make_coords_w(uint32 pcid, const double * values, int count) {
   return pcpatch_make_coords(pcid, values, count);
 }
 
@@ -15524,12 +15524,12 @@ Pcpatch * pcpatch_copy_w(const Pcpatch * pa) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t pcpatch_get_pcid_w(const Pcpatch * pa) {
+uint32 pcpatch_get_pcid_w(const Pcpatch * pa) {
   return pcpatch_get_pcid(pa);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t pcpatch_num_points_w(const Pcpatch * pa) {
+uint32 pcpatch_num_points_w(const Pcpatch * pa) {
   return pcpatch_num_points(pa);
 }
 
@@ -15569,7 +15569,7 @@ GSERIALIZED * pcpatch_to_geog_w(const Pcpatch * pa) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pcpatch * pcpatch_transform_w(const Pcpatch * pa, uint32_t pcid) {
+Pcpatch * pcpatch_transform_w(const Pcpatch * pa, uint32 pcid) {
   return pcpatch_transform(pa, pcid);
 }
 
@@ -15775,27 +15775,27 @@ Set * pcpatch_union_transfn_w(Set * state, const Pcpatch * pa) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * pointcloudset_transform_w(const Set * s, uint32_t pcid) {
+Set * pointcloudset_transform_w(const Set * s, uint32 pcid) {
   return pointcloudset_transform(s, pcid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * tpcbox_as_ewkb_w(const TPCBox * bbox, uint8_t variant, size_t * size_out) {
+uint8 * tpcbox_as_ewkb_w(const TPCBox * bbox, uint8 variant, size_t * size_out) {
   return tpcbox_as_ewkb(bbox, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * tpcbox_as_hexewkb_w(const TPCBox * bbox, uint8_t variant, size_t * size_out) {
+char * tpcbox_as_hexewkb_w(const TPCBox * bbox, uint8 variant, size_t * size_out) {
   return tpcbox_as_hexewkb(bbox, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * tpcbox_as_hexwkb_w(const TPCBox * bbox, uint8_t variant, size_t * size_out) {
+char * tpcbox_as_hexwkb_w(const TPCBox * bbox, uint8 variant, size_t * size_out) {
   return tpcbox_as_hexwkb(bbox, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * tpcbox_as_wkb_w(const TPCBox * bbox, uint8_t variant, size_t * size_out) {
+uint8 * tpcbox_as_wkb_w(const TPCBox * bbox, uint8 variant, size_t * size_out) {
   return tpcbox_as_wkb(bbox, variant, size_out);
 }
 
@@ -15805,7 +15805,7 @@ TPCBox * tpcbox_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TPCBox * tpcbox_from_wkb_w(const uint8_t * wkb, size_t size) {
+TPCBox * tpcbox_from_wkb_w(const uint8 * wkb, size_t size) {
   return tpcbox_from_wkb(wkb, size);
 }
 
@@ -15825,7 +15825,7 @@ char * tpcbox_out_w(const TPCBox * bbox, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TPCBox * tpcbox_make_w(int hasx, int hasz, int geodetic, uint32_t pcid, double xmin, double xmax, double ymin, double ymax, double zmin, double zmax, const Span * period) {
+TPCBox * tpcbox_make_w(int hasx, int hasz, int geodetic, uint32 pcid, double xmin, double xmax, double ymin, double ymax, double zmin, double zmax, const Span * period) {
   return tpcbox_make((bool) hasx, (bool) hasz, (bool) geodetic, pcid, xmin, xmax, ymin, ymax, zmin, zmax, period);
 }
 
@@ -15845,7 +15845,7 @@ TPCBox * tpointcloud_to_tpcbox_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * tpointcloud_transform_w(const Temporal * temp, uint32_t pcid) {
+Temporal * tpointcloud_transform_w(const Temporal * temp, uint32 pcid) {
   return tpointcloud_transform(temp, pcid);
 }
 
@@ -15974,12 +15974,12 @@ int tpcbox_tmax_inc_w(const TPCBox * bbox, int *_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t tpcbox_srid_w(const TPCBox * bbox) {
+int32 tpcbox_srid_w(const TPCBox * bbox) {
   return tpcbox_srid(bbox);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t tpcbox_pcid_w(const TPCBox * bbox) {
+uint32 tpcbox_pcid_w(const TPCBox * bbox) {
   return tpcbox_pcid(bbox);
 }
 
@@ -15994,7 +15994,7 @@ TPCBox * tpcbox_round_w(const TPCBox * bbox, int maxdd) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TPCBox * tpcbox_transform_w(const TPCBox * bbox, uint32_t pcid) {
+TPCBox * tpcbox_transform_w(const TPCBox * bbox, uint32 pcid) {
   return tpcbox_transform(bbox, pcid);
 }
 
@@ -16049,7 +16049,7 @@ int tpcbox_ne_w(const TPCBox * box1, const TPCBox * box2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * tpcbox_sortkey_w(const TPCBox * bbox, size_t * size) {
+uint8 * tpcbox_sortkey_w(const TPCBox * bbox, size_t * size) {
   return tpcbox_sortkey(bbox, size);
 }
 
@@ -16300,7 +16300,7 @@ Temporal * tpcpoint_minus_tpcbox_w(const Temporal * temp, const TPCBox * bbox, i
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t tpcpoint_pcid_w(const Temporal * temp) {
+uint32 tpcpoint_pcid_w(const Temporal * temp) {
   return tpcpoint_pcid(temp);
 }
 
@@ -16401,17 +16401,17 @@ Temporal * tpcpatch_minus_tpcbox_fine_w(const Temporal * temp, const TPCBox * bb
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t tpcpatch_pcid_w(const Temporal * temp) {
+uint32 tpcpatch_pcid_w(const Temporal * temp) {
   return tpcpatch_pcid(temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t tpcpatch_start_num_points_w(const Temporal * temp) {
+uint32 tpcpatch_start_num_points_w(const Temporal * temp) {
   return tpcpatch_start_num_points(temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t tpcpatch_end_num_points_w(const Temporal * temp) {
+uint32 tpcpatch_end_num_points_w(const Temporal * temp) {
   return tpcpatch_end_num_points(temp);
 }
 
@@ -16989,7 +16989,7 @@ double nad_tpcpoint_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
 /* === meos_pose.h === */
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * pose_as_ewkb_w(const Pose * pose, uint8_t variant, size_t * size_out) {
+uint8 * pose_as_ewkb_w(const Pose * pose, uint8 variant, size_t * size_out) {
   return pose_as_ewkb(pose, variant, size_out);
 }
 
@@ -16999,12 +16999,12 @@ char * pose_as_ewkt_w(const Pose * pose, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * pose_as_hexewkb_w(const Pose * pose, uint8_t variant, size_t * size_out) {
+char * pose_as_hexewkb_w(const Pose * pose, uint8 variant, size_t * size_out) {
   return pose_as_hexewkb(pose, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * pose_as_hexwkb_w(const Pose * pose, uint8_t variant, size_t * size_out) {
+char * pose_as_hexwkb_w(const Pose * pose, uint8 variant, size_t * size_out) {
   return pose_as_hexwkb(pose, variant, size_out);
 }
 
@@ -17024,12 +17024,12 @@ char ** posearr_as_text_w(const Pose ** posearr, int count, int maxdd) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * pose_as_wkb_w(const Pose * pose, uint8_t variant, size_t * size_out) {
+uint8 * pose_as_wkb_w(const Pose * pose, uint8 variant, size_t * size_out) {
   return pose_as_wkb(pose, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pose * pose_from_wkb_w(const uint8_t * wkb, size_t size) {
+Pose * pose_from_wkb_w(const uint8 * wkb, size_t size) {
   return pose_from_wkb(wkb, size);
 }
 
@@ -17094,22 +17094,22 @@ const GeoPoseFrame * geopose_frames_w(int * count) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-const GeoPoseFrame * geopose_frame_w(int32_t frame_id) {
+const GeoPoseFrame * geopose_frame_w(int32 frame_id) {
   return geopose_frame(frame_id);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * geopose_frame_name_w(int32_t frame_id, size_t * size_out) {
+char * geopose_frame_name_w(int32 frame_id, size_t * size_out) {
   return geopose_frame_name(frame_id, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t geopose_frame_srid_w(int32_t frame_id) {
+int32 geopose_frame_srid_w(int32 frame_id) {
   return geopose_frame_srid(frame_id);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int geopose_frame_is_geographic_w(int32_t frame_id) {
+int geopose_frame_is_geographic_w(int32 frame_id) {
   return (int) geopose_frame_is_geographic(frame_id);
 }
 
@@ -17179,12 +17179,12 @@ Pose * pose_copy_w(const Pose * pose) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pose * pose_make_2d_w(double x, double y, double theta, int geodetic, int32_t srid) {
+Pose * pose_make_2d_w(double x, double y, double theta, int geodetic, int32 srid) {
   return pose_make_2d(x, y, theta, (bool) geodetic, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pose * pose_make_3d_w(double x, double y, double z, double W, double X, double Y, double Z, int geodetic, int32_t srid) {
+Pose * pose_make_3d_w(double x, double y, double z, double W, double X, double Y, double Z, int geodetic, int32 srid) {
   return pose_make_3d(x, y, z, W, X, Y, Z, (bool) geodetic, srid);
 }
 
@@ -17289,22 +17289,22 @@ Pose ** posearr_round_w(const Pose ** posearr, int count, int maxdd) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pose * pose_set_srid_w(const Pose * pose, int32_t srid) {
+Pose * pose_set_srid_w(const Pose * pose, int32 srid) {
   return pose_set_srid(pose, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t pose_srid_w(const Pose * pose) {
+int32 pose_srid_w(const Pose * pose) {
   return pose_srid(pose);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pose * pose_transform_w(const Pose * pose, int32_t srid) {
+Pose * pose_transform_w(const Pose * pose, int32 srid) {
   return pose_transform(pose, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pose * pose_transform_pipeline_w(const Pose * pose, const char * pipelinestr, int32_t srid, int is_forward) {
+Pose * pose_transform_pipeline_w(const Pose * pose, const char * pipelinestr, int32 srid, int is_forward) {
   return pose_transform_pipeline(pose, pipelinestr, srid, (bool) is_forward);
 }
 
@@ -17828,7 +17828,7 @@ char ** posechainarr_as_text_w(const PoseChain ** posechainarr, int count, int m
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * posechain_as_ewkb_w(const PoseChain * pc, uint8_t variant, size_t * size_out) {
+uint8 * posechain_as_ewkb_w(const PoseChain * pc, uint8 variant, size_t * size_out) {
   return posechain_as_ewkb(pc, variant, size_out);
 }
 
@@ -17838,22 +17838,22 @@ char * posechain_as_ewkt_w(const PoseChain * pc, int maxdd, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * posechain_as_wkb_w(const PoseChain * pc, uint8_t variant, size_t * size_out) {
+uint8 * posechain_as_wkb_w(const PoseChain * pc, uint8 variant, size_t * size_out) {
   return posechain_as_wkb(pc, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * posechain_as_hexewkb_w(const PoseChain * pc, uint8_t variant, size_t * size_out) {
+char * posechain_as_hexewkb_w(const PoseChain * pc, uint8 variant, size_t * size_out) {
   return posechain_as_hexewkb(pc, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * posechain_as_hexwkb_w(const PoseChain * pc, uint8_t variant, size_t * size_out) {
+char * posechain_as_hexwkb_w(const PoseChain * pc, uint8 variant, size_t * size_out) {
   return posechain_as_hexwkb(pc, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-PoseChain * posechain_from_wkb_w(const uint8_t * wkb, size_t size) {
+PoseChain * posechain_from_wkb_w(const uint8 * wkb, size_t size) {
   return posechain_from_wkb(wkb, size);
 }
 
@@ -17963,22 +17963,22 @@ PoseChain * posechain_round_w(const PoseChain * pc, int maxdd) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t posechain_srid_w(const PoseChain * pc) {
+int32 posechain_srid_w(const PoseChain * pc) {
   return posechain_srid(pc);
 }
 
 EMSCRIPTEN_KEEPALIVE
-PoseChain * posechain_set_srid_w(const PoseChain * pc, int32_t srid) {
+PoseChain * posechain_set_srid_w(const PoseChain * pc, int32 srid) {
   return posechain_set_srid(pc, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-PoseChain * posechain_transform_w(const PoseChain * pc, int32_t srid_to) {
+PoseChain * posechain_transform_w(const PoseChain * pc, int32 srid_to) {
   return posechain_transform(pc, srid_to);
 }
 
 EMSCRIPTEN_KEEPALIVE
-PoseChain * posechain_transform_pipeline_w(const PoseChain * pc, const char * pipelinestr, int32_t srid, int is_forward) {
+PoseChain * posechain_transform_pipeline_w(const PoseChain * pc, const char * pipelinestr, int32 srid, int is_forward) {
   return posechain_transform_pipeline(pc, pipelinestr, srid, (bool) is_forward);
 }
 
@@ -18445,12 +18445,12 @@ Temporal * tne_tposechain_posechain_w(const Temporal * temp, const PoseChain * p
 /* === meos_quadbin.h === */
 
 EMSCRIPTEN_KEEPALIVE
-char * quadbin_as_hexwkb_w(uint64_t cell, uint8_t variant, size_t * size_out) {
+char * quadbin_as_hexwkb_w(uint64_t cell, uint8 variant, size_t * size_out) {
   return quadbin_as_hexwkb(cell, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * quadbin_as_wkb_w(uint64_t cell, uint8_t variant, size_t * size_out) {
+uint8 * quadbin_as_wkb_w(uint64_t cell, uint8 variant, size_t * size_out) {
   return quadbin_as_wkb(cell, variant, size_out);
 }
 
@@ -18460,7 +18460,7 @@ uint64_t quadbin_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t quadbin_from_wkb_w(const uint8_t * wkb, size_t size) {
+uint64_t quadbin_from_wkb_w(const uint8 * wkb, size_t size) {
   return quadbin_from_wkb(wkb, size);
 }
 
@@ -18535,7 +18535,7 @@ int quadbin_is_valid_cell_w(uint64_t cell) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t quadbin_tile_to_cell_w(uint32_t x, uint32_t y, uint32_t z) {
+uint64_t quadbin_tile_to_cell_w(uint32 x, uint32 y, uint32 z) {
   return quadbin_tile_to_cell(x, y, z);
 }
 
@@ -18545,17 +18545,17 @@ int * quadbin_cell_to_tile_w(uint64_t cell, int * count) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t quadbin_get_resolution_w(uint64_t cell) {
+uint32 quadbin_get_resolution_w(uint64_t cell) {
   return quadbin_get_resolution(cell);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t quadbin_cell_to_parent_w(uint64_t cell, uint32_t resolution) {
+uint64_t quadbin_cell_to_parent_w(uint64_t cell, uint32 resolution) {
   return quadbin_cell_to_parent(cell, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t * quadbin_cell_to_children_w(uint64_t cell, uint32_t resolution, int * count) {
+uint64_t * quadbin_cell_to_children_w(uint64_t cell, uint32 resolution, int * count) {
   return quadbin_cell_to_children(cell, resolution, count);
 }
 
@@ -18570,7 +18570,7 @@ uint64_t * quadbin_k_ring_w(uint64_t cell, int k, int * count) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t quadbin_point_to_cell_w(double longitude, double latitude, uint32_t resolution) {
+uint64_t quadbin_point_to_cell_w(double longitude, double latitude, uint32 resolution) {
   return quadbin_point_to_cell(longitude, latitude, resolution);
 }
 
@@ -19027,7 +19027,7 @@ char * raquet_out_w(const Raquet * rq, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Raquet * raquet_from_wkb_w(const uint8_t * wkb, size_t size) {
+Raquet * raquet_from_wkb_w(const uint8 * wkb, size_t size) {
   return raquet_from_wkb(wkb, size);
 }
 
@@ -19037,12 +19037,12 @@ Raquet * raquet_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * raquet_as_wkb_w(const Raquet * rq, uint8_t variant, size_t * size_out) {
+uint8 * raquet_as_wkb_w(const Raquet * rq, uint8 variant, size_t * size_out) {
   return raquet_as_wkb(rq, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * raquet_as_hexwkb_w(const Raquet * rq, uint8_t variant, size_t * size_out) {
+char * raquet_as_hexwkb_w(const Raquet * rq, uint8 variant, size_t * size_out) {
   return raquet_as_hexwkb(rq, variant, size_out);
 }
 
@@ -19052,7 +19052,7 @@ char * raquet_as_coveragejson_w(const Raquet * rq, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Raquet * raquet_make_w(uint64_t quadbin, int32 width, int32 height, MeosPixType pixtype, double nodata, int has_nodata, const uint8_t * pixels, size_t pixels_size) {
+Raquet * raquet_make_w(uint64_t quadbin, int32 width, int32 height, MeosPixType pixtype, double nodata, int has_nodata, const uint8 * pixels, size_t pixels_size) {
   return raquet_make(quadbin, width, height, pixtype, nodata, (bool) has_nodata, pixels, pixels_size);
 }
 
@@ -19067,12 +19067,12 @@ Raquet * raquet_read_w(const char * path, uint64_t quadbin) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Raquet * raquet_read_bytes_w(const uint8_t * data, size_t size, uint64_t quadbin) {
+Raquet * raquet_read_bytes_w(const uint8 * data, size_t size, uint64_t quadbin) {
   return raquet_read_bytes(data, size, quadbin);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Raquet * raquet_from_row_w(uint64_t block, const uint8_t * data, size_t size, const char * metadata, int band) {
+Raquet * raquet_from_row_w(uint64_t block, const uint8 * data, size_t size, const char * metadata, int band) {
   return raquet_from_row(block, data, size, metadata, band);
 }
 
@@ -19110,7 +19110,7 @@ int raquet_band_nodata_value_w(const Raquet * rq, double *_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * raquet_pixels_w(const Raquet * rq, size_t * size_out) {
+uint8 * raquet_pixels_w(const Raquet * rq, size_t * size_out) {
   return raquet_pixels(rq, size_out);
 }
 
@@ -19130,7 +19130,7 @@ int raquet_mem_size_w(const Raquet * rq) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Raster * raster_from_wkb_w(const uint8_t * wkb, size_t size) {
+Raster * raster_from_wkb_w(const uint8 * wkb, size_t size) {
   return raster_from_wkb(wkb, size);
 }
 
@@ -19140,27 +19140,27 @@ char * raster_as_coveragejson_w(const Raster * rast, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * raster_as_gdal_w(const Raster * rast, const char * format, text ** options, int count, int32_t srid, size_t * size_out) {
+uint8 * raster_as_gdal_w(const Raster * rast, const char * format, text ** options, int count, int32 srid, size_t * size_out) {
   return raster_as_gdal(rast, format, options, count, srid, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * raster_as_tiff_w(const Raster * rast, text ** options, int count, int32_t srid, size_t * size_out) {
+uint8 * raster_as_tiff_w(const Raster * rast, text ** options, int count, int32 srid, size_t * size_out) {
   return raster_as_tiff(rast, options, count, srid, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * raster_as_png_w(const Raster * rast, text ** options, int count, size_t * size_out) {
+uint8 * raster_as_png_w(const Raster * rast, text ** options, int count, size_t * size_out) {
   return raster_as_png(rast, options, count, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * raster_as_jpeg_w(const Raster * rast, text ** options, int count, size_t * size_out) {
+uint8 * raster_as_jpeg_w(const Raster * rast, text ** options, int count, size_t * size_out) {
   return raster_as_jpeg(rast, options, count, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Raster * raster_from_gdal_w(const uint8_t * data, size_t size, int32_t srid) {
+Raster * raster_from_gdal_w(const uint8 * data, size_t size, int32 srid) {
   return raster_from_gdal(data, size, srid);
 }
 
@@ -19170,12 +19170,12 @@ Raster * raster_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * raster_as_wkb_w(const Raster * rast, uint8_t variant, size_t * size_out) {
+uint8 * raster_as_wkb_w(const Raster * rast, uint8 variant, size_t * size_out) {
   return raster_as_wkb(rast, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-char * raster_as_hexwkb_w(const Raster * rast, uint8_t variant, size_t * size_out) {
+char * raster_as_hexwkb_w(const Raster * rast, uint8 variant, size_t * size_out) {
   return raster_as_hexwkb(rast, variant, size_out);
 }
 
@@ -19185,12 +19185,12 @@ Raster * raster_copy_w(const Raster * rast) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Raster * raster_make_w(int width, int height, double upperleftx, double upperlefty, double scalex, double scaley, double skewx, double skewy, int32_t srid, const char * pixeltype, double nodataval, int has_nodata, const uint8_t * pixels, size_t size) {
+Raster * raster_make_w(int width, int height, double upperleftx, double upperlefty, double scalex, double scaley, double skewx, double skewy, int32 srid, const char * pixeltype, double nodataval, int has_nodata, const uint8 * pixels, size_t size) {
   return raster_make(width, height, upperleftx, upperlefty, scalex, scaley, skewx, skewy, srid, pixeltype, nodataval, (bool) has_nodata, pixels, size);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Raster * raster_make_empty_w(int width, int height, double upperleftx, double upperlefty, double scalex, double scaley, double skewx, double skewy, int32_t srid) {
+Raster * raster_make_empty_w(int width, int height, double upperleftx, double upperlefty, double scalex, double scaley, double skewx, double skewy, int32 srid) {
   return raster_make_empty(width, height, upperleftx, upperlefty, scalex, scaley, skewx, skewy, srid);
 }
 
@@ -19225,7 +19225,7 @@ int raster_height_w(const Raster * rast) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int32_t raster_srid_w(const Raster * rast) {
+int32 raster_srid_w(const Raster * rast) {
   return raster_srid(rast);
 }
 
@@ -19278,7 +19278,7 @@ int raster_band_nodata_value_w(const Raster * rast, int band, double *_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * raster_band_pixels_w(const Raster * rast, int band, size_t * size_out) {
+uint8 * raster_band_pixels_w(const Raster * rast, int band, size_t * size_out) {
   return raster_band_pixels(rast, band, size_out);
 }
 
@@ -19348,12 +19348,12 @@ Raster * raster_clip_w(const Raster * rast, const int * bands, int nbands, const
 }
 
 EMSCRIPTEN_KEEPALIVE
-Raster * raster_transform_w(const Raster * rast, int32_t srid, const char * algorithm, double max_err, double scale_x, double scale_y) {
+Raster * raster_transform_w(const Raster * rast, int32 srid, const char * algorithm, double max_err, double scale_x, double scale_y) {
   return raster_transform(rast, srid, algorithm, max_err, scale_x, scale_y);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Raster * raster_transform_pipeline_w(const Raster * rast, const char * pipelinestr, int32_t srid, int is_forward, const char * algorithm, double max_err, double scale_x, double scale_y) {
+Raster * raster_transform_pipeline_w(const Raster * rast, const char * pipelinestr, int32 srid, int is_forward, const char * algorithm, double max_err, double scale_x, double scale_y) {
   return raster_transform_pipeline(rast, pipelinestr, srid, (bool) is_forward, algorithm, max_err, scale_x, scale_y);
 }
 
@@ -19548,32 +19548,32 @@ RasterUnionState * raster_union_transfn_w(RasterUnionState * state, const Raster
 }
 
 EMSCRIPTEN_KEEPALIVE
-RasterAlignState * rasteralignstate_deserialize_w(const uint8_t * bytes, size_t size) {
+RasterAlignState * rasteralignstate_deserialize_w(const uint8 * bytes, size_t size) {
   return rasteralignstate_deserialize(bytes, size);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * rasteralignstate_serialize_w(const RasterAlignState * state, size_t * size_out) {
+uint8 * rasteralignstate_serialize_w(const RasterAlignState * state, size_t * size_out) {
   return rasteralignstate_serialize(state, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-RasterStatsState * rasterstatsstate_deserialize_w(const uint8_t * bytes, size_t size) {
+RasterStatsState * rasterstatsstate_deserialize_w(const uint8 * bytes, size_t size) {
   return rasterstatsstate_deserialize(bytes, size);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * rasterstatsstate_serialize_w(const RasterStatsState * state, size_t * size_out) {
+uint8 * rasterstatsstate_serialize_w(const RasterStatsState * state, size_t * size_out) {
   return rasterstatsstate_serialize(state, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-RasterUnionState * rasterunionstate_deserialize_w(const uint8_t * bytes, size_t size) {
+RasterUnionState * rasterunionstate_deserialize_w(const uint8 * bytes, size_t size) {
   return rasterunionstate_deserialize(bytes, size);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * rasterunionstate_serialize_w(const RasterUnionState * state, size_t * size_out) {
+uint8 * rasterunionstate_serialize_w(const RasterUnionState * state, size_t * size_out) {
   return rasterunionstate_serialize(state, size_out);
 }
 
@@ -19643,7 +19643,7 @@ int raquet_gt_w(const Raquet * rq1, const Raquet * rq2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * raquet_sortkey_w(const Raquet * rq, size_t * size) {
+uint8 * raquet_sortkey_w(const Raquet * rq, size_t * size) {
   return raquet_sortkey(rq, size);
 }
 
@@ -19698,7 +19698,7 @@ int araster_value_gdal_w(const Temporal * traj, const char * path, int band, con
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * raster_tile_value_quadbin_w(const Temporal * traj, const uint8_t * pixels, size_t pixels_size, int32 width, int32 height, uint64_t quadbin, MeosPixType pixtype, double nodata, int has_nodata) {
+Temporal * raster_tile_value_quadbin_w(const Temporal * traj, const uint8 * pixels, size_t pixels_size, int32 width, int32 height, uint64_t quadbin, MeosPixType pixtype, double nodata, int has_nodata) {
   return raster_tile_value_quadbin(traj, pixels, pixels_size, width, height, quadbin, pixtype, nodata, (bool) has_nodata);
 }
 
@@ -20440,12 +20440,12 @@ int adwithin_trgeometry_trgeometry_w(const Temporal * temp1, const Temporal * te
 /* === meos_s2cell.h === */
 
 EMSCRIPTEN_KEEPALIVE
-char * s2cell_as_hexwkb_w(uint64_t cell, uint8_t variant, size_t * size_out) {
+char * s2cell_as_hexwkb_w(uint64_t cell, uint8 variant, size_t * size_out) {
   return s2cell_as_hexwkb(cell, variant, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint8_t * s2cell_as_wkb_w(uint64_t cell, uint8_t variant, size_t * size_out) {
+uint8 * s2cell_as_wkb_w(uint64_t cell, uint8 variant, size_t * size_out) {
   return s2cell_as_wkb(cell, variant, size_out);
 }
 
@@ -20455,7 +20455,7 @@ uint64_t s2cell_from_hexwkb_w(const char * hexwkb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t s2cell_from_wkb_w(const uint8_t * wkb, size_t size) {
+uint64_t s2cell_from_wkb_w(const uint8 * wkb, size_t size) {
   return s2cell_from_wkb(wkb, size);
 }
 
@@ -20535,27 +20535,27 @@ uint64_t s2cell_token_to_cell_w(const char * token) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t s2cell_get_resolution_w(uint64_t cell) {
+uint32 s2cell_get_resolution_w(uint64_t cell) {
   return s2cell_get_resolution(cell);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint32_t s2cell_get_face_w(uint64_t cell) {
+uint32 s2cell_get_face_w(uint64_t cell) {
   return s2cell_get_face(cell);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t s2cell_cell_to_parent_w(uint64_t cell, uint32_t resolution) {
+uint64_t s2cell_cell_to_parent_w(uint64_t cell, uint32 resolution) {
   return s2cell_cell_to_parent(cell, resolution);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t s2cell_cell_to_child_w(uint64_t cell, uint32_t resolution, uint32_t position) {
+uint64_t s2cell_cell_to_child_w(uint64_t cell, uint32 resolution, uint32 position) {
   return s2cell_cell_to_child(cell, resolution, position);
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t * s2cell_cell_to_children_w(uint64_t cell, uint32_t resolution, int * count) {
+uint64_t * s2cell_cell_to_children_w(uint64_t cell, uint32 resolution, int * count) {
   return s2cell_cell_to_children(cell, resolution, count);
 }
 
@@ -20585,7 +20585,7 @@ uint64_t * s2cell_edge_neighbors_w(uint64_t cell, int * count) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-uint64_t s2cell_point_to_cell_w(double longitude, double latitude, uint32_t resolution) {
+uint64_t s2cell_point_to_cell_w(double longitude, double latitude, uint32 resolution) {
   return s2cell_point_to_cell(longitude, latitude, resolution);
 }
 
@@ -20595,7 +20595,7 @@ double s2cell_cell_area_w(uint64_t cell) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-double s2cell_edge_length_w(uint64_t cell, uint32_t edge) {
+double s2cell_edge_length_w(uint64_t cell, uint32 edge) {
   return s2cell_edge_length(cell, edge);
 }
 
