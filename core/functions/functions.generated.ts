@@ -74,15 +74,12 @@ export function callPtr(
 // After every generated wrapper call, checkMeosError() reads the C globals written
 // by _meos_error_handler (registered in meos_init_lib) and throws if errcode != 0.
 //
-// Typed exceptions (MeosInternalError, MeosInvalidArgError, …) are defined in
-// src/errors.ts and dispatched via makeMeosException().
+// The exceptions (MeosException, and under it MeosInvalidArgException, …) are
+// those of errors.generated.ts, built by makeMeosException().
 
-import { makeMeosException, MeosException } from './errors.js';
+import { makeMeosException } from './errors.generated.js';
 import { MEOS_NOTICE, MEOS_WARNING } from './constants.generated.js';
-export * from './errors.js';
-
-// MeosError kept as alias for backward compatibility.
-export { MeosException as MeosError };
+export * from './errors.generated.js';
 
 export function checkMeosError(): void {
 	const code  = call<number>('meos_err_code',  'number', [], []);
