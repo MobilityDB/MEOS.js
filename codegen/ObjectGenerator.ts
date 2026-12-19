@@ -673,11 +673,15 @@ class Generator {
 		// argument to the caller, a list of rows of the same length, and to MEOS its
 		// elements row by row, its rows, its columns, its count and its NULL flags,
 		// the parameters other than its elements taking no argument of their own.
+		// A layout stating neither rows nor columns is a list, its elements and its
+		// count, which `shape.inputArrays` states too, so the array argument below
+		// takes it: meos_pc_schema_register_dims reads its `dims` that way.
 		const blockOf = new Map<string, BlockLayout>();
 		const blockPart = new Set<string>();
 		for (const s of (f as IdlFunction & { sqlSignatures?: { inputShape?: Record<string, BlockLayout> }[] })
 			.sqlSignatures ?? [])
 			for (const lay of Object.values(s.inputShape ?? {})) {
+				if (!lay.rows && !lay.columns) continue;
 				blockOf.set(lay.values, lay);
 				for (const part of [lay.nulls, lay.rows, lay.columns, lay.count])
 					if (part) blockPart.add(part);
