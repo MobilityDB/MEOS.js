@@ -28,7 +28,7 @@ import { readFileSync } from 'node:fs';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../core/runtime/meos.js';
 import { meos_full_version, meos_version } from '../../core/functions/functions.generated.js';
-import { MEOSJS_VERSION, meosjs_full_version, meosjs_version } from '../../core/functions/version.js';
+import { MEOSJS_VERSION, meosjs_full_version, meosjs_version } from '../../core/functions/version.generated.js';
 
 // MEOS.js answers its own version under its own name and that of the MEOS it links
 // under MEOS's, never another binding's, as test_string_size.ts reads meos_version.
