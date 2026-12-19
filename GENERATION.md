@@ -72,9 +72,11 @@ of this generator:
 
 ## What is written by hand
 
-`core/functions/errors.ts` (the exception classes, one per error code), `ptr_array.ts`,
-`wkb.ts`, `version.ts` (MEOS.js's own version, which the catalog does not state), `core/runtime/meos.ts`
-and `core/index.ts`.
+`core/functions/ptr_array.ts`, `wkb.ts`, `core/runtime/meos.ts` and `core/index.ts`. MEOS.js's own
+version pair, `meosjs_version` and `meosjs_full_version` with `MEOSJS_VERSION`, is written into
+`core/functions/version.generated.ts` by `tools/write-version.mjs`, its names derived from the
+binding's name, `MEOS.js`, and its version read from `package.json`, as MobilityDuck writes
+`mobilityduckVersion`.
 
 ## What is open
 
