@@ -28,7 +28,7 @@
  */
 
 export { initMeos, getModule } from './runtime/meos.js';
-export * from './functions/errors.js';
+export * from './functions/errors.generated.js';
 export { MEOSJS_VERSION, meosjs_version, meosjs_full_version } from './functions/version.js';
 // The classes are the generated object layer's (codegen/ObjectGenerator.ts), every family of the
 // object model: the collections, the boxes and the temporal types, each with the class of each of

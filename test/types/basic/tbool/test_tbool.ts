@@ -27,7 +27,7 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../../../core/runtime/meos.js';
 import { meos_free, interval_make } from '../../../../core/functions/functions.generated.js';
-import { MeosInvalidArgTypeError } from '../../../../core/functions/errors.js';
+import { MeosInvalidArgTypeException } from '../../../../core/functions/errors.generated.js';
 import { TsTzSet, TsTzSpan, TsTzSpanSet, TBool, TInt, TBoolInst, TBoolSeq, TBoolSeqSet } from '../../../../core/objects/objects.generated.js';
 
 const T0 = '2000-01-01 00:00:00+00';
@@ -316,7 +316,7 @@ describe('Temporal - atMin / atMax / minusMin / minusMax', () => {
 	for (const op of ['atMin', 'atMax', 'minusMin', 'minusMax'] as const) {
 		it(`${op} refuses a temporal Boolean`, () => {
 			const t = TBool.fromText(`{t@${T1}, f@${T2}, t@${T3}}`);
-			assert.throws(() => t[op](), MeosInvalidArgTypeError);
+			assert.throws(() => t[op](), MeosInvalidArgTypeException);
 			t.free();
 		});
 	}

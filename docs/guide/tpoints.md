@@ -135,7 +135,7 @@ const seq = TGeomPoint.fromText('[POINT(0 0)@2024-01-01, POINT(3 4)@2024-01-06]'
 
 const x = seq.getX();   // TFloat: [0@2024-01-01 00:00:00+00, 3@2024-01-06 00:00:00+00]
 const y = seq.getY();
-// seq.getZ() throws a MeosInvalidArgValueError on a 2D point
+// seq.getZ() throws a MeosInvalidArgValueException on a 2D point
 
 using box = seq.toStbox();
 box.hasZ();             // false for 2D, true for 3D

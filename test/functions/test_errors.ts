@@ -29,30 +29,28 @@ import { initMeos } from '../../core/runtime/meos.js';
 import { FloatSet, IntSet, IntSpan, TsTzSpan } from '../../core/objects/objects.generated.js';
 import {
 	MeosException,
-	MeosInternalError,
-	MeosInternalTypeError,
-	MeosValueOutOfRangeError,
-	MeosDivisionByZeroError,
-	MeosMemoryAllocError,
-	MeosAggregationError,
-	MeosDirectoryError,
-	MeosFileError,
-	MeosArgumentError,
-	MeosInvalidArgError,
-	MeosInvalidArgTypeError,
-	MeosInvalidArgValueError,
-	MeosFeatureNotSupported,
-	MeosIoError,
-	MeosMfJsonInputError,
-	MeosMfJsonOutputError,
-	MeosTextInputError,
-	MeosTextOutputError,
-	MeosWkbInputError,
-	MeosWkbOutputError,
-	MeosGeoJsonInputError,
-	MeosGeoJsonOutputError,
+	MeosInternalErrorException,
+	MeosInternalTypeErrorException,
+	MeosValueOutOfRangeException,
+	MeosDivisionByZeroException,
+	MeosMemoryAllocErrorException,
+	MeosAggregationErrorException,
+	MeosDirectoryErrorException,
+	MeosFileErrorException,
+	MeosInvalidArgException,
+	MeosInvalidArgTypeException,
+	MeosInvalidArgValueException,
+	MeosFeatureNotSupportedException,
+	MeosMFJSONInputException,
+	MeosMFJSONOutputException,
+	MeosTextInputException,
+	MeosTextOutputException,
+	MeosWKBInputException,
+	MeosWKBOutputException,
+	MeosGeoJSONInputException,
+	MeosGeoJSONOutputException,
 	makeMeosException,
-} from '../../core/functions/errors.js';
+} from '../../core/functions/errors.generated.js';
 import {
 	MEOS_ERR_INTERNAL_ERROR,
 	MEOS_ERR_INTERNAL_TYPE_ERROR,
@@ -87,26 +85,26 @@ before(async () => {
 
 describe('makeMeosException - dispatch', () => {
 	const cases: [number, new (...a: never[]) => MeosException][] = [
-		[MEOS_ERR_INTERNAL_ERROR, MeosInternalError],
-		[MEOS_ERR_INTERNAL_TYPE_ERROR, MeosInternalTypeError],
-		[MEOS_ERR_VALUE_OUT_OF_RANGE, MeosValueOutOfRangeError],
-		[MEOS_ERR_DIVISION_BY_ZERO, MeosDivisionByZeroError],
-		[MEOS_ERR_MEMORY_ALLOC_ERROR, MeosMemoryAllocError],
-		[MEOS_ERR_AGGREGATION_ERROR, MeosAggregationError],
-		[MEOS_ERR_DIRECTORY_ERROR, MeosDirectoryError],
-		[MEOS_ERR_FILE_ERROR, MeosFileError],
-		[MEOS_ERR_INVALID_ARG, MeosInvalidArgError],
-		[MEOS_ERR_INVALID_ARG_TYPE, MeosInvalidArgTypeError],
-		[MEOS_ERR_INVALID_ARG_VALUE, MeosInvalidArgValueError],
-		[MEOS_ERR_FEATURE_NOT_SUPPORTED, MeosFeatureNotSupported],
-		[MEOS_ERR_MFJSON_INPUT, MeosMfJsonInputError],
-		[MEOS_ERR_MFJSON_OUTPUT, MeosMfJsonOutputError],
-		[MEOS_ERR_TEXT_INPUT, MeosTextInputError],
-		[MEOS_ERR_TEXT_OUTPUT, MeosTextOutputError],
-		[MEOS_ERR_WKB_INPUT, MeosWkbInputError],
-		[MEOS_ERR_WKB_OUTPUT, MeosWkbOutputError],
-		[MEOS_ERR_GEOJSON_INPUT, MeosGeoJsonInputError],
-		[MEOS_ERR_GEOJSON_OUTPUT, MeosGeoJsonOutputError],
+		[MEOS_ERR_INTERNAL_ERROR, MeosInternalErrorException],
+		[MEOS_ERR_INTERNAL_TYPE_ERROR, MeosInternalTypeErrorException],
+		[MEOS_ERR_VALUE_OUT_OF_RANGE, MeosValueOutOfRangeException],
+		[MEOS_ERR_DIVISION_BY_ZERO, MeosDivisionByZeroException],
+		[MEOS_ERR_MEMORY_ALLOC_ERROR, MeosMemoryAllocErrorException],
+		[MEOS_ERR_AGGREGATION_ERROR, MeosAggregationErrorException],
+		[MEOS_ERR_DIRECTORY_ERROR, MeosDirectoryErrorException],
+		[MEOS_ERR_FILE_ERROR, MeosFileErrorException],
+		[MEOS_ERR_INVALID_ARG, MeosInvalidArgException],
+		[MEOS_ERR_INVALID_ARG_TYPE, MeosInvalidArgTypeException],
+		[MEOS_ERR_INVALID_ARG_VALUE, MeosInvalidArgValueException],
+		[MEOS_ERR_FEATURE_NOT_SUPPORTED, MeosFeatureNotSupportedException],
+		[MEOS_ERR_MFJSON_INPUT, MeosMFJSONInputException],
+		[MEOS_ERR_MFJSON_OUTPUT, MeosMFJSONOutputException],
+		[MEOS_ERR_TEXT_INPUT, MeosTextInputException],
+		[MEOS_ERR_TEXT_OUTPUT, MeosTextOutputException],
+		[MEOS_ERR_WKB_INPUT, MeosWKBInputException],
+		[MEOS_ERR_WKB_OUTPUT, MeosWKBOutputException],
+		[MEOS_ERR_GEOJSON_INPUT, MeosGeoJSONInputException],
+		[MEOS_ERR_GEOJSON_OUTPUT, MeosGeoJSONOutputException],
 	];
 
 	for (const [code, Ctor] of cases) {
@@ -142,12 +140,12 @@ describe('makeMeosException - dispatch', () => {
 // -------------------------------------------------------------------------
 
 describe('MEOS integration - text input errors', () => {
-	it('IntSet.fromString with invalid WKT throws MeosTextInputError', () => {
+	it('IntSet.fromString with invalid WKT throws MeosTextInputException', () => {
 		assert.throws(
 			() => IntSet.fromText('not-a-set'),
 			(err: unknown) => {
 				assert.ok(
-					err instanceof MeosTextInputError,
+					err instanceof MeosTextInputException,
 					`got ${(err as Error).constructor.name}`
 				);
 				assert.equal(err.code, MEOS_ERR_TEXT_INPUT);
@@ -156,26 +154,26 @@ describe('MEOS integration - text input errors', () => {
 		);
 	});
 
-	it('IntSpan.fromString with invalid WKT throws MeosTextInputError', () => {
-		assert.throws(() => IntSpan.fromText('garbage'), MeosTextInputError);
+	it('IntSpan.fromString with invalid WKT throws MeosTextInputException', () => {
+		assert.throws(() => IntSpan.fromText('garbage'), MeosTextInputException);
 	});
 
-	it('FloatSet.fromString with invalid WKT throws MeosTextInputError', () => {
-		assert.throws(() => FloatSet.fromText('{not, a, float, set}'), MeosTextInputError);
+	it('FloatSet.fromString with invalid WKT throws MeosTextInputException', () => {
+		assert.throws(() => FloatSet.fromText('{not, a, float, set}'), MeosTextInputException);
 	});
 
-	it('TsTzSpan.fromString with invalid WKT throws MeosTextInputError', () => {
-		assert.throws(() => TsTzSpan.fromText('not-a-span'), MeosTextInputError);
+	it('TsTzSpan.fromString with invalid WKT throws MeosTextInputException', () => {
+		assert.throws(() => TsTzSpan.fromText('not-a-span'), MeosTextInputException);
 	});
 });
 
 describe('MEOS integration - WKB input errors', () => {
-	it('IntSet.fromHexWKB with invalid hex throws MeosWkbInputError', () => {
+	it('IntSet.fromHexWKB with invalid hex throws MeosWKBInputException', () => {
 		assert.throws(
 			() => IntSet.fromHexWKB('DEADBEEF'),
 			(err: unknown) => {
 				assert.ok(
-					err instanceof MeosWkbInputError,
+					err instanceof MeosWKBInputException,
 					`got ${(err as Error).constructor.name}`
 				);
 				assert.equal(err.code, MEOS_ERR_WKB_INPUT);
@@ -190,7 +188,7 @@ describe('MEOS integration - WKB input errors', () => {
 });
 
 describe('MEOS integration - thrown error is instanceof Error', () => {
-	it('MeosTextInputError is a proper Error subclass', () => {
+	it('MeosTextInputException is a proper Error subclass', () => {
 		let caught: unknown;
 		try {
 			IntSet.fromText('bad');
@@ -199,6 +197,6 @@ describe('MEOS integration - thrown error is instanceof Error', () => {
 		}
 		assert.ok(caught instanceof Error);
 		assert.ok(caught instanceof MeosException);
-		assert.ok(caught instanceof MeosTextInputError);
+		assert.ok(caught instanceof MeosTextInputException);
 	});
 });

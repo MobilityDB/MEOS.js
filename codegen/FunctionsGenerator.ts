@@ -36,6 +36,10 @@
  *   core/functions/constants.generated.ts — a constant for each macro and each
  *                            enum value the catalog states (generateConstants).
  *
+ *   core/functions/errors.generated.ts — the exception MEOS raises by and one
+ *                            exception per error code, under the names the
+ *                            catalog's error contract gives them (generateErrors).
+ *
  * The IDL (meos-idl.json) is the MEOS-API catalog (produced by MEOS-API's run.py
  * from the MEOS C headers); this binding is a projection of it. Each "functions"
  * array entry carries:
@@ -117,6 +121,7 @@ interface IdlErrorCode {
 	name: string;
 	value: number;
 	meaning?: string;
+	exception?: string;
 }
 interface IdlNamed {
 	name: string;
@@ -138,7 +143,7 @@ interface Idl {
 	structs?: IdlNamed[];
 	callbacks?: IdlNamed[];
 	typedefs?: IdlTypedef[];
-	objectModel?: { errors?: { enum?: string; codes?: IdlErrorCode[] } };
+	objectModel?: { errors?: { enum?: string; base?: string; codes?: IdlErrorCode[] } };
 }
 
 // -------------------------------------------------------------------------
@@ -1234,6 +1239,7 @@ function main(): void {
 	const bindingsPath = path.resolve(__dirname, '../core/c-src/bindings.c');
 	const functionsPath = path.resolve(__dirname, '../core/functions/functions.generated.ts');
 	const constantsPath = path.resolve(__dirname, '../core/functions/constants.generated.ts');
+	const errorsPath = path.resolve(__dirname, '../core/functions/errors.generated.ts');
 
 	console.log('Reading IDL:', idlPath);
 	const idl: Idl = JSON.parse(fs.readFileSync(idlPath, 'utf-8'));
@@ -1314,6 +1320,7 @@ function main(): void {
 	fs.writeFileSync(bindingsPath, cOut);
 	fs.writeFileSync(functionsPath, tsOut);
 	fs.writeFileSync(constantsPath, BANNER + generateConstants(idl));
+	fs.writeFileSync(errorsPath, BANNER + generateErrors(idl));
 
 	console.log(
 		`Done.  Generated: ${stats.generated}  Skipped: ${stats.skipped}  Manual: ${stats.manual}  Duplicates: ${stats.duplicates}`
@@ -1376,6 +1383,44 @@ function generateConstants(idl: Idl): string {
 			out += `export const ${v.name} = ${v.value};\n`;
 		}
 	}
+	return out;
+}
+
+/**
+ * The exceptions MEOS raises, as the catalog's error contract
+ * (`objectModel.errors`) names them: its `base`, every error MEOS raises being
+ * one, and under it the `exception` of each code but success, each code its
+ * own class directly under the base. makeMeosException builds the exception of
+ * a code, and the base itself for a code the contract does not state. A
+ * contract without its base, or a code without its exception, stops the run.
+ */
+function generateErrors(idl: Idl): string {
+	const errors = idl.objectModel?.errors;
+	const base = errors?.base;
+	const codes = (errors?.codes ?? []).filter(c => c.value !== 0);
+	const unnamed = codes.filter(c => !c.exception).map(c => c.name);
+	if (!base || codes.length === 0 || unnamed.length > 0) {
+		console.error(
+			`\nERROR: the catalog's error contract names ${base ? `no exception for ${unnamed.join(', ')}` : 'no base'}\n`);
+		process.exit(1);
+	}
+	let out = '//\n// The exceptions MEOS raises, as the catalog\'s error contract names them.\n\n';
+	out += `/** The exception every error MEOS raises is an instance of. */\n`;
+	out += `export class ${base} extends Error {\n`;
+	out += '\tconstructor(\n\t\tmessage: string,\n\t\tpublic readonly code: number,\n\t\tpublic readonly level: number,\n\t) {\n';
+	out += '\t\tsuper(message);\n\t\tthis.name = this.constructor.name;\n\t}\n\n';
+	out += '\toverride toString(): string {\n\t\treturn `${this.name} (${this.code}): ${this.message}`;\n\t}\n}\n';
+	for (const c of codes) {
+		out += `\n/** ${c.meaning ?? c.name} (${c.name}, code ${c.value}). */\n`;
+		out += `export class ${c.exception} extends ${base} {}\n`;
+	}
+	out += `\ntype ExceptionCtor = new (message: string, code: number, level: number) => ${base};\n\n`;
+	out += 'const EXCEPTION_MAP = new Map<number, ExceptionCtor>([\n';
+	for (const c of codes) out += `\t[${c.value}, ${c.exception}],\n`;
+	out += ']);\n\n';
+	out += `/** The exception of the code MEOS raised by, or ${base} for a code the contract does not state. */\n`;
+	out += `export function makeMeosException(code: number, level: number, message: string): ${base} {\n`;
+	out += `\tconst Ctor = EXCEPTION_MAP.get(code) ?? ${base};\n\treturn new Ctor(message, code, level);\n}\n`;
 	return out;
 }
 

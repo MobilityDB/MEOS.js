@@ -26,7 +26,7 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../core/runtime/meos.js';
-import { MeosInvalidArgValueError } from '../../core/functions/errors.js';
+import { MeosInvalidArgValueException } from '../../core/functions/errors.generated.js';
 import { PCSchema, Raster, STBox } from '../../core/objects/objects.generated.js';
 import type { PCDimensionSpec } from '../../core/objects/objects.generated.js';
 
@@ -118,7 +118,7 @@ describe('generated object layer: an array of structs of scalars and strings pas
 		const bad: PCDimensionSpec[] = [
 			{ name: 'X', description: 'X coordinate', position: 1, interpretation: 'nonsense', scale: 1, offset: 0, active: true },
 		];
-		assert.throws(() => PCSchema.fromDims(9103, 0, 'none', bad), MeosInvalidArgValueError);
+		assert.throws(() => PCSchema.fromDims(9103, 0, 'none', bad), MeosInvalidArgValueException);
 	});
 });
 
