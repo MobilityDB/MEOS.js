@@ -227,13 +227,13 @@ describe('TText - ever/always comparisons', () => {
 describe('TText - valueAtTimestamp', () => {
 	it('returns the correct value at a matching timestamp', () => {
 		const t = TText.fromText(`hello@${TS1}`);
-		assert.equal(t.valueAtTimestamptz(T1, true), 'hello');
+		assert.equal(t.valueAtTimestamp(T1, true), 'hello');
 		t.free();
 	});
 
 	it('returns null when outside the temporal domain', () => {
 		const t = TText.fromText(`hello@${TS1}`);
-		assert.equal(t.valueAtTimestamptz(T2, true), null);
+		assert.equal(t.valueAtTimestamp(T2, true), null);
 		t.free();
 	});
 });

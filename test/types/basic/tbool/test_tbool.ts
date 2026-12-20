@@ -273,7 +273,7 @@ describe('TBool - valueAtTimestamp', () => {
 	it('returns true at T1 for a true instant', () => {
 		// T1 = 2000-01-01 00:01:00+00 = 60_000_000 µs
 		const t = TBool.fromText(`t@${T1}`);
-		const v = t.valueAtTimestamptz(60_000_000n, true);
+		const v = t.valueAtTimestamp(60_000_000n, true);
 		assert.equal(v, true);
 		t.free();
 	});
@@ -281,14 +281,14 @@ describe('TBool - valueAtTimestamp', () => {
 	it('returns false at T2 for a false instant', () => {
 		// T2 = 2000-01-01 00:02:00+00 = 120_000_000 µs
 		const t = TBool.fromText(`f@${T2}`);
-		const v = t.valueAtTimestamptz(120_000_000n, true);
+		const v = t.valueAtTimestamp(120_000_000n, true);
 		assert.equal(v, false);
 		t.free();
 	});
 
 	it('returns null for a timestamp outside the domain', () => {
 		const t = TBool.fromText(`t@${T1}`);
-		const v = t.valueAtTimestamptz(0n, true); // T0 is before the instant
+		const v = t.valueAtTimestamp(0n, true); // T0 is before the instant
 		assert.equal(v, null);
 		t.free();
 	});

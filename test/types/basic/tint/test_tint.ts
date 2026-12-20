@@ -270,14 +270,14 @@ describe('TInt - valueAtTimestamp', () => {
 	it('returns value at an exact instant timestamp', () => {
 		// T1 = 2000-01-01 00:01:00+00 = 60_000_000 µs
 		const t = TInt.fromText(`{42@${T1}}`);
-		const v = t.valueAtTimestamptz(60_000_000n, true);
+		const v = t.valueAtTimestamp(60_000_000n, true);
 		assert.equal(v, 42);
 		t.free();
 	});
 
 	it('returns null for a timestamp before the temporal starts', () => {
 		const t = TInt.fromText(`{5@${T1}}`);
-		const v = t.valueAtTimestamptz(0n, true); // T0 is before T1
+		const v = t.valueAtTimestamp(0n, true); // T0 is before T1
 		assert.equal(v, null);
 		t.free();
 	});

@@ -136,7 +136,7 @@ export function run(): number {
 		distance[veh][0] += km;
 		distance[NUM_VEHICLES][0] += km;
 		for (let i = 0; i < NUM_COMMUNES; i++) {
-			const atgeom = trip.atGeom(communes[i]);
+			const atgeom = trip.atGeometry(communes[i]);
 			if (atgeom !== null) {
 				km = atgeom.length(true)! / 1000;
 				distance[veh][i + 1] += km;
@@ -145,7 +145,7 @@ export function run(): number {
 				distance[NUM_VEHICLES][NUM_COMMUNES + 1] += km;
 			}
 		}
-		const minusgeom = trip.minusGeom(brussels);
+		const minusgeom = trip.minusGeometry(brussels);
 		if (minusgeom !== null) {
 			km = minusgeom.length(true)! / 1000;
 			distance[veh][NUM_COMMUNES + 2] += km;

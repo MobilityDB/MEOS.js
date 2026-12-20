@@ -56,7 +56,7 @@ export function atGeometry(
 ): Trip[] {
 	const zone = Geo.fromText(wkt, t.SRID());
 	try {
-		const restricted = t.atGeom(zone);
+		const restricted = t.atGeometry(zone);
 		if (restricted === null) return [];
 		try {
 			return tgeompointToTrips(restricted, opts);

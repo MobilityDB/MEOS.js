@@ -177,7 +177,7 @@ const seq = TGeomPoint.fromText('[POINT(0 0)@2024-01-01, POINT(10 10)@2024-01-11
 
 // Restrict to the part inside the polygon
 using poly = Geometry.fromEWKT('POLYGON((-1 -1, 6 -1, 6 6, -1 6, -1 -1))');
-const r = seq.atGeom(poly);   // {[POINT(0 0)@2024-01-01 00:00:00+00, POINT(6 6)@2024-01-07 00:00:00+00]}
+const r = seq.atGeometry(poly);   // {[POINT(0 0)@2024-01-01 00:00:00+00, POINT(6 6)@2024-01-07 00:00:00+00]}
 // r is null if no part falls inside
 
 r?.free(); seq.free();

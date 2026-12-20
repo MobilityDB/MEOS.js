@@ -250,19 +250,19 @@ describe('TGeomPoint - Movement analysis', () => {
 });
 
 describe('TGeomPoint - Restrictions', () => {
-	it('atGeom restricts to instants inside geometry', () => {
+	it('atGeometry restricts to instants inside geometry', () => {
 		const t = TGeomPoint.fromText(SEQ_WKT);
 		using zone = geom('POLYGON((-1 -1, 2 -1, 2 2, -1 2, -1 -1))');
-		const r = t.atGeom(zone);
+		const r = t.atGeometry(zone);
 		assert.ok(r !== null);
 		r!.free();
 		t.free();
 	});
 
-	it('atGeom returns null when outside geometry', () => {
+	it('atGeometry returns null when outside geometry', () => {
 		const t = TGeomPoint.fromText(INST_WKT); // POINT(1 1)
 		using zone = geom('POLYGON((10 10, 20 10, 20 20, 10 20, 10 10))');
-		const r = t.atGeom(zone);
+		const r = t.atGeometry(zone);
 		assert.equal(r, null);
 		t.free();
 	});
@@ -423,7 +423,7 @@ describe('TGeomPoint - large temporal (wasm stack regression)', () => {
 			// wasm trap.
 			assert.ok(t.numInstants() > 2500, `expected a large temporal, got ${t.numInstants()}`);
 			assert.ok(t.length(true)! > 0);
-			const v = t.valueAtTimestamptz(t.startTimestamptz(), true);
+			const v = t.valueAtTimestamp(t.startTimestamptz(), true);
 			assert.ok(v !== null && v.toString().includes('POINT'));
 			v?.free();
 		} finally {
