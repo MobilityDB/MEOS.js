@@ -16937,7 +16937,7 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: tbigint_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): bigint | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): bigint | null {
 		return F.tbigint_value_at_timestamptz(this.ptr, t, strict);
 	}
 
@@ -17595,7 +17595,7 @@ export class TBool extends TAlpha {
 	}
 
 	/** MEOS: tbool_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): boolean | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): boolean | null {
 		return F.tbool_value_at_timestamptz(this.ptr, t, strict);
 	}
 
@@ -19787,13 +19787,8 @@ export class TCBuffer extends TSpatial {
 		return super.aOverlaps(bbox as Temporal);
 	}
 
-	/** MEOS: tcbuffer_at_cbuffer */
-	atCbuffer(cb: CBuffer): this | null {
-		return wrapTemporalOrNull(F.tcbuffer_at_cbuffer(this.ptr, cb.ptr)) as this | null;
-	}
-
 	/** MEOS: tcbuffer_at_geom */
-	atGeom(gs: Geo): this | null {
+	atGeometry(gs: Geo): this | null {
 		return wrapTemporalOrNull(F.tcbuffer_at_geom(this.ptr, gs.ptr)) as this | null;
 	}
 
@@ -19808,6 +19803,11 @@ export class TCBuffer extends TSpatial {
 	/** MEOS: tcbuffer_at_stbox */
 	atStbox(bbox: STBox, border_inc: boolean = true): this | null {
 		return wrapTemporalOrNull(F.tcbuffer_at_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+	}
+
+	/** MEOS: tcbuffer_at_cbuffer */
+	atValue(cb: CBuffer): this | null {
+		return wrapTemporalOrNull(F.tcbuffer_at_cbuffer(this.ptr, cb.ptr)) as this | null;
 	}
 
 	/** MEOS: tcbuffer_convex_hull */
@@ -19973,19 +19973,19 @@ export class TCBuffer extends TSpatial {
 		return F.mindistance_tcbuffer_tcbuffer(this.ptr, temp2.ptr, threshold);
 	}
 
-	/** MEOS: tcbuffer_minus_cbuffer */
-	minusCbuffer(cb: CBuffer): this | null {
-		return wrapTemporalOrNull(F.tcbuffer_minus_cbuffer(this.ptr, cb.ptr)) as this | null;
-	}
-
 	/** MEOS: tcbuffer_minus_geom */
-	minusGeom(gs: Geo): this | null {
+	minusGeometry(gs: Geo): this | null {
 		return wrapTemporalOrNull(F.tcbuffer_minus_geom(this.ptr, gs.ptr)) as this | null;
 	}
 
 	/** MEOS: tcbuffer_minus_stbox */
 	minusStbox(bbox: STBox, border_inc: boolean = true): this | null {
 		return wrapTemporalOrNull(F.tcbuffer_minus_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+	}
+
+	/** MEOS: tcbuffer_minus_cbuffer */
+	minusValue(cb: CBuffer): this | null {
+		return wrapTemporalOrNull(F.tcbuffer_minus_cbuffer(this.ptr, cb.ptr)) as this | null;
 	}
 
 	/** MEOS: nad_tcbuffer_cbuffer, nad_tcbuffer_geo, nad_tcbuffer_stbox, nad_tcbuffer_tcbuffer, chosen by the arguments' types */
@@ -20247,7 +20247,7 @@ export class TCBuffer extends TSpatial {
 	}
 
 	/** MEOS: tcbuffer_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): CBuffer | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): CBuffer | null {
 		return wrapCBufferOrNull(F.tcbuffer_value_at_timestamptz(this.ptr, t, strict)) as CBuffer | null;
 	}
 
@@ -21181,7 +21181,7 @@ export class TFloat extends TNumber {
 	}
 
 	/** MEOS: tfloat_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): number | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): number | null {
 		return F.tfloat_value_at_timestamptz(this.ptr, t, strict);
 	}
 
@@ -21914,7 +21914,7 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: tgeo_at_geom */
-	atGeom(gs: Geo): this | null {
+	atGeometry(gs: Geo): this | null {
 		return wrapTemporalOrNull(F.tgeo_at_geom(this.ptr, gs.ptr)) as this | null;
 	}
 
@@ -22098,7 +22098,7 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: tgeo_minus_geom */
-	minusGeom(gs: Geo): this | null {
+	minusGeometry(gs: Geo): this | null {
 		return wrapTemporalOrNull(F.tgeo_minus_geom(this.ptr, gs.ptr)) as this | null;
 	}
 
@@ -22495,7 +22495,7 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: tgeo_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): Geo | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): Geo | null {
 		return wrapGeoOrNull(F.tgeo_value_at_timestamptz(this.ptr, t, strict)) as Geo | null;
 	}
 
@@ -23086,8 +23086,8 @@ export class TGeogPoint extends TPoint {
 	}
 
 	/** MEOS: tgeo_value_at_timestamptz, which answers a Geography for a TGeogPoint */
-	override valueAtTimestamptz(t: TimestampTz, strict: boolean): Geography | null {
-		return super.valueAtTimestamptz(t, strict) as Geography | null;
+	override valueAtTimestamp(t: TimestampTz, strict: boolean): Geography | null {
+		return super.valueAtTimestamp(t, strict) as Geography | null;
 	}
 
 	/** MEOS: tgeo_value_n, which answers a Geography for a TGeogPoint */
@@ -23449,8 +23449,8 @@ export class TGeography extends TGeo {
 	}
 
 	/** MEOS: tgeo_value_at_timestamptz, which answers a Geography for a TGeography */
-	override valueAtTimestamptz(t: TimestampTz, strict: boolean): Geography | null {
-		return super.valueAtTimestamptz(t, strict) as Geography | null;
+	override valueAtTimestamp(t: TimestampTz, strict: boolean): Geography | null {
+		return super.valueAtTimestamp(t, strict) as Geography | null;
 	}
 
 	/** MEOS: tgeo_value_n, which answers a Geography for a TGeography */
@@ -23971,8 +23971,8 @@ export class TGeomPoint extends TPoint {
 	}
 
 	/** MEOS: tgeo_value_at_timestamptz, which answers a Geometry for a TGeomPoint */
-	override valueAtTimestamptz(t: TimestampTz, strict: boolean): Geometry | null {
-		return super.valueAtTimestamptz(t, strict) as Geometry | null;
+	override valueAtTimestamp(t: TimestampTz, strict: boolean): Geometry | null {
+		return super.valueAtTimestamp(t, strict) as Geometry | null;
 	}
 
 	/** MEOS: tgeo_value_n, which answers a Geometry for a TGeomPoint */
@@ -24560,8 +24560,8 @@ export class TGeometry extends TGeo {
 	}
 
 	/** MEOS: tgeo_value_at_timestamptz, which answers a Geometry for a TGeometry */
-	override valueAtTimestamptz(t: TimestampTz, strict: boolean): Geometry | null {
-		return super.valueAtTimestamptz(t, strict) as Geometry | null;
+	override valueAtTimestamp(t: TimestampTz, strict: boolean): Geometry | null {
+		return super.valueAtTimestamp(t, strict) as Geometry | null;
 	}
 
 	/** MEOS: tgeo_value_n, which answers a Geometry for a TGeometry */
@@ -25164,7 +25164,7 @@ export class TH3Index extends TCellIndex {
 	}
 
 	/** MEOS: th3index_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): H3Index | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): H3Index | null {
 		return ((_a) => _a === null ? null : new H3Index(_a))(F.th3index_value_at_timestamptz(this.ptr, t, strict));
 	}
 
@@ -26037,7 +26037,7 @@ export class TInt extends TNumber {
 	}
 
 	/** MEOS: tint_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): number | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): number | null {
 		return F.tint_value_at_timestamptz(this.ptr, t, strict);
 	}
 
@@ -26930,7 +26930,7 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): Jsonb | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): Jsonb | null {
 		return wrapJsonbOrNull(F.tjsonb_value_at_timestamptz(this.ptr, t, strict)) as Jsonb | null;
 	}
 
@@ -27393,23 +27393,23 @@ export class TNPoint extends TSpatial {
 	}
 
 	/** MEOS: tnpoint_at_geom */
-	atGeom(gs: Geo): this | null {
+	atGeometry(gs: Geo): this | null {
 		return wrapTemporalOrNull(F.tnpoint_at_geom(this.ptr, gs.ptr)) as this | null;
-	}
-
-	/** MEOS: tnpoint_at_npoint */
-	atNpoint(np: NPoint): this | null {
-		return wrapTemporalOrNull(F.tnpoint_at_npoint(this.ptr, np.ptr)) as this | null;
-	}
-
-	/** MEOS: tnpoint_at_npointset */
-	atNpointset(s: Set): this | null {
-		return wrapTemporalOrNull(F.tnpoint_at_npointset(this.ptr, s.ptr)) as this | null;
 	}
 
 	/** MEOS: tnpoint_at_stbox */
 	atStbox(bbox: STBox, border_inc: boolean = true): this | null {
 		return wrapTemporalOrNull(F.tnpoint_at_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+	}
+
+	/** MEOS: tnpoint_at_npoint */
+	atValue(np: NPoint): this | null {
+		return wrapTemporalOrNull(F.tnpoint_at_npoint(this.ptr, np.ptr)) as this | null;
+	}
+
+	/** MEOS: tnpoint_at_npointset */
+	override atValues(s: Set): this | null {
+		return wrapTemporalOrNull(F.tnpoint_at_npointset(this.ptr, s.ptr)) as this | null;
 	}
 
 	/** MEOS: contained_rid_tnpoint_bigintset, contained_rid_tnpoint_tnpoint, chosen by the arguments' types */
@@ -27486,23 +27486,23 @@ export class TNPoint extends TSpatial {
 	}
 
 	/** MEOS: tnpoint_minus_geom */
-	minusGeom(gs: Geo): this | null {
+	minusGeometry(gs: Geo): this | null {
 		return wrapTemporalOrNull(F.tnpoint_minus_geom(this.ptr, gs.ptr)) as this | null;
-	}
-
-	/** MEOS: tnpoint_minus_npoint */
-	minusNpoint(np: NPoint): this | null {
-		return wrapTemporalOrNull(F.tnpoint_minus_npoint(this.ptr, np.ptr)) as this | null;
-	}
-
-	/** MEOS: tnpoint_minus_npointset */
-	minusNpointset(s: Set): this | null {
-		return wrapTemporalOrNull(F.tnpoint_minus_npointset(this.ptr, s.ptr)) as this | null;
 	}
 
 	/** MEOS: tnpoint_minus_stbox */
 	minusStbox(bbox: STBox, border_inc: boolean = true): this | null {
 		return wrapTemporalOrNull(F.tnpoint_minus_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+	}
+
+	/** MEOS: tnpoint_minus_npoint */
+	minusValue(np: NPoint): this | null {
+		return wrapTemporalOrNull(F.tnpoint_minus_npoint(this.ptr, np.ptr)) as this | null;
+	}
+
+	/** MEOS: tnpoint_minus_npointset */
+	override minusValues(s: Set): this | null {
+		return wrapTemporalOrNull(F.tnpoint_minus_npointset(this.ptr, s.ptr)) as this | null;
 	}
 
 	/** MEOS: nad_tnpoint_geo, nad_tnpoint_npoint, nad_tnpoint_stbox, nad_tnpoint_tnpoint, chosen by the arguments' types */
@@ -27684,7 +27684,7 @@ export class TNPoint extends TSpatial {
 	}
 
 	/** MEOS: tnpoint_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): NPoint | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): NPoint | null {
 		return wrapNPointOrNull(F.tnpoint_value_at_timestamptz(this.ptr, t, strict)) as NPoint | null;
 	}
 
@@ -28919,7 +28919,7 @@ export class TPCPatch extends TSpatial {
 	}
 
 	/** MEOS: tpcpatch_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): PCPatch | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): PCPatch | null {
 		return wrapPCPatchOrNull(F.tpcpatch_value_at_timestamptz(this.ptr, t, strict)) as PCPatch | null;
 	}
 
@@ -29508,7 +29508,7 @@ export class TPCPoint extends TSpatial {
 	}
 
 	/** MEOS: tpcpoint_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): PCPoint | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): PCPoint | null {
 		return wrapPCPointOrNull(F.tpcpoint_value_at_timestamptz(this.ptr, t, strict)) as PCPoint | null;
 	}
 
@@ -30006,18 +30006,18 @@ export class TPose extends TSpatial {
 	}
 
 	/** MEOS: tpose_at_geom */
-	atGeom(gs: Geo): this | null {
+	atGeometry(gs: Geo): this | null {
 		return wrapTemporalOrNull(F.tpose_at_geom(this.ptr, gs.ptr)) as this | null;
-	}
-
-	/** MEOS: tpose_at_pose */
-	atPose(pose: Pose): this | null {
-		return wrapTemporalOrNull(F.tpose_at_pose(this.ptr, pose.ptr)) as this | null;
 	}
 
 	/** MEOS: tpose_at_stbox */
 	atStbox(bbox: STBox, border_inc: boolean = true): this | null {
 		return wrapTemporalOrNull(F.tpose_at_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+	}
+
+	/** MEOS: tpose_at_pose */
+	atValue(pose: Pose): this | null {
+		return wrapTemporalOrNull(F.tpose_at_pose(this.ptr, pose.ptr)) as this | null;
 	}
 
 	/** MEOS: tpose_compose_pose */
@@ -30098,18 +30098,18 @@ export class TPose extends TSpatial {
 	}
 
 	/** MEOS: tpose_minus_geom */
-	minusGeom(gs: Geo): this | null {
+	minusGeometry(gs: Geo): this | null {
 		return wrapTemporalOrNull(F.tpose_minus_geom(this.ptr, gs.ptr)) as this | null;
-	}
-
-	/** MEOS: tpose_minus_pose */
-	minusPose(pose: Pose): this | null {
-		return wrapTemporalOrNull(F.tpose_minus_pose(this.ptr, pose.ptr)) as this | null;
 	}
 
 	/** MEOS: tpose_minus_stbox */
 	minusStbox(bbox: STBox, border_inc: boolean = true): this | null {
 		return wrapTemporalOrNull(F.tpose_minus_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+	}
+
+	/** MEOS: tpose_minus_pose */
+	minusValue(pose: Pose): this | null {
+		return wrapTemporalOrNull(F.tpose_minus_pose(this.ptr, pose.ptr)) as this | null;
 	}
 
 	/** MEOS: nad_tpose_geo, nad_tpose_pose, nad_tpose_stbox, nad_tpose_tpose, chosen by the arguments' types */
@@ -30290,7 +30290,7 @@ export class TPose extends TSpatial {
 	}
 
 	/** MEOS: tpose_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): Pose | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): Pose | null {
 		return wrapPoseOrNull(F.tpose_value_at_timestamptz(this.ptr, t, strict)) as Pose | null;
 	}
 
@@ -30830,7 +30830,7 @@ export class TPoseChain extends TSpatial {
 	}
 
 	/** MEOS: tposechain_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): PoseChain | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): PoseChain | null {
 		return wrapPoseChainOrNull(F.tposechain_value_at_timestamptz(this.ptr, t, strict)) as PoseChain | null;
 	}
 
@@ -31576,7 +31576,7 @@ export class TQuadbin extends TCellIndex {
 	}
 
 	/** MEOS: tquadbin_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): Quadbin | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): Quadbin | null {
 		return ((_a) => _a === null ? null : new Quadbin(_a))(F.tquadbin_value_at_timestamptz(this.ptr, t, strict));
 	}
 
@@ -32228,7 +32228,7 @@ export class TRGeometry extends TSpatial {
 	}
 
 	/** MEOS: trgeometry_at_geom */
-	atGeom(gs: Geo): this | null {
+	atGeometry(gs: Geo): this | null {
 		return wrapTemporalOrNull(F.trgeometry_at_geom(this.ptr, gs.ptr)) as this | null;
 	}
 
@@ -32450,7 +32450,7 @@ export class TRGeometry extends TSpatial {
 	}
 
 	/** MEOS: trgeometry_minus_geom */
-	minusGeom(gs: Geo): this | null {
+	minusGeometry(gs: Geo): this | null {
 		return wrapTemporalOrNull(F.trgeometry_minus_geom(this.ptr, gs.ptr)) as this | null;
 	}
 
@@ -32828,7 +32828,7 @@ export class TRGeometry extends TSpatial {
 	}
 
 	/** MEOS: trgeometry_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): Geo | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): Geo | null {
 		return wrapGeoOrNull(F.trgeometry_value_at_timestamptz(this.ptr, t, strict)) as Geo | null;
 	}
 
@@ -33409,7 +33409,7 @@ export class TS2Cell extends TCellIndex {
 	}
 
 	/** MEOS: ts2cell_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): S2Cell | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): S2Cell | null {
 		return ((_a) => _a === null ? null : new S2Cell(_a))(F.ts2cell_value_at_timestamptz(this.ptr, t, strict));
 	}
 
@@ -34211,7 +34211,7 @@ export class TText extends TAlpha {
 	}
 
 	/** MEOS: ttext_value_at_timestamptz */
-	valueAtTimestamptz(t: TimestampTz, strict: boolean): string | null {
+	valueAtTimestamp(t: TimestampTz, strict: boolean): string | null {
 		return F.ttext_value_at_timestamptz(this.ptr, t, strict);
 	}
 
