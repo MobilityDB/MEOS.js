@@ -57,8 +57,8 @@ describe('no answer: a false bool beside its one out-parameter', () => {
 
 	it('answers null for a temporal integer at a time it does not cover', () => {
 		using t = TInt.fromText('[1@2000-01-01, 2@2000-01-02]');
-		assert.equal(t.valueAtTimestamptz(timestamptz_in('2000-01-01', -1), true), 1);
-		assert.equal(t.valueAtTimestamptz(timestamptz_in('2001-01-01', -1), true), null);
+		assert.equal(t.valueAtTimestamp(timestamptz_in('2000-01-01', -1), true), 1);
+		assert.equal(t.valueAtTimestamp(timestamptz_in('2001-01-01', -1), true), null);
 	});
 });
 

@@ -212,9 +212,9 @@ describe('generated object layer: byte arrays, scalar arrays and out-parameters'
 	it('answers a value MEOS writes through a pointer, or null where it finds none', () => {
 		using t = TFloat.fromText(`[1@${T0}, 3@${T2}]`);
 		const start = t.startTimestamptz();
-		assert.equal(t.valueAtTimestamptz(start, true), 1);
+		assert.equal(t.valueAtTimestamp(start, true), 1);
 		using later = TFloat.fromText(`5@${T2}`);
-		assert.equal(t.valueAtTimestamptz(later.startTimestamptz() + 60_000_000n, true), null);
+		assert.equal(t.valueAtTimestamp(later.startTimestamptz() + 60_000_000n, true), null);
 	});
 
 	it('takes an array of scalars for a counted array argument', () => {

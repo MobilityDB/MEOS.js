@@ -109,7 +109,7 @@ export async function tgeompointsFromCollection(origin: string, cid: string,
  * @param ts Timestamp, as the timestamps of MEOS.js count it
  */
 export function positionAt(t: TGeomPoint, ts: TimestampTz): [number, number] | null {
-	const value = t.valueAtTimestamptz(ts, true);
+	const value = t.valueAtTimestamp(ts, true);
 	if (value === null) return null;
 	try {
 		const m = /\(\s*([-+\d.eE]+)\s+([-+\d.eE]+)/.exec(value.toString());
