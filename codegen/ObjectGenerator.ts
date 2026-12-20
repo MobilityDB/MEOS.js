@@ -498,6 +498,14 @@ interface Emitted {
 	doc?: string;
 	/** The class each receiver class gets back (`returnInstantiations`). */
 	returnPairs?: { receiverClass: string; returnClass: string }[];
+	/** The signature of each overload a dispatching method chooses among, declared above it. */
+	overloads?: Overload[];
+}
+
+/** One signature of a method, as an overload declaration states it. */
+interface Overload {
+	params: { name: string; ts: string; optional: boolean }[];
+	ret: string;
 }
 
 /**
@@ -1710,6 +1718,8 @@ class Generator {
 			const overrides = !m.isStatic && this.inheritedSig(cls, m.name, false) !== undefined;
 			lines.push('', `\t/** ${m.doc ?? `MEOS: ${m.fn}`} */`);
 			const head = `${m.helper ? 'private ' : ''}${m.isStatic ? 'static ' : ''}${overrides ? 'override ' : ''}${m.name}`;
+			for (const o of m.overloads ?? [])
+				lines.push(`\t${head}(${o.params.map(p => `${p.name}${p.optional ? '?' : ''}: ${p.ts}`).join(', ')}): ${o.ret};`);
 			lines.push(`\t${head}(${m.params.map(p => `${p.name}${p.optional ? '?' : ''}: ${p.ts}${p.default !== undefined ? ` = ${p.default}` : ''}`).join(', ')}): ${m.ret} {`);
 			for (const l of m.body) lines.push(`\t\t${l}`);
 			lines.push('\t}');
@@ -1737,7 +1747,7 @@ class Generator {
 	}
 
 	/** class -> operator name -> what its dispatching method takes and answers. */
-	private readonly operatorSigs = new Map<string, Map<string, { params: string[][]; rets: string[] }>>();
+	private readonly operatorSigs = new Map<string, Map<string, { params: string[][]; rets: string[]; overloads: Overload[] }>>();
 
 	/** class -> the instance members it declares, which #narrowingOverrides reads. */
 	private readonly publicMembers = new Map<string, Emitted[]>();
@@ -1772,7 +1782,7 @@ class Generator {
 		const taken = new Set(own.filter(m => !m.isStatic).map(m => m.name));
 		const takenStatic = new Set(own.filter(m => m.isStatic).map(m => m.name));
 		const out: Emitted[] = [];
-		const sigs = new Map<string, { params: string[][]; rets: string[] }>();
+		const sigs = new Map<string, { params: string[][]; rets: string[]; overloads: Overload[] }>();
 		// A function two names of the model state (`eLessThan` and its readable
 		// name `everLessThan`) has one helper, which the dispatcher of each name calls
 		const helpers = new Set<string>();
@@ -1806,7 +1816,7 @@ class Generator {
 			if (kept.length === 1 && !inherited) {
 				const m = kept[0];
 				out.push({ ...m, name });
-				sigs.set(name, { params: m.params.map(p => [p.ts]), rets: this.members(m.ret) });
+				sigs.set(name, { params: m.params.map(p => [p.ts]), rets: this.members(m.ret), overloads: [this.overload(m)] });
 				continue;
 			}
 			const dispatcher = this.dispatcher(cls, name, kept, inherited);
@@ -1822,6 +1832,25 @@ class Generator {
 		}
 		this.operatorSigs.set(cls, sigs);
 		return out;
+	}
+
+	/** The signature of a method, as an overload of a dispatching method declares it. */
+	private overload(m: Emitted): Overload {
+		return {
+			params: m.params.map(p => ({ name: p.name, ts: p.ts, optional: !!p.optional || p.default !== undefined })),
+			ret: m.ret,
+		};
+	}
+
+	/**
+	 * A method of overloads called through the one signature of its
+	 * implementation, each parameter the union of the types its overloads take
+	 * there: an override passes on arguments of those unions, which no single
+	 * overload takes.
+	 */
+	private implementation(callee: string, params: string[][], rets: string[]): string {
+		const args = params.map((ts, i) => `arg${i}?: ${ts.join(' | ')}`).join(', ');
+		return `(${callee} as unknown as (${args}) => ${rets.join(' | ')})`;
 	}
 
 	private helperName(fn: string): string {
@@ -1888,10 +1917,13 @@ class Generator {
 	 * are the overloads' positions, each the union of the types taken there and
 	 * optional where an overload takes fewer; it answers the union of their
 	 * answers. The deeper class is tested first, so a TFloat argument reaches the
-	 * overload taking a TFloat before the one taking any Temporal.
+	 * overload taking a TFloat before the one taking any Temporal. Above it, each
+	 * overload is declared with its own answer, the method's own first and then
+	 * those it inherits, so Set.union(Set) answers `this | null` and
+	 * Set.union(Span) a SpanSet, and an override stays assignable to its ancestor.
 	 */
 	private dispatcher(cls: string, name: string, overloads: Emitted[],
-		inherited?: { params: string[][]; rets: string[] }) {
+		inherited?: { params: string[][]; rets: string[]; overloads: Overload[] }) {
 		const arity = Math.max(...overloads.map(m => m.params.length), inherited?.params.length ?? 0);
 		const longest = overloads.reduce((a, b) => (b.params.length > a.params.length ? b : a));
 		const names = Array.from({ length: arity }, (_v, i) => longest.params[i]?.name ?? `arg${i}`);
@@ -1924,6 +1956,9 @@ class Generator {
 		const ordered = [...overloads].sort((a, b) =>
 			b.params.reduce((s, p) => s + this.depth(p.ts), 0) - a.params.reduce((s, p) => s + this.depth(p.ts), 0)
 			|| b.params.length - a.params.length);
+		const own = ordered.map(m => this.overload(m));
+		const key = (o: Overload) => o.params.map(p => `${p.ts}${p.optional ? '?' : ''}`).join(',');
+		const sigs = [...own, ...(inherited?.overloads ?? []).filter(o => !own.some(m => key(m) === key(o)))];
 		const body: string[] = [];
 		for (const m of ordered) {
 			const conds = names.map((n, i) => {
@@ -1935,7 +1970,7 @@ class Generator {
 			body.push(`if (${conds.join(' && ') || 'true'}) return this.${this.helperName(m.fn)}(${args});`);
 		}
 		body.push(inherited
-			? `return super.${name}(${names.map((n, i) => `${n} as ${inherited.params[i]?.join(' | ') ?? 'never'}`).join(', ')});`
+			? `return ${this.implementation(`super.${name}`, names.map((_n, i) => inherited.params[i] ?? ['never']), inherited.rets)}(${names.map((n, i) => `${n} as ${inherited.params[i]?.join(' | ') ?? 'never'}`).join(', ')});`
 			: `throw new TypeError(\`${cls}.${name}: no overload takes these arguments\`);`);
 		return {
 			method: {
@@ -1946,8 +1981,9 @@ class Generator {
 				ret: rets.join(' | '), body,
 				doc: `MEOS: ${overloads.map(m => m.fn).join(', ')}, chosen by the arguments' types`,
 				returnPairs: this.agreedPairs(overloads),
+				overloads: sigs,
 			} as Emitted,
-			sig: { params: types, rets },
+			sig: { params: types, rets, overloads: sigs },
 		};
 	}
 
@@ -1993,9 +2029,12 @@ class Generator {
 					|| !this.assignable(pair.returnClass, classes[0])) continue;
 				const ret = nullable ? `${pair.returnClass} | null` : pair.returnClass;
 				const args = m.params.map(p => p.name).join(', ');
+				const callee = m.overloads
+					? this.implementation(`super.${m.name}`, m.params.map(p => this.members(p.ts)), members)
+					: `super.${m.name}`;
 				out.push({
 					fn: m.fn, name: m.name, isStatic: false, params: m.params, ret,
-					body: [`return super.${m.name}(${args}) as ${ret};`],
+					body: [`return ${callee}(${args}) as ${ret};`],
 					doc: `MEOS: ${m.fn}, which answers a ${pair.returnClass} for a ${cls}`,
 				});
 			}
