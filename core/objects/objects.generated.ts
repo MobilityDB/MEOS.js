@@ -27,7 +27,6 @@
 import { getModule } from '../runtime/meos.js';
 import * as F from '../functions/functions.generated.js';
 import type { Ptr, TimestampTz, DateADT, S2CellId } from '../functions/functions.generated.js';
-import { readWkb } from '../functions/wkb.js';
 
 export type { Ptr, TimestampTz, DateADT, S2CellId };
 
@@ -63,7 +62,7 @@ function _ofClass<T>(value: MeosObject, cls: abstract new (...args: never[]) => 
 	throw new TypeError(`the value read is a ${read}, not a ${cls.name}`);
 }
 
-/** A C array of the given pointers (8 bytes each in wasm64), as withPtrArray builds one; freed with _free. */
+/** A C array of the given pointers (8 bytes each in wasm64); freed with _free. */
 function _ptrArray(ptrs: Ptr[]): Ptr {
 	const bytes = new Uint8Array(Math.max(ptrs.length, 1) * 8);
 	const view = new DataView(bytes.buffer);
@@ -639,7 +638,7 @@ export class Set extends Collection {
 
 	/** MEOS: set_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.set_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.set_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: set_as_hexwkb */
@@ -830,7 +829,7 @@ export class Set extends Collection {
 
 	/** MEOS: set_sortkey */
 	sortkey(): Uint8Array {
-		return readWkb(_sizeOut => F.set_sortkey(this.ptr, _sizeOut));
+		return F.readWkb(_sizeOut => F.set_sortkey(this.ptr, _sizeOut));
 	}
 
 	/** MEOS: set_spans */
@@ -1351,7 +1350,7 @@ export class Span extends Collection {
 
 	/** MEOS: span_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.span_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.span_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: span_as_hexwkb */
@@ -1491,7 +1490,7 @@ export class Span extends Collection {
 
 	/** MEOS: span_sortkey */
 	sortkey(): Uint8Array {
-		return readWkb(_sizeOut => F.span_sortkey(this.ptr, _sizeOut));
+		return F.readWkb(_sizeOut => F.span_sortkey(this.ptr, _sizeOut));
 	}
 
 	/** MEOS: span_to_spanset */
@@ -1940,7 +1939,7 @@ export class SpanSet extends Collection {
 
 	/** MEOS: spanset_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.spanset_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.spanset_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: spanset_as_hexwkb */
@@ -2150,7 +2149,7 @@ export class SpanSet extends Collection {
 
 	/** MEOS: spanset_sortkey */
 	sortkey(): Uint8Array {
-		return readWkb(_sizeOut => F.spanset_sortkey(this.ptr, _sizeOut));
+		return F.readWkb(_sizeOut => F.spanset_sortkey(this.ptr, _sizeOut));
 	}
 
 	/** MEOS: spanset_span */
@@ -2654,12 +2653,12 @@ export class CBuffer extends Value {
 
 	/** MEOS: cbuffer_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.cbuffer_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.cbuffer_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: cbuffer_as_ewkb */
 	asEWKB(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.cbuffer_as_ewkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.cbuffer_as_ewkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: cbuffer_as_ewkt */
@@ -3075,7 +3074,7 @@ export class SpatialSet extends Set {
 
 	/** MEOS: spatialset_as_ewkb */
 	asEWKB(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.spatialset_as_ewkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.spatialset_as_ewkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: spatialset_as_ewkt */
@@ -4836,12 +4835,12 @@ export class Geo extends Value {
 
 	/** MEOS: geo_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.geo_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.geo_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: geo_as_ewkb */
 	asEWKB(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.geo_as_ewkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.geo_as_ewkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: geo_as_ewkt */
@@ -6685,7 +6684,7 @@ export class H3Index {
 
 	/** MEOS: h3index_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.h3index_as_wkb(this.value, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.h3index_as_wkb(this.value, variant, _sizeOut));
 	}
 
 	/** MEOS: h3index_as_hexwkb */
@@ -8700,12 +8699,12 @@ export class NPoint extends Value {
 
 	/** MEOS: npoint_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.npoint_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.npoint_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: npoint_as_ewkb */
 	asEWKB(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.npoint_as_ewkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.npoint_as_ewkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: npoint_as_ewkt */
@@ -9083,12 +9082,12 @@ export class NSegment extends Value {
 
 	/** MEOS: nsegment_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.nsegment_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.nsegment_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: nsegment_as_ewkb */
 	asEWKB(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.nsegment_as_ewkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.nsegment_as_ewkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: nsegment_as_ewkt */
@@ -9178,7 +9177,7 @@ export class NSegment extends Value {
 
 	/** MEOS: nsegment_sortkey */
 	sortkey(): Uint8Array {
-		return readWkb(_sizeOut => F.nsegment_sortkey(this.ptr, _sizeOut));
+		return F.readWkb(_sizeOut => F.nsegment_sortkey(this.ptr, _sizeOut));
 	}
 
 	/** MEOS: nsegment_srid */
@@ -9279,7 +9278,7 @@ export class PCPatch extends Value {
 
 	/** MEOS: pcpatch_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.pcpatch_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.pcpatch_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: pcpatch_as_hexwkb */
@@ -9678,7 +9677,7 @@ export class PCPoint extends Value {
 
 	/** MEOS: pcpoint_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.pcpoint_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.pcpoint_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: pcpoint_as_hexwkb */
@@ -10145,12 +10144,12 @@ export class Pose extends Value {
 
 	/** MEOS: pose_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.pose_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.pose_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: pose_as_ewkb */
 	asEWKB(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.pose_as_ewkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.pose_as_ewkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: pose_as_ewkt */
@@ -10551,12 +10550,12 @@ export class PoseChain extends Value {
 
 	/** MEOS: posechain_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.posechain_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.posechain_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: posechain_as_ewkb */
 	asEWKB(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.posechain_as_ewkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.posechain_as_ewkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: posechain_as_ewkt */
@@ -11135,7 +11134,7 @@ export class Quadbin {
 
 	/** MEOS: quadbin_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.quadbin_as_wkb(this.value, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.quadbin_as_wkb(this.value, variant, _sizeOut));
 	}
 
 	/** MEOS: quadbin_as_hexwkb */
@@ -11691,7 +11690,7 @@ export class RaQuet extends Value {
 
 	/** MEOS: raquet_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.raquet_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.raquet_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: raquet_as_coveragejson */
@@ -11781,7 +11780,7 @@ export class RaQuet extends Value {
 
 	/** MEOS: raquet_pixels */
 	pixels(): Uint8Array {
-		return readWkb(_sizeOut => F.raquet_pixels(this.ptr, _sizeOut));
+		return F.readWkb(_sizeOut => F.raquet_pixels(this.ptr, _sizeOut));
 	}
 
 	/** MEOS: raquet_quadbin */
@@ -11791,7 +11790,7 @@ export class RaQuet extends Value {
 
 	/** MEOS: raquet_sortkey */
 	sortkey(): Uint8Array {
-		return readWkb(_sizeOut => F.raquet_sortkey(this.ptr, _sizeOut));
+		return F.readWkb(_sizeOut => F.raquet_sortkey(this.ptr, _sizeOut));
 	}
 
 	/** MEOS: raquet_to_stbox */
@@ -11924,7 +11923,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.raster_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.raster_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: raster_as_coveragejson */
@@ -11936,7 +11935,7 @@ export class Raster extends Value {
 	asGdal(format: string, options: Text[], srid: number): Uint8Array {
 		const _options = _ptrArray(options.map(x => x.ptr));
 		try {
-			return readWkb(_sizeOut => F.raster_as_gdal(this.ptr, format, _options, options.length, srid, _sizeOut));
+			return F.readWkb(_sizeOut => F.raster_as_gdal(this.ptr, format, _options, options.length, srid, _sizeOut));
 		} finally {
 			_free(_options);
 		}
@@ -11951,7 +11950,7 @@ export class Raster extends Value {
 	asJPEG(options: Text[]): Uint8Array {
 		const _options = _ptrArray(options.map(x => x.ptr));
 		try {
-			return readWkb(_sizeOut => F.raster_as_jpeg(this.ptr, _options, options.length, _sizeOut));
+			return F.readWkb(_sizeOut => F.raster_as_jpeg(this.ptr, _options, options.length, _sizeOut));
 		} finally {
 			_free(_options);
 		}
@@ -11961,7 +11960,7 @@ export class Raster extends Value {
 	asPNG(options: Text[]): Uint8Array {
 		const _options = _ptrArray(options.map(x => x.ptr));
 		try {
-			return readWkb(_sizeOut => F.raster_as_png(this.ptr, _options, options.length, _sizeOut));
+			return F.readWkb(_sizeOut => F.raster_as_png(this.ptr, _options, options.length, _sizeOut));
 		} finally {
 			_free(_options);
 		}
@@ -11971,7 +11970,7 @@ export class Raster extends Value {
 	asTIFF(options: Text[], srid: number): Uint8Array {
 		const _options = _ptrArray(options.map(x => x.ptr));
 		try {
-			return readWkb(_sizeOut => F.raster_as_tiff(this.ptr, _options, options.length, srid, _sizeOut));
+			return F.readWkb(_sizeOut => F.raster_as_tiff(this.ptr, _options, options.length, srid, _sizeOut));
 		} finally {
 			_free(_options);
 		}
@@ -11989,7 +11988,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_band_pixels */
 	bandPixels(band: number = 1): Uint8Array {
-		return readWkb(_sizeOut => F.raster_band_pixels(this.ptr, band, _sizeOut));
+		return F.readWkb(_sizeOut => F.raster_band_pixels(this.ptr, band, _sizeOut));
 	}
 
 	/** MEOS: raster_band_pixel_type */
@@ -12720,7 +12719,7 @@ export class S2Cell {
 
 	/** MEOS: s2cell_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.s2cell_as_wkb(this.value, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.s2cell_as_wkb(this.value, variant, _sizeOut));
 	}
 
 	/** MEOS: s2cell_as_hexwkb */
@@ -13710,12 +13709,12 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.stbox_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.stbox_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: stbox_as_ewkb */
 	asEWKB(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.stbox_as_ewkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.stbox_as_ewkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: stbox_out */
@@ -14074,7 +14073,7 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_sortkey */
 	sortkey(): Uint8Array {
-		return readWkb(_sizeOut => F.stbox_sortkey(this.ptr, _sizeOut));
+		return F.readWkb(_sizeOut => F.stbox_sortkey(this.ptr, _sizeOut));
 	}
 
 	/** MEOS: stbox_space_tiles */
@@ -14436,7 +14435,7 @@ export class SkipList extends Value {
 
 	/** MEOS: taggstate_serialize */
 	serialize(): Uint8Array {
-		return readWkb(_sizeOut => F.taggstate_serialize(this.ptr, _sizeOut));
+		return F.readWkb(_sizeOut => F.taggstate_serialize(this.ptr, _sizeOut));
 	}
 
 	/** MEOS: taggstate_deserialize */
@@ -14658,7 +14657,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.temporal_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.temporal_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: temporal_as_hexwkb */
@@ -15364,7 +15363,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_sortkey */
 	sortkey(): Uint8Array {
-		return readWkb(_sizeOut => F.temporal_sortkey(this.ptr, _sizeOut));
+		return F.readWkb(_sizeOut => F.temporal_sortkey(this.ptr, _sizeOut));
 	}
 
 	/** MEOS: temporal_spans */
@@ -18118,7 +18117,7 @@ export class TBox extends Box {
 
 	/** MEOS: tbox_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.tbox_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.tbox_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: tbox_as_hexwkb */
@@ -18419,7 +18418,7 @@ export class TBox extends Box {
 
 	/** MEOS: tbox_sortkey */
 	sortkey(): Uint8Array {
-		return readWkb(_sizeOut => F.tbox_sortkey(this.ptr, _sizeOut));
+		return F.readWkb(_sizeOut => F.tbox_sortkey(this.ptr, _sizeOut));
 	}
 
 	/** MEOS: tbox_time_tiles */
@@ -19062,7 +19061,7 @@ export class TSpatial extends Temporal {
 
 	/** MEOS: tspatial_as_ewkb */
 	asEWKB(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.tspatial_as_ewkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.tspatial_as_ewkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: tspatial_as_ewkt */
@@ -28243,12 +28242,12 @@ export class TPCBox extends Box {
 
 	/** MEOS: tpcbox_as_wkb */
 	asBinary(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.tpcbox_as_wkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.tpcbox_as_wkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: tpcbox_as_ewkb */
 	asEWKB(variant: number = 0): Uint8Array {
-		return readWkb(_sizeOut => F.tpcbox_as_ewkb(this.ptr, variant, _sizeOut));
+		return F.readWkb(_sizeOut => F.tpcbox_as_ewkb(this.ptr, variant, _sizeOut));
 	}
 
 	/** MEOS: tpcbox_out */
@@ -28493,7 +28492,7 @@ export class TPCBox extends Box {
 
 	/** MEOS: tpcbox_sortkey */
 	sortkey(): Uint8Array {
-		return readWkb(_sizeOut => F.tpcbox_sortkey(this.ptr, _sizeOut));
+		return F.readWkb(_sizeOut => F.tpcbox_sortkey(this.ptr, _sizeOut));
 	}
 
 	/** MEOS: tpcbox_srid */
