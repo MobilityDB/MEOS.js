@@ -110,6 +110,9 @@ jobs:
       - name: Type-check the example ports
         run: npx tsc --noEmit -p examples
 
+      - name: Type-check the tests
+        run: npx tsc --noEmit -p tsconfig.test.json
+
   wasm:
     name: Build the WebAssembly module
     runs-on: ubuntu-latest
