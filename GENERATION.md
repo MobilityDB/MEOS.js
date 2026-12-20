@@ -72,7 +72,7 @@ of this generator:
 
 ## What is written by hand
 
-`core/functions/ptr_array.ts`, `wkb.ts`, `core/runtime/meos.ts` and `core/index.ts`. MEOS.js's own
+`core/runtime/meos.ts` and `core/index.ts`. MEOS.js's own
 version pair, `meosjs_version` and `meosjs_full_version` with `MEOSJS_VERSION`, is written into
 `core/functions/version.generated.ts` by `tools/write-version.mjs`, its names derived from the
 binding's name, `MEOS.js`, and its version read from `package.json`, as MobilityDuck writes

@@ -60,8 +60,7 @@ MEOS.js/
 │   ├── functions/
 │   │   ├── functions.generated.ts   ← Generated TS bindings
 │   │   ├── constants.generated.ts   ← Generated constants of the MEOS macros
-│   │   ├── errors.ts                ← MEOS error code handling
-│   │   └── ptr_array.ts             ← Pointer-array marshalling helpers
+│   │   └── errors.generated.ts      ← Generated MEOS error codes and exception classes
 │   ├── objects/
 │   │   └── objects.generated.ts     ← Generated object layer, the classes `meos.js` exports
 │   ├── runtime/

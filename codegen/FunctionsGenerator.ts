@@ -788,7 +788,7 @@ function generateCWrapper(fn: IdlFunction): string {
 
 /**
  * A `char *` return read for the size MEOS writes, through the template's
- * `readString`, as wkb.ts's `readWkb` reads a byte buffer: the size leaves the
+ * `readString`, as `readWkb` reads a byte buffer: the size leaves the
  * TypeScript signature and the string and its size slot are freed. Each other
  * slot crosses as #generateTsWrapper passes it.
  */

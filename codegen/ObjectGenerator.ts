@@ -1010,7 +1010,7 @@ class Generator {
 				`array of ${clean(arrayReturn.element.canonical)} whose length is not an int * out-parameter`);
 		} else if (sizeOut) {
 			ret = 'Uint8Array';
-			body = [`return readWkb(_sizeOut => ${call});`];
+			body = [`return F.readWkb(_sizeOut => ${call});`];
 		} else {
 			const r = this.returned(sig, nullable);
 			if (!r)
@@ -2284,15 +2284,14 @@ const temp = (n: string) => (PRELUDE_HELPERS.has(`_${n}`) ? `_${n}_` : `_${n}`);
 // -------------------------------------------------------------------------
 
 /**
- * The runtime the classes stand on: the heap helpers ptr_array.ts and wkb.ts
- * already use, and the base class every handle extends — #base_file of MEOS.NET,
+ * The runtime the classes stand on: the heap helpers of the generated functions
+ * module, and the base class every handle extends — #base_file of MEOS.NET,
  * whose value one owner per pointer releases (#_own), on `free()` / `using` or
  * once no object over it is reachable.
  */
 const PRELUDE = `import { getModule } from '../runtime/meos.js';
 import * as F from '../functions/functions.generated.js';
 import type { Ptr, TimestampTz, DateADT@OWN_TYPES@ } from '../functions/functions.generated.js';
-import { readWkb } from '../functions/wkb.js';
 
 export type { Ptr, TimestampTz, DateADT@OWN_TYPES@ };
 
@@ -2328,7 +2327,7 @@ function _ofClass<T>(value: MeosObject, cls: abstract new (...args: never[]) => 
 	throw new TypeError(\`the value read is a \${read}, not a \${cls.name}\`);
 }
 
-/** A C array of the given pointers (8 bytes each in wasm64), as withPtrArray builds one; freed with _free. */
+/** A C array of the given pointers (8 bytes each in wasm64); freed with _free. */
 function _ptrArray(ptrs: Ptr[]): Ptr {
 	const bytes = new Uint8Array(Math.max(ptrs.length, 1) * 8);
 	const view = new DataView(bytes.buffer);
