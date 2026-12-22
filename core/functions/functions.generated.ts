@@ -1211,6 +1211,12 @@ export function dateset_origins(s: Ptr, zone: string): Ptr {
 	return _r;
 }
 
+export function dateset_origins_interval(s: Ptr, zone: string, local: Ptr): Ptr {
+	const _r = callPtr('dateset_origins_interval_w', [ptrArgType(), 'string', ptrArgType()], [ptrArgVal(s), zone, ptrArgVal(local)]);
+	checkMeosError();
+	return _r;
+}
+
 export function dateset_to_tstzset(s: Ptr): Ptr {
 	const _r = callPtr('dateset_to_tstzset_w', [ptrArgType()], [ptrArgVal(s)]);
 	checkMeosError();
@@ -13711,14 +13717,8 @@ export function distance_cbuffer_geo(cb: Ptr, gs: Ptr): number | null {
 	return _r < 0 ? null : _r;
 }
 
-export function distance_cbuffer_stbox(cb: Ptr, bbox: Ptr): number {
+export function distance_cbuffer_stbox(cb: Ptr, bbox: Ptr): number | null {
 	const _r = call<number>('distance_cbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(bbox)]);
-	checkMeosError();
-	return _r;
-}
-
-export function nad_cbuffer_stbox(cb: Ptr, bbox: Ptr): number | null {
-	const _r = call<number>('nad_cbuffer_stbox_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(cb), ptrArgVal(bbox)]);
 	checkMeosError();
 	return _r < 0 ? null : _r;
 }
@@ -15299,12 +15299,6 @@ export function teq_th3index_h3index(temp: Ptr, cell: H3Index): Ptr {
 	return _r;
 }
 
-export function teq_th3index_th3index(temp1: Ptr, temp2: Ptr): Ptr {
-	const _r = callPtr('teq_th3index_th3index_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
-	checkMeosError();
-	return _r;
-}
-
 export function tne_h3index_th3index(cell: H3Index, temp: Ptr): Ptr {
 	const _r = callPtr('tne_h3index_th3index_w', ['bigint', ptrArgType()], [cell, ptrArgVal(temp)]);
 	checkMeosError();
@@ -15313,12 +15307,6 @@ export function tne_h3index_th3index(cell: H3Index, temp: Ptr): Ptr {
 
 export function tne_th3index_h3index(temp: Ptr, cell: H3Index): Ptr {
 	const _r = callPtr('tne_th3index_h3index_w', [ptrArgType(), 'bigint'], [ptrArgVal(temp), cell]);
-	checkMeosError();
-	return _r;
-}
-
-export function tne_th3index_th3index(temp1: Ptr, temp2: Ptr): Ptr {
-	const _r = callPtr('tne_th3index_th3index_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
 	return _r;
 }
@@ -22121,12 +22109,6 @@ export function teq_tquadbin_quadbin(temp: Ptr, cell: Quadbin): Ptr {
 	return _r;
 }
 
-export function teq_tquadbin_tquadbin(temp1: Ptr, temp2: Ptr): Ptr {
-	const _r = callPtr('teq_tquadbin_tquadbin_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
-	checkMeosError();
-	return _r;
-}
-
 export function tne_quadbin_tquadbin(cell: Quadbin, temp: Ptr): Ptr {
 	const _r = callPtr('tne_quadbin_tquadbin_w', ['bigint', ptrArgType()], [cell, ptrArgVal(temp)]);
 	checkMeosError();
@@ -22135,12 +22117,6 @@ export function tne_quadbin_tquadbin(cell: Quadbin, temp: Ptr): Ptr {
 
 export function tne_tquadbin_quadbin(temp: Ptr, cell: Quadbin): Ptr {
 	const _r = callPtr('tne_tquadbin_quadbin_w', [ptrArgType(), 'bigint'], [ptrArgVal(temp), cell]);
-	checkMeosError();
-	return _r;
-}
-
-export function tne_tquadbin_tquadbin(temp1: Ptr, temp2: Ptr): Ptr {
-	const _r = callPtr('tne_tquadbin_tquadbin_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
 	return _r;
 }
@@ -24442,12 +24418,6 @@ export function teq_ts2cell_s2cell(temp: Ptr, cell: S2CellId): Ptr {
 	return _r;
 }
 
-export function teq_ts2cell_ts2cell(temp1: Ptr, temp2: Ptr): Ptr {
-	const _r = callPtr('teq_ts2cell_ts2cell_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
-	checkMeosError();
-	return _r;
-}
-
 export function tne_s2cell_ts2cell(cell: S2CellId, temp: Ptr): Ptr {
 	const _r = callPtr('tne_s2cell_ts2cell_w', ['bigint', ptrArgType()], [cell, ptrArgVal(temp)]);
 	checkMeosError();
@@ -24456,12 +24426,6 @@ export function tne_s2cell_ts2cell(cell: S2CellId, temp: Ptr): Ptr {
 
 export function tne_ts2cell_s2cell(temp: Ptr, cell: S2CellId): Ptr {
 	const _r = callPtr('tne_ts2cell_s2cell_w', [ptrArgType(), 'bigint'], [ptrArgVal(temp), cell]);
-	checkMeosError();
-	return _r;
-}
-
-export function tne_ts2cell_ts2cell(temp1: Ptr, temp2: Ptr): Ptr {
-	const _r = callPtr('tne_ts2cell_ts2cell_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
 	return _r;
 }
