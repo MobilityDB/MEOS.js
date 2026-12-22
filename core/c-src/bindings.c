@@ -960,6 +960,11 @@ Set * dateset_origins_w(const Set * s, const char * zone) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+Set * dateset_origins_interval_w(const Set * s, const char * zone, const Interval * local) {
+  return dateset_origins_interval(s, cstring_to_text(zone), local);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Set * dateset_to_tstzset_w(const Set * s) {
   return dateset_to_tstzset(s);
 }
@@ -11664,11 +11669,6 @@ double distance_cbuffer_stbox_w(const Cbuffer * cb, const STBox * bbox) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-double nad_cbuffer_stbox_w(const Cbuffer * cb, const STBox * bbox) {
-  return nad_cbuffer_stbox(cb, bbox);
-}
-
-EMSCRIPTEN_KEEPALIVE
 int cbuffer_cmp_w(const Cbuffer * cb1, const Cbuffer * cb2) {
   return cbuffer_cmp(cb1, cb2);
 }
@@ -13010,11 +13010,6 @@ Temporal * teq_th3index_h3index_w(const Temporal * temp, uint64_t cell) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * teq_th3index_th3index_w(const Temporal * temp1, const Temporal * temp2) {
-  return teq_th3index_th3index(temp1, temp2);
-}
-
-EMSCRIPTEN_KEEPALIVE
 Temporal * tne_h3index_th3index_w(uint64_t cell, const Temporal * temp) {
   return tne_h3index_th3index(cell, temp);
 }
@@ -13022,11 +13017,6 @@ Temporal * tne_h3index_th3index_w(uint64_t cell, const Temporal * temp) {
 EMSCRIPTEN_KEEPALIVE
 Temporal * tne_th3index_h3index_w(const Temporal * temp, uint64_t cell) {
   return tne_th3index_h3index(temp, cell);
-}
-
-EMSCRIPTEN_KEEPALIVE
-Temporal * tne_th3index_th3index_w(const Temporal * temp1, const Temporal * temp2) {
-  return tne_th3index_th3index(temp1, temp2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -18959,11 +18949,6 @@ Temporal * teq_tquadbin_quadbin_w(const Temporal * temp, uint64_t cell) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * teq_tquadbin_tquadbin_w(const Temporal * temp1, const Temporal * temp2) {
-  return teq_tquadbin_tquadbin(temp1, temp2);
-}
-
-EMSCRIPTEN_KEEPALIVE
 Temporal * tne_quadbin_tquadbin_w(uint64_t cell, const Temporal * temp) {
   return tne_quadbin_tquadbin(cell, temp);
 }
@@ -18971,11 +18956,6 @@ Temporal * tne_quadbin_tquadbin_w(uint64_t cell, const Temporal * temp) {
 EMSCRIPTEN_KEEPALIVE
 Temporal * tne_tquadbin_quadbin_w(const Temporal * temp, uint64_t cell) {
   return tne_tquadbin_quadbin(temp, cell);
-}
-
-EMSCRIPTEN_KEEPALIVE
-Temporal * tne_tquadbin_tquadbin_w(const Temporal * temp1, const Temporal * temp2) {
-  return tne_tquadbin_tquadbin(temp1, temp2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -20979,11 +20959,6 @@ Temporal * teq_ts2cell_s2cell_w(const Temporal * temp, uint64_t cell) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * teq_ts2cell_ts2cell_w(const Temporal * temp1, const Temporal * temp2) {
-  return teq_ts2cell_ts2cell(temp1, temp2);
-}
-
-EMSCRIPTEN_KEEPALIVE
 Temporal * tne_s2cell_ts2cell_w(uint64_t cell, const Temporal * temp) {
   return tne_s2cell_ts2cell(cell, temp);
 }
@@ -20991,11 +20966,6 @@ Temporal * tne_s2cell_ts2cell_w(uint64_t cell, const Temporal * temp) {
 EMSCRIPTEN_KEEPALIVE
 Temporal * tne_ts2cell_s2cell_w(const Temporal * temp, uint64_t cell) {
   return tne_ts2cell_s2cell(temp, cell);
-}
-
-EMSCRIPTEN_KEEPALIVE
-Temporal * tne_ts2cell_ts2cell_w(const Temporal * temp1, const Temporal * temp2) {
-  return tne_ts2cell_ts2cell(temp1, temp2);
 }
 
 EMSCRIPTEN_KEEPALIVE
