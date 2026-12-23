@@ -74,6 +74,8 @@ export const SRID_INVALID = 1000001;
 
 // === meos_internal.h ===
 
+/** The C macro MEOS_ARRAY_INITIAL_SIZE of meos_internal.h */
+export const MEOS_ARRAY_INITIAL_SIZE = 16;
 /** The C macro MEOS_FLAG_BYVAL of meos_internal.h */
 export const MEOS_FLAG_BYVAL = 1;
 /** The C macro MEOS_FLAG_ORDERED of meos_internal.h */
@@ -96,8 +98,6 @@ export const MEOS_FLAG_GEOM = 256;
 export const MEOS_FLAG_PARTS = 512;
 /** The C macro MEOS_FLAG_WHOLE of meos_internal.h */
 export const MEOS_FLAG_WHOLE = 1024;
-/** The C macro MEOS_ARRAY_INITIAL_SIZE of meos_internal.h */
-export const MEOS_ARRAY_INITIAL_SIZE = 16;
 /** The C macro SKIPLIST_MAXLEVEL of meos_internal.h */
 export const SKIPLIST_MAXLEVEL = 32;
 

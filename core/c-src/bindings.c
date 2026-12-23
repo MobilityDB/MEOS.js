@@ -295,23 +295,8 @@ char * textcat_text_text_w(const char * txt1, const char * txt2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int meos_errno_w() {
-  return meos_errno();
-}
-
-EMSCRIPTEN_KEEPALIVE
-int meos_errno_set_w(int err) {
-  return meos_errno_set(err);
-}
-
-EMSCRIPTEN_KEEPALIVE
-int meos_errno_restore_w(int err) {
-  return meos_errno_restore(err);
-}
-
-EMSCRIPTEN_KEEPALIVE
-int meos_errno_reset_w() {
-  return meos_errno_reset();
+void meos_initialize_allocator_w(meos_malloc_fn malloc_fn, meos_realloc_fn realloc_fn, meos_free_fn free_fn) {
+  meos_initialize_allocator(malloc_fn, realloc_fn, free_fn);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -352,6 +337,36 @@ void meos_array_destroy_w(MeosArray * array) {
 EMSCRIPTEN_KEEPALIVE
 void meos_array_destroy_free_w(MeosArray * array) {
   meos_array_destroy_free(array);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int meos_errno_w() {
+  return meos_errno();
+}
+
+EMSCRIPTEN_KEEPALIVE
+int meos_errno_set_w(int err) {
+  return meos_errno_set(err);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int meos_errno_restore_w(int err) {
+  return meos_errno_restore(err);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int meos_errno_reset_w() {
+  return meos_errno_reset();
+}
+
+EMSCRIPTEN_KEEPALIVE
+void meos_initialize_noexit_error_handler_w() {
+  meos_initialize_noexit_error_handler();
+}
+
+EMSCRIPTEN_KEEPALIVE
+void meos_initialize_interrupt_handler_w(interrupt_handler_fn handler) {
+  meos_initialize_interrupt_handler(handler);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -602,21 +617,6 @@ int sptree_nn_cursor_next_w(SPNNCursor * cursor, int64 * id_out, double * dist_o
 EMSCRIPTEN_KEEPALIVE
 void sptree_nn_cursor_close_w(SPNNCursor * cursor) {
   sptree_nn_cursor_close(cursor);
-}
-
-EMSCRIPTEN_KEEPALIVE
-void meos_initialize_interrupt_handler_w(interrupt_handler_fn handler) {
-  meos_initialize_interrupt_handler(handler);
-}
-
-EMSCRIPTEN_KEEPALIVE
-void meos_initialize_allocator_w(meos_malloc_fn malloc_fn, meos_realloc_fn realloc_fn, meos_free_fn free_fn) {
-  meos_initialize_allocator(malloc_fn, realloc_fn, free_fn);
-}
-
-EMSCRIPTEN_KEEPALIVE
-void meos_initialize_noexit_error_handler_w() {
-  meos_initialize_noexit_error_handler();
 }
 
 EMSCRIPTEN_KEEPALIVE

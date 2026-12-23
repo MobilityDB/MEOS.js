@@ -450,28 +450,9 @@ export function textcat_text_text(txt1: string, txt2: string): string {
 	return _r;
 }
 
-export function meos_errno(): number {
-	const _r = call<number>('meos_errno_w', 'number', [], []);
+export function meos_initialize_allocator(malloc_fn: Ptr, realloc_fn: Ptr, free_fn: Ptr): void {
+	call<void>('meos_initialize_allocator_w', null, [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(malloc_fn), ptrArgVal(realloc_fn), ptrArgVal(free_fn)]);
 	checkMeosError();
-	return _r;
-}
-
-export function meos_errno_set(err: number): number {
-	const _r = call<number>('meos_errno_set_w', 'number', ['number'], [err]);
-	checkMeosError();
-	return _r;
-}
-
-export function meos_errno_restore(err: number): number {
-	const _r = call<number>('meos_errno_restore_w', 'number', ['number'], [err]);
-	checkMeosError();
-	return _r;
-}
-
-export function meos_errno_reset(): number {
-	const _r = call<number>('meos_errno_reset_w', 'number', [], []);
-	checkMeosError();
-	return _r;
 }
 
 export function meos_array_create(elem_size: number): Ptr {
@@ -514,6 +495,40 @@ export function meos_array_destroy(array: Ptr): void {
 
 export function meos_array_destroy_free(array: Ptr): void {
 	call<void>('meos_array_destroy_free_w', null, [ptrArgType()], [ptrArgVal(array)]);
+	checkMeosError();
+}
+
+export function meos_errno(): number {
+	const _r = call<number>('meos_errno_w', 'number', [], []);
+	checkMeosError();
+	return _r;
+}
+
+export function meos_errno_set(err: number): number {
+	const _r = call<number>('meos_errno_set_w', 'number', ['number'], [err]);
+	checkMeosError();
+	return _r;
+}
+
+export function meos_errno_restore(err: number): number {
+	const _r = call<number>('meos_errno_restore_w', 'number', ['number'], [err]);
+	checkMeosError();
+	return _r;
+}
+
+export function meos_errno_reset(): number {
+	const _r = call<number>('meos_errno_reset_w', 'number', [], []);
+	checkMeosError();
+	return _r;
+}
+
+export function meos_initialize_noexit_error_handler(): void {
+	call<void>('meos_initialize_noexit_error_handler_w', null, [], []);
+	checkMeosError();
+}
+
+export function meos_initialize_interrupt_handler(handler: Ptr): void {
+	call<void>('meos_initialize_interrupt_handler_w', null, [ptrArgType()], [ptrArgVal(handler)]);
 	checkMeosError();
 }
 
@@ -810,21 +825,6 @@ export function sptree_nn_cursor_next(cursor: Ptr, id_out: Ptr, dist_out: Ptr): 
 
 export function sptree_nn_cursor_close(cursor: Ptr): void {
 	call<void>('sptree_nn_cursor_close_w', null, [ptrArgType()], [ptrArgVal(cursor)]);
-	checkMeosError();
-}
-
-export function meos_initialize_interrupt_handler(handler: Ptr): void {
-	call<void>('meos_initialize_interrupt_handler_w', null, [ptrArgType()], [ptrArgVal(handler)]);
-	checkMeosError();
-}
-
-export function meos_initialize_allocator(malloc_fn: Ptr, realloc_fn: Ptr, free_fn: Ptr): void {
-	call<void>('meos_initialize_allocator_w', null, [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(malloc_fn), ptrArgVal(realloc_fn), ptrArgVal(free_fn)]);
-	checkMeosError();
-}
-
-export function meos_initialize_noexit_error_handler(): void {
-	call<void>('meos_initialize_noexit_error_handler_w', null, [], []);
 	checkMeosError();
 }
 
