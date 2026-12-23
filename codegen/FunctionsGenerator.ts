@@ -165,6 +165,11 @@ interface Idl {
  *     meos_initialize_error_handler take C function-pointer arguments that
  *     Emscripten cannot marshal automatically.
  *
+ *   - Release: meos_free, the function of libmeos that frees what MEOS
+ *     returns, runs on cleanup paths and reads no error state (see
+ *     #assertEveryWrapperChecksForErrors); the module exports it beside
+ *     _malloc and the template calls it.
+ *
  *
  * Every other public function is generated: a `char *` with its size is read
  * for that size, a NULL a string parameter accepts comes from the catalog's
@@ -182,6 +187,7 @@ const MANUAL_FUNCTIONS = new Set([
 	'meos_finalize_ways',
 	'meos_error',
 	'meos_initialize_error_handler',
+	'meos_free',
 ]);
 
 /**
