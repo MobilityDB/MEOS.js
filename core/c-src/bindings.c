@@ -164,9 +164,6 @@ const char *meos_ping() { return "pong"; }
 
 /* --- Memory helpers --- */
 EMSCRIPTEN_KEEPALIVE
-void meos_free(void *ptr) { free(ptr); }
-
-EMSCRIPTEN_KEEPALIVE
 int meos_pointer_size() { return (int) sizeof(void *); }
 
 /* --- Generated wrappers --- */
