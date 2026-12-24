@@ -17221,6 +17221,11 @@ STBox * pose_to_stbox_w(const Pose * pose) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * posearr_points_w(const Pose ** posearr, int count) {
+  return posearr_points(posearr, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
 uint32 pose_hash_w(const Pose * pose) {
   return pose_hash(pose);
 }
