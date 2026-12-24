@@ -20112,6 +20112,12 @@ export function pose_to_stbox(pose: Ptr): Ptr {
 	return _r;
 }
 
+export function posearr_points(posearr: Ptr, count: number): Ptr {
+	const _r = callPtr('posearr_points_w', [ptrArgType(), 'number'], [ptrArgVal(posearr), count]);
+	checkMeosError();
+	return _r;
+}
+
 export function pose_hash(pose: Ptr): number {
 	const _r = (call<number>('pose_hash_w', 'number', [ptrArgType()], [ptrArgVal(pose)])) >>> 0;
 	checkMeosError();
