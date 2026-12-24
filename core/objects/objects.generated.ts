@@ -17388,6 +17388,11 @@ export class TBigInt extends TNumber {
 		return wrapTemporal(F.sub_tbigint_bigint(this.ptr, i)) as this;
 	}
 
+	/** MEOS: tdistance_tbigint_bigint */
+	private _tdistance_tbigint_bigint(i: bigint): this | null {
+		return wrapTemporalOrNull(F.tdistance_tbigint_bigint(this.ptr, i)) as this | null;
+	}
+
 	/** MEOS: teq_tbigint_bigint */
 	private _teq_tbigint_bigint(i: bigint): Temporal {
 		return wrapTemporal(F.teq_tbigint_bigint(this.ptr, i)) as Temporal;
@@ -17689,6 +17694,14 @@ export class TBigInt extends TNumber {
 	override tAdd(i: bigint | TNumber): this | null {
 		if (typeof i === 'bigint') return this._add_tbigint_bigint(i as bigint);
 		return (super.tAdd as unknown as (arg0?: TNumber) => this | null)(i as TNumber);
+	}
+
+	/** MEOS: tdistance_tbigint_bigint, chosen by the arguments' types */
+	override tDistance(i: bigint): this | null;
+	override tDistance(temp2: TNumber): this | null;
+	override tDistance(i: bigint | TNumber): this | null {
+		if (typeof i === 'bigint') return this._tdistance_tbigint_bigint(i as bigint);
+		return (super.tDistance as unknown as (arg0?: TNumber) => this | null)(i as TNumber);
 	}
 
 	/** MEOS: div_tbigint_bigint, chosen by the arguments' types */

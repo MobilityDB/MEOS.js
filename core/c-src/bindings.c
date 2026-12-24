@@ -7954,6 +7954,11 @@ Temporal * ttext_lower_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+Temporal * tdistance_tbigint_bigint_w(const Temporal * temp, int64 i) {
+  return tdistance_tbigint_bigint(temp, i);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Temporal * tdistance_tfloat_float_w(const Temporal * temp, double d) {
   return tdistance_tfloat_float(temp, d);
 }
