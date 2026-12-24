@@ -9415,6 +9415,12 @@ export function ttext_lower(temp: Ptr): Ptr {
 	return _r;
 }
 
+export function tdistance_tbigint_bigint(temp: Ptr, i: bigint): Ptr {
+	const _r = callPtr('tdistance_tbigint_bigint_w', [ptrArgType(), 'bigint'], [ptrArgVal(temp), i]);
+	checkMeosError();
+	return _r;
+}
+
 export function tdistance_tfloat_float(temp: Ptr, d: number): Ptr {
 	const _r = callPtr('tdistance_tfloat_float_w', [ptrArgType(), 'number'], [ptrArgVal(temp), d]);
 	checkMeosError();
