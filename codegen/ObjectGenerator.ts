@@ -811,7 +811,7 @@ class Generator {
 				continue;
 			}
 			// A pointer to a MEOS value is the value itself, handed over for the call
-			// to fill (`rtree_search(..., MeosArray *result)`), so it stays an
+			// to fill (`rtree_search_span(..., MeosArray *result)`), so it stays an
 			// ordinary argument, as #answer of MEOS.NET's tools/objectgen.py reads it.
 			if (outs.has(p.name) && !this.m.classForCtype(p.canonical)) {
 				// A scalar MEOS writes through a single pointer, read back after the

@@ -160,10 +160,10 @@ describe('generated object layer: who releases a value', () => {
 		const from = await settled();
 		const cursor = (() => {
 			const tree = RTree.createIntspan();
-			for (let i = 0; i < 3; i++) tree.insert(IntSpan.fromText(`[${i}, ${i + 1})`).ptr, BigInt(i + 1));
+			for (let i = 0; i < 3; i++) tree.insertSpan(IntSpan.fromText(`[${i}, ${i + 1})`), BigInt(i + 1));
 			// The cursor copies its query and reads its tree (`params[].ownership`
 			// borrowed), so the tree outlives every reference but the cursor's.
-			return RTreeNNCursor.open(tree, IntSpan.fromText('[0, 1)').ptr);
+			return RTreeNNCursor.openSpan(tree, IntSpan.fromText('[0, 1)'));
 		})();
 		// The three spans inserted and the query, each once; not the tree.
 		assert.equal(await released(from), 4);
