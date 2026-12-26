@@ -844,6 +844,18 @@ class Generator {
 				continue;
 			}
 			const arr = inputArrays.get(p.name);
+			if (arr && clean(arr.element.canonical) === 'text *') {
+				// An array of texts is an array of strings, as a `text *` the flat
+				// layer takes alone is a string: each is made a text (F.makeText)
+				// for the call and freed after it.
+				const tmp = temp(p.name);
+				decl.push({ name: p.tsName, ts: 'string[]' });
+				setup.push(`const ${tmp}_t = ${p.tsName}.map(x => F.makeText(x));`,
+					`const ${tmp} = _ptrArray(${tmp}_t);`);
+				teardown.push(`_free(${tmp});`, `${tmp}_t.forEach(x => _free(x));`);
+				args.set(p.name, tmp);
+				continue;
+			}
 			if (arr) {
 				const elem = this.m.classForCtype(arr.element.canonical);
 				// An array of structs a class stands for, laid out inline: each
@@ -1752,6 +1764,9 @@ class Generator {
 		const value = typedef ? this.valueClass(typedef) : undefined;
 		const scalar = value ? ELEMENT_READERS[this.resolve(c)] : undefined;
 		if (value && scalar) return { ts: value, width: scalar.width, expr: `new ${value}(${scalar.read})` };
+		// A text is a string, as a `text *` the flat layer answers alone is; each
+		// is read and freed (F.takeText) before the array is.
+		if (c === 'text *') return { ts: 'string', width: 8, expr: 'F.takeText(Number(_v.getBigUint64({o}, true)))' };
 		const cls = this.m.classForCtype(c);
 		if (cls) return { ts: cls, width: 8, expr: `wrap${this.rootOf(cls)}(Number(_v.getBigUint64({o}, true))) as ${cls}` };
 		// An array of structs laid out inline: a value struct is read off it, and
