@@ -100,12 +100,16 @@ interface Segment {
 }
 
 // The segment of the instants of a temporal point, from their coordinates and
-// their timestamps in Unix milliseconds.
+// their timestamps in Unix milliseconds. A timestamp counts microseconds, so MEOS
+// converts the first one and the others follow by their difference from it, one
+// call into MEOS per segment.
 function segmentOfCoords(t: CoordsSource): Segment {
 	const [x, y, , times] = t.coords();
+	const first = times[0];
+	const origin = timestamptz_to_unix_us(first);
 	return {
 		path: x.map((xi, i) => [xi, y[i]] as [number, number]),
-		ms: times.map(ts => Number(timestamptz_to_unix_us(ts)) / 1000),
+		ms: times.map(ts => Number(origin + (ts - first)) / 1000),
 	};
 }
 
