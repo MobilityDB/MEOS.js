@@ -51,7 +51,8 @@ interface Mfjson {
  *
  * MEOS emits zone offsets as `+00` / `-05`, which `Date.parse` rejects (it
  * needs `+00:00`, `Z`, or `+0000`). We normalize the trailing offset before
- * parsing so timestamps never silently become `NaN`.
+ * parsing so timestamps never silently become `NaN`. MEOS writes microseconds,
+ * of which `Date.parse` keeps the milliseconds; the digits after them are added.
  */
 export function mfjsonDatetimeToMs(iso: string): number {
 	let s = iso;
@@ -63,7 +64,8 @@ export function mfjsonDatetimeToMs(iso: string): number {
 	}
 	const ms = Date.parse(s);
 	if (Number.isNaN(ms)) throw new Error(`Cannot parse MF-JSON datetime: ${iso}`);
-	return ms;
+	const micros = /\.\d{3}(\d{1,3})/.exec(s);
+	return micros ? (ms * 1000 + Number(micros[1].padEnd(3, '0'))) / 1000 : ms;
 }
 
 /**

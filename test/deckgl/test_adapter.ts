@@ -68,6 +68,19 @@ describe('mfjsonDatetimeToMs', () => {
 	it('throws on unparseable input rather than returning NaN', () => {
 		assert.throws(() => mfjsonDatetimeToMs('not-a-date'));
 	});
+
+	it('keeps the microseconds, as the timestamps read from the coordinates do', () => {
+		const times = ['1969-12-31 23:59:58.000001+00', '1969-12-31 23:59:59.5+00',
+			'1970-01-01 00:00:00.25+00', '2024-01-15 09:00:00.123456+00'];
+		const t = TGeomPoint.fromEWKT(
+			`SRID=4326;[${times.map((at, i) => `POINT(${i} ${i * i})@${at}`).join(', ')}]`);
+		const opts = { timeOrigin: 0, timeUnit: 'milliseconds' } as const;
+		const [read] = tgeompointToTrips(t, opts);
+		const [parsed] = tgeompointToTrips({ asMFJSON: (...args) => t.asMFJSON(...args) }, opts);
+		assert.deepEqual(parsed.timestamps, [-1999.999, -500, 250, 1705309200123.456]);
+		assert.deepEqual(parsed, read);
+		t.free();
+	});
 });
 
 describe('tgeompointToTrips - sequence', () => {
