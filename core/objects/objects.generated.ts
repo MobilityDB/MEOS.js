@@ -9231,6 +9231,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_make_two_arg */
 	static makeTwoArg(keys: string[], values: string[]): Jsonb {
+		if (keys.length !== values.length) throw new RangeError('keys and values are read in step, so they hold the same number of elements');
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
 		const _values_t = values.map(x => F.makeText(x));
@@ -12703,6 +12704,7 @@ export class RTree extends Value {
 
 	/** MEOS: rtree_load_span */
 	loadSpan(boxes: Span[], ids: bigint[]): boolean {
+		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 24);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
 		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
@@ -12716,6 +12718,7 @@ export class RTree extends Value {
 
 	/** MEOS: rtree_load_stbox */
 	loadStbox(boxes: STBox[], ids: bigint[]): boolean {
+		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 80);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
 		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
@@ -12729,6 +12732,7 @@ export class RTree extends Value {
 
 	/** MEOS: rtree_load_tbox */
 	loadTbox(boxes: TBox[], ids: bigint[]): boolean {
+		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 56);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
 		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
@@ -12742,6 +12746,7 @@ export class RTree extends Value {
 
 	/** MEOS: rtree_load_tpcbox */
 	loadTpcbox(boxes: TPCBox[], ids: bigint[]): boolean {
+		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 88);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
 		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
@@ -13527,6 +13532,7 @@ export class Raster extends Value {
 
 	/** MEOS: araster_tile_value_series */
 	static alwaysTileValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[], vspan: Span): number | null {
+		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13549,6 +13555,7 @@ export class Raster extends Value {
 
 	/** MEOS: araster_value_series */
 	static alwaysValueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number, vspan: Span): number | null {
+		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13576,6 +13583,7 @@ export class Raster extends Value {
 
 	/** MEOS: araster_tile_value_series */
 	static aTileValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[], vspan: Span): number | null {
+		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13598,6 +13606,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_at_value_series */
 	static atValueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number, vspan: Span): Temporal | null {
+		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13620,6 +13629,7 @@ export class Raster extends Value {
 
 	/** MEOS: araster_value_series */
 	static aValueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number, vspan: Span): number | null {
+		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13652,6 +13662,7 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_tile_value_series */
 	static eTileValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[], vspan: Span): number | null {
+		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13674,6 +13685,7 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_value_series */
 	static eValueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number, vspan: Span): number | null {
+		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13701,6 +13713,7 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_tile_value_series */
 	static everTileValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[], vspan: Span): number | null {
+		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13723,6 +13736,7 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_value_series */
 	static everValueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number, vspan: Span): number | null {
+		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13785,6 +13799,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_minus_value_series */
 	static minusValueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number, vspan: Span): Temporal | null {
+		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13838,6 +13853,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_tile_at_value_series */
 	static tileAtValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[], vspan: Span): Temporal | null {
+		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13865,6 +13881,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_tile_minus_value_series */
 	static tileMinusValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[], vspan: Span): Temporal | null {
+		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13902,6 +13919,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_tile_value_series */
 	static tileValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[]): Temporal | null {
+		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -13924,6 +13942,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_value_series */
 	static valueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number): Temporal | null {
+		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
@@ -14464,6 +14483,7 @@ export class SPTree extends Value {
 
 	/** MEOS: sptree_load_span */
 	loadSpan(boxes: Span[], ids: bigint[]): boolean {
+		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 24);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
 		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
@@ -14477,6 +14497,7 @@ export class SPTree extends Value {
 
 	/** MEOS: sptree_load_stbox */
 	loadStbox(boxes: STBox[], ids: bigint[]): boolean {
+		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 80);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
 		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
@@ -14490,6 +14511,7 @@ export class SPTree extends Value {
 
 	/** MEOS: sptree_load_tbox */
 	loadTbox(boxes: TBox[], ids: bigint[]): boolean {
+		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 56);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
 		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
@@ -14503,6 +14525,7 @@ export class SPTree extends Value {
 
 	/** MEOS: sptree_load_tpcbox */
 	loadTpcbox(boxes: TPCBox[], ids: bigint[]): boolean {
+		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 88);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
 		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
@@ -24994,6 +25017,7 @@ export class TPoint extends TGeo {
 
 	/** MEOS: tpointseq_make_coords */
 	static makeCoords(xcoords: number[], ycoords: number[], zcoords: number[], times: bigint[], srid: number, geodetic: boolean, lower_inc: boolean, upper_inc: boolean, interp: string, normalize: boolean): Temporal {
+		if (xcoords.length !== ycoords.length || xcoords.length !== zcoords.length || xcoords.length !== times.length) throw new RangeError('xcoords, ycoords, zcoords and times are read in step, so they hold the same number of elements');
 		const _xcoords = _alloc(Math.max(xcoords.length, 1) * 8);
 		{ const _v = _view(_xcoords, Math.max(xcoords.length, 1) * 8); xcoords.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
 		const _ycoords = _alloc(Math.max(ycoords.length, 1) * 8);
@@ -28137,6 +28161,7 @@ export class TH3IndexSeq extends TH3Index {
 
 	/** MEOS: th3indexseq_make */
 	static make(values: H3Index[], times: bigint[], lower_inc: boolean, upper_inc: boolean): TH3IndexSeq {
+		if (values.length !== times.length) throw new RangeError('values and times are read in step, so they hold the same number of elements');
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setBigUint64(_i * 8, _x.value, true)); }
 		const _times = _alloc(Math.max(times.length, 1) * 8);
@@ -35295,6 +35320,7 @@ export class TQuadbinSeq extends TQuadbin {
 
 	/** MEOS: tquadbinseq_make */
 	static make(values: Quadbin[], times: bigint[], lower_inc: boolean, upper_inc: boolean): TQuadbinSeq {
+		if (values.length !== times.length) throw new RangeError('values and times are read in step, so they hold the same number of elements');
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setBigUint64(_i * 8, _x.value, true)); }
 		const _times = _alloc(Math.max(times.length, 1) * 8);
@@ -37305,6 +37331,7 @@ export class TS2CellSeq extends TS2Cell {
 
 	/** MEOS: ts2cellseq_make */
 	static make(values: S2Cell[], times: bigint[], lower_inc: boolean, upper_inc: boolean): TS2CellSeq {
+		if (values.length !== times.length) throw new RangeError('values and times are read in step, so they hold the same number of elements');
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setBigUint64(_i * 8, _x.value, true)); }
 		const _times = _alloc(Math.max(times.length, 1) * 8);

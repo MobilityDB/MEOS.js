@@ -1124,6 +1124,20 @@ class Generator {
 			return this.defer(cls, oo, 'takes an argument, its answer read beside others',
 				`${fname} takes or keeps an argument and its body reads more than one answer`);
 
+		// MEOS reads the arrays of one count in step, so a shorter one is read past
+		// its end; the call refuses them, as #call_body of MEOS.NET's
+		// tools/objectgen.py does (method.parallel there).
+		for (const count of lengthOf.keys()) {
+			const names = (shape.inputArrays ?? [])
+				.filter(a => a.lengthFrom.kind === 'param' && a.lengthFrom.name === count)
+				.map(a => sig.params.find(q => q.name === a.param)!.tsName)
+				.filter(t => decl.some(d => d.name === t));
+			if (names.length < 2) continue;
+			const test = names.slice(1).map(t => `${names[0]}.length !== ${t}.length`).join(' || ');
+			const named = `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+			setup.unshift(`if (${test}) throw new RangeError('${named} are read in step, so they hold the same number of elements');`);
+		}
+
 		if (teardown.length)
 			body = [...setup, 'try {', ...body.map(l => `\t${l}`), '} finally {', ...teardown.map(l => `\t${l}`), '}'];
 		else
