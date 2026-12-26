@@ -88,6 +88,14 @@ of this generator:
 `releaseCount()` answers the number of values the layer has released, which
 `test/objects/test_release.ts` reads.
 
+A value the flat layer converts to and from a JavaScript value is released by the wrapper that
+converts it. The C wrapper makes a text of each string it hands MEOS (`cstring_to_text`) and frees it
+once MEOS returns; a text MEOS answers, alone or through an out-parameter, is freed once
+`text_to_cstring` has copied it, since every function answering one states `ownership` `caller`, and
+the TypeScript wrapper frees that string, as it frees a `char *` MEOS answers, once it has read it
+(`takeString`); a `const char *` MEOS answers is its own. `test/functions/test_text_release.ts` reads
+the heap over two hundred calls of each.
+
 ## What is written by hand
 
 `core/runtime/meos.ts` and `core/index.ts`. MEOS.js's own
