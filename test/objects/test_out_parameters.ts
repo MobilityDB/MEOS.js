@@ -47,30 +47,28 @@ const RASTER_VALUES =
 describe('generated object layer: arrays MEOS fills beside the one it answers', () => {
 	it('unnests a temporal integer into each value and the time it takes it', () => {
 		using t = TInt.fromText('[1@2000-01-01, 2@2000-01-02, 1@2000-01-03]');
-		const [times, values] = t.unnest();
-		// One time per value, read with the count MEOS writes for both arrays.
-		assert.equal(times.length, values.length);
-		assert.deepEqual([...values].sort(), [1, 2]);
-		for (const s of times) assert.ok(s instanceof SpanSet);
-		times.forEach(s => s.free());
+		const rows = t.unnest();
+		// One row per value with its time, read with the count MEOS writes for both arrays.
+		assert.deepEqual(rows.map(r => r.value).sort(), [1, 2]);
+		for (const r of rows) assert.ok(r.time instanceof SpanSet);
+		rows.forEach(r => r.time.free());
 	});
 
 	it('splits a temporal float into bins, each with the value it starts at', () => {
 		using t = TFloat.fromText('[1@2000-01-01, 5@2000-01-05]');
-		const [pieces, starts] = t.valueSplit(2);
-		assert.equal(pieces.length, starts.length);
+		const rows = t.valueSplit(2);
 		// Bins of size 2 from the origin 0 cover 1 to 5: [0, 2), [2, 4) and [4, 6).
-		assert.deepEqual(starts, [0, 2, 4]);
-		pieces.forEach(p => p.free());
+		assert.deepEqual(rows.map(r => r.number), [0, 2, 4]);
+		for (const r of rows) assert.ok(r.tnumber instanceof TFloat);
+		rows.forEach(r => r.tnumber.free());
 	});
 
 	it('answers the keys of a JSON object with the value of each', () => {
 		using jb = Jsonb.fromText('{"a": 1, "b": [2, 3]}', false);
-		const [keys, values] = jb.each();
-		assert.equal(keys.length, 2);
-		assert.equal(values.length, 2);
-		assert.deepEqual(values.map(v => v.toString()), ['1', '[2, 3]']);
-		values.forEach(v => v.free());
+		const rows = jb.each();
+		assert.equal(rows.length, 2);
+		assert.deepEqual(rows.map(r => r.value.toString()), ['1', '[2, 3]']);
+		rows.forEach(r => r.value.free());
 	});
 
 	it('dumps the values of a band with whether each is nodata', () => {
@@ -96,7 +94,7 @@ describe('generated object layer: a value MEOS answers beside the arrays it fill
 		using bounds = STBox.fromText('STBOX X((0,0),(1000,1000))');
 		const answer = t.asMVTGeom(bounds);
 		assert.ok(answer);
-		const [geom, times] = answer;
+		const { geom, times } = answer;
 		assert.ok(geom instanceof Geo);
 		assert.equal(geom.asText(6), 'LINESTRING(0 4096,410 3686,819 3891)');
 		assert.deepEqual(times, [978307200n, 978393600n, 978480000n]);

@@ -147,6 +147,8 @@ interface Shape {
 		element: { canonical: string };
 		/** The function that releases the answered array, and what it holds with it. */
 		releasedBy?: { function: string; param: string };
+		/** The elements of one value of the answer, where a value is several of them (an (i, j) pair). */
+		groupSize?: number;
 	};
 	inputArrays?: { param: string; lengthFrom: { kind: string; name: string }; element: { canonical: string } }[];
 	outputArrays?: { param: string; lengthFrom?: { kind: string; name: string } }[];
@@ -155,6 +157,30 @@ interface Shape {
 	nullable?: string[];
 	/** The value the SQL functions bind a C parameter to (`expand: "false"`). */
 	boundArgs?: Record<string, string>;
+}
+/** A column of the rows a SQL signature answers (`sqlSignatures[].columns`). */
+interface RowColumn {
+	name: string;
+	type: string;
+	from: string;
+	field?: string;
+	element?: number;
+	offset?: number;
+}
+interface RowSignature {
+	args?: string[];
+	ret?: string;
+	retSet?: boolean;
+	sqlName?: string;
+	columns?: RowColumn[];
+}
+type RowFunction = IdlFunction & { sqlfn?: string; sqlSignatures?: RowSignature[] };
+/** A piece of the answer the rows of a member are read off (#Generator.rowItems). */
+interface RowItem {
+	base: string;
+	ts: string;
+	array: boolean;
+	param: string;
 }
 /**
  * Who owns a pointer the catalog states (MEOS-API's parser/ownership.py): of a
@@ -264,6 +290,8 @@ class Model {
 	readonly doc = new Map<string, string>();
 	/** The classes the catalog marks `byValue`, whose instances hold their value. */
 	readonly byValue = new Set<string>();
+	/** SQL type -> the class of its values (`tfloat` -> TFloat), read off each class's MEOS type. */
+	readonly sqlClass = new Map<string, string>();
 
 	/** Mirrors #_build of MEOS.NET's tools/objectgen.py, step for step. */
 	constructor(readonly idl: FullIdl) {
@@ -311,6 +339,7 @@ class Model {
 				this.byValue.add(name);
 				this.parent.set(name, null);
 			}
+		for (const [name, t] of this.meostype) this.sqlClass.set(t.slice(2).toLowerCase(), name);
 		for (const [name, ct] of this.ctype) {
 			if (this.byValue.has(name)) continue;
 			const best = this.wrapRoot.get(ct);
@@ -467,6 +496,8 @@ const DEFERRAL_KINDS: Record<string, string> = {
 		'The catalog states the function frees, replaces or keeps an argument (`params[].ownership`), and its answer is read beside values it writes, which the body giving the argument up (#_giveUp) or keeping it (#_keepAlive) does not read, so it stays in the flat layer.',
 	'answers a value MEOS keeps':
 		'The catalog states MEOS keeps the answer (`ownership` borrowed), and a value of this layer is one its owner releases, so it stays in the flat layer.',
+	'rows the layer cannot read':
+		'The catalog states the columns of the rows the function answers (`sqlSignatures[].columns`), and no record the layer builds reads them (#asRows).',
 };
 
 /** A struct carried as a value: its catalog size and each field's offset and reader. */
@@ -494,6 +525,8 @@ interface Emitted {
 	body: string[];
 	/** A helper the class's own dispatching method calls, never called from outside. */
 	helper?: boolean;
+	/** A member answering the records of the rows of its function (#asRows). */
+	rows?: boolean;
 	/** The comment above the method; the MEOS function by default. */
 	doc?: string;
 	/** The class each receiver class gets back (`returnInstantiations`). */
@@ -537,6 +570,8 @@ class Generator {
 	private readonly staticFunctions = new Map<string, { cls: string; m: Emitted }>();
 	private readonly textWriter = new Map<string, string | undefined>();
 	emitted = 0;
+	/** Every member the classes declare, for the check of the structs a record shadows. */
+	readonly members_: Emitted[] = [];
 
 	/**
 	 * The flat surface's type of its own -> the class MEOS passes by value over
@@ -1082,7 +1117,273 @@ class Generator {
 		else
 			body = [...setup, ...body];
 		this.applySqlDefaults(f, decl);
-		return { fn: fname, name: oo, isStatic, params: decl, ret, body, returnPairs: entry.returnInstantiations };
+		const emitted: Emitted = { fn: fname, name: oo, isStatic, params: decl, ret, body, returnPairs: entry.returnInstantiations };
+		if (this.hasRows(f)) return this.asRows(cls, entry, f, emitted, isStatic ? -1 : at);
+		return emitted;
+	}
+
+	/** The records the layer declares: name -> its fields and the SQL type of its row, or the struct standing for it. */
+	readonly records = new Map<string, { fields: { name: string; ts: string }[]; of: string; struct?: boolean }>();
+	/** class -> the members an ancestor hands down to it, its signatures naming one record a class (#asRows). */
+	readonly handed = new Map<string, MethodEntry[]>();
+	/** The structs a record of another layout takes the name of, declared in the module alone as `_<name>`. */
+	readonly shadowed = new Set<string>();
+
+	/** Whether a signature of the function states the columns of the rows it answers. */
+	private hasRows(f: IdlFunction): boolean {
+		return ((f as RowFunction).sqlSignatures ?? []).some(s => s.columns?.length);
+	}
+
+	/** The SQL name of the function a signature of f states. */
+	private sqlFn(f: IdlFunction, s: RowSignature): string {
+		return s.sqlName ?? (f as RowFunction).sqlfn ?? '';
+	}
+
+	/** Whether `above` is the class or one of its ancestors. */
+	private atOrAbove(above: string, cls: string): boolean {
+		return above === cls || this.m.ancestors(cls).includes(above);
+	}
+
+	/**
+	 * The nearest class above the classes of a column's SQL types over the
+	 * signatures (`tint` and `tfloat` give TNumber), or undefined when one of
+	 * them has no class.
+	 */
+	private columnClass(types: string[]): string | undefined {
+		let common: string | undefined;
+		for (const t of types) {
+			const c = this.m.sqlClass.get(t);
+			if (!c) return undefined;
+			common = common === undefined ? c : [common, ...this.m.ancestors(common)].find(a => this.atOrAbove(a, c));
+			if (!common) return undefined;
+		}
+		return common;
+	}
+
+	/**
+	 * The signatures stating the rows a member of the class answers: those over
+	 * the class, a class above it or a class below it, or every one when none is
+	 * over a type of a class (a raster); of these, when they are of several SQL
+	 * functions (`valueCount` and `valuePercent` over `raster_value_count`),
+	 * those of the SQL function the member is named as. #row_signatures of
+	 * PyMEOS's tools/oo_codegen/classgen.py reads them so.
+	 */
+	private rowSignatures(f: IdlFunction, name: string, receiver: number, cls: string): RowSignature[] {
+		const all = (f as RowFunction).sqlSignatures ?? [];
+		const over = (s: RowSignature) => (receiver >= 0 ? this.m.sqlClass.get(s.args?.[receiver] ?? '') : undefined);
+		const classed = all.some(s => over(s));
+		let out = all.filter(s => s.columns?.length && (receiver < 0 || !classed
+			|| (over(s) && (this.atOrAbove(cls, over(s)!) || this.atOrAbove(over(s)!, cls)))));
+		if (new Set(out.map(s => this.sqlFn(f, s))).size > 1) out = out.filter(s => this.sqlFn(f, s) === name);
+		return out;
+	}
+
+	/**
+	 * The name of the record a row of the signature is: its SQL type (`ret`),
+	 * each word spelled as the class of that name spells it (`int_tstzspanset` is
+	 * IntTsTzSpanSet), else the SQL name of the function when the type is
+	 * `record` (`jsonbEach` is JsonbEach).
+	 */
+	private rowName(f: IdlFunction, s: RowSignature): string {
+		const ret = s.ret ?? 'record';
+		const upper = (w: string) => w.slice(0, 1).toUpperCase() + w.slice(1);
+		if (ret === 'record') return upper(this.sqlFn(f, s));
+		const spelled = new Map([...Object.keys(this.m.om.classes), ...Object.keys(this.m.om.lattice)].map(c => [c.toLowerCase(), c]));
+		return ret.split('_').map(w => spelled.get(w) ?? upper(w)).join('');
+	}
+
+	/** The name of the field of a column in the TypeScript idiom: `frame_id` is frameId, `W` is w. */
+	private fieldName(column: string): string {
+		if (/^[A-Z]+$/.test(column)) return column.toLowerCase();
+		return column.replace(/_([a-z0-9])/g, (_m, c: string) => c.toUpperCase());
+	}
+
+	/** The fields of a struct the layer reads, by name, with their TypeScript types. */
+	private structFields(name: string): { name: string; ts: string }[] | undefined {
+		const v = this.valueStructs().get(name);
+		if (v) return v.fields.map(f => ({ name: f.name, ts: f.r!.ts }));
+		return this.heldStruct(name)?.fields.map(f => ({ name: f.name, ts: f.ts }));
+	}
+
+	/**
+	 * The pieces of the answer a member builds before its rows are read
+	 * (`_answered`): the array MEOS answers, or the value answered beside the
+	 * arrays MEOS fills (tpoint_as_mvtgeom's geometry), then each array it fills,
+	 * in the order the member answers them; each with the expression reading it,
+	 * its TypeScript type (of one element, for an array) and the parameter it is
+	 * written through.
+	 */
+	private rowItems(f: IdlFunction, ret: string): { items: RowItem[]; nullable: boolean } | undefined {
+		const nullable = ret.endsWith(' | null');
+		const whole = nullable ? ret.slice(0, -' | null'.length) : ret;
+		const pieces: string[] = [];
+		if (whole.startsWith('[') && whole.endsWith(']')) {
+			let depth = 0, from = 1;
+			for (let i = 1; i < whole.length - 1; i++) {
+				const c = whole[i];
+				if ('[(<{'.includes(c)) depth++;
+				else if (')]>}'.includes(c)) depth--;
+				else if (c === ',' && depth === 0) { pieces.push(whole.slice(from, i).trim()); from = i + 1; }
+			}
+			pieces.push(whole.slice(from, whole.length - 1).trim());
+		} else pieces.push(whole);
+		const shape = (f as IdlFunction & { shape?: Shape }).shape ?? {};
+		const filled = new Set((shape.outputArrays ?? []).map(a => a.param));
+		const outs = (this.sigs.get(f.name)?.params ?? []).filter(p => filled.has(p.name)).map(p => p.name);
+		const answered = shape.arrayReturn ? 'array' : pieces.length === outs.length + 1 ? 'value' : undefined;
+		if (pieces.length !== outs.length + (answered ? 1 : 0)) return undefined;
+		const base = (k: number) => (pieces.length === 1 ? '_answered' : `_answered[${k}]`);
+		const items: RowItem[] = [];
+		pieces.forEach((p, k) => {
+			const array = k > 0 || answered === 'array';
+			if (array && !p.endsWith('[]')) return;
+			items.push({ base: base(k), ts: array ? p.slice(0, -2) : p, array,
+				param: answered && k === 0 ? 'return' : outs[k - (answered ? 1 : 0)] });
+		});
+		return items.length === pieces.length ? { items, nullable } : undefined;
+	}
+
+	/**
+	 * The TypeScript type of a column of the rows of a function and the
+	 * expression of its value in row `_i`, as the catalog states the column's
+	 * source (`from`): the row's number (`ordinal`); an element of the array the
+	 * function answers, a field of it (`field`), a value of a group of its
+	 * elements (`element`, `offset`); an element of an array MEOS fills, or the
+	 * whole of it for the one row of a function answering one. A value the
+	 * factory wraps in the class of its runtime type is typed as the class of its
+	 * column.
+	 */
+	private rowColumn(f: IdlFunction, col: RowColumn, types: string[], items: RowItem[], retSet: boolean):
+		{ ts: string; expr: string } | undefined {
+		if (col.from === 'ordinal') return { ts: 'number', expr: retSet ? '_i + 1' : '1' };
+		const item = items.find(it => it.param === col.from);
+		if (!item) return undefined;
+		const shape = (f as IdlFunction & { shape?: Shape }).shape ?? {};
+		if (!item.array) return retSet ? undefined : { ts: item.ts, expr: item.base };
+		if (col.field !== undefined) {
+			const field = this.structFields(item.ts)?.find(x => x.name === col.field);
+			return field && retSet ? { ts: field.ts, expr: `${item.base}[_i].${field.name}` } : undefined;
+		}
+		let ts = item.ts;
+		let expr: string;
+		if (col.element !== undefined) {
+			const g = shape.arrayReturn?.groupSize;
+			if (retSet && !g) return undefined;
+			expr = `${item.base}[${retSet ? `_i * ${g} + ${col.element}` : col.element}]`;
+			if (col.offset) expr = `${expr} + ${col.offset}`;
+		} else if (!retSet) return { ts: `${ts}[]`, expr: item.base };
+		else expr = `${item.base}[_i]`;
+		const narrow = this.columnClass(types);
+		if (narrow && narrow !== ts && this.m.ancestors(narrow).includes(ts) && this.m.classes().includes(narrow)) {
+			expr = `${expr} as ${narrow}`;
+			ts = narrow;
+		}
+		return { ts, expr };
+	}
+
+	/**
+	 * A member answering the rows of a function, as the catalog's signatures
+	 * over the class state them (`sqlSignatures[].columns`): a list of records,
+	 * one a row, or the record of the one row a signature not `retSet` answers,
+	 * as every binding answers them. The record is named as #rowName names it,
+	 * and its fields are the columns, in their order. A member over a class whose
+	 * signatures name several records goes to the classes below it, each
+	 * answering the record its own signatures name. The member's answer is built
+	 * as the member answering the arrays (`_answered`), and the rows are read off
+	 * it, as #rows of PyMEOS's tools/oo_codegen/classgen.py reads them.
+	 */
+	private asRows(cls: string, entry: MethodEntry, f: IdlFunction, m: Emitted, receiver: number): Emitted | undefined {
+		const oo = entry.ooName;
+		const handed = (this.handed.get(cls) ?? []).includes(entry);
+		// A member handed down is a member of the classes whose values it is
+		// called on; a template subtype below Temporal is none of them.
+		if (handed && receiver < 0) return undefined;
+		const sigs = this.rowSignatures(f, oo, receiver, cls);
+		const names = [...new Set(sigs.map(s => this.rowName(f, s)))].sort();
+		if (names.length > 1) {
+			const below = this.m.classes().filter(c => this.m.parent.get(c) === cls);
+			for (const c of below) this.handed.set(c, [...(this.handed.get(c) ?? []), entry]);
+			if (!below.length)
+				return this.defer(cls, oo, 'rows the layer cannot read', `${f.name} answers the rows of ${names.join(', ')}`);
+			return undefined;
+		}
+		if (!names.length)
+			return handed ? undefined : this.defer(cls, oo, 'rows the layer cannot read', `no signature of ${f.name} states its rows`);
+		let rec = names[0];
+		if (rec in this.m.om.classes || rec in this.m.om.lattice)
+			return this.defer(cls, oo, 'rows the layer cannot read', `the record ${rec} of ${f.name} is the name of a class`);
+		const sig = sigs[0];
+		const retSet = !!sig.retSet;
+		const got = this.rowItems(f, m.ret);
+		if (!got) return this.defer(cls, oo, 'rows the layer cannot read', `${f.name} answers ${m.ret}, which no row reads`);
+		const fields: { name: string; ts: string }[] = [];
+		const exprs: string[] = [];
+		for (const [k, col] of sig.columns!.entries()) {
+			const types: string[] = [];
+			for (const s of sigs) {
+				const other = s.columns?.[k];
+				if (other?.name !== col.name || other.from !== col.from)
+					return this.defer(cls, oo, 'rows the layer cannot read', `the columns of ${rec} differ between its signatures`);
+				types.push(other.type);
+			}
+			const c = this.rowColumn(f, col, types, got.items, retSet);
+			if (!c) return this.defer(cls, oo, 'rows the layer cannot read', `column ${col.name} of ${rec} from ${f.name}`);
+			fields.push({ name: this.fieldName(col.name), ts: c.ts });
+			exprs.push(c.expr);
+		}
+		// A struct the layer reads that has the record's name stands for it where
+		// it has the record's fields (GeomVal); one of other fields (ValueCount,
+		// with a percent beside the count) is declared in the module alone.
+		const same = (a: { name: string; ts: string }[], b: { name: string; ts: string }[]) =>
+			a.length === b.length && a.every((x, i) => x.name === b[i].name && x.ts === b[i].ts);
+		const structName = [...this.valueStructs().keys(), ...this.m.idl.structs.map(x => x.name)]
+			.find(n => n.toLowerCase() === rec.toLowerCase() && this.structFields(n));
+		let struct = false;
+		let body = m.body;
+		let inner = m.ret;
+		if (structName && same(this.structFields(structName)!, fields)) {
+			rec = structName;
+			struct = true;
+		} else if (structName === rec) {
+			this.shadowed.add(rec);
+			const own = new RegExp(`\\b${rec}\\b`, 'g');
+			body = body.map(l => l.replace(own, `_${rec}`));
+			inner = inner.replace(own, `_${rec}`);
+		}
+		const known = this.records.get(rec);
+		if (known && !same(known.fields, fields))
+			return this.defer(cls, oo, 'rows the layer cannot read', `the record ${rec} has other fields elsewhere`);
+		this.records.set(rec, { fields, of: (sig.ret ?? 'record') === 'record' ? this.sqlFn(f, sig) : sig.ret!, struct });
+		const make = `{ ${fields.map((x, i) => (x.name === exprs[i] ? x.name : `${x.name}: ${exprs[i]}`)).join(', ')} }`;
+		const lines = [`const _answered = ((): ${inner} => {`, ...body.map(l => `\t${l}`), '})();'];
+		let ret: string;
+		if (retSet) {
+			const first = got.items.find(it => it.array)!;
+			const g = (f as IdlFunction & { shape?: Shape }).shape?.arrayReturn?.groupSize;
+			const n = g && sig.columns!.some(c => c.element !== undefined) ? `${first.base}.length / ${g}` : `${first.base}.length`;
+			if (got.nullable) lines.push('if (_answered === null) return null;');
+			lines.push(`return Array.from({ length: ${n} }, (_x, _i): ${rec} => (${make}));`);
+			ret = got.nullable ? `${rec}[] | null` : `${rec}[]`;
+		} else {
+			const grouped = sig.columns!.some(c => c.element !== undefined);
+			if (got.nullable) lines.push('if (_answered === null) return null;');
+			else if (grouped) lines.push('if (!_answered.length) return null;');
+			lines.push(`return ${make};`);
+			ret = got.nullable || grouped ? `${rec} | null` : rec;
+		}
+		return { ...m, ret, body: lines, returnPairs: undefined, rows: true };
+	}
+
+	/** The records of the rows the members answer, each a row of its SQL type. */
+	recordCode(): string {
+		const lines: string[] = [];
+		for (const [name, r] of [...this.records].sort(([a], [b]) => a.localeCompare(b))) {
+			if (r.struct) continue;
+			lines.push(`/** A row of \`${r.of}\`. */`, `export interface ${name} {`);
+			for (const x of r.fields) lines.push(`\treadonly ${x.name}: ${x.ts};`);
+			lines.push('}', '');
+		}
+		return lines.join('\n');
 	}
 
 	/**
@@ -1628,7 +1929,8 @@ class Generator {
 
 	emitClass(cls: string): string {
 		const parent = this.m.parent.get(cls) || 'MeosObject';
-		const entries = (this.m.om.classes[cls]?.methods ?? []).filter(e => !e.ooExclude);
+		const entries = [...(this.m.om.classes[cls]?.methods ?? []).filter(e => !e.ooExclude),
+			...(this.handed.get(cls) ?? [])];
 		const own: Emitted[] = [];
 		const named = new Set(entries.filter(e => !ROLE_NAMES.has(e.ooName)).map(e => e.ooName));
 		const releaseFn = this.classRelease(cls);
@@ -1696,6 +1998,7 @@ class Generator {
 		const ownStatics = new Map<string, string>();
 		for (const m of own) (m.isStatic ? ownStatics : ownSigs).set(m.name, this.sigKey(m));
 		this.emitted += own.length;
+		this.members_.push(...own);
 
 		const lines: string[] = [
 			'/**',
@@ -2599,7 +2902,21 @@ function main(): void {
 	const BANNER = LICENSE_BANNER + '/* AUTO-GENERATED - DO NOT ' + 'EDIT. Run: npm run generate */\n';
 	const classes = model.classes();
 	const body = classes.map(c => gen.emitClass(c)).join('\n');
-	const structs = gen.valueStructCode() + '\n' + gen.structCode();
+	// A struct a record of other fields takes the name of is read by the members
+	// answering that record alone, so it is declared in the module alone; a
+	// member of the layer naming it would answer a type the package does not
+	// export.
+	let structs = gen.valueStructCode() + '\n' + gen.structCode();
+	for (const name of gen.shadowed) {
+		const own = new RegExp(`\\b${name}\\b`);
+		const users = gen.members_.filter(m => !m.rows && [m.ret, ...m.params.map(p => p.ts)].some(t => own.test(t)));
+		if (users.length) {
+			console.error(`ObjectGenerator: the record ${name} shadows a struct ${users.map(m => m.name).join(', ')} answer or take`);
+			process.exit(1);
+		}
+		structs = structs.replace(new RegExp(`\\b${name}\\b`, 'g'), `_${name}`).replace(`export interface _${name} `, `interface _${name} `);
+	}
+	structs += '\n' + gen.recordCode();
 	// The types of their own the flat surface declares over a width (H3Index),
 	// which the signatures name. A class MEOS passes by value of the same name
 	// (H3Index) stands for it here, and holds a value of it as `F.H3Index`.

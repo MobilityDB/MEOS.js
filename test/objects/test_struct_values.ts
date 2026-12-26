@@ -71,9 +71,8 @@ describe('generated object layer: an answered array of structs holding MEOS valu
 		using raster = Raster.fromHexWKB(RASTER_VALUES)!;
 		const pixels = raster.pixelAsPoints(1, true);
 		assert.equal(pixels.length, 8);
-		assert.equal(pixels.reduce((s, p) => s + p.value, 0), VALUE_SUM);
+		assert.equal(pixels.reduce((s, p) => s + p.val, 0), VALUE_SUM);
 		for (const p of pixels) {
-			assert.equal(p.nodata, false);
 			assert.ok(p.x >= 1 && p.x <= 3 && p.y >= 1 && p.y <= 3);
 			assert.equal(p.geom!.SRID(), 4326);
 			assert.match(p.geom!.toString(), /^POINT/);
