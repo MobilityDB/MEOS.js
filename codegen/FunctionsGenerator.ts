@@ -661,8 +661,32 @@ function cWrapRetType(cType: string, m: Mapped): string {
 function cCastExpr(name: string, m: Mapped): string {
 	if (m.kind === 'bool') return `(bool) ${name}`;
 	if (isTimestamp(m)) return `(${m.name}) ${name}`;
-	if (m.kind === 'text') return `cstring_to_text(${name})`;
+	if (m.kind === 'text') return `_txt_${name}`;
 	return name;
+}
+
+/**
+ * The texts a wrapper makes of the strings it is handed (cstring_to_text), one
+ * local each that #cCastExpr passes to MEOS, and their release once MEOS
+ * returns: MEOS reads a text it takes and keeps none (no `text *` parameter
+ * states an ownership), so the wrapper that makes it frees it.
+ */
+function textArgs(fn: IdlFunction, params: IdlParam[]): { make: string[]; free: string[] } {
+	const texts = params.filter(p => argOf(fn, p).kind === 'text').map(p => p.name);
+	return {
+		make: texts.map(n => `  text *_txt_${n} = cstring_to_text(${n});`),
+		free: texts.map(n => `  free(_txt_${n});`),
+	};
+}
+
+/**
+ * The C string of a text MEOS answers, which the caller owns (every function
+ * answering a `text *` states `ownership` `caller`): the text is freed once
+ * text_to_cstring has copied it, and the TypeScript wrapper frees the string
+ * once it has read it (takeString).
+ */
+function textAnswer(text: string, into: string): string[] {
+	return [`  ${into} = text_to_cstring(${text});`, `  free(${text});`];
 }
 
 /**
@@ -731,19 +755,25 @@ function generateCWrapper(fn: IdlFunction): string {
 			.join(', ');
 		const zeroVal = cWrapRet === 'double' ? '0.0' : cWrapRet.endsWith('*') ? 'NULL' : '0';
 		let castRet = 'r';
-		if (result.kind === 'text') castRet = 'text_to_cstring(r)';
-		else if (cWrapRet === 'long long') castRet = '(long long) r';
+		if (cWrapRet === 'long long') castRet = '(long long) r';
 		else if (result.kind === 'bool') castRet = '(int) r';
+		const t = textArgs(fn, fn.params.filter(p => p !== resultParam && !OUTPUT_SIZE_PARAMS.has(p.name)));
+		// The call, then the release of the texts it was handed, then the test of
+		// whether MEOS wrote an answer.
+		const call = t.free.length
+			? [`  bool _found = ${fn.name}(${args});`, ...t.free, `  if (!_found) return ${cOut !== undefined ? '0' : zeroVal};`]
+			: [`  if (!${fn.name}(${args})) return ${cOut !== undefined ? '0' : zeroVal};`];
 		if (cOut !== undefined) {
-			const value = result.kind === 'text' ? 'text_to_cstring(r)'
-				: cOut.endsWith('*') ? 'r' : `(${cOut}) r`;
+			const value = result.kind === 'text' ? textAnswer('r', '*_out')
+				: [`  *_out = ${cOut.endsWith('*') ? 'r' : `(${cOut}) r`};`];
 			return [
 				'EMSCRIPTEN_KEEPALIVE',
 				`int ${fn.name}_w(${sig}) {`,
 				...(hasSzOut ? ['  size_t sz;'] : []),
+				...t.make,
 				`  ${resultBaseType} r;`,
-				`  if (!${fn.name}(${args})) return 0;`,
-				`  *_out = ${value};`,
+				...call,
+				...value,
 				'  return 1;',
 				'}',
 			].join('\n');
@@ -752,9 +782,12 @@ function generateCWrapper(fn: IdlFunction): string {
 			'EMSCRIPTEN_KEEPALIVE',
 			`${cWrapRet} ${fn.name}_w(${sig}) {`,
 			...(hasSzOut ? ['  size_t sz;'] : []),
+			...t.make,
 			`  ${resultBaseType} r;`,
-			`  if (!${fn.name}(${args})) return ${zeroVal};`,
-			`  return ${castRet};`,
+			...call,
+			...(result.kind === 'text'
+				? ['  char *_s;', ...textAnswer('r', '_s'), '  return _s;']
+				: [`  return ${castRet};`]),
 			'}',
 		];
 		return lines.join('\n');
@@ -772,15 +805,20 @@ function generateCWrapper(fn: IdlFunction): string {
 
 	const lines: string[] = ['EMSCRIPTEN_KEEPALIVE', `${wrapRet} ${fn.name}_w(${sig}) {`];
 	if (hasSzOut) lines.push('  size_t sz;');
+	const t = textArgs(fn, visible);
+	lines.push(...t.make);
 	const callExpr = `${fn.name}(${args})`;
 	if (ret.kind === 'void') {
-		lines.push(`  ${callExpr};`);
+		lines.push(`  ${callExpr};`, ...t.free);
 	} else if (ret.kind === 'bool') {
-		lines.push(`  return (int) ${callExpr};`);
+		if (t.free.length) lines.push(`  int _r = (int) ${callExpr};`, ...t.free, '  return _r;');
+		else lines.push(`  return (int) ${callExpr};`);
 	} else if (ret.kind === 'text') {
-		lines.push(`  text *_t = ${callExpr};`);
+		lines.push(`  text *_t = ${callExpr};`, ...t.free);
 		lines.push(`  if (!_t) return NULL;`);
-		lines.push(`  return text_to_cstring(_t);`);
+		lines.push('  char *_s;', ...textAnswer('_t', '_s'), '  return _s;');
+	} else if (t.free.length) {
+		lines.push(`  ${wrapRet} _r = ${callExpr};`, ...t.free, '  return _r;');
 	} else {
 		lines.push(`  return ${callExpr};`);
 	}
@@ -1092,7 +1130,15 @@ function generateTsWrapper(fn: IdlFunction): string {
 		);
 		lines.push(`\tcheckMeosError();`);
 		lines.push(`\treturn _r;`);
-	} else if (ret.kind === 'string' || ret.kind === 'text') {
+	} else if (ret.kind === 'text' || (ret.kind === 'string' && !fn.returnType.c.includes('const'))) {
+		// A string the caller owns (a text the C wrapper converts, a `char *`
+		// MEOS answers with `ownership` `caller`) is read and freed; NULL, which
+		// MEOS answers only with an error, reads as ''.
+		lines.push(`\tconst _p = callPtr('${fn.name}_w', ${argTypes}, ${argVals});`);
+		lines.push(`\tcheckMeosError();`);
+		lines.push(`\treturn takeString(_p) ?? '';`);
+	} else if (ret.kind === 'string') {
+		// A `const char *` is MEOS's own (`ownership` `borrowed`): it is read, never freed.
 		lines.push(
 			`\tconst _r = call<string>('${fn.name}_w', 'string', ${argTypes}, ${argVals});`
 		);

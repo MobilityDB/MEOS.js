@@ -431,15 +431,15 @@ export function timestamptz_out(tstz: TimestampTz): string {
 }
 
 export function cstring_to_text(str: string): string {
-	const _r = call<string>('cstring_to_text_w', 'string', ['string'], [str]);
+	const _p = callPtr('cstring_to_text_w', ['string'], [str]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function text_in(str: string): string {
-	const _r = call<string>('text_in_w', 'string', ['string'], [str]);
+	const _p = callPtr('text_in_w', ['string'], [str]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function text_out(txt: string): string {
@@ -453,27 +453,27 @@ export function text_cmp(txt1: string, txt2: string, collid: number): number {
 }
 
 export function text_initcap(txt: string): string {
-	const _r = call<string>('text_initcap_w', 'string', ['string'], [txt]);
+	const _p = callPtr('text_initcap_w', ['string'], [txt]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function text_lower(txt: string): string {
-	const _r = call<string>('text_lower_w', 'string', ['string'], [txt]);
+	const _p = callPtr('text_lower_w', ['string'], [txt]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function text_upper(txt: string): string {
-	const _r = call<string>('text_upper_w', 'string', ['string'], [txt]);
+	const _p = callPtr('text_upper_w', ['string'], [txt]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function textcat_text_text(txt1: string, txt2: string): string {
-	const _r = call<string>('textcat_text_text_w', 'string', ['string', 'string'], [txt1, txt2]);
+	const _p = callPtr('textcat_text_text_w', ['string', 'string'], [txt1, txt2]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function meos_initialize_allocator(malloc_fn: Ptr, realloc_fn: Ptr, free_fn: Ptr): void {
@@ -1852,15 +1852,15 @@ export function spanset_upper_inc(ss: Ptr): boolean {
 }
 
 export function textset_end_value(s: Ptr): string {
-	const _r = call<string>('textset_end_value_w', 'string', [ptrArgType()], [ptrArgVal(s)]);
+	const _p = callPtr('textset_end_value_w', [ptrArgType()], [ptrArgVal(s)]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function textset_start_value(s: Ptr): string {
-	const _r = call<string>('textset_start_value_w', 'string', [ptrArgType()], [ptrArgVal(s)]);
+	const _p = callPtr('textset_start_value_w', [ptrArgType()], [ptrArgVal(s)]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function textset_value_n(s: Ptr, n: number): string | null {
@@ -6782,33 +6782,33 @@ export function tnumber_valuespans(temp: Ptr): Ptr {
 }
 
 export function ttext_end_value(temp: Ptr): string {
-	const _r = call<string>('ttext_end_value_w', 'string', [ptrArgType()], [ptrArgVal(temp)]);
+	const _p = callPtr('ttext_end_value_w', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function ttext_max_value(temp: Ptr): string {
-	const _r = call<string>('ttext_max_value_w', 'string', [ptrArgType()], [ptrArgVal(temp)]);
+	const _p = callPtr('ttext_max_value_w', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function ttext_min_value(temp: Ptr): string {
-	const _r = call<string>('ttext_min_value_w', 'string', [ptrArgType()], [ptrArgVal(temp)]);
+	const _p = callPtr('ttext_min_value_w', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function ttext_start_value(temp: Ptr): string {
-	const _r = call<string>('ttext_start_value_w', 'string', [ptrArgType()], [ptrArgVal(temp)]);
+	const _p = callPtr('ttext_start_value_w', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function ttext_value(temp: Ptr): string {
-	const _r = call<string>('ttext_value_w', 'string', [ptrArgType()], [ptrArgVal(temp)]);
+	const _p = callPtr('ttext_value_w', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function ttext_value_at_timestamptz(temp: Ptr, t: TimestampTz, strict: boolean): string | null {
@@ -15681,9 +15681,9 @@ export function tgeogpoint_great_circle_distance(a: Ptr, b: Ptr): Ptr {
 // === meos_json.h ===
 
 export function json_in(str: string): string {
-	const _r = call<string>('json_in_w', 'string', ['string'], [str]);
+	const _p = callPtr('json_in_w', ['string'], [str]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function json_out(js: string): string {
@@ -15707,15 +15707,15 @@ export function jsonb_out(jb: Ptr): string {
 }
 
 export function json_make(keys_vals: Ptr, count: number): string {
-	const _r = call<string>('json_make_w', 'string', [ptrArgType(), 'number'], [ptrArgVal(keys_vals), count]);
+	const _p = callPtr('json_make_w', [ptrArgType(), 'number'], [ptrArgVal(keys_vals), count]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function json_make_two_arg(keys: Ptr, values: Ptr, count: number): string {
-	const _r = call<string>('json_make_two_arg_w', 'string', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(keys), ptrArgVal(values), count]);
+	const _p = callPtr('json_make_two_arg_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(keys), ptrArgVal(values), count]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function jsonb_copy(jb: Ptr): Ptr {
@@ -15777,21 +15777,21 @@ export function jsonb_to_int64(jb: Ptr): bigint {
 }
 
 export function jsonb_to_text(jb: Ptr): string {
-	const _r = call<string>('jsonb_to_text_w', 'string', [ptrArgType()], [ptrArgVal(jb)]);
+	const _p = callPtr('jsonb_to_text_w', [ptrArgType()], [ptrArgVal(jb)]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function json_array_element(js: string, element: number): string {
-	const _r = call<string>('json_array_element_w', 'string', ['string', 'number'], [js, element]);
+	const _p = callPtr('json_array_element_w', ['string', 'number'], [js, element]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function json_array_element_text(js: string, element: number): string {
-	const _r = call<string>('json_array_element_text_w', 'string', ['string', 'number'], [js, element]);
+	const _p = callPtr('json_array_element_text_w', ['string', 'number'], [js, element]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function json_array_elements(js: string, count: Ptr): Ptr {
@@ -15825,27 +15825,27 @@ export function json_each_text(js: string, values: Ptr, count: Ptr): Ptr {
 }
 
 export function json_extract_path(js: string, path_elems: Ptr, path_len: number): string {
-	const _r = call<string>('json_extract_path_w', 'string', ['string', ptrArgType(), 'number'], [js, ptrArgVal(path_elems), path_len]);
+	const _p = callPtr('json_extract_path_w', ['string', ptrArgType(), 'number'], [js, ptrArgVal(path_elems), path_len]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function json_extract_path_text(js: string, path_elems: Ptr, path_len: number): string {
-	const _r = call<string>('json_extract_path_text_w', 'string', ['string', ptrArgType(), 'number'], [js, ptrArgVal(path_elems), path_len]);
+	const _p = callPtr('json_extract_path_text_w', ['string', ptrArgType(), 'number'], [js, ptrArgVal(path_elems), path_len]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function json_object_field(js: string, key: string): string {
-	const _r = call<string>('json_object_field_w', 'string', ['string', 'string'], [js, key]);
+	const _p = callPtr('json_object_field_w', ['string', 'string'], [js, key]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function json_object_field_text(js: string, key: string): string {
-	const _r = call<string>('json_object_field_text_w', 'string', ['string', 'string'], [js, key]);
+	const _p = callPtr('json_object_field_text_w', ['string', 'string'], [js, key]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function json_object_keys(js: string, count: Ptr): Ptr {
@@ -15855,9 +15855,9 @@ export function json_object_keys(js: string, count: Ptr): Ptr {
 }
 
 export function json_typeof(js: string): string {
-	const _r = call<string>('json_typeof_w', 'string', ['string'], [js]);
+	const _p = callPtr('json_typeof_w', ['string'], [js]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function jsonb_array_element(jb: Ptr, element: number): Ptr {
@@ -15867,9 +15867,9 @@ export function jsonb_array_element(jb: Ptr, element: number): Ptr {
 }
 
 export function jsonb_array_element_text(jb: Ptr, element: number): string {
-	const _r = call<string>('jsonb_array_element_text_w', 'string', [ptrArgType(), 'number'], [ptrArgVal(jb), element]);
+	const _p = callPtr('jsonb_array_element_text_w', [ptrArgType(), 'number'], [ptrArgVal(jb), element]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function jsonb_array_elements(jb: Ptr, count: Ptr): Ptr {
@@ -15933,9 +15933,9 @@ export function jsonb_extract_path(jb: Ptr, path_elems: Ptr, path_len: number): 
 }
 
 export function jsonb_extract_path_text(jb: Ptr, path_elems: Ptr, path_len: number): string {
-	const _r = call<string>('jsonb_extract_path_text_w', 'string', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(jb), ptrArgVal(path_elems), path_len]);
+	const _p = callPtr('jsonb_extract_path_text_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(jb), ptrArgVal(path_elems), path_len]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function jsonb_hash(jb: Ptr): number {
@@ -15963,9 +15963,9 @@ export function jsonb_object_field(jb: Ptr, key: string): Ptr {
 }
 
 export function jsonb_object_field_text(jb: Ptr, key: string): string {
-	const _r = call<string>('jsonb_object_field_text_w', 'string', [ptrArgType(), 'string'], [ptrArgVal(jb), key]);
+	const _p = callPtr('jsonb_object_field_text_w', [ptrArgType(), 'string'], [ptrArgVal(jb), key]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function jsonb_object_keys(jb: Ptr, count: Ptr): Ptr {
@@ -15975,9 +15975,9 @@ export function jsonb_object_keys(jb: Ptr, count: Ptr): Ptr {
 }
 
 export function json_strip_nulls(js: string, strip_in_arrays: boolean): string {
-	const _r = call<string>('json_strip_nulls_w', 'string', ['string', 'number'], [js, strip_in_arrays ? 1 : 0]);
+	const _p = callPtr('json_strip_nulls_w', ['string', 'number'], [js, strip_in_arrays ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function jsonb_concat(jb1: Ptr, jb2: Ptr): Ptr {
@@ -16017,9 +16017,9 @@ export function jsonb_insert(jb: Ptr, path_elems: Ptr, path_len: number, newjb: 
 }
 
 export function jsonb_pretty(jb: Ptr): string {
-	const _r = call<string>('jsonb_pretty_w', 'string', [ptrArgType()], [ptrArgVal(jb)]);
+	const _p = callPtr('jsonb_pretty_w', [ptrArgType()], [ptrArgVal(jb)]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function jsonb_set(jb: Ptr, path_elems: Ptr, path_len: number, newjb: Ptr, create: boolean): Ptr {
@@ -24532,9 +24532,9 @@ export function bool_ne(arg1: boolean, arg2: boolean): boolean {
 }
 
 export function bool_to_text(b: boolean): string {
-	const _r = call<string>('bool_to_text_w', 'string', ['number'], [b ? 1 : 0]);
+	const _p = callPtr('bool_to_text_w', ['number'], [b ? 1 : 0]);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 
@@ -26035,9 +26035,9 @@ export function timestamp_izone(ts: bigint, zone: Ptr): TimestampTz {
 }
 
 export function time_of_day(): string {
-	const _r = call<string>('time_of_day_w', 'string', [], []);
+	const _p = callPtr('time_of_day_w', [], []);
 	checkMeosError();
-	return _r;
+	return takeString(_p) ?? '';
 }
 
 export function timestamp_larger(ts1: bigint, ts2: bigint): bigint {
