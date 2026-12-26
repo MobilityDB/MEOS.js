@@ -148,3 +148,15 @@ describe('tgeompointsToTrips - shared clock', () => {
 		assert.deepEqual(timeRange, [0, 1800]);
 	});
 });
+
+describe('timestamps read from the coordinates', () => {
+	it('are those of every instant, to the microsecond, on both sides of 1970', () => {
+		const times = ['1969-12-31 23:59:58.000001+00', '1969-12-31 23:59:59.5+00',
+			'1970-01-01 00:00:00.25+00', '2024-01-15 09:00:00.123456+00'];
+		const t = TGeomPoint.fromEWKT(
+			`SRID=4326;[${times.map((at, i) => `POINT(${i} ${i * i})@${at}`).join(', ')}]`);
+		const [trip] = tgeompointToTrips(t, { timeOrigin: 0, timeUnit: 'milliseconds' });
+		assert.deepEqual(trip.timestamps, [-1999.999, -500, 250, 1705309200123.456]);
+		t.free();
+	});
+});
