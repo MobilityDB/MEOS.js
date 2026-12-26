@@ -410,14 +410,14 @@ function _takeMatch(ptr: Ptr | null): Match | null {
 	}
 }
 
-/** The MEOS ValueCount struct, carried as a value. */
-export interface ValueCount {
+/** The MEOS _ValueCount struct, carried as a value. */
+interface _ValueCount {
 	value: number;
 	count: number;
 	percent: number;
 }
 
-function _readValueCount(ptr: Ptr): ValueCount {
+function _readValueCount(ptr: Ptr): _ValueCount {
 	const _v = _view(ptr, 24);
 	return {
 		value: _v.getFloat64(0, true),
@@ -426,7 +426,7 @@ function _readValueCount(ptr: Ptr): ValueCount {
 	};
 }
 
-function _putValueCount(value: ValueCount): Ptr {
+function _putValueCount(value: _ValueCount): Ptr {
 	const ptr = _alloc(24);
 	const _v = _view(ptr, 24);
 	_v.setFloat64(0, value.value, true);
@@ -435,7 +435,7 @@ function _putValueCount(value: ValueCount): Ptr {
 	return ptr;
 }
 
-function _takeValueCount(ptr: Ptr | null): ValueCount | null {
+function _takeValueCount(ptr: Ptr | null): _ValueCount | null {
 	if (!ptr) return null;
 	try {
 		return _readValueCount(ptr);
@@ -516,6 +516,413 @@ function _writePCDimensionSpecArray(values: PCDimensionSpec[], strs: Ptr[]): Ptr
 		_v.setUint8(48, value.active ? 1 : 0);
 	});
 	return ptr;
+}
+
+/** A row of `bigint_tstzspanset`. */
+export interface BigintTsTzSpanSet {
+	readonly value: bigint;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `bool_tstzspanset`. */
+export interface BoolTsTzSpanSet {
+	readonly value: boolean;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `cbuffer_tstzspanset`. */
+export interface CBufferTsTzSpanSet {
+	readonly value: CBuffer;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `float_tstzspanset`. */
+export interface FloatTsTzSpanSet {
+	readonly value: number;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `geog_tstzspanset`. */
+export interface GeogTsTzSpanSet {
+	readonly value: Geography;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `geom_times`. */
+export interface GeomTimes {
+	readonly geom: Geo;
+	readonly times: bigint[];
+}
+
+/** A row of `geom_tstzspanset`. */
+export interface GeomTsTzSpanSet {
+	readonly value: Geometry;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `h3index_tgeogpoint`. */
+export interface H3IndexTGeogPoint {
+	readonly cell: H3Index;
+	readonly tpoint: TGeogPoint;
+}
+
+/** A row of `h3index_tpoint`. */
+export interface H3IndexTPoint {
+	readonly cell: H3Index;
+	readonly tpoint: TGeomPoint;
+}
+
+/** A row of `h3index_tstzspanset`. */
+export interface H3IndexTsTzSpanSet {
+	readonly value: H3Index;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `index_stbox`. */
+export interface IndexSTBox {
+	readonly index: number;
+	readonly tile: STBox;
+}
+
+/** A row of `index_tbox`. */
+export interface IndexTBox {
+	readonly index: number;
+	readonly tile: TBox;
+}
+
+/** A row of `int_tstzspanset`. */
+export interface IntTsTzSpanSet {
+	readonly value: number;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `jsonbEach`. */
+export interface JsonbEach {
+	readonly key: string;
+	readonly value: Jsonb;
+}
+
+/** A row of `jsonbEachText`. */
+export interface JsonbEachText {
+	readonly key: string;
+	readonly value: string;
+}
+
+/** A row of `jsonb_tstzspanset`. */
+export interface JsonbTsTzSpanSet {
+	readonly value: Jsonb;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `npoint_tstzspanset`. */
+export interface NPointTsTzSpanSet {
+	readonly value: NPoint;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `number_tbigint`. */
+export interface NumberTBigInt {
+	readonly number: bigint;
+	readonly tnumber: TBigInt;
+}
+
+/** A row of `number_tfloat`. */
+export interface NumberTFloat {
+	readonly number: number;
+	readonly tnumber: TFloat;
+}
+
+/** A row of `number_time_tbigint`. */
+export interface NumberTimeTBigInt {
+	readonly number: bigint;
+	readonly time: TimestampTz;
+	readonly tnumber: TBigInt;
+}
+
+/** A row of `number_time_tfloat`. */
+export interface NumberTimeTFloat {
+	readonly number: number;
+	readonly time: TimestampTz;
+	readonly tnumber: TFloat;
+}
+
+/** A row of `number_time_tint`. */
+export interface NumberTimeTInt {
+	readonly number: number;
+	readonly time: TimestampTz;
+	readonly tnumber: TInt;
+}
+
+/** A row of `number_tint`. */
+export interface NumberTInt {
+	readonly number: number;
+	readonly tnumber: TInt;
+}
+
+/** A row of `occurrences`. */
+export interface Occurrences {
+	readonly origin: TimestampTz;
+	readonly occurrence: Temporal;
+}
+
+/** A row of `pcpatch_tstzspanset`. */
+export interface PCPatchTsTzSpanSet {
+	readonly value: PCPatch;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `pcpoint_tstzspanset`. */
+export interface PCPointTsTzSpanSet {
+	readonly value: PCPoint;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `pixelAsPoints`. */
+export interface PixelAsPoints {
+	readonly geom: Geo | null;
+	readonly val: number;
+	readonly x: number;
+	readonly y: number;
+}
+
+/** A row of `point_tgeo`. */
+export interface PointTGeo {
+	readonly point: Geometry;
+	readonly tgeo: TGeometry;
+}
+
+/** A row of `point_tgeogpoint`. */
+export interface PointTGeogPoint {
+	readonly point: Geography;
+	readonly tpoint: TGeogPoint;
+}
+
+/** A row of `point_time_tgeo`. */
+export interface PointTimeTGeo {
+	readonly point: Geometry;
+	readonly time: TimestampTz;
+	readonly tgeo: TGeometry;
+}
+
+/** A row of `point_time_tgeogpoint`. */
+export interface PointTimeTGeogPoint {
+	readonly point: Geography;
+	readonly time: TimestampTz;
+	readonly tpoint: TGeogPoint;
+}
+
+/** A row of `point_time_tpoint`. */
+export interface PointTimeTPoint {
+	readonly point: Geometry;
+	readonly time: TimestampTz;
+	readonly tpoint: TGeomPoint;
+}
+
+/** A row of `point_tpoint`. */
+export interface PointTPoint {
+	readonly point: Geometry;
+	readonly tpoint: TGeomPoint;
+}
+
+/** A row of `posechain_tstzspanset`. */
+export interface PoseChainTsTzSpanSet {
+	readonly value: PoseChain;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `pose_tstzspanset`. */
+export interface PoseTsTzSpanSet {
+	readonly value: Pose;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `quadbin_tgeogpoint`. */
+export interface QuadbinTGeogPoint {
+	readonly cell: Quadbin;
+	readonly tpoint: TGeogPoint;
+}
+
+/** A row of `quadbin_tpoint`. */
+export interface QuadbinTPoint {
+	readonly cell: Quadbin;
+	readonly tpoint: TGeomPoint;
+}
+
+/** A row of `quadbin_tstzspanset`. */
+export interface QuadbinTsTzSpanSet {
+	readonly value: Quadbin;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `quaternion`. */
+export interface Quaternion {
+	readonly w: number;
+	readonly x: number;
+	readonly y: number;
+	readonly z: number;
+}
+
+/** A row of `s2cell_tgeogpoint`. */
+export interface S2CellTGeogPoint {
+	readonly cell: S2Cell;
+	readonly tpoint: TGeogPoint;
+}
+
+/** A row of `s2cell_tpoint`. */
+export interface S2CellTPoint {
+	readonly cell: S2Cell;
+	readonly tpoint: TGeomPoint;
+}
+
+/** A row of `s2cell_tstzspanset`. */
+export interface S2CellTsTzSpanSet {
+	readonly value: S2Cell;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `text_tstzspanset`. */
+export interface TextTsTzSpanSet {
+	readonly value: string;
+	readonly time: TsTzSpanSet;
+}
+
+/** A row of `time_tbigint`. */
+export interface TimeTBigInt {
+	readonly time: TimestampTz;
+	readonly temp: TBigInt;
+}
+
+/** A row of `time_tbool`. */
+export interface TimeTBool {
+	readonly time: TimestampTz;
+	readonly temp: TBool;
+}
+
+/** A row of `time_tcbuffer`. */
+export interface TimeTCBuffer {
+	readonly time: TimestampTz;
+	readonly temp: TCBuffer;
+}
+
+/** A row of `time_tfloat`. */
+export interface TimeTFloat {
+	readonly time: TimestampTz;
+	readonly temp: TFloat;
+}
+
+/** A row of `time_tgeog`. */
+export interface TimeTgeog {
+	readonly time: TimestampTz;
+	readonly tgeog: TGeography;
+}
+
+/** A row of `time_tgeogpoint`. */
+export interface TimeTGeogPoint {
+	readonly time: TimestampTz;
+	readonly temp: TGeogPoint;
+}
+
+/** A row of `time_tgeom`. */
+export interface TimeTgeom {
+	readonly time: TimestampTz;
+	readonly tgeom: TGeometry;
+}
+
+/** A row of `time_tgeompoint`. */
+export interface TimeTGeomPoint {
+	readonly time: TimestampTz;
+	readonly temp: TGeomPoint;
+}
+
+/** A row of `time_th3index`. */
+export interface TimeTH3Index {
+	readonly time: TimestampTz;
+	readonly temp: TH3Index;
+}
+
+/** A row of `time_tint`. */
+export interface TimeTInt {
+	readonly time: TimestampTz;
+	readonly temp: TInt;
+}
+
+/** A row of `time_tjsonb`. */
+export interface TimeTJsonb {
+	readonly time: TimestampTz;
+	readonly temp: TJsonb;
+}
+
+/** A row of `time_tnpoint`. */
+export interface TimeTNPoint {
+	readonly time: TimestampTz;
+	readonly temp: TNPoint;
+}
+
+/** A row of `time_tpcpatch`. */
+export interface TimeTPCPatch {
+	readonly time: TimestampTz;
+	readonly temp: TPCPatch;
+}
+
+/** A row of `time_tpcpoint`. */
+export interface TimeTPCPoint {
+	readonly time: TimestampTz;
+	readonly temp: TPCPoint;
+}
+
+/** A row of `time_tpose`. */
+export interface TimeTPose {
+	readonly time: TimestampTz;
+	readonly temp: TPose;
+}
+
+/** A row of `time_tposechain`. */
+export interface TimeTPoseChain {
+	readonly time: TimestampTz;
+	readonly temp: TPoseChain;
+}
+
+/** A row of `time_tquadbin`. */
+export interface TimeTQuadbin {
+	readonly time: TimestampTz;
+	readonly temp: TQuadbin;
+}
+
+/** A row of `time_trgeometry`. */
+export interface TimeTRGeometry {
+	readonly time: TimestampTz;
+	readonly temp: TRGeometry;
+}
+
+/** A row of `time_ts2cell`. */
+export interface TimeTS2Cell {
+	readonly time: TimestampTz;
+	readonly temp: TS2Cell;
+}
+
+/** A row of `time_ttext`. */
+export interface TimeTText {
+	readonly time: TimestampTz;
+	readonly temp: TText;
+}
+
+/** A row of `valueCount`. */
+export interface ValueCount {
+	readonly value: number;
+	readonly count: number;
+}
+
+/** A row of `warp`. */
+export interface Warp {
+	readonly i: number;
+	readonly j: number;
+}
+
+/** A row of `ypr`. */
+export interface Ypr {
+	readonly yaw: number;
+	readonly pitch: number;
+	readonly roll: number;
 }
 
 /**
@@ -8334,7 +8741,7 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_array_elements_text */
-	arrayElementsText(): Text[] {
+	arrayElementsText(): string[] {
 		const _count = _alloc(4);
 		try {
 			const _arr = F.jsonb_array_elements_text(this.ptr, _count);
@@ -8342,8 +8749,8 @@ export class Jsonb extends Value {
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _v = _view(_arr, _n * 8);
-				const _out: Text[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapText(Number(_v.getBigUint64(_i * 8, true))) as Text);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeText(Number(_v.getBigUint64(_i * 8, true))));
 				return _out;
 			} finally {
 				_free(_arr);
@@ -8399,12 +8806,14 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_delete_array */
-	deleteArray(keys_elems: Text[]): this {
-		const _keys_elems = _ptrArray(keys_elems.map(x => x.ptr));
+	deleteArray(keys_elems: string[]): this {
+		const _keys_elems_t = keys_elems.map(x => F.makeText(x));
+		const _keys_elems = _ptrArray(_keys_elems_t);
 		try {
 			return wrapJsonb(F.jsonb_delete_array(this.ptr, _keys_elems, keys_elems.length)) as this;
 		} finally {
 			_free(_keys_elems);
+			_keys_elems_t.forEach(x => _free(x));
 		}
 	}
 
@@ -8414,63 +8823,71 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_delete_path */
-	deletePath(path_elems: Text[]): this {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	deletePath(path_elems: string[]): this {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapJsonb(F.jsonb_delete_path(this.ptr, _path_elems, path_elems.length)) as this;
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: jsonb_each */
-	each(): [Text[], Jsonb[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.jsonb_each(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	each(): JsonbEach[] {
+		const _answered = ((): [string[], Jsonb[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Text[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapText(Number(_v.getBigUint64(_i * 8, true))) as Text); }
-				const _o1: Jsonb[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapJsonb(Number(_v.getBigUint64(_i * 8, true))) as Jsonb); }
-				return [_o0, _o1];
+				const _a0 = F.jsonb_each(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: string[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(F.takeText(Number(_v.getBigUint64(_i * 8, true)))); }
+					const _o1: Jsonb[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapJsonb(Number(_v.getBigUint64(_i * 8, true))) as Jsonb); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): JsonbEach => ({ key: _answered[0][_i], value: _answered[1][_i] }));
 	}
 
 	/** MEOS: jsonb_each_text */
-	eachText(): [Text[], Text[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.jsonb_each_text(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	eachText(): JsonbEachText[] {
+		const _answered = ((): [string[], string[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Text[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapText(Number(_v.getBigUint64(_i * 8, true))) as Text); }
-				const _o1: Text[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapText(Number(_v.getBigUint64(_i * 8, true))) as Text); }
-				return [_o0, _o1];
+				const _a0 = F.jsonb_each_text(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: string[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(F.takeText(Number(_v.getBigUint64(_i * 8, true)))); }
+					const _o1: string[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(F.takeText(Number(_v.getBigUint64(_i * 8, true)))); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): JsonbEachText => ({ key: _answered[0][_i], value: _answered[1][_i] }));
 	}
 
 	/** MEOS: ever_eq_jsonb_tjsonb */
@@ -8504,32 +8921,38 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_exists_array */
-	existsArray(keys_elems: Text[], any: boolean): boolean {
-		const _keys_elems = _ptrArray(keys_elems.map(x => x.ptr));
+	existsArray(keys_elems: string[], any: boolean): boolean {
+		const _keys_elems_t = keys_elems.map(x => F.makeText(x));
+		const _keys_elems = _ptrArray(_keys_elems_t);
 		try {
 			return F.jsonb_exists_array(this.ptr, _keys_elems, keys_elems.length, any);
 		} finally {
 			_free(_keys_elems);
+			_keys_elems_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: jsonb_extract_path */
-	extractPath(path_elems: Text[]): this | null {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	extractPath(path_elems: string[]): this | null {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapJsonbOrNull(F.jsonb_extract_path(this.ptr, _path_elems, path_elems.length)) as this | null;
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: jsonb_extract_path_text */
-	extractPathText(path_elems: Text[]): string {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	extractPathText(path_elems: string[]): string {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return F.jsonb_extract_path_text(this.ptr, _path_elems, path_elems.length);
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
@@ -8554,12 +8977,14 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_insert */
-	insert(path_elems: Text[], newjb: Jsonb, after: boolean): this {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	insert(path_elems: string[], newjb: Jsonb, after: boolean): this {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapJsonb(F.jsonb_insert(this.ptr, _path_elems, path_elems.length, newjb.ptr, after)) as this;
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
@@ -8604,7 +9029,7 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_object_keys */
-	objectKeys(): Text[] {
+	objectKeys(): string[] {
 		const _count = _alloc(4);
 		try {
 			const _arr = F.jsonb_object_keys(this.ptr, _count);
@@ -8612,8 +9037,8 @@ export class Jsonb extends Value {
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _v = _view(_arr, _n * 8);
-				const _out: Text[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapText(Number(_v.getBigUint64(_i * 8, true))) as Text);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeText(Number(_v.getBigUint64(_i * 8, true))));
 				return _out;
 			} finally {
 				_free(_arr);
@@ -8669,12 +9094,14 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_set */
-	set(path_elems: Text[], newjb: Jsonb, create: boolean): this {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	set(path_elems: string[], newjb: Jsonb, create: boolean): this {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapJsonb(F.jsonb_set(this.ptr, _path_elems, path_elems.length, newjb.ptr, create)) as this;
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
@@ -8684,12 +9111,14 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_set_lax */
-	setLax(path_elems: Text[], newjb: Jsonb | null, create: boolean, handle_null: string): this | null {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	setLax(path_elems: string[], newjb: Jsonb | null, create: boolean, handle_null: string): this | null {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapJsonbOrNull(F.jsonb_set_lax(this.ptr, _path_elems, path_elems.length, (newjb === null ? 0 : newjb.ptr), create, handle_null)) as this | null;
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
@@ -8789,24 +9218,30 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_make */
-	static make(keys_vals: Text[]): Jsonb {
-		const _keys_vals = _ptrArray(keys_vals.map(x => x.ptr));
+	static make(keys_vals: string[]): Jsonb {
+		const _keys_vals_t = keys_vals.map(x => F.makeText(x));
+		const _keys_vals = _ptrArray(_keys_vals_t);
 		try {
 			return wrapJsonb(F.jsonb_make(_keys_vals, keys_vals.length)) as Jsonb;
 		} finally {
 			_free(_keys_vals);
+			_keys_vals_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: jsonb_make_two_arg */
-	static makeTwoArg(keys: Text[], values: Text[]): Jsonb {
-		const _keys = _ptrArray(keys.map(x => x.ptr));
-		const _values = _ptrArray(values.map(x => x.ptr));
+	static makeTwoArg(keys: string[], values: string[]): Jsonb {
+		const _keys_t = keys.map(x => F.makeText(x));
+		const _keys = _ptrArray(_keys_t);
+		const _values_t = values.map(x => F.makeText(x));
+		const _values = _ptrArray(_values_t);
 		try {
 			return wrapJsonb(F.jsonb_make_two_arg(_keys, _values, keys.length)) as Jsonb;
 		} finally {
 			_free(_keys);
+			_keys_t.forEach(x => _free(x));
 			_free(_values);
+			_values_t.forEach(x => _free(x));
 		}
 	}
 
@@ -8882,12 +9317,14 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_delete_array */
-	deleteArray(keys: Text[]): this | null {
-		const _keys = _ptrArray(keys.map(x => x.ptr));
+	deleteArray(keys: string[]): this | null {
+		const _keys_t = keys.map(x => F.makeText(x));
+		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_delete_array(this.ptr, _keys, keys.length)) as this | null;
 		} finally {
 			_free(_keys);
+			_keys_t.forEach(x => _free(x));
 		}
 	}
 
@@ -8897,12 +9334,14 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_delete_path */
-	deletePath(path_elems: Text[]): this | null {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	deletePath(path_elems: string[]): this | null {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_delete_path(this.ptr, _path_elems, path_elems.length)) as this | null;
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
@@ -8932,8 +9371,9 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_exists_array */
-	existsArray(keys: Text[], any: boolean): boolean[] {
-		const _keys = _ptrArray(keys.map(x => x.ptr));
+	existsArray(keys: string[], any: boolean): boolean[] {
+		const _keys_t = keys.map(x => F.makeText(x));
+		const _keys = _ptrArray(_keys_t);
 		const _count = _alloc(4);
 		try {
 			const _arr = F.jsonbset_exists_array(this.ptr, _keys, keys.length, any, _count);
@@ -8949,37 +9389,44 @@ export class JsonbSet extends Set {
 			}
 		} finally {
 			_free(_keys);
+			_keys_t.forEach(x => _free(x));
 			_free(_count);
 		}
 	}
 
 	/** MEOS: jsonbset_extract_path */
-	extractPath(path_elems: Text[], null_handle: string): this | null {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	extractPath(path_elems: string[], null_handle: string): this | null {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_extract_path(this.ptr, _path_elems, path_elems.length, F.nullhandletype_from_string(null_handle))) as this | null;
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: jsonbset_extract_path_text */
-	extractPathText(path_elems: Text[], null_handle: string): Set | null {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	extractPathText(path_elems: string[], null_handle: string): Set | null {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_extract_path_text(this.ptr, _path_elems, path_elems.length, F.nullhandletype_from_string(null_handle))) as Set | null;
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: jsonbset_insert */
-	insert(path_elems: Text[], newjb: Jsonb, after: boolean): this | null {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	insert(path_elems: string[], newjb: Jsonb, after: boolean): this | null {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_insert(this.ptr, _path_elems, path_elems.length, newjb.ptr, after)) as this | null;
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
@@ -9069,22 +9516,26 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_set */
-	set(keys: Text[], newjb: Jsonb, create: boolean): this | null {
-		const _keys = _ptrArray(keys.map(x => x.ptr));
+	set(keys: string[], newjb: Jsonb, create: boolean): this | null {
+		const _keys_t = keys.map(x => F.makeText(x));
+		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_set(this.ptr, _keys, keys.length, newjb.ptr, create)) as this | null;
 		} finally {
 			_free(_keys);
+			_keys_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: jsonbset_set_lax */
-	setLax(keys: Text[], newjb: Jsonb | null, create: boolean, null_handle: string): this | null {
-		const _keys = _ptrArray(keys.map(x => x.ptr));
+	setLax(keys: string[], newjb: Jsonb | null, create: boolean, null_handle: string): this | null {
+		const _keys_t = keys.map(x => F.makeText(x));
+		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_set_lax(this.ptr, _keys, keys.length, (newjb === null ? 0 : newjb.ptr), create, null_handle)) as this | null;
 		} finally {
 			_free(_keys);
+			_keys_t.forEach(x => _free(x));
 		}
 	}
 
@@ -10919,23 +11370,27 @@ export class Pose extends Value {
 	}
 
 	/** MEOS: pose_quaternion */
-	quaternion(): number[] {
-		const _count = _alloc(4);
-		try {
-			const _arr = F.pose_quaternion(this.ptr, _count);
-			if (!_arr) return [];
+	quaternion(): Quaternion | null {
+		const _answered = ((): number[] => {
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 8);
-				const _out: number[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(_v.getFloat64(_i * 8, true));
-				return _out;
+				const _arr = F.pose_quaternion(this.ptr, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 8);
+					const _out: number[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(_v.getFloat64(_i * 8, true));
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_count);
 			}
-		} finally {
-			_free(_count);
-		}
+		})();
+		if (!_answered.length) return null;
+		return { w: _answered[0], x: _answered[1], y: _answered[2], z: _answered[3] };
 	}
 
 	/** MEOS: pose_roll */
@@ -11024,23 +11479,27 @@ export class Pose extends Value {
 	}
 
 	/** MEOS: pose_ypr */
-	ypr(): number[] {
-		const _count = _alloc(4);
-		try {
-			const _arr = F.pose_ypr(this.ptr, _count);
-			if (!_arr) return [];
+	ypr(): Ypr | null {
+		const _answered = ((): number[] => {
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 8);
-				const _out: number[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(_v.getFloat64(_i * 8, true));
-				return _out;
+				const _arr = F.pose_ypr(this.ptr, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 8);
+					const _out: number[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(_v.getFloat64(_i * 8, true));
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_count);
 			}
-		} finally {
-			_free(_count);
-		}
+		})();
+		if (!_answered.length) return null;
+		return { yaw: _answered[0], pitch: _answered[1], roll: _answered[2] };
 	}
 
 	/** MEOS: pose_from_wkb */
@@ -12597,12 +13056,14 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_as_gdal */
-	asGdal(format: string, options: Text[], srid: number): Uint8Array {
-		const _options = _ptrArray(options.map(x => x.ptr));
+	asGdal(format: string, options: string[], srid: number): Uint8Array {
+		const _options_t = options.map(x => F.makeText(x));
+		const _options = _ptrArray(_options_t);
 		try {
 			return F.readWkb(_sizeOut => F.raster_as_gdal(this.ptr, format, _options, options.length, srid, _sizeOut));
 		} finally {
 			_free(_options);
+			_options_t.forEach(x => _free(x));
 		}
 	}
 
@@ -12612,32 +13073,38 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_as_jpeg */
-	asJPEG(options: Text[]): Uint8Array {
-		const _options = _ptrArray(options.map(x => x.ptr));
+	asJPEG(options: string[]): Uint8Array {
+		const _options_t = options.map(x => F.makeText(x));
+		const _options = _ptrArray(_options_t);
 		try {
 			return F.readWkb(_sizeOut => F.raster_as_jpeg(this.ptr, _options, options.length, _sizeOut));
 		} finally {
 			_free(_options);
+			_options_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: raster_as_png */
-	asPNG(options: Text[]): Uint8Array {
-		const _options = _ptrArray(options.map(x => x.ptr));
+	asPNG(options: string[]): Uint8Array {
+		const _options_t = options.map(x => F.makeText(x));
+		const _options = _ptrArray(_options_t);
 		try {
 			return F.readWkb(_sizeOut => F.raster_as_png(this.ptr, _options, options.length, _sizeOut));
 		} finally {
 			_free(_options);
+			_options_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: raster_as_tiff */
-	asTIFF(options: Text[], srid: number): Uint8Array {
-		const _options = _ptrArray(options.map(x => x.ptr));
+	asTIFF(options: string[], srid: number): Uint8Array {
+		const _options_t = options.map(x => F.makeText(x));
+		const _options = _ptrArray(_options_t);
 		try {
 			return F.readWkb(_sizeOut => F.raster_as_tiff(this.ptr, _options, options.length, srid, _sizeOut));
 		} finally {
 			_free(_options);
+			_options_t.forEach(x => _free(x));
 		}
 	}
 
@@ -12691,21 +13158,24 @@ export class Raster extends Value {
 
 	/** MEOS: raster_dump_as_polygons */
 	dumpAsPolygons(band: number = 1, exclude_nodata: boolean = true): GeomVal[] {
-		const _count = _alloc(4);
-		try {
-			const _arr = F.raster_dump_as_polygons(this.ptr, band, exclude_nodata, _count);
-			if (!_arr) return [];
-			const _n = _view(_count, 4).getInt32(0, true);
+		const _answered = ((): GeomVal[] => {
+			const _count = _alloc(4);
 			try {
-				const _out: GeomVal[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(_heldGeomVal(_arr + _i * 16));
-				return _out;
+				const _arr = F.raster_dump_as_polygons(this.ptr, band, exclude_nodata, _count);
+				if (!_arr) return [];
+				const _n = _view(_count, 4).getInt32(0, true);
+				try {
+					const _out: GeomVal[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(_heldGeomVal(_arr + _i * 16));
+					return _out;
+				} finally {
+					F.geomval_arr_free(_arr, _n);
+				}
 			} finally {
-				F.geomval_arr_free(_arr, _n);
+				_free(_count);
 			}
-		} finally {
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): GeomVal => ({ geom: _answered[_i].geom, val: _answered[_i].val }));
 	}
 
 	/** MEOS: raster_dump_values */
@@ -12778,22 +13248,25 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_pixel_as_points */
-	pixelAsPoints(band: number = 1, exclude_nodata: boolean = true): Pixel[] {
-		const _count = _alloc(4);
-		try {
-			const _arr = F.raster_pixel_as_points(this.ptr, band, exclude_nodata, _count);
-			if (!_arr) return [];
-			const _n = _view(_count, 4).getInt32(0, true);
+	pixelAsPoints(band: number = 1, exclude_nodata: boolean = true): PixelAsPoints[] {
+		const _answered = ((): Pixel[] => {
+			const _count = _alloc(4);
 			try {
-				const _out: Pixel[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(_heldPixel(_arr + _i * 32));
-				return _out;
+				const _arr = F.raster_pixel_as_points(this.ptr, band, exclude_nodata, _count);
+				if (!_arr) return [];
+				const _n = _view(_count, 4).getInt32(0, true);
+				try {
+					const _out: Pixel[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(_heldPixel(_arr + _i * 32));
+					return _out;
+				} finally {
+					F.pixel_arr_free(_arr, _n);
+				}
 			} finally {
-				F.pixel_arr_free(_arr, _n);
+				_free(_count);
 			}
-		} finally {
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): PixelAsPoints => ({ geom: _answered[_i].geom, val: _answered[_i].value, x: _answered[_i].x, y: _answered[_i].y }));
 	}
 
 	/** MEOS: raster_reclass */
@@ -12921,25 +13394,28 @@ export class Raster extends Value {
 
 	/** MEOS: raster_value_count */
 	valueCount(band: number, exclude_nodata: boolean, searchvalues: number[], roundto: number): ValueCount[] {
-		const _searchvalues = _alloc(Math.max(searchvalues.length, 1) * 8);
-		{ const _v = _view(_searchvalues, Math.max(searchvalues.length, 1) * 8); searchvalues.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
-		const _count = _alloc(4);
-		try {
-			const _arr = F.raster_value_count(this.ptr, band, exclude_nodata, _searchvalues, searchvalues.length, roundto, _count);
-			if (!_arr) return [];
+		const _answered = ((): _ValueCount[] => {
+			const _searchvalues = _alloc(Math.max(searchvalues.length, 1) * 8);
+			{ const _v = _view(_searchvalues, Math.max(searchvalues.length, 1) * 8); searchvalues.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 24);
-				const _out: ValueCount[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(_readValueCount(_arr + _i * 24));
-				return _out;
+				const _arr = F.raster_value_count(this.ptr, band, exclude_nodata, _searchvalues, searchvalues.length, roundto, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 24);
+					const _out: _ValueCount[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(_readValueCount(_arr + _i * 24));
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_searchvalues);
+				_free(_count);
 			}
-		} finally {
-			_free(_searchvalues);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): ValueCount => ({ value: _answered[_i].value, count: _answered[_i].count }));
 	}
 
 	/** MEOS: raster_width */
@@ -14853,45 +15329,51 @@ export class STBox extends Box {
 	}
 
 	/** MEOS: stbox_space_tiles */
-	spaceTiles(xsize: number, ysize: number, zsize: number, sorigin: Geo, border_inc: boolean): STBox[] {
-		const _count = _alloc(4);
-		try {
-			const _arr = F.stbox_space_tiles(this.ptr, xsize, ysize, zsize, sorigin.ptr, border_inc, _count);
-			if (!_arr) return [];
+	spaceTiles(xsize: number, ysize: number, zsize: number, sorigin: Geo, border_inc: boolean): IndexSTBox[] {
+		const _answered = ((): STBox[] => {
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 80);
-				const _out: STBox[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapSTBox(_copy(_arr + _i * 80, 80)) as STBox);
-				return _out;
+				const _arr = F.stbox_space_tiles(this.ptr, xsize, ysize, zsize, sorigin.ptr, border_inc, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 80);
+					const _out: STBox[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(wrapSTBox(_copy(_arr + _i * 80, 80)) as STBox);
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_count);
 			}
-		} finally {
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): IndexSTBox => ({ index: _i + 1, tile: _answered[_i] }));
 	}
 
 	/** MEOS: stbox_space_time_tiles */
-	spaceTimeTiles(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, border_inc: boolean): STBox[] {
-		const _duration = _putInterval(duration);
-		const _count = _alloc(4);
-		try {
-			const _arr = F.stbox_space_time_tiles(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, border_inc, _count);
-			if (!_arr) return [];
+	spaceTimeTiles(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, border_inc: boolean): IndexSTBox[] {
+		const _answered = ((): STBox[] => {
+			const _duration = _putInterval(duration);
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 80);
-				const _out: STBox[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapSTBox(_copy(_arr + _i * 80, 80)) as STBox);
-				return _out;
+				const _arr = F.stbox_space_time_tiles(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, border_inc, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 80);
+					const _out: STBox[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(wrapSTBox(_copy(_arr + _i * 80, 80)) as STBox);
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_duration);
+				_free(_count);
 			}
-		} finally {
-			_free(_duration);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): IndexSTBox => ({ index: _i + 1, tile: _answered[_i] }));
 	}
 
 	/** MEOS: stbox_spatial_distance */
@@ -14905,25 +15387,28 @@ export class STBox extends Box {
 	}
 
 	/** MEOS: stbox_time_tiles */
-	timeTiles(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): STBox[] {
-		const _duration = _putInterval(duration);
-		const _count = _alloc(4);
-		try {
-			const _arr = F.stbox_time_tiles(this.ptr, _duration, torigin, border_inc, _count);
-			if (!_arr) return [];
+	timeTiles(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): IndexSTBox[] {
+		const _answered = ((): STBox[] => {
+			const _duration = _putInterval(duration);
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 80);
-				const _out: STBox[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapSTBox(_copy(_arr + _i * 80, 80)) as STBox);
-				return _out;
+				const _arr = F.stbox_time_tiles(this.ptr, _duration, torigin, border_inc, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 80);
+					const _out: STBox[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(wrapSTBox(_copy(_arr + _i * 80, 80)) as STBox);
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_duration);
+				_free(_count);
 			}
-		} finally {
-			_free(_duration);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): IndexSTBox => ({ index: _i + 1, tile: _answered[_i] }));
 	}
 
 	/** MEOS: stbox_tmax */
@@ -15598,23 +16083,26 @@ export class Temporal extends MeosObject {
 	}
 
 	/** MEOS: temporal_dyn_time_warp_path */
-	dynTimeWarpPath(temp2: Temporal, spheroid: boolean): Match[] {
-		const _count = _alloc(4);
-		try {
-			const _arr = F.temporal_dyn_time_warp_path(this.ptr, temp2.ptr, spheroid, _count);
-			if (!_arr) return [];
+	dynTimeWarpPath(temp2: Temporal, spheroid: boolean): Warp[] {
+		const _answered = ((): Match[] => {
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 8);
-				const _out: Match[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(_readMatch(_arr + _i * 8));
-				return _out;
+				const _arr = F.temporal_dyn_time_warp_path(this.ptr, temp2.ptr, spheroid, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 8);
+					const _out: Match[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(_readMatch(_arr + _i * 8));
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_count);
 			}
-		} finally {
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): Warp => ({ i: _answered[_i].i, j: _answered[_i].j }));
 	}
 
 	/** MEOS: ever_eq_temporal_temporal */
@@ -15718,23 +16206,26 @@ export class Temporal extends MeosObject {
 	}
 
 	/** MEOS: temporal_frechet_distance_path */
-	frechetDistancePath(temp2: Temporal, spheroid: boolean): Match[] {
-		const _count = _alloc(4);
-		try {
-			const _arr = F.temporal_frechet_distance_path(this.ptr, temp2.ptr, spheroid, _count);
-			if (!_arr) return [];
+	frechetDistancePath(temp2: Temporal, spheroid: boolean): Warp[] {
+		const _answered = ((): Match[] => {
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 8);
-				const _out: Match[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(_readMatch(_arr + _i * 8));
-				return _out;
+				const _arr = F.temporal_frechet_distance_path(this.ptr, temp2.ptr, spheroid, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 8);
+					const _out: Match[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(_readMatch(_arr + _i * 8));
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_count);
 			}
-		} finally {
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): Warp => ({ i: _answered[_i].i, j: _answered[_i].j }));
 	}
 
 	/** MEOS: temporal_ge */
@@ -15983,28 +16474,31 @@ export class Temporal extends MeosObject {
 	}
 
 	/** MEOS: temporal_occurrences */
-	occurrences(reference: TimestampTz, origins: Set, s: Span): [Temporal[], TimestampTz[]] {
-		const _occ_origins = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.temporal_occurrences(this.ptr, reference, origins.ptr, s.ptr, _occ_origins, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_occ_origins, 8).getBigUint64(0, true));
+	occurrences(reference: TimestampTz, origins: Set, s: Span): Occurrences[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _occ_origins = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: TimestampTz[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
-				return [_o0, _o1];
+				const _a0 = F.temporal_occurrences(this.ptr, reference, origins.ptr, s.ptr, _occ_origins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_occ_origins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_occ_origins);
+				_free(_count);
 			}
-		} finally {
-			_free(_occ_origins);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): Occurrences => ({ origin: _answered[1][_i], occurrence: _answered[0][_i] }));
 	}
 
 	/** MEOS: overafter_temporal_tstzspan, overafter_temporal_tstzspanset, chosen by the arguments' types */
@@ -16318,33 +16812,6 @@ export class Temporal extends MeosObject {
 			}
 		} finally {
 			_free(_duration);
-			_free(_count);
-		}
-	}
-
-	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): [Temporal[], TimestampTz[]] {
-		const _duration = _putInterval(duration);
-		const _bins = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
-			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: TimestampTz[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
-				return [_o0, _o1];
-			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
-			}
-		} finally {
-			_free(_duration);
-			_free(_bins);
 			_free(_count);
 		}
 	}
@@ -17811,6 +18278,36 @@ export class TBigInt extends TNumber {
 		}
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTBigInt[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTBigInt => ({ time: _answered[1][_i], temp: _answered[0][_i] as TBigInt }));
+	}
+
 	/** MEOS: tle_tbigint_bigint, chosen by the arguments' types */
 	override tLessEqual(i: bigint): Temporal;
 	override tLessEqual(temp2: Temporal): Temporal | null;
@@ -17897,28 +18394,31 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: tbigint_unnest */
-	unnest(): [SpanSet[], bigint[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tbigint_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): BigintTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], bigint[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: bigint[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
-				return [_o0, _o1];
+				const _a0 = F.tbigint_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: bigint[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): BigintTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tbigint_value */
@@ -18007,28 +18507,31 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: tbigint_value_split */
-	valueSplit(vsize: bigint, vorigin: bigint, border_inc: boolean = true): [Temporal[], bigint[]] {
-		const _bins = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tbigint_value_split(this.ptr, vsize, vorigin, border_inc, _bins, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+	valueSplit(vsize: bigint, vorigin: bigint, border_inc: boolean = true): NumberTBigInt[] {
+		const _answered = ((): [Temporal[], bigint[]] => {
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: bigint[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
-				return [_o0, _o1];
+				const _a0 = F.tbigint_value_split(this.ptr, vsize, vorigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: bigint[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_bins);
+				_free(_count);
 			}
-		} finally {
-			_free(_bins);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): NumberTBigInt => ({ number: _answered[1][_i], tnumber: _answered[0][_i] as TBigInt }));
 	}
 
 	/** MEOS: tbigint_value_time_boxes */
@@ -18054,36 +18557,39 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: tbigint_value_time_split */
-	valueTimeSplit(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true): [Temporal[], bigint[], TimestampTz[]] {
-		const _duration = _putInterval(duration);
-		const _value_bins = _alloc(8);
-		const _time_bins = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tbigint_value_time_split(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _value_bins, _time_bins, _count);
-			if (!_a0) return [[], [], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_value_bins, 8).getBigUint64(0, true));
-			const _a2 = Number(_view(_time_bins, 8).getBigUint64(0, true));
+	valueTimeSplit(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true): NumberTimeTBigInt[] {
+		const _answered = ((): [Temporal[], bigint[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _value_bins = _alloc(8);
+			const _time_bins = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: bigint[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
-				const _o2: TimestampTz[] = [];
-				if (_a2) { const _arr = _a2; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o2.push(_v.getBigInt64(_i * 8, true)); }
-				return [_o0, _o1, _o2];
+				const _a0 = F.tbigint_value_time_split(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _value_bins, _time_bins, _count);
+				if (!_a0) return [[], [], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_value_bins, 8).getBigUint64(0, true));
+				const _a2 = Number(_view(_time_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: bigint[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					const _o2: TimestampTz[] = [];
+					if (_a2) { const _arr = _a2; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o2.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1, _o2];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+					if (_a2) _free(_a2);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
-				if (_a2) _free(_a2);
+				_free(_duration);
+				_free(_value_bins);
+				_free(_time_bins);
+				_free(_count);
 			}
-		} finally {
-			_free(_duration);
-			_free(_value_bins);
-			_free(_time_bins);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): NumberTimeTBigInt => ({ number: _answered[1][_i], time: _answered[2][_i], tnumber: _answered[0][_i] as TBigInt }));
 	}
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
@@ -18550,6 +19056,36 @@ export class TBool extends TAlpha {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTBool[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTBool => ({ time: _answered[1][_i], temp: _answered[0][_i] as TBool }));
+	}
+
 	/** MEOS: tnot_tbool */
 	tNot(): this {
 		return wrapTemporal(F.tnot_tbool(this.ptr)) as this;
@@ -18583,28 +19119,31 @@ export class TBool extends TAlpha {
 	}
 
 	/** MEOS: tbool_unnest */
-	unnest(): [SpanSet[], boolean[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tbool_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): BoolTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], boolean[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: boolean[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 1); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getUint8(_i * 1) !== 0); }
-				return [_o0, _o1];
+				const _a0 = F.tbool_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: boolean[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 1); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getUint8(_i * 1) !== 0); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): BoolTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tbool_value */
@@ -19494,25 +20033,28 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: tbox_time_tiles */
-	timeTiles(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TBox[] {
-		const _duration = _putInterval(duration);
-		const _count = _alloc(4);
-		try {
-			const _arr = F.tbox_time_tiles(this.ptr, _duration, torigin, border_inc, _count);
-			if (!_arr) return [];
+	timeTiles(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): IndexTBox[] {
+		const _answered = ((): TBox[] => {
+			const _duration = _putInterval(duration);
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 56);
-				const _out: TBox[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
-				return _out;
+				const _arr = F.tbox_time_tiles(this.ptr, _duration, torigin, border_inc, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 56);
+					const _out: TBox[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_duration);
+				_free(_count);
 			}
-		} finally {
-			_free(_duration);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): IndexTBox => ({ index: _i + 1, tile: _answered[_i] }));
 	}
 
 	/** MEOS: tbigintbox_time_tiles */
@@ -19632,129 +20174,147 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: tbigintbox_value_tiles */
-	valueTilesBigint(vsize: bigint, vorigin: bigint, border_inc: boolean = true): TBox[] {
-		const _count = _alloc(4);
-		try {
-			const _arr = F.tbigintbox_value_tiles(this.ptr, vsize, vorigin, border_inc, _count);
-			if (!_arr) return [];
+	valueTilesBigint(vsize: bigint, vorigin: bigint, border_inc: boolean = true): IndexTBox[] {
+		const _answered = ((): TBox[] => {
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 56);
-				const _out: TBox[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
-				return _out;
+				const _arr = F.tbigintbox_value_tiles(this.ptr, vsize, vorigin, border_inc, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 56);
+					const _out: TBox[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_count);
 			}
-		} finally {
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): IndexTBox => ({ index: _i + 1, tile: _answered[_i] }));
 	}
 
 	/** MEOS: tfloatbox_value_tiles */
-	valueTilesFloat(vsize: number, vorigin: number = 0.0, border_inc: boolean = true): TBox[] {
-		const _count = _alloc(4);
-		try {
-			const _arr = F.tfloatbox_value_tiles(this.ptr, vsize, vorigin, border_inc, _count);
-			if (!_arr) return [];
+	valueTilesFloat(vsize: number, vorigin: number = 0.0, border_inc: boolean = true): IndexTBox[] {
+		const _answered = ((): TBox[] => {
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 56);
-				const _out: TBox[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
-				return _out;
+				const _arr = F.tfloatbox_value_tiles(this.ptr, vsize, vorigin, border_inc, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 56);
+					const _out: TBox[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_count);
 			}
-		} finally {
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): IndexTBox => ({ index: _i + 1, tile: _answered[_i] }));
 	}
 
 	/** MEOS: tintbox_value_tiles */
-	valueTilesInt(vsize: number, vorigin: number = 0, border_inc: boolean = true): TBox[] {
-		const _count = _alloc(4);
-		try {
-			const _arr = F.tintbox_value_tiles(this.ptr, vsize, vorigin, border_inc, _count);
-			if (!_arr) return [];
+	valueTilesInt(vsize: number, vorigin: number = 0, border_inc: boolean = true): IndexTBox[] {
+		const _answered = ((): TBox[] => {
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 56);
-				const _out: TBox[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
-				return _out;
+				const _arr = F.tintbox_value_tiles(this.ptr, vsize, vorigin, border_inc, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 56);
+					const _out: TBox[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_count);
 			}
-		} finally {
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): IndexTBox => ({ index: _i + 1, tile: _answered[_i] }));
 	}
 
 	/** MEOS: tbigintbox_value_time_tiles */
-	valueTimeTilesBigint(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true): TBox[] {
-		const _duration = _putInterval(duration);
-		const _count = _alloc(4);
-		try {
-			const _arr = F.tbigintbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _count);
-			if (!_arr) return [];
+	valueTimeTilesBigint(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true): IndexTBox[] {
+		const _answered = ((): TBox[] => {
+			const _duration = _putInterval(duration);
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 56);
-				const _out: TBox[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
-				return _out;
+				const _arr = F.tbigintbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 56);
+					const _out: TBox[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_duration);
+				_free(_count);
 			}
-		} finally {
-			_free(_duration);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): IndexTBox => ({ index: _i + 1, tile: _answered[_i] }));
 	}
 
 	/** MEOS: tfloatbox_value_time_tiles */
-	valueTimeTilesFloat(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): TBox[] {
-		const _duration = _putInterval(duration);
-		const _count = _alloc(4);
-		try {
-			const _arr = F.tfloatbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _count);
-			if (!_arr) return [];
+	valueTimeTilesFloat(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): IndexTBox[] {
+		const _answered = ((): TBox[] => {
+			const _duration = _putInterval(duration);
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 56);
-				const _out: TBox[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
-				return _out;
+				const _arr = F.tfloatbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 56);
+					const _out: TBox[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_duration);
+				_free(_count);
 			}
-		} finally {
-			_free(_duration);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): IndexTBox => ({ index: _i + 1, tile: _answered[_i] }));
 	}
 
 	/** MEOS: tintbox_value_time_tiles */
-	valueTimeTilesInt(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): TBox[] {
-		const _duration = _putInterval(duration);
-		const _count = _alloc(4);
-		try {
-			const _arr = F.tintbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _count);
-			if (!_arr) return [];
+	valueTimeTilesInt(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): IndexTBox[] {
+		const _answered = ((): TBox[] => {
+			const _duration = _putInterval(duration);
+			const _count = _alloc(4);
 			try {
-				const _n = _view(_count, 4).getInt32(0, true);
-				const _v = _view(_arr, _n * 56);
-				const _out: TBox[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
-				return _out;
+				const _arr = F.tintbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _count);
+				if (!_arr) return [];
+				try {
+					const _n = _view(_count, 4).getInt32(0, true);
+					const _v = _view(_arr, _n * 56);
+					const _out: TBox[] = [];
+					for (let _i = 0; _i < _n; _i++) _out.push(wrapTBox(_copy(_arr + _i * 56, 56)) as TBox);
+					return _out;
+				} finally {
+					_free(_arr);
+				}
 			} finally {
-				_free(_arr);
+				_free(_duration);
+				_free(_count);
 			}
-		} finally {
-			_free(_duration);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered.length }, (_x, _i): IndexTBox => ({ index: _i + 1, tile: _answered[_i] }));
 	}
 
 	/** MEOS: tbox_xmax */
@@ -21447,6 +22007,36 @@ export class TCBuffer extends TSpatial {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTCBuffer[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTCBuffer => ({ time: _answered[1][_i], temp: _answered[0][_i] as TCBuffer }));
+	}
+
 	/** MEOS: tintersects_tcbuffer_geo, tintersects_tcbuffer_cbuffer, tintersects_tcbuffer_tcbuffer, chosen by the arguments' types */
 	tIntersects(gs: Geometry): Temporal | null;
 	tIntersects(temp2: TCBuffer): Temporal | null;
@@ -21513,28 +22103,31 @@ export class TCBuffer extends TSpatial {
 	}
 
 	/** MEOS: tcbuffer_unnest */
-	unnest(): [SpanSet[], CBuffer[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tcbuffer_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): CBufferTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], CBuffer[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: CBuffer[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapCBuffer(Number(_v.getBigUint64(_i * 8, true))) as CBuffer); }
-				return [_o0, _o1];
+				const _a0 = F.tcbuffer_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: CBuffer[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapCBuffer(Number(_v.getBigUint64(_i * 8, true))) as CBuffer); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): CBufferTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tcbuffer_value */
@@ -22462,6 +23055,36 @@ export class TFloat extends TNumber {
 		}
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTFloat[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTFloat => ({ time: _answered[1][_i], temp: _answered[0][_i] as TFloat }));
+	}
+
 	/** MEOS: tle_tfloat_float, chosen by the arguments' types */
 	override tLessEqual(d: number): Temporal;
 	override tLessEqual(temp2: Temporal): Temporal | null;
@@ -22533,28 +23156,31 @@ export class TFloat extends TNumber {
 	}
 
 	/** MEOS: tfloat_unnest */
-	unnest(): [SpanSet[], number[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tfloat_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): FloatTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], number[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: number[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getFloat64(_i * 8, true)); }
-				return [_o0, _o1];
+				const _a0 = F.tfloat_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: number[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getFloat64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): FloatTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tfloat_value */
@@ -22643,28 +23269,31 @@ export class TFloat extends TNumber {
 	}
 
 	/** MEOS: tfloat_value_split */
-	valueSplit(vsize: number, vorigin: number = 0.0, border_inc: boolean = true): [Temporal[], number[]] {
-		const _bins = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tfloat_value_split(this.ptr, vsize, vorigin, border_inc, _bins, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+	valueSplit(vsize: number, vorigin: number = 0.0, border_inc: boolean = true): NumberTFloat[] {
+		const _answered = ((): [Temporal[], number[]] => {
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: number[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getFloat64(_i * 8, true)); }
-				return [_o0, _o1];
+				const _a0 = F.tfloat_value_split(this.ptr, vsize, vorigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: number[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getFloat64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_bins);
+				_free(_count);
 			}
-		} finally {
-			_free(_bins);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): NumberTFloat => ({ number: _answered[1][_i], tnumber: _answered[0][_i] as TFloat }));
 	}
 
 	/** MEOS: tfloat_value_time_boxes */
@@ -22690,36 +23319,39 @@ export class TFloat extends TNumber {
 	}
 
 	/** MEOS: tfloat_value_time_split */
-	valueTimeSplit(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): [Temporal[], number[], TimestampTz[]] {
-		const _duration = _putInterval(duration);
-		const _value_bins = _alloc(8);
-		const _time_bins = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tfloat_value_time_split(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _value_bins, _time_bins, _count);
-			if (!_a0) return [[], [], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_value_bins, 8).getBigUint64(0, true));
-			const _a2 = Number(_view(_time_bins, 8).getBigUint64(0, true));
+	valueTimeSplit(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): NumberTimeTFloat[] {
+		const _answered = ((): [Temporal[], number[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _value_bins = _alloc(8);
+			const _time_bins = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: number[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getFloat64(_i * 8, true)); }
-				const _o2: TimestampTz[] = [];
-				if (_a2) { const _arr = _a2; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o2.push(_v.getBigInt64(_i * 8, true)); }
-				return [_o0, _o1, _o2];
+				const _a0 = F.tfloat_value_time_split(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _value_bins, _time_bins, _count);
+				if (!_a0) return [[], [], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_value_bins, 8).getBigUint64(0, true));
+				const _a2 = Number(_view(_time_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: number[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getFloat64(_i * 8, true)); }
+					const _o2: TimestampTz[] = [];
+					if (_a2) { const _arr = _a2; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o2.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1, _o2];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+					if (_a2) _free(_a2);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
-				if (_a2) _free(_a2);
+				_free(_duration);
+				_free(_value_bins);
+				_free(_time_bins);
+				_free(_count);
 			}
-		} finally {
-			_free(_duration);
-			_free(_value_bins);
-			_free(_time_bins);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): NumberTimeTFloat => ({ number: _answered[1][_i], time: _answered[2][_i], tnumber: _answered[0][_i] as TFloat }));
 	}
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
@@ -23643,31 +24275,6 @@ export class TGeo extends TSpatial {
 		}
 	}
 
-	/** MEOS: tgeo_space_split */
-	spaceSplit(xsize: number, ysize: number, zsize: number, sorigin: Geo, bitmatrix: boolean, border_inc: boolean): [Temporal[], Geo[]] {
-		const _space_bins = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tgeo_space_split(this.ptr, xsize, ysize, zsize, sorigin.ptr, bitmatrix, border_inc, _space_bins, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
-			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: Geo[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
-				return [_o0, _o1];
-			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
-			}
-		} finally {
-			_free(_space_bins);
-			_free(_count);
-		}
-	}
-
 	/** MEOS: tgeo_space_time_boxes */
 	spaceTimeBoxes(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean): STBox[] {
 		const _duration = _putInterval(duration);
@@ -23686,39 +24293,6 @@ export class TGeo extends TSpatial {
 			}
 		} finally {
 			_free(_duration);
-			_free(_count);
-		}
-	}
-
-	/** MEOS: tgeo_space_time_split */
-	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean): [Temporal[], Geo[], TimestampTz[]] {
-		const _duration = _putInterval(duration);
-		const _space_bins = _alloc(8);
-		const _time_bins = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, _space_bins, _time_bins, _count);
-			if (!_a0) return [[], [], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
-			const _a2 = Number(_view(_time_bins, 8).getBigUint64(0, true));
-			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: Geo[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
-				const _o2: TimestampTz[] = [];
-				if (_a2) { const _arr = _a2; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o2.push(_v.getBigInt64(_i * 8, true)); }
-				return [_o0, _o1, _o2];
-			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
-				if (_a2) _free(_a2);
-			}
-		} finally {
-			_free(_duration);
-			_free(_space_bins);
-			_free(_time_bins);
 			_free(_count);
 		}
 	}
@@ -23935,31 +24509,6 @@ export class TGeo extends TSpatial {
 		return wrapTemporalOrNull(F.ttouches_tgeo_geo(this.ptr, gs.ptr)) as Temporal | null;
 	}
 
-	/** MEOS: tgeo_unnest */
-	unnest(): [SpanSet[], Geo[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tgeo_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
-			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: Geo[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
-				return [_o0, _o1];
-			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
-			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
-	}
-
 	/** MEOS: tgeo_value */
 	value(): Geo {
 		return wrapGeo(F.tgeo_value(this.ptr)) as Geo;
@@ -24047,25 +24596,29 @@ export class TPoint extends TGeo {
 	}
 
 	/** MEOS: tpoint_as_mvtgeom */
-	asMVTGeom(bounds: STBox, extent: number = 4096, buffer: number = 256, clip_geom: boolean = true): [Geo, bigint[]] | null {
-		const _timesarr = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _r = F.tpoint_as_mvtgeom(this.ptr, bounds.ptr, extent, buffer, clip_geom, _timesarr, _count);
-			if (!_r) return null;
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a0 = Number(_view(_timesarr, 8).getBigUint64(0, true));
+	asMVTGeom(bounds: STBox, extent: number = 4096, buffer: number = 256, clip_geom: boolean = true): GeomTimes | null {
+		const _answered = ((): [Geo, bigint[]] | null => {
+			const _timesarr = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: bigint[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(_v.getBigInt64(_i * 8, true)); }
-				return [wrapGeo(_r) as Geo, _o0];
+				const _r = F.tpoint_as_mvtgeom(this.ptr, bounds.ptr, extent, buffer, clip_geom, _timesarr, _count);
+				if (!_r) return null;
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a0 = Number(_view(_timesarr, 8).getBigUint64(0, true));
+				try {
+					const _o0: bigint[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(_v.getBigInt64(_i * 8, true)); }
+					return [wrapGeo(_r) as Geo, _o0];
+				} finally {
+					if (_a0) _free(_a0);
+				}
 			} finally {
-				if (_a0) _free(_a0);
+				_free(_timesarr);
+				_free(_count);
 			}
-		} finally {
-			_free(_timesarr);
-			_free(_count);
-		}
+		})();
+		if (_answered === null) return null;
+		return { geom: _answered[0], times: _answered[1] };
 	}
 
 	/** MEOS: tpoint_at_elevation */
@@ -24337,28 +24890,31 @@ export class TGeogPoint extends TPoint {
 	}
 
 	/** MEOS: tgeogpoint_h3index_split */
-	h3indexSplit(resolution: number, border_inc: boolean = true): [Temporal[], H3Index[]] {
-		const _cells = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tgeogpoint_h3index_split(this.ptr, resolution, border_inc, _cells, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
+	h3indexSplit(resolution: number, border_inc: boolean = true): H3IndexTGeogPoint[] {
+		const _answered = ((): [Temporal[], H3Index[]] => {
+			const _cells = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: H3Index[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new H3Index(_v.getBigUint64(_i * 8, true))); }
-				return [_o0, _o1];
+				const _a0 = F.tgeogpoint_h3index_split(this.ptr, resolution, border_inc, _cells, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: H3Index[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new H3Index(_v.getBigUint64(_i * 8, true))); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_cells);
+				_free(_count);
 			}
-		} finally {
-			_free(_cells);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): H3IndexTGeogPoint => ({ cell: _answered[1][_i], tpoint: _answered[0][_i] as TGeogPoint }));
 	}
 
 	/** MEOS: temporal_occurrence_origins, which answers a TsTzSet for a TGeogPoint */
@@ -24367,58 +24923,128 @@ export class TGeogPoint extends TPoint {
 	}
 
 	/** MEOS: tgeogpoint_quadbin_split */
-	quadbinSplit(resolution: number, border_inc: boolean = true): [Temporal[], Quadbin[]] {
-		const _cells = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tgeogpoint_quadbin_split(this.ptr, resolution, border_inc, _cells, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
+	quadbinSplit(resolution: number, border_inc: boolean = true): QuadbinTGeogPoint[] {
+		const _answered = ((): [Temporal[], Quadbin[]] => {
+			const _cells = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: Quadbin[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new Quadbin(_v.getBigUint64(_i * 8, true))); }
-				return [_o0, _o1];
+				const _a0 = F.tgeogpoint_quadbin_split(this.ptr, resolution, border_inc, _cells, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: Quadbin[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new Quadbin(_v.getBigUint64(_i * 8, true))); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_cells);
+				_free(_count);
 			}
-		} finally {
-			_free(_cells);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): QuadbinTGeogPoint => ({ cell: _answered[1][_i], tpoint: _answered[0][_i] as TGeogPoint }));
 	}
 
 	/** MEOS: tgeogpoint_s2cell_split */
-	s2cellSplit(resolution: number, border_inc: boolean = true): [Temporal[], S2Cell[]] {
-		const _cells = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tgeogpoint_s2cell_split(this.ptr, resolution, border_inc, _cells, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
+	s2cellSplit(resolution: number, border_inc: boolean = true): S2CellTGeogPoint[] {
+		const _answered = ((): [Temporal[], S2Cell[]] => {
+			const _cells = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: S2Cell[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new S2Cell(_v.getBigUint64(_i * 8, true))); }
-				return [_o0, _o1];
+				const _a0 = F.tgeogpoint_s2cell_split(this.ptr, resolution, border_inc, _cells, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: S2Cell[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new S2Cell(_v.getBigUint64(_i * 8, true))); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_cells);
+				_free(_count);
 			}
-		} finally {
-			_free(_cells);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): S2CellTGeogPoint => ({ cell: _answered[1][_i], tpoint: _answered[0][_i] as TGeogPoint }));
 	}
 
 	/** MEOS: shortestline_tgeo_geo, shortestline_tgeo_tgeo, which answers a Geography for a TGeogPoint */
 	override shortestLine(gs: Geo | TGeo, spheroid: boolean): Geography | null {
 		return (super.shortestLine as unknown as (arg0?: Geo | TGeo, arg1?: boolean) => Geo | null)(gs, spheroid) as Geography | null;
+	}
+
+	/** MEOS: tgeo_space_split */
+	spaceSplit(xsize: number, ysize: number, zsize: number, sorigin: Geo, bitmatrix: boolean, border_inc: boolean): PointTGeogPoint[] {
+		const _answered = ((): [Temporal[], Geo[]] => {
+			const _space_bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.tgeo_space_split(this.ptr, xsize, ysize, zsize, sorigin.ptr, bitmatrix, border_inc, _space_bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: Geo[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_space_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): PointTGeogPoint => ({ point: _answered[1][_i] as Geography, tpoint: _answered[0][_i] as TGeogPoint }));
+	}
+
+	/** MEOS: tgeo_space_time_split */
+	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean): PointTimeTGeogPoint[] {
+		const _answered = ((): [Temporal[], Geo[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _space_bins = _alloc(8);
+			const _time_bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, _space_bins, _time_bins, _count);
+				if (!_a0) return [[], [], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
+				const _a2 = Number(_view(_time_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: Geo[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
+					const _o2: TimestampTz[] = [];
+					if (_a2) { const _arr = _a2; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o2.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1, _o2];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+					if (_a2) _free(_a2);
+				}
+			} finally {
+				_free(_duration);
+				_free(_space_bins);
+				_free(_time_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): PointTimeTGeogPoint => ({ point: _answered[1][_i] as Geography, time: _answered[2][_i], tpoint: _answered[0][_i] as TGeogPoint }));
 	}
 
 	/** MEOS: tpoint_speed, which answers a TFloat for a TGeogPoint */
@@ -24491,6 +25117,36 @@ export class TGeogPoint extends TPoint {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTGeogPoint[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTGeogPoint => ({ time: _answered[1][_i], temp: _answered[0][_i] as TGeogPoint }));
+	}
+
 	/** MEOS: tintersects_tgeo_geo, tintersects_tgeo_tgeo, which answers a TBool for a TGeogPoint */
 	override tIntersects(gs: Geo | TGeo): TBool | null {
 		return (super.tIntersects as unknown as (arg0?: Geo | TGeo) => Temporal | null)(gs) as TBool | null;
@@ -24549,6 +25205,34 @@ export class TGeogPoint extends TPoint {
 	/** MEOS: ttouches_tgeo_geo, which answers a TBool for a TGeogPoint */
 	override tTouches(gs: Geo): TBool | null {
 		return super.tTouches(gs) as TBool | null;
+	}
+
+	/** MEOS: tgeo_unnest */
+	unnest(): GeogTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], Geo[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.tgeo_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: Geo[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_values);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): GeogTsTzSpanSet => ({ value: _answered[1][_i] as Geography, time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tgeo_value, which answers a Geography for a TGeogPoint */
@@ -24879,6 +25563,36 @@ export class TGeography extends TGeo {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTgeog[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTgeog => ({ time: _answered[1][_i], tgeog: _answered[0][_i] as TGeography }));
+	}
+
 	/** MEOS: tintersects_tgeo_geo, tintersects_tgeo_tgeo, which answers a TBool for a TGeography */
 	override tIntersects(gs: Geo | TGeo): TBool | null {
 		return (super.tIntersects as unknown as (arg0?: Geo | TGeo) => Temporal | null)(gs) as TBool | null;
@@ -24912,6 +25626,34 @@ export class TGeography extends TGeo {
 	/** MEOS: tgeo_traversed_area, which answers a Geography for a TGeography */
 	override traversedArea(unary_union: boolean = false): Geography {
 		return super.traversedArea(unary_union) as Geography;
+	}
+
+	/** MEOS: tgeo_unnest */
+	unnest(): GeogTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], Geo[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.tgeo_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: Geo[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_values);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): GeogTsTzSpanSet => ({ value: _answered[1][_i] as Geography, time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tgeo_value, which answers a Geography for a TGeography */
@@ -25214,28 +25956,31 @@ export class TGeomPoint extends TPoint {
 	}
 
 	/** MEOS: tgeompoint_h3index_split */
-	h3indexSplit(resolution: number, border_inc: boolean = true): [Temporal[], H3Index[]] {
-		const _cells = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tgeompoint_h3index_split(this.ptr, resolution, border_inc, _cells, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
+	h3indexSplit(resolution: number, border_inc: boolean = true): H3IndexTPoint[] {
+		const _answered = ((): [Temporal[], H3Index[]] => {
+			const _cells = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: H3Index[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new H3Index(_v.getBigUint64(_i * 8, true))); }
-				return [_o0, _o1];
+				const _a0 = F.tgeompoint_h3index_split(this.ptr, resolution, border_inc, _cells, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: H3Index[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new H3Index(_v.getBigUint64(_i * 8, true))); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_cells);
+				_free(_count);
 			}
-		} finally {
-			_free(_cells);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): H3IndexTPoint => ({ cell: _answered[1][_i], tpoint: _answered[0][_i] as TGeomPoint }));
 	}
 
 	/** MEOS: temporal_occurrence_origins, which answers a TsTzSet for a TGeomPoint */
@@ -25244,58 +25989,128 @@ export class TGeomPoint extends TPoint {
 	}
 
 	/** MEOS: tgeompoint_quadbin_split */
-	quadbinSplit(resolution: number, border_inc: boolean = true): [Temporal[], Quadbin[]] {
-		const _cells = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tgeompoint_quadbin_split(this.ptr, resolution, border_inc, _cells, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
+	quadbinSplit(resolution: number, border_inc: boolean = true): QuadbinTPoint[] {
+		const _answered = ((): [Temporal[], Quadbin[]] => {
+			const _cells = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: Quadbin[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new Quadbin(_v.getBigUint64(_i * 8, true))); }
-				return [_o0, _o1];
+				const _a0 = F.tgeompoint_quadbin_split(this.ptr, resolution, border_inc, _cells, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: Quadbin[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new Quadbin(_v.getBigUint64(_i * 8, true))); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_cells);
+				_free(_count);
 			}
-		} finally {
-			_free(_cells);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): QuadbinTPoint => ({ cell: _answered[1][_i], tpoint: _answered[0][_i] as TGeomPoint }));
 	}
 
 	/** MEOS: tgeompoint_s2cell_split */
-	s2cellSplit(resolution: number, border_inc: boolean = true): [Temporal[], S2Cell[]] {
-		const _cells = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tgeompoint_s2cell_split(this.ptr, resolution, border_inc, _cells, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
+	s2cellSplit(resolution: number, border_inc: boolean = true): S2CellTPoint[] {
+		const _answered = ((): [Temporal[], S2Cell[]] => {
+			const _cells = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: S2Cell[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new S2Cell(_v.getBigUint64(_i * 8, true))); }
-				return [_o0, _o1];
+				const _a0 = F.tgeompoint_s2cell_split(this.ptr, resolution, border_inc, _cells, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_cells, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: S2Cell[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new S2Cell(_v.getBigUint64(_i * 8, true))); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_cells);
+				_free(_count);
 			}
-		} finally {
-			_free(_cells);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): S2CellTPoint => ({ cell: _answered[1][_i], tpoint: _answered[0][_i] as TGeomPoint }));
 	}
 
 	/** MEOS: shortestline_tgeo_geo, shortestline_tgeo_tgeo, which answers a Geometry for a TGeomPoint */
 	override shortestLine(gs: Geo | TGeo, spheroid: boolean): Geometry | null {
 		return (super.shortestLine as unknown as (arg0?: Geo | TGeo, arg1?: boolean) => Geo | null)(gs, spheroid) as Geometry | null;
+	}
+
+	/** MEOS: tgeo_space_split */
+	spaceSplit(xsize: number, ysize: number, zsize: number, sorigin: Geo, bitmatrix: boolean, border_inc: boolean): PointTPoint[] {
+		const _answered = ((): [Temporal[], Geo[]] => {
+			const _space_bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.tgeo_space_split(this.ptr, xsize, ysize, zsize, sorigin.ptr, bitmatrix, border_inc, _space_bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: Geo[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_space_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): PointTPoint => ({ point: _answered[1][_i] as Geometry, tpoint: _answered[0][_i] as TGeomPoint }));
+	}
+
+	/** MEOS: tgeo_space_time_split */
+	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean): PointTimeTPoint[] {
+		const _answered = ((): [Temporal[], Geo[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _space_bins = _alloc(8);
+			const _time_bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, _space_bins, _time_bins, _count);
+				if (!_a0) return [[], [], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
+				const _a2 = Number(_view(_time_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: Geo[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
+					const _o2: TimestampTz[] = [];
+					if (_a2) { const _arr = _a2; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o2.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1, _o2];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+					if (_a2) _free(_a2);
+				}
+			} finally {
+				_free(_duration);
+				_free(_space_bins);
+				_free(_time_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): PointTimeTPoint => ({ point: _answered[1][_i] as Geometry, time: _answered[2][_i], tpoint: _answered[0][_i] as TGeomPoint }));
 	}
 
 	/** MEOS: tpoint_speed, which answers a TFloat for a TGeomPoint */
@@ -25368,6 +26183,36 @@ export class TGeomPoint extends TPoint {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTGeomPoint[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTGeomPoint => ({ time: _answered[1][_i], temp: _answered[0][_i] as TGeomPoint }));
+	}
+
 	/** MEOS: tintersects_tgeo_geo, tintersects_tgeo_tgeo, which answers a TBool for a TGeomPoint */
 	override tIntersects(gs: Geo | TGeo): TBool | null {
 		return (super.tIntersects as unknown as (arg0?: Geo | TGeo) => Temporal | null)(gs) as TBool | null;
@@ -25436,6 +26281,34 @@ export class TGeomPoint extends TPoint {
 	/** MEOS: tpoint_twcentroid, which answers a Geometry for a TGeomPoint */
 	override twCentroid(): Geometry {
 		return super.twCentroid() as Geometry;
+	}
+
+	/** MEOS: tgeo_unnest */
+	unnest(): GeomTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], Geo[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.tgeo_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: Geo[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_values);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): GeomTsTzSpanSet => ({ value: _answered[1][_i] as Geometry, time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tgeo_value, which answers a Geometry for a TGeomPoint */
@@ -25916,6 +26789,70 @@ export class TGeometry extends TGeo {
 		return (super.shortestLine as unknown as (arg0?: Geo | TGeo, arg1?: boolean) => Geo | null)(gs, spheroid) as Geometry | null;
 	}
 
+	/** MEOS: tgeo_space_split */
+	spaceSplit(xsize: number, ysize: number, zsize: number, sorigin: Geo, bitmatrix: boolean, border_inc: boolean): PointTGeo[] {
+		const _answered = ((): [Temporal[], Geo[]] => {
+			const _space_bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.tgeo_space_split(this.ptr, xsize, ysize, zsize, sorigin.ptr, bitmatrix, border_inc, _space_bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: Geo[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_space_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): PointTGeo => ({ point: _answered[1][_i] as Geometry, tgeo: _answered[0][_i] as TGeometry }));
+	}
+
+	/** MEOS: tgeo_space_time_split */
+	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean): PointTimeTGeo[] {
+		const _answered = ((): [Temporal[], Geo[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _space_bins = _alloc(8);
+			const _time_bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, _space_bins, _time_bins, _count);
+				if (!_a0) return [[], [], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
+				const _a2 = Number(_view(_time_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: Geo[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
+					const _o2: TimestampTz[] = [];
+					if (_a2) { const _arr = _a2; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o2.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1, _o2];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+					if (_a2) _free(_a2);
+				}
+			} finally {
+				_free(_duration);
+				_free(_space_bins);
+				_free(_time_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): PointTimeTGeo => ({ point: _answered[1][_i] as Geometry, time: _answered[2][_i], tgeo: _answered[0][_i] as TGeometry }));
+	}
+
 	/** MEOS: tgeo_start_value, which answers a Geometry for a TGeometry */
 	override startValue(): Geometry {
 		return super.startValue() as Geometry;
@@ -26015,6 +26952,36 @@ export class TGeometry extends TGeo {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTgeom[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTgeom => ({ time: _answered[1][_i], tgeom: _answered[0][_i] as TGeometry }));
+	}
+
 	/** MEOS: tintersects_tgeo_geo, tintersects_tgeo_tgeo, which answers a TBool for a TGeometry */
 	override tIntersects(gs: Geo | TGeo): TBool | null {
 		return (super.tIntersects as unknown as (arg0?: Geo | TGeo) => Temporal | null)(gs) as TBool | null;
@@ -26061,6 +27028,34 @@ export class TGeometry extends TGeo {
 	override tTouches(temp2: TGeometry | Geo): Temporal | null {
 		if (temp2 instanceof TGeometry) return this._ttouches_tgeo_tgeo(temp2 as TGeometry);
 		return (super.tTouches as unknown as (arg0?: Geo) => Temporal | null)(temp2 as Geo);
+	}
+
+	/** MEOS: tgeo_unnest */
+	unnest(): GeomTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], Geo[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.tgeo_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: Geo[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_values);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): GeomTsTzSpanSet => ({ value: _answered[1][_i] as Geometry, time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tgeo_value, which answers a Geometry for a TGeometry */
@@ -26631,6 +27626,36 @@ export class TH3Index extends TCellIndex {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTH3Index[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTH3Index => ({ time: _answered[1][_i], temp: _answered[0][_i] as TH3Index }));
+	}
+
 	/** MEOS: tne_th3index_h3index, chosen by the arguments' types */
 	override tNotEqual(cell: H3Index): Temporal;
 	override tNotEqual(temp2: Temporal): Temporal | null;
@@ -26665,28 +27690,31 @@ export class TH3Index extends TCellIndex {
 	}
 
 	/** MEOS: th3index_unnest */
-	unnest(): [SpanSet[], H3Index[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.th3index_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): H3IndexTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], H3Index[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: H3Index[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new H3Index(_v.getBigUint64(_i * 8, true))); }
-				return [_o0, _o1];
+				const _a0 = F.th3index_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: H3Index[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new H3Index(_v.getBigUint64(_i * 8, true))); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): H3IndexTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: th3index_value */
@@ -27553,6 +28581,36 @@ export class TInt extends TNumber {
 		}
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTInt[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTInt => ({ time: _answered[1][_i], temp: _answered[0][_i] as TInt }));
+	}
+
 	/** MEOS: tle_tint_int, chosen by the arguments' types */
 	override tLessEqual(i: number): Temporal;
 	override tLessEqual(temp2: Temporal): Temporal | null;
@@ -27624,28 +28682,31 @@ export class TInt extends TNumber {
 	}
 
 	/** MEOS: tint_unnest */
-	unnest(): [SpanSet[], number[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tint_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): IntTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], number[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: number[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 4); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getInt32(_i * 4, true)); }
-				return [_o0, _o1];
+				const _a0 = F.tint_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: number[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 4); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getInt32(_i * 4, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): IntTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tint_value */
@@ -27734,28 +28795,31 @@ export class TInt extends TNumber {
 	}
 
 	/** MEOS: tint_value_split */
-	valueSplit(vsize: number, vorigin: number = 0, border_inc: boolean = true): [Temporal[], number[]] {
-		const _bins = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tint_value_split(this.ptr, vsize, vorigin, border_inc, _bins, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+	valueSplit(vsize: number, vorigin: number = 0, border_inc: boolean = true): NumberTInt[] {
+		const _answered = ((): [Temporal[], number[]] => {
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: number[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 4); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getInt32(_i * 4, true)); }
-				return [_o0, _o1];
+				const _a0 = F.tint_value_split(this.ptr, vsize, vorigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: number[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 4); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getInt32(_i * 4, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_bins);
+				_free(_count);
 			}
-		} finally {
-			_free(_bins);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): NumberTInt => ({ number: _answered[1][_i], tnumber: _answered[0][_i] as TInt }));
 	}
 
 	/** MEOS: tint_value_time_boxes */
@@ -27781,36 +28845,39 @@ export class TInt extends TNumber {
 	}
 
 	/** MEOS: tint_value_time_split */
-	valueTimeSplit(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): [Temporal[], number[], TimestampTz[]] {
-		const _duration = _putInterval(duration);
-		const _value_bins = _alloc(8);
-		const _time_bins = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tint_value_time_split(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _value_bins, _time_bins, _count);
-			if (!_a0) return [[], [], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_value_bins, 8).getBigUint64(0, true));
-			const _a2 = Number(_view(_time_bins, 8).getBigUint64(0, true));
+	valueTimeSplit(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): NumberTimeTInt[] {
+		const _answered = ((): [Temporal[], number[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _value_bins = _alloc(8);
+			const _time_bins = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: Temporal[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
-				const _o1: number[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 4); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getInt32(_i * 4, true)); }
-				const _o2: TimestampTz[] = [];
-				if (_a2) { const _arr = _a2; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o2.push(_v.getBigInt64(_i * 8, true)); }
-				return [_o0, _o1, _o2];
+				const _a0 = F.tint_value_time_split(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _value_bins, _time_bins, _count);
+				if (!_a0) return [[], [], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_value_bins, 8).getBigUint64(0, true));
+				const _a2 = Number(_view(_time_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: number[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 4); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getInt32(_i * 4, true)); }
+					const _o2: TimestampTz[] = [];
+					if (_a2) { const _arr = _a2; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o2.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1, _o2];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+					if (_a2) _free(_a2);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
-				if (_a2) _free(_a2);
+				_free(_duration);
+				_free(_value_bins);
+				_free(_time_bins);
+				_free(_count);
 			}
-		} finally {
-			_free(_duration);
-			_free(_value_bins);
-			_free(_time_bins);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): NumberTimeTInt => ({ number: _answered[1][_i], time: _answered[2][_i], tnumber: _answered[0][_i] as TInt }));
 	}
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
@@ -28236,12 +29303,14 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_delete_array */
-	deleteArray(keys: Text[]): this | null {
-		const _keys = _ptrArray(keys.map(x => x.ptr));
+	deleteArray(keys: string[]): this | null {
+		const _keys_t = keys.map(x => F.makeText(x));
+		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_delete_array(this.ptr, _keys, keys.length)) as this | null;
 		} finally {
 			_free(_keys);
+			_keys_t.forEach(x => _free(x));
 		}
 	}
 
@@ -28251,12 +29320,14 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_delete_path */
-	deletePath(path_elems: Text[]): this | null {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	deletePath(path_elems: string[]): this | null {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_delete_path(this.ptr, _path_elems, path_elems.length)) as this | null;
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
@@ -28311,52 +29382,62 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_exists_all */
-	existsAll(keys: Text[]): Temporal | null {
-		const _keys = _ptrArray(keys.map(x => x.ptr));
+	existsAll(keys: string[]): Temporal | null {
+		const _keys_t = keys.map(x => F.makeText(x));
+		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_exists_all(this.ptr, _keys, keys.length)) as Temporal | null;
 		} finally {
 			_free(_keys);
+			_keys_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: tjsonb_exists_any */
-	existsAny(keys: Text[]): Temporal | null {
-		const _keys = _ptrArray(keys.map(x => x.ptr));
+	existsAny(keys: string[]): Temporal | null {
+		const _keys_t = keys.map(x => F.makeText(x));
+		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_exists_any(this.ptr, _keys, keys.length)) as Temporal | null;
 		} finally {
 			_free(_keys);
+			_keys_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: tjsonb_exists_array */
-	existsArray(keys: Text[], any: boolean): Temporal | null {
-		const _keys = _ptrArray(keys.map(x => x.ptr));
+	existsArray(keys: string[], any: boolean): Temporal | null {
+		const _keys_t = keys.map(x => F.makeText(x));
+		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_exists_array(this.ptr, _keys, keys.length, any)) as Temporal | null;
 		} finally {
 			_free(_keys);
+			_keys_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: tjsonb_extract_path */
-	extractPath(path_elems: Text[], null_handle: string): this | null {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	extractPath(path_elems: string[], null_handle: string): this | null {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_extract_path(this.ptr, _path_elems, path_elems.length, F.nullhandletype_from_string(null_handle))) as this | null;
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: tjsonb_extract_path_text */
-	extractPathText(path_elems: Text[], null_handle: string): Temporal | null {
-		const _path_elems = _ptrArray(path_elems.map(x => x.ptr));
+	extractPathText(path_elems: string[], null_handle: string): Temporal | null {
+		const _path_elems_t = path_elems.map(x => F.makeText(x));
+		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_extract_path_text(this.ptr, _path_elems, path_elems.length, F.nullhandletype_from_string(null_handle))) as Temporal | null;
 		} finally {
 			_free(_path_elems);
+			_path_elems_t.forEach(x => _free(x));
 		}
 	}
 
@@ -28406,22 +29487,26 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_set */
-	set(keys: Text[], newjb: Jsonb, create: boolean): this | null {
-		const _keys = _ptrArray(keys.map(x => x.ptr));
+	set(keys: string[], newjb: Jsonb, create: boolean): this | null {
+		const _keys_t = keys.map(x => F.makeText(x));
+		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_set(this.ptr, _keys, keys.length, newjb.ptr, create)) as this | null;
 		} finally {
 			_free(_keys);
+			_keys_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: tjsonb_set_lax */
-	setLax(keys: Text[], newjb: Jsonb | null, create: boolean, null_handle: string): this | null {
-		const _keys = _ptrArray(keys.map(x => x.ptr));
+	setLax(keys: string[], newjb: Jsonb | null, create: boolean, null_handle: string): this | null {
+		const _keys_t = keys.map(x => F.makeText(x));
+		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_set_lax(this.ptr, _keys, keys.length, (newjb === null ? 0 : newjb.ptr), create, null_handle)) as this | null;
 		} finally {
 			_free(_keys);
+			_keys_t.forEach(x => _free(x));
 		}
 	}
 
@@ -28471,6 +29556,36 @@ export class TJsonb extends TAlpha {
 	/** MEOS: temporal_time, which answers a TsTzSpanSet for a TJsonb */
 	override time(): TsTzSpanSet {
 		return super.time() as TsTzSpanSet;
+	}
+
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTJsonb[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTJsonb => ({ time: _answered[1][_i], temp: _answered[0][_i] as TJsonb }));
 	}
 
 	/** MEOS: contained_tjsonb_jsonb, contained_tjsonb_tjsonb, chosen by the arguments' types */
@@ -28555,28 +29670,31 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_unnest */
-	unnest(): [SpanSet[], Jsonb[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tjsonb_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): JsonbTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], Jsonb[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: Jsonb[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapJsonb(Number(_v.getBigUint64(_i * 8, true))) as Jsonb); }
-				return [_o0, _o1];
+				const _a0 = F.tjsonb_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: Jsonb[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapJsonb(Number(_v.getBigUint64(_i * 8, true))) as Jsonb); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): JsonbTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tjsonb_value */
@@ -29344,6 +30462,36 @@ export class TNPoint extends TSpatial {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTNPoint[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTNPoint => ({ time: _answered[1][_i], temp: _answered[0][_i] as TNPoint }));
+	}
+
 	/** MEOS: tne_tnpoint_npoint, chosen by the arguments' types */
 	override tNotEqual(np: NPoint): Temporal | null;
 	override tNotEqual(temp2: Temporal): Temporal | null;
@@ -29378,28 +30526,31 @@ export class TNPoint extends TSpatial {
 	}
 
 	/** MEOS: tnpoint_unnest */
-	unnest(): [SpanSet[], NPoint[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tnpoint_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): NPointTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], NPoint[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: NPoint[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapNPoint(Number(_v.getBigUint64(_i * 8, true))) as NPoint); }
-				return [_o0, _o1];
+				const _a0 = F.tnpoint_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: NPoint[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapNPoint(Number(_v.getBigUint64(_i * 8, true))) as NPoint); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): NPointTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tnpoint_value */
@@ -30679,6 +31830,36 @@ export class TPCPatch extends TSpatial {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTPCPatch[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTPCPatch => ({ time: _answered[1][_i], temp: _answered[0][_i] as TPCPatch }));
+	}
+
 	/** MEOS: tne_tpcpatch_pcpatch, chosen by the arguments' types */
 	override tNotEqual(pa: PCPatch): Temporal | null;
 	override tNotEqual(temp2: Temporal): Temporal | null;
@@ -30703,28 +31884,31 @@ export class TPCPatch extends TSpatial {
 	}
 
 	/** MEOS: tpcpatch_unnest */
-	unnest(): [SpanSet[], PCPatch[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tpcpatch_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): PCPatchTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], PCPatch[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: PCPatch[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapPCPatch(Number(_v.getBigUint64(_i * 8, true))) as PCPatch); }
-				return [_o0, _o1];
+				const _a0 = F.tpcpatch_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: PCPatch[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapPCPatch(Number(_v.getBigUint64(_i * 8, true))) as PCPatch); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): PCPatchTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tpcpatch_value */
@@ -31308,6 +32492,36 @@ export class TPCPoint extends TSpatial {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTPCPoint[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTPCPoint => ({ time: _answered[1][_i], temp: _answered[0][_i] as TPCPoint }));
+	}
+
 	/** MEOS: tne_tpcpoint_pcpoint, chosen by the arguments' types */
 	override tNotEqual(pt: PCPoint): Temporal | null;
 	override tNotEqual(temp2: Temporal): Temporal | null;
@@ -31332,28 +32546,31 @@ export class TPCPoint extends TSpatial {
 	}
 
 	/** MEOS: tpcpoint_unnest */
-	unnest(): [SpanSet[], PCPoint[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tpcpoint_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): PCPointTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], PCPoint[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: PCPoint[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapPCPoint(Number(_v.getBigUint64(_i * 8, true))) as PCPoint); }
-				return [_o0, _o1];
+				const _a0 = F.tpcpoint_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: PCPoint[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapPCPoint(Number(_v.getBigUint64(_i * 8, true))) as PCPoint); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): PCPointTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tpcpoint_value */
@@ -32127,6 +33344,36 @@ export class TPose extends TSpatial {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTPose[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTPose => ({ time: _answered[1][_i], temp: _answered[0][_i] as TPose }));
+	}
+
 	/** MEOS: tne_tpose_pose, chosen by the arguments' types */
 	override tNotEqual(pose: Pose): Temporal | null;
 	override tNotEqual(temp2: Temporal): Temporal | null;
@@ -32171,28 +33418,31 @@ export class TPose extends TSpatial {
 	}
 
 	/** MEOS: tpose_unnest */
-	unnest(): [SpanSet[], Pose[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tpose_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): PoseTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], Pose[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: Pose[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapPose(Number(_v.getBigUint64(_i * 8, true))) as Pose); }
-				return [_o0, _o1];
+				const _a0 = F.tpose_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: Pose[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapPose(Number(_v.getBigUint64(_i * 8, true))) as Pose); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): PoseTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tpose_value */
@@ -32725,6 +33975,36 @@ export class TPoseChain extends TSpatial {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTPoseChain[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTPoseChain => ({ time: _answered[1][_i], temp: _answered[0][_i] as TPoseChain }));
+	}
+
 	/** MEOS: tne_tposechain_posechain, chosen by the arguments' types */
 	override tNotEqual(posechain: PoseChain): Temporal | null;
 	override tNotEqual(temp2: Temporal): Temporal | null;
@@ -32764,28 +34044,31 @@ export class TPoseChain extends TSpatial {
 	}
 
 	/** MEOS: tposechain_unnest */
-	unnest(): [SpanSet[], PoseChain[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tposechain_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): PoseChainTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], PoseChain[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: PoseChain[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapPoseChain(Number(_v.getBigUint64(_i * 8, true))) as PoseChain); }
-				return [_o0, _o1];
+				const _a0 = F.tposechain_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: PoseChain[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapPoseChain(Number(_v.getBigUint64(_i * 8, true))) as PoseChain); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): PoseChainTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tposechain_value */
@@ -33511,6 +34794,36 @@ export class TQuadbin extends TCellIndex {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTQuadbin[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTQuadbin => ({ time: _answered[1][_i], temp: _answered[0][_i] as TQuadbin }));
+	}
+
 	/** MEOS: tne_tquadbin_quadbin, chosen by the arguments' types */
 	override tNotEqual(cell: Quadbin): Temporal;
 	override tNotEqual(temp2: Temporal): Temporal | null;
@@ -33540,28 +34853,31 @@ export class TQuadbin extends TCellIndex {
 	}
 
 	/** MEOS: tquadbin_unnest */
-	unnest(): [SpanSet[], Quadbin[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tquadbin_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): QuadbinTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], Quadbin[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: Quadbin[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new Quadbin(_v.getBigUint64(_i * 8, true))); }
-				return [_o0, _o1];
+				const _a0 = F.tquadbin_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: Quadbin[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new Quadbin(_v.getBigUint64(_i * 8, true))); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): QuadbinTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: tquadbin_value */
@@ -34813,6 +36129,36 @@ export class TRGeometry extends TSpatial {
 		}
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTRGeometry[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTRGeometry => ({ time: _answered[1][_i], temp: _answered[0][_i] as TRGeometry }));
+	}
+
 	/** MEOS: tintersects_trgeometry_geo, tintersects_trgeometry_trgeometry, chosen by the arguments' types */
 	tIntersects(gs: Geometry): Temporal | null;
 	tIntersects(temp2: TRGeometry): Temporal | null;
@@ -34881,28 +36227,31 @@ export class TRGeometry extends TSpatial {
 	}
 
 	/** MEOS: trgeometry_unnest */
-	unnest(): [SpanSet[], Geo[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.trgeometry_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): GeomTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], Geo[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: Geo[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
-				return [_o0, _o1];
+				const _a0 = F.trgeometry_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: Geo[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapGeo(Number(_v.getBigUint64(_i * 8, true))) as Geo); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): GeomTsTzSpanSet => ({ value: _answered[1][_i] as Geometry, time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: trgeometry_value */
@@ -35455,6 +36804,36 @@ export class TS2Cell extends TCellIndex {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTS2Cell[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTS2Cell => ({ time: _answered[1][_i], temp: _answered[0][_i] as TS2Cell }));
+	}
+
 	/** MEOS: tne_ts2cell_s2cell, chosen by the arguments' types */
 	override tNotEqual(cell: S2Cell): Temporal;
 	override tNotEqual(temp2: Temporal): Temporal | null;
@@ -35484,28 +36863,31 @@ export class TS2Cell extends TCellIndex {
 	}
 
 	/** MEOS: ts2cell_unnest */
-	unnest(): [SpanSet[], S2Cell[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.ts2cell_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): S2CellTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], S2Cell[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: S2Cell[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new S2Cell(_v.getBigUint64(_i * 8, true))); }
-				return [_o0, _o1];
+				const _a0 = F.ts2cell_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: S2Cell[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(new S2Cell(_v.getBigUint64(_i * 8, true))); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): S2CellTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: ts2cell_value */
@@ -36320,6 +37702,36 @@ export class TText extends TAlpha {
 		return super.time() as TsTzSpanSet;
 	}
 
+	/** MEOS: temporal_time_split */
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTText[] {
+		const _answered = ((): [Temporal[], TimestampTz[]] => {
+			const _duration = _putInterval(duration);
+			const _bins = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
+				try {
+					const _o0: Temporal[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapTemporal(Number(_v.getBigUint64(_i * 8, true))) as Temporal); }
+					const _o1: TimestampTz[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getBigInt64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_duration);
+				_free(_bins);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTText => ({ time: _answered[1][_i], temp: _answered[0][_i] as TText }));
+	}
+
 	/** MEOS: tle_ttext_text, chosen by the arguments' types */
 	override tLessEqual(txt: string): Temporal;
 	override tLessEqual(temp2: Temporal): Temporal | null;
@@ -36355,28 +37767,31 @@ export class TText extends TAlpha {
 	}
 
 	/** MEOS: ttext_unnest */
-	unnest(): [SpanSet[], Text[]] {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.ttext_unnest(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	unnest(): TextTsTzSpanSet[] {
+		const _answered = ((): [SpanSet[], string[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: SpanSet[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
-				const _o1: Text[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(wrapText(Number(_v.getBigUint64(_i * 8, true))) as Text); }
-				return [_o0, _o1];
+				const _a0 = F.ttext_unnest(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: SpanSet[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSpanSet(Number(_v.getBigUint64(_i * 8, true))) as SpanSet); }
+					const _o1: string[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(F.takeText(Number(_v.getBigUint64(_i * 8, true)))); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TextTsTzSpanSet => ({ value: _answered[1][_i], time: _answered[0][_i] as TsTzSpanSet }));
 	}
 
 	/** MEOS: ttext_upper */
@@ -36400,7 +37815,7 @@ export class TText extends TAlpha {
 	}
 
 	/** MEOS: ttext_values */
-	values(): Text[] {
+	values(): string[] {
 		const _count = _alloc(4);
 		try {
 			const _arr = F.ttext_values(this.ptr, _count);
@@ -36408,8 +37823,8 @@ export class TText extends TAlpha {
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _v = _view(_arr, _n * 8);
-				const _out: Text[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapText(Number(_v.getBigUint64(_i * 8, true))) as Text);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeText(Number(_v.getBigUint64(_i * 8, true))));
 				return _out;
 			} finally {
 				_free(_arr);
@@ -37056,7 +38471,7 @@ export class TextSet extends Set {
 	}
 
 	/** MEOS: textset_values */
-	values(): Text[] {
+	values(): string[] {
 		const _count = _alloc(4);
 		try {
 			const _arr = F.textset_values(this.ptr, _count);
@@ -37064,8 +38479,8 @@ export class TextSet extends Set {
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _v = _view(_arr, _n * 8);
-				const _out: Text[] = [];
-				for (let _i = 0; _i < _n; _i++) _out.push(wrapText(Number(_v.getBigUint64(_i * 8, true))) as Text);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeText(Number(_v.getBigUint64(_i * 8, true))));
 				return _out;
 			} finally {
 				_free(_arr);
@@ -37091,12 +38506,14 @@ export class TextSet extends Set {
 	}
 
 	/** MEOS: textset_make */
-	static make(values: Text[]): TextSet {
-		const _values = _ptrArray(values.map(x => x.ptr));
+	static make(values: string[]): TextSet {
+		const _values_t = values.map(x => F.makeText(x));
+		const _values = _ptrArray(_values_t);
 		try {
 			return wrapSet(F.textset_make(_values, values.length)) as TextSet;
 		} finally {
 			_free(_values);
+			_values_t.forEach(x => _free(x));
 		}
 	}
 }

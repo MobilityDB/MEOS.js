@@ -120,4 +120,13 @@ const char *meos_ping() { return "pong"; }
 EMSCRIPTEN_KEEPALIVE
 int meos_pointer_size() { return (int) sizeof(void *); }
 
+/* --- A text of an array ---
+ * An element of an array of `text *` crosses as a string, as a `text *` a
+ * wrapper takes or answers alone does (cstring_to_text, text_to_cstring). */
+EMSCRIPTEN_KEEPALIVE
+text *meos_text_from_cstring(const char *str) { return cstring_to_text(str); }
+
+EMSCRIPTEN_KEEPALIVE
+char *meos_text_to_cstring(const text *txt) { return text_to_cstring(txt); }
+
 /* --- Generated wrappers --- */
