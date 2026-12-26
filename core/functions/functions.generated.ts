@@ -647,18 +647,6 @@ export function rtree_height(rtree: Ptr): number {
 	return _r;
 }
 
-export function rtree_insert(rtree: Ptr, bbox: Ptr, id: bigint): boolean {
-	const _r = call<number>('rtree_insert_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(rtree), ptrArgVal(bbox), id]) !== 0;
-	checkMeosError();
-	return _r;
-}
-
-export function rtree_load(rtree: Ptr, boxes: Ptr, ids: Ptr, count: number): boolean {
-	const _r = call<number>('rtree_load_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(rtree), ptrArgVal(boxes), ptrArgVal(ids), count]) !== 0;
-	checkMeosError();
-	return _r;
-}
-
 export function rtree_insert_temporal(rtree: Ptr, temp: Ptr, id: bigint): boolean {
 	const _r = call<number>('rtree_insert_temporal_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(rtree), ptrArgVal(temp), id]) !== 0;
 	checkMeosError();
@@ -667,12 +655,6 @@ export function rtree_insert_temporal(rtree: Ptr, temp: Ptr, id: bigint): boolea
 
 export function rtree_insert_temporal_split(rtree: Ptr, temp: Ptr, id: bigint, maxboxes: number): boolean {
 	const _r = call<number>('rtree_insert_temporal_split_w', 'number', [ptrArgType(), ptrArgType(), 'bigint', 'number'], [ptrArgVal(rtree), ptrArgVal(temp), id, maxboxes]) !== 0;
-	checkMeosError();
-	return _r;
-}
-
-export function rtree_search(rtree: Ptr, op: number, query: Ptr, result: Ptr): number {
-	const _r = call<number>('rtree_search_w', 'number', [ptrArgType(), 'number', ptrArgType(), ptrArgType()], [ptrArgVal(rtree), op, ptrArgVal(query), ptrArgVal(result)]);
 	checkMeosError();
 	return _r;
 }
@@ -695,12 +677,6 @@ export function rtree_search_temporal_dedup(rtree: Ptr, op: number, temp: Ptr, m
 	return _r;
 }
 
-export function rtree_nn_cursor_open(rtree: Ptr, query: Ptr): Ptr {
-	const _r = callPtr('rtree_nn_cursor_open_w', [ptrArgType(), ptrArgType()], [ptrArgVal(rtree), ptrArgVal(query)]);
-	checkMeosError();
-	return _r;
-}
-
 export function rtree_nn_cursor_next(cursor: Ptr, id_out: Ptr, dist_out: Ptr): boolean {
 	const _r = call<number>('rtree_nn_cursor_next_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(cursor), ptrArgVal(id_out), ptrArgVal(dist_out)]) !== 0;
 	checkMeosError();
@@ -710,6 +686,78 @@ export function rtree_nn_cursor_next(cursor: Ptr, id_out: Ptr, dist_out: Ptr): b
 export function rtree_nn_cursor_close(cursor: Ptr): void {
 	call<void>('rtree_nn_cursor_close_w', null, [ptrArgType()], [ptrArgVal(cursor)]);
 	checkMeosError();
+}
+
+export function rtree_insert_span(rtree: Ptr, bbox: Ptr, id: bigint): boolean {
+	const _r = call<number>('rtree_insert_span_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(rtree), ptrArgVal(bbox), id]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_load_span(rtree: Ptr, boxes: Ptr, ids: Ptr, count: number): boolean {
+	const _r = call<number>('rtree_load_span_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(rtree), ptrArgVal(boxes), ptrArgVal(ids), count]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_search_span(rtree: Ptr, op: number, query: Ptr, result: Ptr): number {
+	const _r = call<number>('rtree_search_span_w', 'number', [ptrArgType(), 'number', ptrArgType(), ptrArgType()], [ptrArgVal(rtree), op, ptrArgVal(query), ptrArgVal(result)]);
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_nn_cursor_open_span(rtree: Ptr, query: Ptr): Ptr {
+	const _r = callPtr('rtree_nn_cursor_open_span_w', [ptrArgType(), ptrArgType()], [ptrArgVal(rtree), ptrArgVal(query)]);
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_insert_tbox(rtree: Ptr, bbox: Ptr, id: bigint): boolean {
+	const _r = call<number>('rtree_insert_tbox_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(rtree), ptrArgVal(bbox), id]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_load_tbox(rtree: Ptr, boxes: Ptr, ids: Ptr, count: number): boolean {
+	const _r = call<number>('rtree_load_tbox_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(rtree), ptrArgVal(boxes), ptrArgVal(ids), count]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_search_tbox(rtree: Ptr, op: number, query: Ptr, result: Ptr): number {
+	const _r = call<number>('rtree_search_tbox_w', 'number', [ptrArgType(), 'number', ptrArgType(), ptrArgType()], [ptrArgVal(rtree), op, ptrArgVal(query), ptrArgVal(result)]);
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_nn_cursor_open_tbox(rtree: Ptr, query: Ptr): Ptr {
+	const _r = callPtr('rtree_nn_cursor_open_tbox_w', [ptrArgType(), ptrArgType()], [ptrArgVal(rtree), ptrArgVal(query)]);
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_insert_stbox(rtree: Ptr, bbox: Ptr, id: bigint): boolean {
+	const _r = call<number>('rtree_insert_stbox_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(rtree), ptrArgVal(bbox), id]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_load_stbox(rtree: Ptr, boxes: Ptr, ids: Ptr, count: number): boolean {
+	const _r = call<number>('rtree_load_stbox_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(rtree), ptrArgVal(boxes), ptrArgVal(ids), count]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_search_stbox(rtree: Ptr, op: number, query: Ptr, result: Ptr): number {
+	const _r = call<number>('rtree_search_stbox_w', 'number', [ptrArgType(), 'number', ptrArgType(), ptrArgType()], [ptrArgVal(rtree), op, ptrArgVal(query), ptrArgVal(result)]);
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_nn_cursor_open_stbox(rtree: Ptr, query: Ptr): Ptr {
+	const _r = callPtr('rtree_nn_cursor_open_stbox_w', [ptrArgType(), ptrArgType()], [ptrArgVal(rtree), ptrArgVal(query)]);
+	checkMeosError();
+	return _r;
 }
 
 export function sptreekind_name(kind: number): string {
@@ -789,18 +837,6 @@ export function sptree_height(sptree: Ptr): number {
 	return _r;
 }
 
-export function sptree_insert(sptree: Ptr, bbox: Ptr, id: bigint): boolean {
-	const _r = call<number>('sptree_insert_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(sptree), ptrArgVal(bbox), id]) !== 0;
-	checkMeosError();
-	return _r;
-}
-
-export function sptree_load(sptree: Ptr, boxes: Ptr, ids: Ptr, count: number): boolean {
-	const _r = call<number>('sptree_load_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(sptree), ptrArgVal(boxes), ptrArgVal(ids), count]) !== 0;
-	checkMeosError();
-	return _r;
-}
-
 export function sptree_insert_temporal(sptree: Ptr, temp: Ptr, id: bigint): boolean {
 	const _r = call<number>('sptree_insert_temporal_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(sptree), ptrArgVal(temp), id]) !== 0;
 	checkMeosError();
@@ -809,12 +845,6 @@ export function sptree_insert_temporal(sptree: Ptr, temp: Ptr, id: bigint): bool
 
 export function sptree_insert_temporal_split(sptree: Ptr, temp: Ptr, id: bigint, maxboxes: number): boolean {
 	const _r = call<number>('sptree_insert_temporal_split_w', 'number', [ptrArgType(), ptrArgType(), 'bigint', 'number'], [ptrArgVal(sptree), ptrArgVal(temp), id, maxboxes]) !== 0;
-	checkMeosError();
-	return _r;
-}
-
-export function sptree_search(sptree: Ptr, op: number, query: Ptr, result: Ptr): number {
-	const _r = call<number>('sptree_search_w', 'number', [ptrArgType(), 'number', ptrArgType(), ptrArgType()], [ptrArgVal(sptree), op, ptrArgVal(query), ptrArgVal(result)]);
 	checkMeosError();
 	return _r;
 }
@@ -837,12 +867,6 @@ export function sptree_search_temporal_dedup(sptree: Ptr, op: number, temp: Ptr,
 	return _r;
 }
 
-export function sptree_nn_cursor_open(sptree: Ptr, query: Ptr): Ptr {
-	const _r = callPtr('sptree_nn_cursor_open_w', [ptrArgType(), ptrArgType()], [ptrArgVal(sptree), ptrArgVal(query)]);
-	checkMeosError();
-	return _r;
-}
-
 export function sptree_nn_cursor_next(cursor: Ptr, id_out: Ptr, dist_out: Ptr): boolean {
 	const _r = call<number>('sptree_nn_cursor_next_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(cursor), ptrArgVal(id_out), ptrArgVal(dist_out)]) !== 0;
 	checkMeosError();
@@ -852,6 +876,78 @@ export function sptree_nn_cursor_next(cursor: Ptr, id_out: Ptr, dist_out: Ptr): 
 export function sptree_nn_cursor_close(cursor: Ptr): void {
 	call<void>('sptree_nn_cursor_close_w', null, [ptrArgType()], [ptrArgVal(cursor)]);
 	checkMeosError();
+}
+
+export function sptree_insert_span(sptree: Ptr, bbox: Ptr, id: bigint): boolean {
+	const _r = call<number>('sptree_insert_span_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(sptree), ptrArgVal(bbox), id]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_load_span(sptree: Ptr, boxes: Ptr, ids: Ptr, count: number): boolean {
+	const _r = call<number>('sptree_load_span_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(sptree), ptrArgVal(boxes), ptrArgVal(ids), count]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_search_span(sptree: Ptr, op: number, query: Ptr, result: Ptr): number {
+	const _r = call<number>('sptree_search_span_w', 'number', [ptrArgType(), 'number', ptrArgType(), ptrArgType()], [ptrArgVal(sptree), op, ptrArgVal(query), ptrArgVal(result)]);
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_nn_cursor_open_span(sptree: Ptr, query: Ptr): Ptr {
+	const _r = callPtr('sptree_nn_cursor_open_span_w', [ptrArgType(), ptrArgType()], [ptrArgVal(sptree), ptrArgVal(query)]);
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_insert_tbox(sptree: Ptr, bbox: Ptr, id: bigint): boolean {
+	const _r = call<number>('sptree_insert_tbox_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(sptree), ptrArgVal(bbox), id]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_load_tbox(sptree: Ptr, boxes: Ptr, ids: Ptr, count: number): boolean {
+	const _r = call<number>('sptree_load_tbox_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(sptree), ptrArgVal(boxes), ptrArgVal(ids), count]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_search_tbox(sptree: Ptr, op: number, query: Ptr, result: Ptr): number {
+	const _r = call<number>('sptree_search_tbox_w', 'number', [ptrArgType(), 'number', ptrArgType(), ptrArgType()], [ptrArgVal(sptree), op, ptrArgVal(query), ptrArgVal(result)]);
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_nn_cursor_open_tbox(sptree: Ptr, query: Ptr): Ptr {
+	const _r = callPtr('sptree_nn_cursor_open_tbox_w', [ptrArgType(), ptrArgType()], [ptrArgVal(sptree), ptrArgVal(query)]);
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_insert_stbox(sptree: Ptr, bbox: Ptr, id: bigint): boolean {
+	const _r = call<number>('sptree_insert_stbox_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(sptree), ptrArgVal(bbox), id]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_load_stbox(sptree: Ptr, boxes: Ptr, ids: Ptr, count: number): boolean {
+	const _r = call<number>('sptree_load_stbox_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(sptree), ptrArgVal(boxes), ptrArgVal(ids), count]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_search_stbox(sptree: Ptr, op: number, query: Ptr, result: Ptr): number {
+	const _r = call<number>('sptree_search_stbox_w', 'number', [ptrArgType(), 'number', ptrArgType(), ptrArgType()], [ptrArgVal(sptree), op, ptrArgVal(query), ptrArgVal(result)]);
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_nn_cursor_open_stbox(sptree: Ptr, query: Ptr): Ptr {
+	const _r = callPtr('sptree_nn_cursor_open_stbox_w', [ptrArgType(), ptrArgType()], [ptrArgVal(sptree), ptrArgVal(query)]);
+	checkMeosError();
+	return _r;
 }
 
 export function meos_initialize_collation(): void {
@@ -18109,6 +18205,54 @@ export function rtree_create_tpcbox(): Ptr {
 
 export function sptree_create_tpcbox(kind: number): Ptr {
 	const _r = callPtr('sptree_create_tpcbox_w', ['number'], [kind]);
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_insert_tpcbox(rtree: Ptr, bbox: Ptr, id: bigint): boolean {
+	const _r = call<number>('rtree_insert_tpcbox_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(rtree), ptrArgVal(bbox), id]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_load_tpcbox(rtree: Ptr, boxes: Ptr, ids: Ptr, count: number): boolean {
+	const _r = call<number>('rtree_load_tpcbox_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(rtree), ptrArgVal(boxes), ptrArgVal(ids), count]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_search_tpcbox(rtree: Ptr, op: number, query: Ptr, result: Ptr): number {
+	const _r = call<number>('rtree_search_tpcbox_w', 'number', [ptrArgType(), 'number', ptrArgType(), ptrArgType()], [ptrArgVal(rtree), op, ptrArgVal(query), ptrArgVal(result)]);
+	checkMeosError();
+	return _r;
+}
+
+export function rtree_nn_cursor_open_tpcbox(rtree: Ptr, query: Ptr): Ptr {
+	const _r = callPtr('rtree_nn_cursor_open_tpcbox_w', [ptrArgType(), ptrArgType()], [ptrArgVal(rtree), ptrArgVal(query)]);
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_insert_tpcbox(sptree: Ptr, bbox: Ptr, id: bigint): boolean {
+	const _r = call<number>('sptree_insert_tpcbox_w', 'number', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(sptree), ptrArgVal(bbox), id]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_load_tpcbox(sptree: Ptr, boxes: Ptr, ids: Ptr, count: number): boolean {
+	const _r = call<number>('sptree_load_tpcbox_w', 'number', [ptrArgType(), ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(sptree), ptrArgVal(boxes), ptrArgVal(ids), count]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_search_tpcbox(sptree: Ptr, op: number, query: Ptr, result: Ptr): number {
+	const _r = call<number>('sptree_search_tpcbox_w', 'number', [ptrArgType(), 'number', ptrArgType(), ptrArgType()], [ptrArgVal(sptree), op, ptrArgVal(query), ptrArgVal(result)]);
+	checkMeosError();
+	return _r;
+}
+
+export function sptree_nn_cursor_open_tpcbox(sptree: Ptr, query: Ptr): Ptr {
+	const _r = callPtr('sptree_nn_cursor_open_tpcbox_w', [ptrArgType(), ptrArgType()], [ptrArgVal(sptree), ptrArgVal(query)]);
 	checkMeosError();
 	return _r;
 }

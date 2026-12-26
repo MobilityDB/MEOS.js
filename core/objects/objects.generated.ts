@@ -11107,11 +11107,6 @@ export class PCSchema extends Value {
 		}
 	}
 
-	/** MEOS: meos_pc_schema */
-	static get(pcid: number): PCSchema {
-		return wrapPCSchema(F.meos_pc_schema(pcid)) as PCSchema;
-	}
-
 	/** MEOS: meos_pc_schema_ndims */
 	static NDims(pcid: number): number | null {
 		return F.meos_pc_schema_ndims(pcid);
@@ -12671,9 +12666,19 @@ export class RTree extends Value {
 		return F.rtree_height(this.ptr);
 	}
 
-	/** MEOS: rtree_insert */
-	insert(bbox: Ptr, id: bigint): boolean {
-		return F.rtree_insert(this.ptr, bbox, id);
+	/** MEOS: rtree_insert_span */
+	insertSpan(bbox: Span, id: bigint): boolean {
+		return F.rtree_insert_span(this.ptr, bbox.ptr, id);
+	}
+
+	/** MEOS: rtree_insert_stbox */
+	insertStbox(bbox: STBox, id: bigint): boolean {
+		return F.rtree_insert_stbox(this.ptr, bbox.ptr, id);
+	}
+
+	/** MEOS: rtree_insert_tbox */
+	insertTbox(bbox: TBox, id: bigint): boolean {
+		return F.rtree_insert_tbox(this.ptr, bbox.ptr, id);
 	}
 
 	/** MEOS: rtree_insert_temporal */
@@ -12686,18 +12691,64 @@ export class RTree extends Value {
 		return F.rtree_insert_temporal_split(this.ptr, temp.ptr, id, maxboxes);
 	}
 
+	/** MEOS: rtree_insert_tpcbox */
+	insertTpcbox(bbox: TPCBox, id: bigint): boolean {
+		return F.rtree_insert_tpcbox(this.ptr, bbox.ptr, id);
+	}
+
 	/** MEOS: rtree_join */
 	join(rtree2: RTree, op: string, result: MeosArray): number {
 		return F.rtree_join(this.ptr, rtree2.ptr, F.indexsearchop_from_string(op), result.ptr);
 	}
 
-	/** MEOS: rtree_load */
-	load(boxes: Ptr, ids: bigint[]): boolean {
+	/** MEOS: rtree_load_span */
+	loadSpan(boxes: Span[], ids: bigint[]): boolean {
+		const _boxes = _structArray(boxes.map(x => x.ptr), 24);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
 		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
 		try {
-			return F.rtree_load(this.ptr, boxes, _ids, ids.length);
+			return F.rtree_load_span(this.ptr, _boxes, _ids, ids.length);
 		} finally {
+			_free(_boxes);
+			_free(_ids);
+		}
+	}
+
+	/** MEOS: rtree_load_stbox */
+	loadStbox(boxes: STBox[], ids: bigint[]): boolean {
+		const _boxes = _structArray(boxes.map(x => x.ptr), 80);
+		const _ids = _alloc(Math.max(ids.length, 1) * 8);
+		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
+		try {
+			return F.rtree_load_stbox(this.ptr, _boxes, _ids, ids.length);
+		} finally {
+			_free(_boxes);
+			_free(_ids);
+		}
+	}
+
+	/** MEOS: rtree_load_tbox */
+	loadTbox(boxes: TBox[], ids: bigint[]): boolean {
+		const _boxes = _structArray(boxes.map(x => x.ptr), 56);
+		const _ids = _alloc(Math.max(ids.length, 1) * 8);
+		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
+		try {
+			return F.rtree_load_tbox(this.ptr, _boxes, _ids, ids.length);
+		} finally {
+			_free(_boxes);
+			_free(_ids);
+		}
+	}
+
+	/** MEOS: rtree_load_tpcbox */
+	loadTpcbox(boxes: TPCBox[], ids: bigint[]): boolean {
+		const _boxes = _structArray(boxes.map(x => x.ptr), 88);
+		const _ids = _alloc(Math.max(ids.length, 1) * 8);
+		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
+		try {
+			return F.rtree_load_tpcbox(this.ptr, _boxes, _ids, ids.length);
+		} finally {
+			_free(_boxes);
 			_free(_ids);
 		}
 	}
@@ -12712,9 +12763,19 @@ export class RTree extends Value {
 		return F.rtree_num_entries(this.ptr);
 	}
 
-	/** MEOS: rtree_search */
-	search(op: string, query: Ptr, result: MeosArray): number {
-		return F.rtree_search(this.ptr, F.indexsearchop_from_string(op), query, result.ptr);
+	/** MEOS: rtree_search_span */
+	searchSpan(op: string, query: Span, result: MeosArray): number {
+		return F.rtree_search_span(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
+	}
+
+	/** MEOS: rtree_search_stbox */
+	searchStbox(op: string, query: STBox, result: MeosArray): number {
+		return F.rtree_search_stbox(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
+	}
+
+	/** MEOS: rtree_search_tbox */
+	searchTbox(op: string, query: TBox, result: MeosArray): number {
+		return F.rtree_search_tbox(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
 	}
 
 	/** MEOS: rtree_search_temporal */
@@ -12725,6 +12786,11 @@ export class RTree extends Value {
 	/** MEOS: rtree_search_temporal_dedup */
 	searchTemporalDedup(op: string, temp: Temporal, maxboxes: number, result: MeosArray): number {
 		return F.rtree_search_temporal_dedup(this.ptr, F.indexsearchop_from_string(op), temp.ptr, maxboxes, result.ptr);
+	}
+
+	/** MEOS: rtree_search_tpcbox */
+	searchTpcbox(op: string, query: TPCBox, result: MeosArray): number {
+		return F.rtree_search_tpcbox(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
 	}
 
 	/** MEOS: rtree_create_bigintspan */
@@ -12794,9 +12860,30 @@ export class RTreeNNCursor extends Value {
 		}
 	}
 
-	/** MEOS: rtree_nn_cursor_open */
-	static open(rtree: RTree, query: Ptr): RTreeNNCursor {
-		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open(rtree.ptr, query)) as RTreeNNCursor;
+	/** MEOS: rtree_nn_cursor_open_span */
+	static openSpan(rtree: RTree, query: Span): RTreeNNCursor {
+		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open_span(rtree.ptr, query.ptr)) as RTreeNNCursor;
+		_keepAlive(_answer, [rtree]);
+		return _answer;
+	}
+
+	/** MEOS: rtree_nn_cursor_open_stbox */
+	static openStbox(rtree: RTree, query: STBox): RTreeNNCursor {
+		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open_stbox(rtree.ptr, query.ptr)) as RTreeNNCursor;
+		_keepAlive(_answer, [rtree]);
+		return _answer;
+	}
+
+	/** MEOS: rtree_nn_cursor_open_tbox */
+	static openTbox(rtree: RTree, query: TBox): RTreeNNCursor {
+		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open_tbox(rtree.ptr, query.ptr)) as RTreeNNCursor;
+		_keepAlive(_answer, [rtree]);
+		return _answer;
+	}
+
+	/** MEOS: rtree_nn_cursor_open_tpcbox */
+	static openTpcbox(rtree: RTree, query: TPCBox): RTreeNNCursor {
+		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open_tpcbox(rtree.ptr, query.ptr)) as RTreeNNCursor;
 		_keepAlive(_answer, [rtree]);
 		return _answer;
 	}
@@ -14298,9 +14385,30 @@ export class SPNNCursor extends Value {
 		}
 	}
 
-	/** MEOS: sptree_nn_cursor_open */
-	static open(sptree: SPTree, query: Ptr): SPNNCursor {
-		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open(sptree.ptr, query)) as SPNNCursor;
+	/** MEOS: sptree_nn_cursor_open_span */
+	static openSpan(sptree: SPTree, query: Span): SPNNCursor {
+		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open_span(sptree.ptr, query.ptr)) as SPNNCursor;
+		_keepAlive(_answer, [sptree]);
+		return _answer;
+	}
+
+	/** MEOS: sptree_nn_cursor_open_stbox */
+	static openStbox(sptree: SPTree, query: STBox): SPNNCursor {
+		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open_stbox(sptree.ptr, query.ptr)) as SPNNCursor;
+		_keepAlive(_answer, [sptree]);
+		return _answer;
+	}
+
+	/** MEOS: sptree_nn_cursor_open_tbox */
+	static openTbox(sptree: SPTree, query: TBox): SPNNCursor {
+		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open_tbox(sptree.ptr, query.ptr)) as SPNNCursor;
+		_keepAlive(_answer, [sptree]);
+		return _answer;
+	}
+
+	/** MEOS: sptree_nn_cursor_open_tpcbox */
+	static openTpcbox(sptree: SPTree, query: TPCBox): SPNNCursor {
+		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open_tpcbox(sptree.ptr, query.ptr)) as SPNNCursor;
 		_keepAlive(_answer, [sptree]);
 		return _answer;
 	}
@@ -14319,9 +14427,19 @@ export class SPTree extends Value {
 		return F.sptree_height(this.ptr);
 	}
 
-	/** MEOS: sptree_insert */
-	insert(bbox: Ptr, id: bigint): boolean {
-		return F.sptree_insert(this.ptr, bbox, id);
+	/** MEOS: sptree_insert_span */
+	insertSpan(bbox: Span, id: bigint): boolean {
+		return F.sptree_insert_span(this.ptr, bbox.ptr, id);
+	}
+
+	/** MEOS: sptree_insert_stbox */
+	insertStbox(bbox: STBox, id: bigint): boolean {
+		return F.sptree_insert_stbox(this.ptr, bbox.ptr, id);
+	}
+
+	/** MEOS: sptree_insert_tbox */
+	insertTbox(bbox: TBox, id: bigint): boolean {
+		return F.sptree_insert_tbox(this.ptr, bbox.ptr, id);
 	}
 
 	/** MEOS: sptree_insert_temporal */
@@ -14334,18 +14452,64 @@ export class SPTree extends Value {
 		return F.sptree_insert_temporal_split(this.ptr, temp.ptr, id, maxboxes);
 	}
 
+	/** MEOS: sptree_insert_tpcbox */
+	insertTpcbox(bbox: TPCBox, id: bigint): boolean {
+		return F.sptree_insert_tpcbox(this.ptr, bbox.ptr, id);
+	}
+
 	/** MEOS: sptree_join */
 	join(sptree2: SPTree, op: string, result: MeosArray): number {
 		return F.sptree_join(this.ptr, sptree2.ptr, F.indexsearchop_from_string(op), result.ptr);
 	}
 
-	/** MEOS: sptree_load */
-	load(boxes: Ptr, ids: bigint[]): boolean {
+	/** MEOS: sptree_load_span */
+	loadSpan(boxes: Span[], ids: bigint[]): boolean {
+		const _boxes = _structArray(boxes.map(x => x.ptr), 24);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
 		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
 		try {
-			return F.sptree_load(this.ptr, boxes, _ids, ids.length);
+			return F.sptree_load_span(this.ptr, _boxes, _ids, ids.length);
 		} finally {
+			_free(_boxes);
+			_free(_ids);
+		}
+	}
+
+	/** MEOS: sptree_load_stbox */
+	loadStbox(boxes: STBox[], ids: bigint[]): boolean {
+		const _boxes = _structArray(boxes.map(x => x.ptr), 80);
+		const _ids = _alloc(Math.max(ids.length, 1) * 8);
+		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
+		try {
+			return F.sptree_load_stbox(this.ptr, _boxes, _ids, ids.length);
+		} finally {
+			_free(_boxes);
+			_free(_ids);
+		}
+	}
+
+	/** MEOS: sptree_load_tbox */
+	loadTbox(boxes: TBox[], ids: bigint[]): boolean {
+		const _boxes = _structArray(boxes.map(x => x.ptr), 56);
+		const _ids = _alloc(Math.max(ids.length, 1) * 8);
+		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
+		try {
+			return F.sptree_load_tbox(this.ptr, _boxes, _ids, ids.length);
+		} finally {
+			_free(_boxes);
+			_free(_ids);
+		}
+	}
+
+	/** MEOS: sptree_load_tpcbox */
+	loadTpcbox(boxes: TPCBox[], ids: bigint[]): boolean {
+		const _boxes = _structArray(boxes.map(x => x.ptr), 88);
+		const _ids = _alloc(Math.max(ids.length, 1) * 8);
+		{ const _v = _view(_ids, Math.max(ids.length, 1) * 8); ids.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
+		try {
+			return F.sptree_load_tpcbox(this.ptr, _boxes, _ids, ids.length);
+		} finally {
+			_free(_boxes);
 			_free(_ids);
 		}
 	}
@@ -14360,9 +14524,19 @@ export class SPTree extends Value {
 		return F.sptree_num_entries(this.ptr);
 	}
 
-	/** MEOS: sptree_search */
-	search(op: string, query: Ptr, result: MeosArray): number {
-		return F.sptree_search(this.ptr, F.indexsearchop_from_string(op), query, result.ptr);
+	/** MEOS: sptree_search_span */
+	searchSpan(op: string, query: Span, result: MeosArray): number {
+		return F.sptree_search_span(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
+	}
+
+	/** MEOS: sptree_search_stbox */
+	searchStbox(op: string, query: STBox, result: MeosArray): number {
+		return F.sptree_search_stbox(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
+	}
+
+	/** MEOS: sptree_search_tbox */
+	searchTbox(op: string, query: TBox, result: MeosArray): number {
+		return F.sptree_search_tbox(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
 	}
 
 	/** MEOS: sptree_search_temporal */
@@ -14373,6 +14547,11 @@ export class SPTree extends Value {
 	/** MEOS: sptree_search_temporal_dedup */
 	searchTemporalDedup(op: string, temp: Temporal, maxboxes: number, result: MeosArray): number {
 		return F.sptree_search_temporal_dedup(this.ptr, F.indexsearchop_from_string(op), temp.ptr, maxboxes, result.ptr);
+	}
+
+	/** MEOS: sptree_search_tpcbox */
+	searchTpcbox(op: string, query: TPCBox, result: MeosArray): number {
+		return F.sptree_search_tpcbox(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
 	}
 
 	/** MEOS: sptree_create_bigintspan */

@@ -487,16 +487,6 @@ int rtree_height_w(const RTree * rtree) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int rtree_insert_w(RTree * rtree, void * bbox, int64 id) {
-  return (int) rtree_insert(rtree, bbox, id);
-}
-
-EMSCRIPTEN_KEEPALIVE
-int rtree_load_w(RTree * rtree, const void * boxes, const int64 * ids, int count) {
-  return (int) rtree_load(rtree, boxes, ids, count);
-}
-
-EMSCRIPTEN_KEEPALIVE
 int rtree_insert_temporal_w(RTree * rtree, const Temporal * temp, int64 id) {
   return (int) rtree_insert_temporal(rtree, temp, id);
 }
@@ -504,11 +494,6 @@ int rtree_insert_temporal_w(RTree * rtree, const Temporal * temp, int64 id) {
 EMSCRIPTEN_KEEPALIVE
 int rtree_insert_temporal_split_w(RTree * rtree, const Temporal * temp, int64 id, int maxboxes) {
   return (int) rtree_insert_temporal_split(rtree, temp, id, maxboxes);
-}
-
-EMSCRIPTEN_KEEPALIVE
-int rtree_search_w(const RTree * rtree, IndexSearchOp op, const void * query, MeosArray * result) {
-  return rtree_search(rtree, op, query, result);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -527,11 +512,6 @@ int rtree_search_temporal_dedup_w(const RTree * rtree, IndexSearchOp op, const T
 }
 
 EMSCRIPTEN_KEEPALIVE
-RTreeNNCursor * rtree_nn_cursor_open_w(const RTree * rtree, const void * query) {
-  return rtree_nn_cursor_open(rtree, query);
-}
-
-EMSCRIPTEN_KEEPALIVE
 int rtree_nn_cursor_next_w(RTreeNNCursor * cursor, int64 * id_out, double * dist_out) {
   return (int) rtree_nn_cursor_next(cursor, id_out, dist_out);
 }
@@ -539,6 +519,66 @@ int rtree_nn_cursor_next_w(RTreeNNCursor * cursor, int64 * id_out, double * dist
 EMSCRIPTEN_KEEPALIVE
 void rtree_nn_cursor_close_w(RTreeNNCursor * cursor) {
   rtree_nn_cursor_close(cursor);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_insert_span_w(RTree * rtree, const Span * bbox, int64 id) {
+  return (int) rtree_insert_span(rtree, bbox, id);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_load_span_w(RTree * rtree, const Span * boxes, const int64 * ids, int count) {
+  return (int) rtree_load_span(rtree, boxes, ids, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_search_span_w(const RTree * rtree, IndexSearchOp op, const Span * query, MeosArray * result) {
+  return rtree_search_span(rtree, op, query, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+RTreeNNCursor * rtree_nn_cursor_open_span_w(const RTree * rtree, const Span * query) {
+  return rtree_nn_cursor_open_span(rtree, query);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_insert_tbox_w(RTree * rtree, const TBox * bbox, int64 id) {
+  return (int) rtree_insert_tbox(rtree, bbox, id);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_load_tbox_w(RTree * rtree, const TBox * boxes, const int64 * ids, int count) {
+  return (int) rtree_load_tbox(rtree, boxes, ids, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_search_tbox_w(const RTree * rtree, IndexSearchOp op, const TBox * query, MeosArray * result) {
+  return rtree_search_tbox(rtree, op, query, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+RTreeNNCursor * rtree_nn_cursor_open_tbox_w(const RTree * rtree, const TBox * query) {
+  return rtree_nn_cursor_open_tbox(rtree, query);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_insert_stbox_w(RTree * rtree, const STBox * bbox, int64 id) {
+  return (int) rtree_insert_stbox(rtree, bbox, id);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_load_stbox_w(RTree * rtree, const STBox * boxes, const int64 * ids, int count) {
+  return (int) rtree_load_stbox(rtree, boxes, ids, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_search_stbox_w(const RTree * rtree, IndexSearchOp op, const STBox * query, MeosArray * result) {
+  return rtree_search_stbox(rtree, op, query, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+RTreeNNCursor * rtree_nn_cursor_open_stbox_w(const RTree * rtree, const STBox * query) {
+  return rtree_nn_cursor_open_stbox(rtree, query);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -607,16 +647,6 @@ int sptree_height_w(const SPTree * sptree) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-int sptree_insert_w(SPTree * sptree, void * bbox, int64 id) {
-  return (int) sptree_insert(sptree, bbox, id);
-}
-
-EMSCRIPTEN_KEEPALIVE
-int sptree_load_w(SPTree * sptree, const void * boxes, const int64 * ids, int count) {
-  return (int) sptree_load(sptree, boxes, ids, count);
-}
-
-EMSCRIPTEN_KEEPALIVE
 int sptree_insert_temporal_w(SPTree * sptree, const Temporal * temp, int64 id) {
   return (int) sptree_insert_temporal(sptree, temp, id);
 }
@@ -624,11 +654,6 @@ int sptree_insert_temporal_w(SPTree * sptree, const Temporal * temp, int64 id) {
 EMSCRIPTEN_KEEPALIVE
 int sptree_insert_temporal_split_w(SPTree * sptree, const Temporal * temp, int64 id, int maxboxes) {
   return (int) sptree_insert_temporal_split(sptree, temp, id, maxboxes);
-}
-
-EMSCRIPTEN_KEEPALIVE
-int sptree_search_w(const SPTree * sptree, IndexSearchOp op, const void * query, MeosArray * result) {
-  return sptree_search(sptree, op, query, result);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -647,11 +672,6 @@ int sptree_search_temporal_dedup_w(const SPTree * sptree, IndexSearchOp op, cons
 }
 
 EMSCRIPTEN_KEEPALIVE
-SPNNCursor * sptree_nn_cursor_open_w(const SPTree * sptree, const void * query) {
-  return sptree_nn_cursor_open(sptree, query);
-}
-
-EMSCRIPTEN_KEEPALIVE
 int sptree_nn_cursor_next_w(SPNNCursor * cursor, int64 * id_out, double * dist_out) {
   return (int) sptree_nn_cursor_next(cursor, id_out, dist_out);
 }
@@ -659,6 +679,66 @@ int sptree_nn_cursor_next_w(SPNNCursor * cursor, int64 * id_out, double * dist_o
 EMSCRIPTEN_KEEPALIVE
 void sptree_nn_cursor_close_w(SPNNCursor * cursor) {
   sptree_nn_cursor_close(cursor);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_insert_span_w(SPTree * sptree, const Span * bbox, int64 id) {
+  return (int) sptree_insert_span(sptree, bbox, id);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_load_span_w(SPTree * sptree, const Span * boxes, const int64 * ids, int count) {
+  return (int) sptree_load_span(sptree, boxes, ids, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_search_span_w(const SPTree * sptree, IndexSearchOp op, const Span * query, MeosArray * result) {
+  return sptree_search_span(sptree, op, query, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SPNNCursor * sptree_nn_cursor_open_span_w(const SPTree * sptree, const Span * query) {
+  return sptree_nn_cursor_open_span(sptree, query);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_insert_tbox_w(SPTree * sptree, const TBox * bbox, int64 id) {
+  return (int) sptree_insert_tbox(sptree, bbox, id);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_load_tbox_w(SPTree * sptree, const TBox * boxes, const int64 * ids, int count) {
+  return (int) sptree_load_tbox(sptree, boxes, ids, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_search_tbox_w(const SPTree * sptree, IndexSearchOp op, const TBox * query, MeosArray * result) {
+  return sptree_search_tbox(sptree, op, query, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SPNNCursor * sptree_nn_cursor_open_tbox_w(const SPTree * sptree, const TBox * query) {
+  return sptree_nn_cursor_open_tbox(sptree, query);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_insert_stbox_w(SPTree * sptree, const STBox * bbox, int64 id) {
+  return (int) sptree_insert_stbox(sptree, bbox, id);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_load_stbox_w(SPTree * sptree, const STBox * boxes, const int64 * ids, int count) {
+  return (int) sptree_load_stbox(sptree, boxes, ids, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_search_stbox_w(const SPTree * sptree, IndexSearchOp op, const STBox * query, MeosArray * result) {
+  return sptree_search_stbox(sptree, op, query, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SPNNCursor * sptree_nn_cursor_open_stbox_w(const SPTree * sptree, const STBox * query) {
+  return sptree_nn_cursor_open_stbox(sptree, query);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -15852,6 +15932,46 @@ RTree * rtree_create_tpcbox_w() {
 EMSCRIPTEN_KEEPALIVE
 SPTree * sptree_create_tpcbox_w(SPTreeKind kind) {
   return sptree_create_tpcbox(kind);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_insert_tpcbox_w(RTree * rtree, const TPCBox * bbox, int64 id) {
+  return (int) rtree_insert_tpcbox(rtree, bbox, id);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_load_tpcbox_w(RTree * rtree, const TPCBox * boxes, const int64 * ids, int count) {
+  return (int) rtree_load_tpcbox(rtree, boxes, ids, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_search_tpcbox_w(const RTree * rtree, IndexSearchOp op, const TPCBox * query, MeosArray * result) {
+  return rtree_search_tpcbox(rtree, op, query, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+RTreeNNCursor * rtree_nn_cursor_open_tpcbox_w(const RTree * rtree, const TPCBox * query) {
+  return rtree_nn_cursor_open_tpcbox(rtree, query);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_insert_tpcbox_w(SPTree * sptree, const TPCBox * bbox, int64 id) {
+  return (int) sptree_insert_tpcbox(sptree, bbox, id);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_load_tpcbox_w(SPTree * sptree, const TPCBox * boxes, const int64 * ids, int count) {
+  return (int) sptree_load_tpcbox(sptree, boxes, ids, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_search_tpcbox_w(const SPTree * sptree, IndexSearchOp op, const TPCBox * query, MeosArray * result) {
+  return sptree_search_tpcbox(sptree, op, query, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SPNNCursor * sptree_nn_cursor_open_tpcbox_w(const SPTree * sptree, const TPCBox * query) {
+  return sptree_nn_cursor_open_tpcbox(sptree, query);
 }
 
 EMSCRIPTEN_KEEPALIVE
