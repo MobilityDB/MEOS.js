@@ -324,6 +324,32 @@ export function takeString(ptr: Ptr): string | null {
 	}
 }
 
+/**
+ * The `text *` of a string, for an array of texts MEOS takes: an element of it
+ * crosses as a string, as a `text *` a wrapper takes alone does. The caller
+ * frees it with meos_free.
+ */
+export function makeText(str: string): Ptr {
+	const _r = callPtr('meos_text_from_cstring', ['string'], [str]);
+	checkMeosError();
+	return _r;
+}
+
+/**
+ * The string of a `text *` of an array MEOS answers, which it frees: an element
+ * of it crosses as a string, as a `text *` a wrapper answers alone does.
+ */
+export function takeText(ptr: Ptr): string {
+	if (!ptr) throw new Error('takeText: an array of texts holds no text at this position');
+	try {
+		const _r = callPtr('meos_text_to_cstring', [ptrArgType()], [ptrArgVal(ptr)]);
+		checkMeosError();
+		return takeString(_r)!;
+	} finally {
+		meos_free(ptr);
+	}
+}
+
 // --- Generated wrappers ---
 
 // --- Types of their own the catalog names over a width ---
