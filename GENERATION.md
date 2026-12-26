@@ -52,6 +52,12 @@ This document states the rule every MobilityDB binding follows, as MobilityDB's
    (`ValueCount`, which carries a percent) is declared in the module alone, and the generation
    stops if a member of the layer answers or takes it. Over the catalog of MobilityDB
    `b4b85824c2` the layer declares 66 records.
+   A text is a JavaScript string wherever it crosses, alone or as an element of an array: the
+   C wrapper converts a `text *` it takes or answers alone (`cstring_to_text`,
+   `text_to_cstring`), and the object layer converts each element of an array of `text *`
+   through the two functions of the module that do the same (`makeText` for an array it takes,
+   `takeText` for an array MEOS answers, which frees each text), so `TText.values()` answers
+   `string[]` and `Jsonb.deleteArray(keys)` takes one.
 
 ## Who releases a value
 

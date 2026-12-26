@@ -42,7 +42,7 @@ An ancestor already has a method of this name with other parameters, and TypeScr
 
 | class | member | what is missing |
 |---|---|---|
-| TJsonb | insert | tjsonb_insert (Text[],Jsonb,boolean)=>this \| null beside the inherited (Temporal,boolean)=>this |
+| TJsonb | insert | tjsonb_insert (string[],Jsonb,boolean)=>this \| null beside the inherited (Temporal,boolean)=>this |
 
 ## aggregate served by several transitions (0)
 

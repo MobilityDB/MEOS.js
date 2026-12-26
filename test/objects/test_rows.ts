@@ -32,7 +32,7 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../core/runtime/meos.js';
-import { Geo, Jsonb, Pose, STBox, TBox, Text, TFloat, TGeometry, TGeomPoint, TInt, TsTzSpanSet }
+import { Geo, Jsonb, Pose, STBox, TBox, TFloat, TGeometry, TGeomPoint, TInt, TsTzSpanSet }
 	from '../../core/objects/objects.generated.js';
 
 before(async () => {
@@ -72,9 +72,7 @@ describe('generated object layer: the rows of a function, as records', () => {
 	it('answers the keys of a JSON object with the value of each', () => {
 		using jb = Jsonb.fromText('{"a": 1, "b": "x"}', false);
 		assert.deepEqual(jb.each().map(r => r.value.toString()), ['1', '"x"']);
-		const texts = jb.eachText();
-		assert.equal(texts.length, 2);
-		for (const r of texts) assert.ok(r.key instanceof Text && r.value instanceof Text);
+		assert.deepEqual(jb.eachText(), [{ key: 'a', value: '1' }, { key: 'b', value: 'x' }]);
 	});
 
 	it('numbers the tiles of a box from one', () => {
