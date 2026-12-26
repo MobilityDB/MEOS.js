@@ -166,6 +166,15 @@ const char *meos_ping() { return "pong"; }
 EMSCRIPTEN_KEEPALIVE
 int meos_pointer_size() { return (int) sizeof(void *); }
 
+/* --- A text of an array ---
+ * An element of an array of `text *` crosses as a string, as a `text *` a
+ * wrapper takes or answers alone does (cstring_to_text, text_to_cstring). */
+EMSCRIPTEN_KEEPALIVE
+text *meos_text_from_cstring(const char *str) { return cstring_to_text(str); }
+
+EMSCRIPTEN_KEEPALIVE
+char *meos_text_to_cstring(const text *txt) { return text_to_cstring(txt); }
+
 /* --- Generated wrappers --- */
 /* === meos.h === */
 
@@ -243,52 +252,88 @@ EMSCRIPTEN_KEEPALIVE
 char * cstring_to_text_w(const char * str) {
   text *_t = cstring_to_text(str);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * text_in_w(const char * str) {
   text *_t = text_in(str);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * text_out_w(const char * txt, size_t * size_out) {
-  return text_out(cstring_to_text(txt), size_out);
+  text *_txt_txt = cstring_to_text(txt);
+  char * _r = text_out(_txt_txt, size_out);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 int text_cmp_w(const char * txt1, const char * txt2, Oid collid) {
-  return text_cmp(cstring_to_text(txt1), cstring_to_text(txt2), collid);
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  int _r = text_cmp(_txt_txt1, _txt_txt2, collid);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * text_initcap_w(const char * txt) {
-  text *_t = text_initcap(cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  text *_t = text_initcap(_txt_txt);
+  free(_txt_txt);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * text_lower_w(const char * txt) {
-  text *_t = text_lower(cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  text *_t = text_lower(_txt_txt);
+  free(_txt_txt);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * text_upper_w(const char * txt) {
-  text *_t = text_upper(cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  text *_t = text_upper(_txt_txt);
+  free(_txt_txt);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * textcat_text_text_w(const char * txt1, const char * txt2) {
-  text *_t = textcat_text_text(cstring_to_text(txt1), cstring_to_text(txt2));
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  text *_t = textcat_text_text(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -953,12 +998,18 @@ int32 date_to_unix_days_w(DateADT d) {
 
 EMSCRIPTEN_KEEPALIVE
 Set * dateset_origins_w(const Set * s, const char * zone) {
-  return dateset_origins(s, cstring_to_text(zone));
+  text *_txt_zone = cstring_to_text(zone);
+  Set * _r = dateset_origins(s, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 Set * dateset_origins_interval_w(const Set * s, const char * zone, const Interval * local) {
-  return dateset_origins_interval(s, cstring_to_text(zone), local);
+  text *_txt_zone = cstring_to_text(zone);
+  Set * _r = dateset_origins_interval(s, _txt_zone, local);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -1088,7 +1139,10 @@ SpanSet * span_to_spanset_w(const Span * s) {
 
 EMSCRIPTEN_KEEPALIVE
 Set * text_to_set_w(const char * txt) {
-  return text_to_set(cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Set * _r = text_to_set(_txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -1495,14 +1549,20 @@ EMSCRIPTEN_KEEPALIVE
 char * textset_end_value_w(const Set * s) {
   text *_t = textset_end_value(s);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * textset_start_value_w(const Set * s) {
   text *_t = textset_start_value(s);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -1510,6 +1570,7 @@ int textset_value_n_w(const Set * s, int n, char * *_out) {
   text * r;
   if (!textset_value_n(s, n, &r)) return 0;
   *_out = text_to_cstring(r);
+  free(r);
   return 1;
 }
 
@@ -1861,12 +1922,18 @@ Set * set_round_w(const Set * s, int maxdd) {
 
 EMSCRIPTEN_KEEPALIVE
 Set * textcat_text_textset_w(const char * txt, const Set * s) {
-  return textcat_text_textset(cstring_to_text(txt), s);
+  text *_txt_txt = cstring_to_text(txt);
+  Set * _r = textcat_text_textset(_txt_txt, s);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 Set * textcat_textset_text_w(const Set * s, const char * txt) {
-  return textcat_textset_text(s, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Set * _r = textcat_textset_text(s, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -2336,7 +2403,10 @@ int contained_spanset_spanset_w(const SpanSet * ss1, const SpanSet * ss2) {
 
 EMSCRIPTEN_KEEPALIVE
 int contained_text_set_w(const char * txt, const Set * s) {
-  return (int) contained_text_set(cstring_to_text(txt), s);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = (int) contained_text_set(_txt_txt, s);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -2381,7 +2451,10 @@ int contains_set_set_w(const Set * s1, const Set * s2) {
 
 EMSCRIPTEN_KEEPALIVE
 int contains_set_text_w(const Set * s, const char * t) {
-  return (int) contains_set_text(s, cstring_to_text(t));
+  text *_txt_t = cstring_to_text(t);
+  int _r = (int) contains_set_text(s, _txt_t);
+  free(_txt_t);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -2676,7 +2749,10 @@ int left_set_set_w(const Set * s1, const Set * s2) {
 
 EMSCRIPTEN_KEEPALIVE
 int left_set_text_w(const Set * s, const char * txt) {
-  return (int) left_set_text(s, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = (int) left_set_text(s, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -2731,7 +2807,10 @@ int left_spanset_spanset_w(const SpanSet * ss1, const SpanSet * ss2) {
 
 EMSCRIPTEN_KEEPALIVE
 int left_text_set_w(const char * txt, const Set * s) {
-  return (int) left_text_set(cstring_to_text(txt), s);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = (int) left_text_set(_txt_txt, s);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -2921,7 +3000,10 @@ int overleft_set_set_w(const Set * s1, const Set * s2) {
 
 EMSCRIPTEN_KEEPALIVE
 int overleft_set_text_w(const Set * s, const char * txt) {
-  return (int) overleft_set_text(s, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = (int) overleft_set_text(s, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -2976,7 +3058,10 @@ int overleft_spanset_spanset_w(const SpanSet * ss1, const SpanSet * ss2) {
 
 EMSCRIPTEN_KEEPALIVE
 int overleft_text_set_w(const char * txt, const Set * s) {
-  return (int) overleft_text_set(cstring_to_text(txt), s);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = (int) overleft_text_set(_txt_txt, s);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3046,7 +3131,10 @@ int overright_set_set_w(const Set * s1, const Set * s2) {
 
 EMSCRIPTEN_KEEPALIVE
 int overright_set_text_w(const Set * s, const char * txt) {
-  return (int) overright_set_text(s, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = (int) overright_set_text(s, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3101,7 +3189,10 @@ int overright_spanset_spanset_w(const SpanSet * ss1, const SpanSet * ss2) {
 
 EMSCRIPTEN_KEEPALIVE
 int overright_text_set_w(const char * txt, const Set * s) {
-  return (int) overright_text_set(cstring_to_text(txt), s);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = (int) overright_text_set(_txt_txt, s);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3171,7 +3262,10 @@ int right_set_set_w(const Set * s1, const Set * s2) {
 
 EMSCRIPTEN_KEEPALIVE
 int right_set_text_w(const Set * s, const char * txt) {
-  return (int) right_set_text(s, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = (int) right_set_text(s, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3226,7 +3320,10 @@ int right_spanset_spanset_w(const SpanSet * ss1, const SpanSet * ss2) {
 
 EMSCRIPTEN_KEEPALIVE
 int right_text_set_w(const char * txt, const Set * s) {
-  return (int) right_text_set(cstring_to_text(txt), s);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = (int) right_text_set(_txt_txt, s);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3326,7 +3423,10 @@ SpanSet * intersection_set_spanset_w(const Set * set, const SpanSet * ss) {
 
 EMSCRIPTEN_KEEPALIVE
 Set * intersection_set_text_w(const Set * s, const char * txt) {
-  return intersection_set_text(s, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Set * _r = intersection_set_text(s, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3416,7 +3516,10 @@ SpanSet * intersection_spanset_timestamptz_w(const SpanSet * ss, long long t) {
 
 EMSCRIPTEN_KEEPALIVE
 Set * intersection_text_set_w(const char * txt, const Set * s) {
-  return intersection_text_set(cstring_to_text(txt), s);
+  text *_txt_txt = cstring_to_text(txt);
+  Set * _r = intersection_text_set(_txt_txt, s);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3531,7 +3634,10 @@ SpanSet * minus_set_spanset_w(const Set * set, const SpanSet * ss) {
 
 EMSCRIPTEN_KEEPALIVE
 Set * minus_set_text_w(const Set * s, const char * txt) {
-  return minus_set_text(s, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Set * _r = minus_set_text(s, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3621,7 +3727,10 @@ SpanSet * minus_spanset_timestamptz_w(const SpanSet * ss, long long t) {
 
 EMSCRIPTEN_KEEPALIVE
 Set * minus_text_set_w(const char * txt, const Set * s) {
-  return minus_text_set(cstring_to_text(txt), s);
+  text *_txt_txt = cstring_to_text(txt);
+  Set * _r = minus_text_set(_txt_txt, s);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3736,7 +3845,10 @@ SpanSet * union_set_spanset_w(const Set * set, const SpanSet * ss) {
 
 EMSCRIPTEN_KEEPALIVE
 Set * union_set_text_w(const Set * s, const char * txt) {
-  return union_set_text(s, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Set * _r = union_set_text(s, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -3826,7 +3938,10 @@ SpanSet * union_spanset_timestamptz_w(const SpanSet * ss, long long t) {
 
 EMSCRIPTEN_KEEPALIVE
 Set * union_text_set_w(const char * txt, const Set * s) {
-  return union_text_set(cstring_to_text(txt), s);
+  text *_txt_txt = cstring_to_text(txt);
+  Set * _r = union_text_set(_txt_txt, s);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -4181,7 +4296,10 @@ uint8 * spansetstate_serialize_w(const SpanSet * state, size_t * size_out) {
 
 EMSCRIPTEN_KEEPALIVE
 Set * text_union_transfn_w(Set * state, const char * txt) {
-  return text_union_transfn(state, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Set * _r = text_union_transfn(state, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -5262,27 +5380,42 @@ TSequenceSet * tsequenceset_make_gaps_w(TInstant ** instants, int count, interpT
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * ttext_from_base_temp_w(const char * txt, const Temporal * temp) {
-  return ttext_from_base_temp(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = ttext_from_base_temp(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 TInstant * ttextinst_make_w(const char * txt, long long t) {
-  return ttextinst_make(cstring_to_text(txt), (TimestampTz) t);
+  text *_txt_txt = cstring_to_text(txt);
+  TInstant * _r = ttextinst_make(_txt_txt, (TimestampTz) t);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 TSequence * ttextseq_from_base_tstzset_w(const char * txt, const Set * s) {
-  return ttextseq_from_base_tstzset(cstring_to_text(txt), s);
+  text *_txt_txt = cstring_to_text(txt);
+  TSequence * _r = ttextseq_from_base_tstzset(_txt_txt, s);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 TSequence * ttextseq_from_base_tstzspan_w(const char * txt, const Span * s) {
-  return ttextseq_from_base_tstzspan(cstring_to_text(txt), s);
+  text *_txt_txt = cstring_to_text(txt);
+  TSequence * _r = ttextseq_from_base_tstzspan(_txt_txt, s);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 TSequenceSet * ttextseqset_from_base_tstzspanset_w(const char * txt, const SpanSet * ss) {
-  return ttextseqset_from_base_tstzspanset(cstring_to_text(txt), ss);
+  text *_txt_txt = cstring_to_text(txt);
+  TSequenceSet * _r = ttextseqset_from_base_tstzspanset(_txt_txt, ss);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -5721,35 +5854,50 @@ EMSCRIPTEN_KEEPALIVE
 char * ttext_end_value_w(const Temporal * temp) {
   text *_t = ttext_end_value(temp);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * ttext_max_value_w(const Temporal * temp) {
   text *_t = ttext_max_value(temp);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * ttext_min_value_w(const Temporal * temp) {
   text *_t = ttext_min_value(temp);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * ttext_start_value_w(const Temporal * temp) {
   text *_t = ttext_start_value(temp);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * ttext_value_w(const Temporal * temp) {
   text *_t = ttext_value(temp);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -5757,6 +5905,7 @@ int ttext_value_at_timestamptz_w(const Temporal * temp, long long t, int strict,
   text * r;
   if (!ttext_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, &r)) return 0;
   *_out = text_to_cstring(r);
+  free(r);
   return 1;
 }
 
@@ -5765,6 +5914,7 @@ int ttext_value_n_w(const Temporal * temp, int n, char * *_out) {
   text * r;
   if (!ttext_value_n(temp, n, &r)) return 0;
   *_out = text_to_cstring(r);
+  free(r);
   return 1;
 }
 
@@ -6120,12 +6270,18 @@ Temporal * tnumber_minus_tbox_w(const Temporal * temp, const TBox * bbox) {
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * ttext_at_value_w(const Temporal * temp, const char * txt) {
-  return ttext_at_value(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = ttext_at_value(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * ttext_minus_value_w(const Temporal * temp, const char * txt) {
-  return ttext_minus_value(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = ttext_minus_value(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6195,7 +6351,10 @@ int always_eq_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2
 
 EMSCRIPTEN_KEEPALIVE
 int always_eq_text_ttext_w(const char * txt, const Temporal * temp) {
-  return always_eq_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = always_eq_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6220,7 +6379,10 @@ int always_eq_tbigint_bigint_w(const Temporal * temp, int64 i) {
 
 EMSCRIPTEN_KEEPALIVE
 int always_eq_ttext_text_w(const Temporal * temp, const char * txt) {
-  return always_eq_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = always_eq_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6240,7 +6402,10 @@ int always_ge_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2
 
 EMSCRIPTEN_KEEPALIVE
 int always_ge_text_ttext_w(const char * txt, const Temporal * temp) {
-  return always_ge_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = always_ge_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6265,7 +6430,10 @@ int always_ge_tbigint_bigint_w(const Temporal * temp, int64 i) {
 
 EMSCRIPTEN_KEEPALIVE
 int always_ge_ttext_text_w(const Temporal * temp, const char * txt) {
-  return always_ge_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = always_ge_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6285,7 +6453,10 @@ int always_gt_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2
 
 EMSCRIPTEN_KEEPALIVE
 int always_gt_text_ttext_w(const char * txt, const Temporal * temp) {
-  return always_gt_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = always_gt_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6310,7 +6481,10 @@ int always_gt_tbigint_bigint_w(const Temporal * temp, int64 i) {
 
 EMSCRIPTEN_KEEPALIVE
 int always_gt_ttext_text_w(const Temporal * temp, const char * txt) {
-  return always_gt_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = always_gt_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6330,7 +6504,10 @@ int always_le_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2
 
 EMSCRIPTEN_KEEPALIVE
 int always_le_text_ttext_w(const char * txt, const Temporal * temp) {
-  return always_le_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = always_le_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6355,7 +6532,10 @@ int always_le_tbigint_bigint_w(const Temporal * temp, int64 i) {
 
 EMSCRIPTEN_KEEPALIVE
 int always_le_ttext_text_w(const Temporal * temp, const char * txt) {
-  return always_le_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = always_le_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6375,7 +6555,10 @@ int always_lt_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2
 
 EMSCRIPTEN_KEEPALIVE
 int always_lt_text_ttext_w(const char * txt, const Temporal * temp) {
-  return always_lt_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = always_lt_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6400,7 +6583,10 @@ int always_lt_tbigint_bigint_w(const Temporal * temp, int64 i) {
 
 EMSCRIPTEN_KEEPALIVE
 int always_lt_ttext_text_w(const Temporal * temp, const char * txt) {
-  return always_lt_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = always_lt_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6430,7 +6616,10 @@ int always_ne_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2
 
 EMSCRIPTEN_KEEPALIVE
 int always_ne_text_ttext_w(const char * txt, const Temporal * temp) {
-  return always_ne_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = always_ne_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6455,7 +6644,10 @@ int always_ne_tbigint_bigint_w(const Temporal * temp, int64 i) {
 
 EMSCRIPTEN_KEEPALIVE
 int always_ne_ttext_text_w(const Temporal * temp, const char * txt) {
-  return always_ne_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = always_ne_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6520,7 +6712,10 @@ int ever_eq_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2) 
 
 EMSCRIPTEN_KEEPALIVE
 int ever_eq_text_ttext_w(const char * txt, const Temporal * temp) {
-  return ever_eq_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = ever_eq_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6545,7 +6740,10 @@ int ever_eq_tbigint_bigint_w(const Temporal * temp, int64 i) {
 
 EMSCRIPTEN_KEEPALIVE
 int ever_eq_ttext_text_w(const Temporal * temp, const char * txt) {
-  return ever_eq_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = ever_eq_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6565,7 +6763,10 @@ int ever_ge_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2) 
 
 EMSCRIPTEN_KEEPALIVE
 int ever_ge_text_ttext_w(const char * txt, const Temporal * temp) {
-  return ever_ge_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = ever_ge_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6590,7 +6791,10 @@ int ever_ge_tbigint_bigint_w(const Temporal * temp, int64 i) {
 
 EMSCRIPTEN_KEEPALIVE
 int ever_ge_ttext_text_w(const Temporal * temp, const char * txt) {
-  return ever_ge_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = ever_ge_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6610,7 +6814,10 @@ int ever_gt_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2) 
 
 EMSCRIPTEN_KEEPALIVE
 int ever_gt_text_ttext_w(const char * txt, const Temporal * temp) {
-  return ever_gt_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = ever_gt_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6635,7 +6842,10 @@ int ever_gt_tbigint_bigint_w(const Temporal * temp, int64 i) {
 
 EMSCRIPTEN_KEEPALIVE
 int ever_gt_ttext_text_w(const Temporal * temp, const char * txt) {
-  return ever_gt_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = ever_gt_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6655,7 +6865,10 @@ int ever_le_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2) 
 
 EMSCRIPTEN_KEEPALIVE
 int ever_le_text_ttext_w(const char * txt, const Temporal * temp) {
-  return ever_le_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = ever_le_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6680,7 +6893,10 @@ int ever_le_tbigint_bigint_w(const Temporal * temp, int64 i) {
 
 EMSCRIPTEN_KEEPALIVE
 int ever_le_ttext_text_w(const Temporal * temp, const char * txt) {
-  return ever_le_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = ever_le_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6700,7 +6916,10 @@ int ever_lt_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2) 
 
 EMSCRIPTEN_KEEPALIVE
 int ever_lt_text_ttext_w(const char * txt, const Temporal * temp) {
-  return ever_lt_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = ever_lt_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6725,7 +6944,10 @@ int ever_lt_tbigint_bigint_w(const Temporal * temp, int64 i) {
 
 EMSCRIPTEN_KEEPALIVE
 int ever_lt_ttext_text_w(const Temporal * temp, const char * txt) {
-  return ever_lt_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = ever_lt_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6755,7 +6977,10 @@ int ever_ne_temporal_temporal_w(const Temporal * temp1, const Temporal * temp2) 
 
 EMSCRIPTEN_KEEPALIVE
 int ever_ne_text_ttext_w(const char * txt, const Temporal * temp) {
-  return ever_ne_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = ever_ne_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6780,7 +7005,10 @@ int ever_ne_tbigint_bigint_w(const Temporal * temp, int64 i) {
 
 EMSCRIPTEN_KEEPALIVE
 int ever_ne_ttext_text_w(const Temporal * temp, const char * txt) {
-  return ever_ne_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = ever_ne_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6855,7 +7083,10 @@ Temporal * teq_temporal_temporal_w(const Temporal * temp1, const Temporal * temp
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * teq_text_ttext_w(const char * txt, const Temporal * temp) {
-  return teq_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = teq_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6870,7 +7101,10 @@ Temporal * teq_tint_int_w(const Temporal * temp, int32 i) {
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * teq_ttext_text_w(const Temporal * temp, const char * txt) {
-  return teq_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = teq_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6895,7 +7129,10 @@ Temporal * tge_temporal_temporal_w(const Temporal * temp1, const Temporal * temp
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tge_text_ttext_w(const char * txt, const Temporal * temp) {
-  return tge_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = tge_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6915,7 +7152,10 @@ Temporal * tge_tint_int_w(const Temporal * temp, int32 i) {
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tge_ttext_text_w(const Temporal * temp, const char * txt) {
-  return tge_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = tge_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6940,7 +7180,10 @@ Temporal * tgt_temporal_temporal_w(const Temporal * temp1, const Temporal * temp
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tgt_text_ttext_w(const char * txt, const Temporal * temp) {
-  return tgt_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = tgt_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6960,7 +7203,10 @@ Temporal * tgt_tint_int_w(const Temporal * temp, int32 i) {
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tgt_ttext_text_w(const Temporal * temp, const char * txt) {
-  return tgt_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = tgt_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -6985,7 +7231,10 @@ Temporal * tle_temporal_temporal_w(const Temporal * temp1, const Temporal * temp
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tle_text_ttext_w(const char * txt, const Temporal * temp) {
-  return tle_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = tle_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7005,7 +7254,10 @@ Temporal * tle_tint_int_w(const Temporal * temp, int32 i) {
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tle_ttext_text_w(const Temporal * temp, const char * txt) {
-  return tle_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = tle_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7030,7 +7282,10 @@ Temporal * tlt_temporal_temporal_w(const Temporal * temp1, const Temporal * temp
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tlt_text_ttext_w(const char * txt, const Temporal * temp) {
-  return tlt_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = tlt_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7050,7 +7305,10 @@ Temporal * tlt_tint_int_w(const Temporal * temp, int32 i) {
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tlt_ttext_text_w(const Temporal * temp, const char * txt) {
-  return tlt_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = tlt_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7090,7 +7348,10 @@ Temporal * tne_temporal_temporal_w(const Temporal * temp1, const Temporal * temp
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tne_text_ttext_w(const char * txt, const Temporal * temp) {
-  return tne_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = tne_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7105,7 +7366,10 @@ Temporal * tne_tint_int_w(const Temporal * temp, int32 i) {
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tne_ttext_text_w(const Temporal * temp, const char * txt) {
-  return tne_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = tne_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -7925,12 +8189,18 @@ Temporal * tnumber_delta_value_w(const Temporal * temp) {
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * textcat_text_ttext_w(const char * txt, const Temporal * temp) {
-  return textcat_text_ttext(cstring_to_text(txt), temp);
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = textcat_text_ttext(_txt_txt, temp);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * textcat_ttext_text_w(const Temporal * temp, const char * txt) {
-  return textcat_ttext_text(temp, cstring_to_text(txt));
+  text *_txt_txt = cstring_to_text(txt);
+  Temporal * _r = textcat_ttext_text(temp, _txt_txt);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13311,17 +13581,26 @@ EMSCRIPTEN_KEEPALIVE
 char * json_in_w(const char * str) {
   text *_t = json_in(str);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * json_out_w(const char * js, size_t * size_out) {
-  return json_out(cstring_to_text(js), size_out);
+  text *_txt_js = cstring_to_text(js);
+  char * _r = json_out(_txt_js, size_out);
+  free(_txt_js);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 Jsonb * jsonb_from_text_w(const char * txt, int unique_keys) {
-  return jsonb_from_text(cstring_to_text(txt), (bool) unique_keys);
+  text *_txt_txt = cstring_to_text(txt);
+  Jsonb * _r = jsonb_from_text(_txt_txt, (bool) unique_keys);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13338,14 +13617,20 @@ EMSCRIPTEN_KEEPALIVE
 char * json_make_w(text ** keys_vals, int count) {
   text *_t = json_make(keys_vals, count);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * json_make_two_arg_w(text ** keys, text ** values, int count) {
   text *_t = json_make_two_arg(keys, values, count);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13402,86 +13687,146 @@ EMSCRIPTEN_KEEPALIVE
 char * jsonb_to_text_w(const Jsonb * jb) {
   text *_t = jsonb_to_text(jb);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * json_array_element_w(const char * js, int element) {
-  text *_t = json_array_element(cstring_to_text(js), element);
+  text *_txt_js = cstring_to_text(js);
+  text *_t = json_array_element(_txt_js, element);
+  free(_txt_js);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * json_array_element_text_w(const char * js, int element) {
-  text *_t = json_array_element_text(cstring_to_text(js), element);
+  text *_txt_js = cstring_to_text(js);
+  text *_t = json_array_element_text(_txt_js, element);
+  free(_txt_js);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 text ** json_array_elements_w(const char * js, int * count) {
-  return json_array_elements(cstring_to_text(js), count);
+  text *_txt_js = cstring_to_text(js);
+  text ** _r = json_array_elements(_txt_js, count);
+  free(_txt_js);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 text ** json_array_elements_text_w(const char * js, int * count) {
-  return json_array_elements_text(cstring_to_text(js), count);
+  text *_txt_js = cstring_to_text(js);
+  text ** _r = json_array_elements_text(_txt_js, count);
+  free(_txt_js);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 int json_array_length_w(const char * js) {
-  return json_array_length(cstring_to_text(js));
+  text *_txt_js = cstring_to_text(js);
+  int _r = json_array_length(_txt_js);
+  free(_txt_js);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 text ** json_each_w(const char * js, text *** values, int * count) {
-  return json_each(cstring_to_text(js), values, count);
+  text *_txt_js = cstring_to_text(js);
+  text ** _r = json_each(_txt_js, values, count);
+  free(_txt_js);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 text ** json_each_text_w(const char * js, text *** values, int * count) {
-  return json_each_text(cstring_to_text(js), values, count);
+  text *_txt_js = cstring_to_text(js);
+  text ** _r = json_each_text(_txt_js, values, count);
+  free(_txt_js);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * json_extract_path_w(const char * js, text ** path_elems, int path_len) {
-  text *_t = json_extract_path(cstring_to_text(js), path_elems, path_len);
+  text *_txt_js = cstring_to_text(js);
+  text *_t = json_extract_path(_txt_js, path_elems, path_len);
+  free(_txt_js);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * json_extract_path_text_w(const char * js, text ** path_elems, int path_len) {
-  text *_t = json_extract_path_text(cstring_to_text(js), path_elems, path_len);
+  text *_txt_js = cstring_to_text(js);
+  text *_t = json_extract_path_text(_txt_js, path_elems, path_len);
+  free(_txt_js);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * json_object_field_w(const char * js, const char * key) {
-  text *_t = json_object_field(cstring_to_text(js), cstring_to_text(key));
+  text *_txt_js = cstring_to_text(js);
+  text *_txt_key = cstring_to_text(key);
+  text *_t = json_object_field(_txt_js, _txt_key);
+  free(_txt_js);
+  free(_txt_key);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * json_object_field_text_w(const char * js, const char * key) {
-  text *_t = json_object_field_text(cstring_to_text(js), cstring_to_text(key));
+  text *_txt_js = cstring_to_text(js);
+  text *_txt_key = cstring_to_text(key);
+  text *_t = json_object_field_text(_txt_js, _txt_key);
+  free(_txt_js);
+  free(_txt_key);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
 text ** json_object_keys_w(const char * js, int * count) {
-  return json_object_keys(cstring_to_text(js), count);
+  text *_txt_js = cstring_to_text(js);
+  text ** _r = json_object_keys(_txt_js, count);
+  free(_txt_js);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * json_typeof_w(const char * js) {
-  text *_t = json_typeof(cstring_to_text(js));
+  text *_txt_js = cstring_to_text(js);
+  text *_t = json_typeof(_txt_js);
+  free(_txt_js);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13493,7 +13838,10 @@ EMSCRIPTEN_KEEPALIVE
 char * jsonb_array_element_text_w(const Jsonb * jb, int element) {
   text *_t = jsonb_array_element_text(jb, element);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13533,7 +13881,10 @@ text ** jsonb_each_text_w(const Jsonb * jb, text *** values, int * count) {
 
 EMSCRIPTEN_KEEPALIVE
 int jsonb_exists_w(const Jsonb * jb, const char * key) {
-  return (int) jsonb_exists(jb, cstring_to_text(key));
+  text *_txt_key = cstring_to_text(key);
+  int _r = (int) jsonb_exists(jb, _txt_key);
+  free(_txt_key);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13550,7 +13901,10 @@ EMSCRIPTEN_KEEPALIVE
 char * jsonb_extract_path_text_w(const Jsonb * jb, text ** path_elems, int path_len) {
   text *_t = jsonb_extract_path_text(jb, path_elems, path_len);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13570,14 +13924,22 @@ int jsonb_mem_size_w(const Jsonb * jb) {
 
 EMSCRIPTEN_KEEPALIVE
 Jsonb * jsonb_object_field_w(const Jsonb * jb, const char * key) {
-  return jsonb_object_field(jb, cstring_to_text(key));
+  text *_txt_key = cstring_to_text(key);
+  Jsonb * _r = jsonb_object_field(jb, _txt_key);
+  free(_txt_key);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 char * jsonb_object_field_text_w(const Jsonb * jb, const char * key) {
-  text *_t = jsonb_object_field_text(jb, cstring_to_text(key));
+  text *_txt_key = cstring_to_text(key);
+  text *_t = jsonb_object_field_text(jb, _txt_key);
+  free(_txt_key);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13587,9 +13949,14 @@ text ** jsonb_object_keys_w(const Jsonb * jb, int * count) {
 
 EMSCRIPTEN_KEEPALIVE
 char * json_strip_nulls_w(const char * js, int strip_in_arrays) {
-  text *_t = json_strip_nulls(cstring_to_text(js), (bool) strip_in_arrays);
+  text *_txt_js = cstring_to_text(js);
+  text *_t = json_strip_nulls(_txt_js, (bool) strip_in_arrays);
+  free(_txt_js);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13599,7 +13966,10 @@ Jsonb * jsonb_concat_w(const Jsonb * jb1, const Jsonb * jb2) {
 
 EMSCRIPTEN_KEEPALIVE
 Jsonb * jsonb_delete_w(const Jsonb * jb, const char * key) {
-  return jsonb_delete(jb, cstring_to_text(key));
+  text *_txt_key = cstring_to_text(key);
+  Jsonb * _r = jsonb_delete(jb, _txt_key);
+  free(_txt_key);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13626,7 +13996,10 @@ EMSCRIPTEN_KEEPALIVE
 char * jsonb_pretty_w(const Jsonb * jb) {
   text *_t = jsonb_pretty(jb);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13636,7 +14009,10 @@ Jsonb * jsonb_set_w(const Jsonb * jb, text ** path_elems, int path_len, const Js
 
 EMSCRIPTEN_KEEPALIVE
 Jsonb * jsonb_set_lax_w(const Jsonb * jb, text ** path_elems, int path_len, const Jsonb * newjb, int create, const char * handle_null) {
-  return jsonb_set_lax(jb, path_elems, path_len, newjb, (bool) create, cstring_to_text(handle_null));
+  text *_txt_handle_null = cstring_to_text(handle_null);
+  Jsonb * _r = jsonb_set_lax(jb, path_elems, path_len, newjb, (bool) create, _txt_handle_null);
+  free(_txt_handle_null);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13789,12 +14165,18 @@ Set * jsonbset_array_length_w(const Set * set) {
 
 EMSCRIPTEN_KEEPALIVE
 Set * jsonbset_object_field_w(const Set * set, const char * key, nullHandleType null_handle) {
-  return jsonbset_object_field(set, cstring_to_text(key), null_handle);
+  text *_txt_key = cstring_to_text(key);
+  Set * _r = jsonbset_object_field(set, _txt_key, null_handle);
+  free(_txt_key);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 Set * jsonbset_object_field_text_w(const Set * set, const char * key, nullHandleType null_handle) {
-  return jsonbset_object_field_text(set, cstring_to_text(key), null_handle);
+  text *_txt_key = cstring_to_text(key);
+  Set * _r = jsonbset_object_field_text(set, _txt_key, null_handle);
+  free(_txt_key);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13814,7 +14196,10 @@ Set * jsonbset_delete_index_w(const Set * set, int idx) {
 
 EMSCRIPTEN_KEEPALIVE
 Set * jsonbset_delete_w(const Set * set, const char * key) {
-  return jsonbset_delete(set, cstring_to_text(key));
+  text *_txt_key = cstring_to_text(key);
+  Set * _r = jsonbset_delete(set, _txt_key);
+  free(_txt_key);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13824,7 +14209,10 @@ Set * jsonbset_delete_array_w(const Set * set, text ** keys, int count) {
 
 EMSCRIPTEN_KEEPALIVE
 bool * jsonbset_exists_w(const Set * set, const char * key, int * count) {
-  return jsonbset_exists(set, cstring_to_text(key), count);
+  text *_txt_key = cstring_to_text(key);
+  bool * _r = jsonbset_exists(set, _txt_key, count);
+  free(_txt_key);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13839,7 +14227,10 @@ Set * jsonbset_set_w(const Set * set, text ** keys, int count, const Jsonb * new
 
 EMSCRIPTEN_KEEPALIVE
 Set * jsonbset_set_lax_w(const Set * set, text ** keys, int count, const Jsonb * newjb, int create, const char * null_handle) {
-  return jsonbset_set_lax(set, keys, count, newjb, (bool) create, cstring_to_text(null_handle));
+  text *_txt_null_handle = cstring_to_text(null_handle);
+  Set * _r = jsonbset_set_lax(set, keys, count, newjb, (bool) create, _txt_null_handle);
+  free(_txt_null_handle);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -14120,7 +14511,10 @@ Temporal * tjson_extract_path_w(const Temporal * temp, text ** path_elems, int p
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tjson_object_field_w(const Temporal * temp, const char * key, nullHandleType null_handle) {
-  return tjson_object_field(temp, cstring_to_text(key), null_handle);
+  text *_txt_key = cstring_to_text(key);
+  Temporal * _r = tjson_object_field(temp, _txt_key, null_handle);
+  free(_txt_key);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -14145,7 +14539,10 @@ Temporal * tjsonb_array_length_w(const Temporal * temp) {
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tjsonb_delete_w(const Temporal * temp, const char * key) {
-  return tjsonb_delete(temp, cstring_to_text(key));
+  text *_txt_key = cstring_to_text(key);
+  Temporal * _r = tjsonb_delete(temp, _txt_key);
+  free(_txt_key);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -14165,7 +14562,10 @@ Temporal * tjsonb_delete_path_w(const Temporal * temp, text ** path_elems, int p
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tjsonb_exists_w(const Temporal * temp, const char * key) {
-  return tjsonb_exists(temp, cstring_to_text(key));
+  text *_txt_key = cstring_to_text(key);
+  Temporal * _r = tjsonb_exists(temp, _txt_key);
+  free(_txt_key);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -14200,12 +14600,18 @@ Temporal * tjsonb_insert_w(const Temporal * temp, text ** keys, int count, const
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tjsonb_object_field_w(const Temporal * temp, const char * key, nullHandleType null_handle) {
-  return tjsonb_object_field(temp, cstring_to_text(key), null_handle);
+  text *_txt_key = cstring_to_text(key);
+  Temporal * _r = tjsonb_object_field(temp, _txt_key, null_handle);
+  free(_txt_key);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tjsonb_object_field_text_w(const Temporal * temp, const char * key, nullHandleType null_handle) {
-  return tjsonb_object_field_text(temp, cstring_to_text(key), null_handle);
+  text *_txt_key = cstring_to_text(key);
+  Temporal * _r = tjsonb_object_field_text(temp, _txt_key, null_handle);
+  free(_txt_key);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -14240,7 +14646,10 @@ Temporal * tjsonb_set_w(const Temporal * temp, text ** keys, int count, const Js
 
 EMSCRIPTEN_KEEPALIVE
 Temporal * tjsonb_set_lax_w(const Temporal * temp, text ** keys, int count, const Jsonb * newjb, int create, const char * null_handle) {
-  return tjsonb_set_lax(temp, keys, count, newjb, (bool) create, cstring_to_text(null_handle));
+  text *_txt_null_handle = cstring_to_text(null_handle);
+  Temporal * _r = tjsonb_set_lax(temp, keys, count, newjb, (bool) create, _txt_null_handle);
+  free(_txt_null_handle);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -21032,7 +21441,10 @@ EMSCRIPTEN_KEEPALIVE
 char * bool_to_text_w(int b) {
   text *_t = bool_to_text((bool) b);
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 
@@ -21739,7 +22151,10 @@ Interval * interval_negate_w(const Interval * interv) {
 
 EMSCRIPTEN_KEEPALIVE
 float8 interval_part_w(const Interval * interv, const char * units) {
-  return interval_part(interv, cstring_to_text(units));
+  text *_txt_units = cstring_to_text(units);
+  float8 _r = interval_part(interv, _txt_units);
+  free(_txt_units);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -21754,7 +22169,10 @@ Interval * interval_smaller_w(const Interval * interv1, const Interval * interv2
 
 EMSCRIPTEN_KEEPALIVE
 Interval * interval_trunc_w(const Interval * interv, const char * units) {
-  return interval_trunc(interv, cstring_to_text(units));
+  text *_txt_units = cstring_to_text(units);
+  Interval * _r = interval_trunc(interv, _txt_units);
+  free(_txt_units);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -21777,62 +22195,118 @@ Interval * mul_interval_float8_w(const Interval * interv, float8 factor) {
 
 EMSCRIPTEN_KEEPALIVE
 int text_eq_w(const char * txt1, const char * txt2) {
-  return (int) text_eq(cstring_to_text(txt1), cstring_to_text(txt2));
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  int _r = (int) text_eq(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 int text_ge_w(const char * txt1, const char * txt2) {
-  return (int) text_ge(cstring_to_text(txt1), cstring_to_text(txt2));
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  int _r = (int) text_ge(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 int text_gt_w(const char * txt1, const char * txt2) {
-  return (int) text_gt(cstring_to_text(txt1), cstring_to_text(txt2));
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  int _r = (int) text_gt(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 uint32 text_hash_w(const char * txt, Oid collid) {
-  return text_hash(cstring_to_text(txt), collid);
+  text *_txt_txt = cstring_to_text(txt);
+  uint32 _r = text_hash(_txt_txt, collid);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 uint64 text_hash_extended_w(const char * txt, uint64 seed, Oid collid) {
-  return text_hash_extended(cstring_to_text(txt), seed, collid);
+  text *_txt_txt = cstring_to_text(txt);
+  uint64 _r = text_hash_extended(_txt_txt, seed, collid);
+  free(_txt_txt);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 int text_le_w(const char * txt1, const char * txt2) {
-  return (int) text_le(cstring_to_text(txt1), cstring_to_text(txt2));
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  int _r = (int) text_le(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 int text_lt_w(const char * txt1, const char * txt2) {
-  return (int) text_lt(cstring_to_text(txt1), cstring_to_text(txt2));
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  int _r = (int) text_lt(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 int text_ne_w(const char * txt1, const char * txt2) {
-  return (int) text_ne(cstring_to_text(txt1), cstring_to_text(txt2));
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  int _r = (int) text_ne(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 int text_pattern_ge_w(const char * txt1, const char * txt2) {
-  return (int) text_pattern_ge(cstring_to_text(txt1), cstring_to_text(txt2));
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  int _r = (int) text_pattern_ge(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 int text_pattern_gt_w(const char * txt1, const char * txt2) {
-  return (int) text_pattern_gt(cstring_to_text(txt1), cstring_to_text(txt2));
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  int _r = (int) text_pattern_gt(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 int text_pattern_le_w(const char * txt1, const char * txt2) {
-  return (int) text_pattern_le(cstring_to_text(txt1), cstring_to_text(txt2));
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  int _r = (int) text_pattern_le(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 int text_pattern_lt_w(const char * txt1, const char * txt2) {
-  return (int) text_pattern_lt(cstring_to_text(txt1), cstring_to_text(txt2));
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  int _r = (int) text_pattern_lt(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  return _r;
 }
 
 
@@ -21940,7 +22414,10 @@ int time_overlaps_w(TimeADT ts1, TimeADT te1, TimeADT ts2, TimeADT te2) {
 
 EMSCRIPTEN_KEEPALIVE
 float8 time_part_w(TimeADT time, const char * units) {
-  return time_part(time, cstring_to_text(units));
+  text *_txt_units = cstring_to_text(units);
+  float8 _r = time_part(time, _txt_units);
+  free(_txt_units);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -22070,7 +22547,10 @@ int timetz_overlaps_w(const TimeTzADT * ts1, const TimeTzADT * te1, const TimeTz
 
 EMSCRIPTEN_KEEPALIVE
 float8 timetz_part_w(const TimeTzADT * timetz, const char * units) {
-  return timetz_part(timetz, cstring_to_text(units));
+  text *_txt_units = cstring_to_text(units);
+  float8 _r = timetz_part(timetz, _txt_units);
+  free(_txt_units);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -22095,7 +22575,10 @@ TimeADT timetz_to_time_w(const TimeTzADT * timetz) {
 
 EMSCRIPTEN_KEEPALIVE
 TimeTzADT * timetz_zone_w(const TimeTzADT * timetz, const char * zone) {
-  return timetz_zone(timetz, cstring_to_text(zone));
+  text *_txt_zone = cstring_to_text(zone);
+  TimeTzADT * _r = timetz_zone(timetz, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 
@@ -22113,7 +22596,10 @@ long long add_timestamptz_interval_w(long long tstz, const Interval * interv) {
 
 EMSCRIPTEN_KEEPALIVE
 long long add_timestamptz_interval_at_zone_w(long long tstz, const Interval * interv, const char * zone) {
-  return add_timestamptz_interval_at_zone((TimestampTz) tstz, interv, cstring_to_text(zone));
+  text *_txt_zone = cstring_to_text(zone);
+  long long _r = add_timestamptz_interval_at_zone((TimestampTz) tstz, interv, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -22233,7 +22719,10 @@ long long minus_timestamptz_interval_w(long long tstz, const Interval * interv) 
 
 EMSCRIPTEN_KEEPALIVE
 long long minus_timestamptz_interval_at_zone_w(long long tstz, const Interval * interv, const char * zone) {
-  return minus_timestamptz_interval_at_zone((TimestampTz) tstz, interv, cstring_to_text(zone));
+  text *_txt_zone = cstring_to_text(zone);
+  long long _r = minus_timestamptz_interval_at_zone((TimestampTz) tstz, interv, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -22295,7 +22784,10 @@ EMSCRIPTEN_KEEPALIVE
 char * time_of_day_w() {
   text *_t = time_of_day();
   if (!_t) return NULL;
-  return text_to_cstring(_t);
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -22315,7 +22807,10 @@ int timestamp_overlaps_w(long long ts1, long long te1, long long ts2, long long 
 
 EMSCRIPTEN_KEEPALIVE
 float8 timestamp_part_w(long long ts, const char * units) {
-  return timestamp_part((Timestamp) ts, cstring_to_text(units));
+  text *_txt_units = cstring_to_text(units);
+  float8 _r = timestamp_part((Timestamp) ts, _txt_units);
+  free(_txt_units);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -22335,12 +22830,18 @@ long long timestamp_to_timestamptz_w(long long ts) {
 
 EMSCRIPTEN_KEEPALIVE
 long long timestamp_trunc_w(long long ts, const char * units) {
-  return timestamp_trunc((Timestamp) ts, cstring_to_text(units));
+  text *_txt_units = cstring_to_text(units);
+  long long _r = timestamp_trunc((Timestamp) ts, _txt_units);
+  free(_txt_units);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 long long timestamp_zone_w(long long ts, const char * zone) {
-  return timestamp_zone((Timestamp) ts, cstring_to_text(zone));
+  text *_txt_zone = cstring_to_text(zone);
+  long long _r = timestamp_zone((Timestamp) ts, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -22380,7 +22881,10 @@ long long timestamptz_make_w(int32 year, int32 month, int32 day, int32 hour, int
 
 EMSCRIPTEN_KEEPALIVE
 long long timestamptz_make_at_timezone_w(int32 year, int32 month, int32 day, int32 hour, int32 min, float8 sec, const char * zone) {
-  return timestamptz_make_at_timezone(year, month, day, hour, min, sec, cstring_to_text(zone));
+  text *_txt_zone = cstring_to_text(zone);
+  long long _r = timestamptz_make_at_timezone(year, month, day, hour, min, sec, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -22390,7 +22894,10 @@ int timestamptz_overlaps_w(long long ts1, long long te1, long long ts2, long lon
 
 EMSCRIPTEN_KEEPALIVE
 float8 timestamptz_part_w(long long tstz, const char * units) {
-  return timestamptz_part((TimestampTz) tstz, cstring_to_text(units));
+  text *_txt_units = cstring_to_text(units);
+  float8 _r = timestamptz_part((TimestampTz) tstz, _txt_units);
+  free(_txt_units);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -22410,16 +22917,27 @@ long long timestamptz_to_timestamp_w(long long tstz) {
 
 EMSCRIPTEN_KEEPALIVE
 long long timestamptz_trunc_w(long long tstz, const char * units) {
-  return timestamptz_trunc((TimestampTz) tstz, cstring_to_text(units));
+  text *_txt_units = cstring_to_text(units);
+  long long _r = timestamptz_trunc((TimestampTz) tstz, _txt_units);
+  free(_txt_units);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 long long timestamptz_trunc_zone_w(long long tstz, const char * units, const char * zone) {
-  return timestamptz_trunc_zone((TimestampTz) tstz, cstring_to_text(units), cstring_to_text(zone));
+  text *_txt_units = cstring_to_text(units);
+  text *_txt_zone = cstring_to_text(zone);
+  long long _r = timestamptz_trunc_zone((TimestampTz) tstz, _txt_units, _txt_zone);
+  free(_txt_units);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
 long long timestamptz_zone_w(long long tstz, const char * zone) {
-  return timestamptz_zone((TimestampTz) tstz, cstring_to_text(zone));
+  text *_txt_zone = cstring_to_text(zone);
+  long long _r = timestamptz_zone((TimestampTz) tstz, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 

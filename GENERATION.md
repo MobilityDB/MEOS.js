@@ -40,6 +40,24 @@ This document states the rule every MobilityDB binding follows, as MobilityDB's
 5. **A binding's object layer is generated from the catalog's object model.**
    `objects.generated.ts` is the object model's projection, 155 classes, and the package's main
    export, `meos.js`, exports it whole, as the subpath `meos.js/objects` does.
+   A function whose catalog signatures state the columns of its rows (`sqlSignatures[].columns`)
+   answers an array of records, one a row, or the record of its one row, as every binding does
+   (#asRows): the record is an interface of `readonly` fields, the columns in their order in
+   camel case (`W` is `w`, `frame_id` is `frameId`), named after the SQL type of the row, each
+   word spelled as the class of that name spells it (`time_tfloat` is `TimeTFloat`,
+   `int_tstzspanset` is `IntTsTzSpanSet`), or after the SQL function where the row is a `record`
+   (`jsonbEach` is `JsonbEach`). A member whose signatures over a class name several records goes
+   to the classes below it, each answering its own (`TFloat.timeSplit` answers `TimeTFloat[]`). A
+   struct of the record's name and fields stands for it (`GeomVal`); one of other fields
+   (`ValueCount`, which carries a percent) is declared in the module alone, and the generation
+   stops if a member of the layer answers or takes it. Over the catalog of MobilityDB
+   `b4b85824c2` the layer declares 66 records.
+   A text is a JavaScript string wherever it crosses, alone or as an element of an array: the
+   C wrapper converts a `text *` it takes or answers alone (`cstring_to_text`,
+   `text_to_cstring`), and the object layer converts each element of an array of `text *`
+   through the two functions of the module that do the same (`makeText` for an array it takes,
+   `takeText` for an array MEOS answers, which frees each text), so `TText.values()` answers
+   `string[]` and `Jsonb.deleteArray(keys)` takes one.
 
 ## Who releases a value
 
@@ -69,6 +87,14 @@ of this generator:
 
 `releaseCount()` answers the number of values the layer has released, which
 `test/objects/test_release.ts` reads.
+
+A value the flat layer converts to and from a JavaScript value is released by the wrapper that
+converts it. The C wrapper makes a text of each string it hands MEOS (`cstring_to_text`) and frees it
+once MEOS returns; a text MEOS answers, alone or through an out-parameter, is freed once
+`text_to_cstring` has copied it, since every function answering one states `ownership` `caller`, and
+the TypeScript wrapper frees that string, as it frees a `char *` MEOS answers, once it has read it
+(`takeString`); a `const char *` MEOS answers is its own. `test/functions/test_text_release.ts` reads
+the heap over two hundred calls of each.
 
 ## What is written by hand
 
