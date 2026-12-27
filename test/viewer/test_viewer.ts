@@ -95,6 +95,27 @@ describe('tgeompointsFromCollection', () => {
 		assert.equal(read.asText(), a.asText());
 	});
 
+	it('reads every page of the features of a collection', async () => {
+		using a = TGeomPoint.fromText(SEQ);
+		using b = TGeomPoint.fromText(SEQSET);
+		const origin = 'http://localhost:8080';
+		const whole = collection([a, b, a]);
+		// One feature a page: the link to the second is a path, as MobilityAPI
+		// states it, and the link to the third a whole URL
+		const second = '/collections/c/items?after=1&limit=1';
+		const pages = new Map<string, unknown>([
+			['/collections/c/items', { features: [{ id: 1 }], links: [{ rel: 'next', href: second }] }],
+			[second, { features: [{ id: 2 }], links: [{ rel: 'next', href: `${origin}/last` }] }],
+			['/last', { features: [{ id: 3 }], links: [{ rel: 'self', href: '/last' }] }],
+		]);
+		const points = await tgeompointsFromCollection(origin, 'c', async url => {
+			assert.ok(url.startsWith(origin), `${url} is not a URL of the server`);
+			const path = url.slice(origin.length);
+			return pages.get(path) ?? whole(path);
+		});
+		assert.deepEqual(points.map(p => p.numInstants()), [3, 2, 2, 3]);
+	});
+
 	it('names the URL a server fails on', async () => {
 		await assert.rejects(tgeompointsFromCollection('', 'none', collection([])),
 			/\/collections\/none\/items/);

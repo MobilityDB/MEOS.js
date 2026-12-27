@@ -70,7 +70,10 @@ function members(bytes: Uint8Array): TGeomPoint[] {
 	}
 }
 
-interface Items { features: { id: string | number }[] }
+interface Items {
+	features: { id: string | number }[];
+	links?: { rel: string; href: string }[];
+}
 interface TemporalGeometrySequence { geometrySequence: unknown[] }
 
 /**
@@ -78,7 +81,9 @@ interface TemporalGeometrySequence { geometrySequence: unknown[] }
  * API Moving Features server such as MobilityAPI: every member of the
  * TemporalGeometrySequence of every feature (OGC API Moving Features, Part 1),
  * read from the binary format when the server answers in it, as MobilityAPI
- * does, and from the MF-JSON of each member otherwise.
+ * does, and from the MF-JSON of each member otherwise. A server answers the
+ * features page by page, and every page is read, through the link of relation
+ * `next` that each one but the last carries.
  * @param origin The origin of the server, empty for the page's own
  * @param cid The identifier of the collection
  * @param get The function answering a JSON document, `fetch` by default
@@ -86,9 +91,16 @@ interface TemporalGeometrySequence { geometrySequence: unknown[] }
 export async function tgeompointsFromCollection(origin: string, cid: string,
 	get: JsonGetter = fetchJson): Promise<TGeomPoint[]> {
 	const base = `${origin}/collections/${encodeURIComponent(cid)}`;
-	const items = await get(`${base}/items`) as Items;
+	const features: Items['features'] = [];
+	for (let url: string | undefined = `${base}/items`; url !== undefined;) {
+		const page = await get(url) as Items;
+		features.push(...page.features);
+		const next = page.links?.find(link => link.rel === 'next')?.href;
+		// The server may state the link as a path from its origin
+		url = next?.startsWith('/') ? origin + next : next;
+	}
 	const result: TGeomPoint[] = [];
-	for (const feature of items.features) {
+	for (const feature of features) {
 		const fid = encodeURIComponent(String(feature.id));
 		const body = await get(`${base}/items/${fid}/tgsequence`, `${binaryMedia}, application/json`);
 		if (body instanceof Uint8Array) {
