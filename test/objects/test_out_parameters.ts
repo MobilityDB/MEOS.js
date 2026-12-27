@@ -112,8 +112,7 @@ describe('generated object layer: a value MEOS answers beside the arrays it fill
 
 describe('generated object layer: the values the catalog names a record of', () => {
 	it('answers the circle bounding a geometry as its center and its radius', () => {
-		using read = Geo.fromText('LINESTRING(0 0,2 0)', 0);
-		const line = new Geometry(read.ptr);
+		using line = Geometry.fromEWKT('LINESTRING(0 0,2 0)');
 		const circle = line.minimumBoundingRadius();
 		using center = circle.center;
 		assert.match(center.asText(6), /POINT\(1 0\)$/);
