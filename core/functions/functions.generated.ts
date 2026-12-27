@@ -15956,6 +15956,18 @@ export function json_typeof(js: string): string {
 	return takeString(_p) ?? '';
 }
 
+export function contained_jsonb_jsonb(jb1: Ptr, jb2: Ptr): boolean {
+	const _r = call<number>('contained_jsonb_jsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(jb1), ptrArgVal(jb2)]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
+export function contains_jsonb_jsonb(jb1: Ptr, jb2: Ptr): boolean {
+	const _r = call<number>('contains_jsonb_jsonb_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(jb1), ptrArgVal(jb2)]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
 export function jsonb_array_element(jb: Ptr, element: number): Ptr {
 	const _r = callPtr('jsonb_array_element_w', [ptrArgType(), 'number'], [ptrArgVal(jb), element]);
 	checkMeosError();
@@ -15982,18 +15994,6 @@ export function jsonb_array_elements_text(jb: Ptr, count: Ptr): Ptr {
 
 export function jsonb_array_length(jb: Ptr): number {
 	const _r = call<number>('jsonb_array_length_w', 'number', [ptrArgType()], [ptrArgVal(jb)]);
-	checkMeosError();
-	return _r;
-}
-
-export function jsonb_contained(jb1: Ptr, jb2: Ptr): boolean {
-	const _r = call<number>('jsonb_contained_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(jb1), ptrArgVal(jb2)]) !== 0;
-	checkMeosError();
-	return _r;
-}
-
-export function jsonb_contains(jb1: Ptr, jb2: Ptr): boolean {
-	const _r = call<number>('jsonb_contains_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(jb1), ptrArgVal(jb2)]) !== 0;
 	checkMeosError();
 	return _r;
 }
