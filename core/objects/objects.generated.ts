@@ -9642,14 +9642,9 @@ export class JsonbSet extends Set {
 }
 
 /**
- * The growable array MEOS builds its own results in. MEOS registers it in no enum, so it names no temptype.
+ * The growable array MEOS builds its own results in, the ids an index search or join answers among them: createIndexResult makes the array a search fills and id reads the n-th id. MEOS registers it in no enum, so it names no temptype.
  */
 export class MeosArray extends Value {
-
-	/** MEOS: meos_array_add */
-	add(value: Ptr): void {
-		F.meos_array_add(this.ptr, value);
-	}
 
 	/** MEOS: meos_array_count */
 	count(): number {
@@ -9668,9 +9663,15 @@ export class MeosArray extends Value {
 		_giveUp(this);
 	}
 
-	/** MEOS: meos_array_get */
-	get(n: number): Ptr {
-		return F.meos_array_get(this.ptr, n);
+	/** MEOS: index_result_id */
+	id(n: number): bigint | null {
+		const _id = _alloc(8);
+		try {
+			if (!F.index_result_id(this.ptr, n, _id)) return null;
+			return ((_v: DataView) => _v.getBigInt64(0, true))(_view(_id, 8));
+		} finally {
+			_free(_id);
+		}
 	}
 
 	/** MEOS: meos_array_reset */
@@ -9686,6 +9687,11 @@ export class MeosArray extends Value {
 	/** MEOS: meos_array_create */
 	static create(elem_size: number): MeosArray {
 		return wrapMeosArray(F.meos_array_create(elem_size)) as MeosArray;
+	}
+
+	/** MEOS: index_result_create */
+	static createIndexResult(): MeosArray {
+		return wrapMeosArray(F.index_result_create()) as MeosArray;
 	}
 }
 
