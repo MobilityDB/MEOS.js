@@ -113,6 +113,7 @@ interface LatticeNode {
 interface CompanionNode {
 	parent: string | null;
 	temptype?: string | null;
+	traits?: string[];
 	doc?: string;
 }
 interface ObjectModel {
@@ -279,6 +280,15 @@ const DISCRIMINATOR: Record<string, string> = {
 	Temporal: 'temptype', Set: 'settype', Span: 'spantype', SpanSet: 'spansettype',
 };
 
+/**
+ * The root whose header carries no MEOS type but the flag of its geodetic
+ * class: the struct, its field and the C macro naming the flag, all three of
+ * the catalog.
+ */
+const GEODETIC_FLAG: Record<string, { struct: string; field: string; macro: string }> = {
+	Geo: { struct: 'GSERIALIZED', field: 'gflags', macro: 'LWFLAG_GEODETIC' },
+};
+
 const clean = (t: string) => t.replace(/\bconst\b/g, '').replace(/\bstruct\s+/g, '').replace(/\s+/g, ' ').trim();
 
 /**
@@ -420,6 +430,17 @@ class Model {
 		const base = c.slice(0, -1).trim();
 		if (TEMPORAL_STRUCTS.has(base)) return 'Temporal';
 		return this.wrapRoot.get(base);
+	}
+
+	/** The geodetic and the planar class below `root`, as their traits state them. */
+	byGeodetic(root: string): [string, string] {
+		const below = Object.values(this.om.companions).flatMap(family =>
+			typeof family === 'string' ? [] : Object.entries(family.nodes ?? {}).filter(([, node]) => node.parent === root));
+		const geodetic = below.filter(([, node]) => node.traits?.includes('geodetic'));
+		const planar = below.filter(([, node]) => !node.traits?.includes('geodetic'));
+		if (geodetic.length !== 1 || planar.length !== 1)
+			throw new Error(`${root} has ${geodetic.length} geodetic and ${planar.length} planar classes`);
+		return [geodetic[0][0], planar[0][0]];
 	}
 
 	structOffset(struct: string, field: string): number {
@@ -1098,14 +1119,18 @@ class Generator {
 			// flat layer.
 			if (owned.ownership === 'borrowed' && /^wrap\w+\(/.test(wrap))
 				return this.defer(cls, oo, 'answers a value MEOS keeps', `${fname} answers a value MEOS keeps`);
-			// A constructor the model assigns to this class answers this class: the
-			// factory already wraps the pointer in the class its header names, so
-			// only the static type narrows from the struct's root to it.
+			// A constructor the model assigns to this class answers this class, and so
+			// does a static member whose every SQL signature answers the SQL type of
+			// the class (geom_from_ewkt answers a geometry): the factory already wraps
+			// the pointer in the class its header names, so only the static type
+			// narrows from the struct's root to it.
 			// The template subtypes (TSequence) hold no instances of their own: a
 			// sequence is the concrete <leaf>Seq the factory picks, under its leaf.
 			const answered = ts.replace(/ \| null$/, '');
 			const template = this.m.om.axes.subtype.values.some(v => v.class === cls);
-			if (entry.role === 'constructor' && !template && answered !== cls && this.m.ancestors(cls).includes(answered)) {
+			const rets = isStatic ? ((f as RowFunction).sqlSignatures ?? []).map(s => s.ret) : [];
+			const ofClass = rets.length > 0 && rets.every(t => t && this.m.sqlClass.get(t) === cls);
+			if ((entry.role === 'constructor' || ofClass) && !template && answered !== cls && this.m.ancestors(cls).includes(answered)) {
 				const narrowed = ts.endsWith(' | null') ? `${cls} | null` : cls;
 				wrap = wrap.replace(` as ${ts}`, ` as ${narrowed}`);
 				ts = narrowed;
@@ -2650,7 +2675,15 @@ class Generator {
 				`/** The value at \`ptr\` as the ${root} class its runtime type names. */`,
 				`export function wrap${root}(ptr: Ptr): ${root} {`,
 			);
-			if (!field) {
+			const flag = GEODETIC_FLAG[root];
+			if (flag) {
+				const [geodetic, planar] = this.m.byGeodetic(root);
+				const bit = this.m.idl.macros?.find(m => m.name === flag.macro)?.value;
+				if (typeof bit !== 'number') throw new Error(`the catalog states no value of ${flag.macro}`);
+				const offset = this.m.structOffset(flag.struct, flag.field);
+				lines.push(`\t// ${flag.struct}.${flag.field}, at byte ${offset}; ${flag.macro} is ${bit}`,
+					`\treturn _byte(ptr, ${offset}) & ${bit} ? new ${geodetic}(ptr) : new ${planar}(ptr);`, '}', '');
+			} else if (!field) {
 				lines.push(`\treturn new ${root}(ptr);`, '}', '');
 			} else {
 				const offset = this.m.structOffset(root, field);

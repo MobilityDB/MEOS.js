@@ -1645,8 +1645,8 @@ export class BigIntSet extends Set {
 	}
 
 	/** MEOS: minus_bigint_set */
-	static minus(i: bigint, s: Set): Set | null {
-		return wrapSetOrNull(F.minus_bigint_set(i, s.ptr)) as Set | null;
+	static minus(i: bigint, s: Set): BigIntSet | null {
+		return wrapSetOrNull(F.minus_bigint_set(i, s.ptr)) as BigIntSet | null;
 	}
 
 	/** MEOS: overleft_bigint_set */
@@ -2281,8 +2281,8 @@ export class BigIntSpan extends Span {
 	}
 
 	/** MEOS: bigintspan_get_bin */
-	static getBin(value: bigint, vsize: bigint, vorigin: bigint): Span {
-		return wrapSpan(F.bigintspan_get_bin(value, vsize, vorigin)) as Span;
+	static getBin(value: bigint, vsize: bigint, vorigin: bigint): BigIntSpan {
+		return wrapSpan(F.bigintspan_get_bin(value, vsize, vorigin)) as BigIntSpan;
 	}
 
 	/** MEOS: bigintspan_make */
@@ -3099,8 +3099,8 @@ export class BigIntSpanSet extends SpanSet {
 	}
 
 	/** MEOS: minus_bigint_spanset */
-	static minus(i: bigint, ss: SpanSet): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_bigint_spanset(i, ss.ptr)) as SpanSet | null;
+	static minus(i: bigint, ss: SpanSet): BigIntSpanSet | null {
+		return wrapSpanSetOrNull(F.minus_bigint_spanset(i, ss.ptr)) as BigIntSpanSet | null;
 	}
 
 	/** MEOS: overleft_bigint_spanset */
@@ -4077,8 +4077,8 @@ export class DateSet extends Set {
 	}
 
 	/** MEOS: minus_date_set */
-	static minus(d: DateADT, s: Set): Set | null {
-		return wrapSetOrNull(F.minus_date_set(d, s.ptr)) as Set | null;
+	static minus(d: DateADT, s: Set): DateSet | null {
+		return wrapSetOrNull(F.minus_date_set(d, s.ptr)) as DateSet | null;
 	}
 
 	/** MEOS: overafter_date_set */
@@ -4297,10 +4297,10 @@ export class DateSpan extends Span {
 	}
 
 	/** MEOS: datespan_get_bin */
-	static getBin(d: DateADT, duration: Interval, torigin: DateADT): Span {
+	static getBin(d: DateADT, duration: Interval, torigin: DateADT): DateSpan {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapSpan(F.datespan_get_bin(d, _duration, torigin)) as Span;
+			return wrapSpan(F.datespan_get_bin(d, _duration, torigin)) as DateSpan;
 		} finally {
 			_free(_duration);
 		}
@@ -4574,8 +4574,8 @@ export class DateSpanSet extends SpanSet {
 	}
 
 	/** MEOS: minus_date_spanset */
-	static minus(d: DateADT, ss: SpanSet): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_date_spanset(d, ss.ptr)) as SpanSet | null;
+	static minus(d: DateADT, ss: SpanSet): DateSpanSet | null {
+		return wrapSpanSetOrNull(F.minus_date_spanset(d, ss.ptr)) as DateSpanSet | null;
 	}
 
 	/** MEOS: overafter_date_spanset */
@@ -4859,8 +4859,8 @@ export class FloatSet extends Set {
 	}
 
 	/** MEOS: minus_float_set */
-	static minus(d: number, s: Set): Set | null {
-		return wrapSetOrNull(F.minus_float_set(d, s.ptr)) as Set | null;
+	static minus(d: number, s: Set): FloatSet | null {
+		return wrapSetOrNull(F.minus_float_set(d, s.ptr)) as FloatSet | null;
 	}
 
 	/** MEOS: overleft_float_set */
@@ -5148,8 +5148,8 @@ export class FloatSpan extends Span {
 	}
 
 	/** MEOS: floatspan_get_bin */
-	static getBin(value: number, vsize: number, vorigin: number = 0.0): Span {
-		return wrapSpan(F.floatspan_get_bin(value, vsize, vorigin)) as Span;
+	static getBin(value: number, vsize: number, vorigin: number = 0.0): FloatSpan {
+		return wrapSpan(F.floatspan_get_bin(value, vsize, vorigin)) as FloatSpan;
 	}
 
 	/** MEOS: floatspan_make */
@@ -5454,8 +5454,8 @@ export class FloatSpanSet extends SpanSet {
 	}
 
 	/** MEOS: minus_float_spanset */
-	static minus(d: number, ss: SpanSet): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_float_spanset(d, ss.ptr)) as SpanSet | null;
+	static minus(d: number, ss: SpanSet): FloatSpanSet | null {
+		return wrapSpanSetOrNull(F.minus_float_spanset(d, ss.ptr)) as FloatSpanSet | null;
 	}
 
 	/** MEOS: overleft_float_spanset */
@@ -6659,53 +6659,53 @@ export class Geography extends Geo {
 	}
 
 	/** MEOS: geog_array_union */
-	static arrayUnion(gsarr: Geo[]): Geo | null {
+	static arrayUnion(gsarr: Geo[]): Geography | null {
 		const _gsarr = _ptrArray(gsarr.map(x => x.ptr));
 		try {
-			return wrapGeoOrNull(F.geog_array_union(_gsarr, gsarr.length)) as Geo | null;
+			return wrapGeoOrNull(F.geog_array_union(_gsarr, gsarr.length)) as Geography | null;
 		} finally {
 			_free(_gsarr);
 		}
 	}
 
-	/** MEOS: geog_from_ewkb, refusing a value of another class than Geography */
+	/** MEOS: geog_from_ewkb */
 	static fromBinary(wkb: Uint8Array): Geography {
-		return _ofClass(Geography.fromEWKB(wkb), Geography);
+		return Geography.fromEWKB(wkb);
 	}
 
 	/** MEOS: geog_from_ewkb */
-	static fromEWKB(wkb: Uint8Array): Geo {
+	static fromEWKB(wkb: Uint8Array): Geography {
 		const _wkb = _bytes(wkb);
 		try {
-			return wrapGeo(F.geog_from_ewkb(_wkb, BigInt(wkb.length))) as Geo;
+			return wrapGeo(F.geog_from_ewkb(_wkb, BigInt(wkb.length))) as Geography;
 		} finally {
 			_free(_wkb);
 		}
 	}
 
 	/** MEOS: geog_from_ewkt */
-	static fromEWKT(ewkt: string): Geo {
-		return wrapGeo(F.geog_from_ewkt(ewkt)) as Geo;
+	static fromEWKT(ewkt: string): Geography {
+		return wrapGeo(F.geog_from_ewkt(ewkt)) as Geography;
 	}
 
 	/** MEOS: geog_from_geojson */
-	static fromGeoJSON(geojson: string): Geo {
-		return wrapGeo(F.geog_from_geojson(geojson)) as Geo;
+	static fromGeoJSON(geojson: string): Geography {
+		return wrapGeo(F.geog_from_geojson(geojson)) as Geography;
 	}
 
 	/** MEOS: geog_from_hexewkb */
-	static fromHexEWKB(hexwkb: string): Geo {
-		return wrapGeo(F.geog_from_hexewkb(hexwkb)) as Geo;
+	static fromHexEWKB(hexwkb: string): Geography {
+		return wrapGeo(F.geog_from_hexewkb(hexwkb)) as Geography;
 	}
 
-	/** MEOS: geog_from_hexewkb, refusing a value of another class than Geography */
+	/** MEOS: geog_from_hexewkb */
 	static fromHexWKB(hexwkb: string): Geography {
-		return _ofClass(Geography.fromHexEWKB(hexwkb), Geography);
+		return Geography.fromHexEWKB(hexwkb);
 	}
 
-	/** MEOS: geog_from_geojson, refusing a value of another class than Geography */
+	/** MEOS: geog_from_geojson */
 	static fromMFJSON(geojson: string): Geography {
-		return _ofClass(Geography.fromGeoJSON(geojson), Geography);
+		return Geography.fromGeoJSON(geojson);
 	}
 }
 
@@ -7487,10 +7487,10 @@ export class Geometry extends Geo {
 	}
 
 	/** MEOS: geom_array_union */
-	static arrayUnion(gsarr: Geo[]): Geo | null {
+	static arrayUnion(gsarr: Geo[]): Geometry | null {
 		const _gsarr = _ptrArray(gsarr.map(x => x.ptr));
 		try {
-			return wrapGeoOrNull(F.geom_array_union(_gsarr, gsarr.length)) as Geo | null;
+			return wrapGeoOrNull(F.geom_array_union(_gsarr, gsarr.length)) as Geometry | null;
 		} finally {
 			_free(_gsarr);
 		}
@@ -7517,8 +7517,8 @@ export class Geometry extends Geo {
 	}
 
 	/** MEOS: geom_from_ewkt */
-	static fromEWKT(ewkt: string): Geo {
-		return wrapGeo(F.geom_from_ewkt(ewkt)) as Geo;
+	static fromEWKT(ewkt: string): Geometry {
+		return wrapGeo(F.geom_from_ewkt(ewkt)) as Geometry;
 	}
 
 	/** MEOS: geo_from_geojson, refusing a value of another class than Geometry */
@@ -7527,13 +7527,13 @@ export class Geometry extends Geo {
 	}
 
 	/** MEOS: geom_from_hexewkb */
-	static fromHexEWKB(hexwkb: string): Geo {
-		return wrapGeo(F.geom_from_hexewkb(hexwkb)) as Geo;
+	static fromHexEWKB(hexwkb: string): Geometry {
+		return wrapGeo(F.geom_from_hexewkb(hexwkb)) as Geometry;
 	}
 
-	/** MEOS: geom_from_hexewkb, refusing a value of another class than Geometry */
+	/** MEOS: geom_from_hexewkb */
 	static fromHexWKB(hexwkb: string): Geometry {
-		return _ofClass(Geometry.fromHexEWKB(hexwkb), Geometry);
+		return Geometry.fromHexEWKB(hexwkb);
 	}
 
 	/** MEOS: geo_from_geojson, refusing a value of another class than Geometry */
@@ -7851,8 +7851,8 @@ export class H3IndexSet extends SpatialSet {
 	}
 
 	/** MEOS: minus_h3index_set */
-	static minus(cell: H3Index, s: Set): Set | null {
-		return wrapSetOrNull(F.minus_h3index_set(cell.value, s.ptr)) as Set | null;
+	static minus(cell: H3Index, s: Set): H3IndexSet | null {
+		return wrapSetOrNull(F.minus_h3index_set(cell.value, s.ptr)) as H3IndexSet | null;
 	}
 }
 
@@ -8106,8 +8106,8 @@ export class IntSet extends Set {
 	}
 
 	/** MEOS: minus_int_set */
-	static minus(i: number, s: Set): Set | null {
-		return wrapSetOrNull(F.minus_int_set(i, s.ptr)) as Set | null;
+	static minus(i: number, s: Set): IntSet | null {
+		return wrapSetOrNull(F.minus_int_set(i, s.ptr)) as IntSet | null;
 	}
 
 	/** MEOS: overleft_int_set */
@@ -8370,8 +8370,8 @@ export class IntSpan extends Span {
 	}
 
 	/** MEOS: intspan_get_bin */
-	static getBin(value: number, vsize: number, vorigin: number = 0): Span {
-		return wrapSpan(F.intspan_get_bin(value, vsize, vorigin)) as Span;
+	static getBin(value: number, vsize: number, vorigin: number = 0): IntSpan {
+		return wrapSpan(F.intspan_get_bin(value, vsize, vorigin)) as IntSpan;
 	}
 
 	/** MEOS: intspan_make */
@@ -8651,8 +8651,8 @@ export class IntSpanSet extends SpanSet {
 	}
 
 	/** MEOS: minus_int_spanset */
-	static minus(i: number, ss: SpanSet): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_int_spanset(i, ss.ptr)) as SpanSet | null;
+	static minus(i: number, ss: SpanSet): IntSpanSet | null {
+		return wrapSpanSetOrNull(F.minus_int_spanset(i, ss.ptr)) as IntSpanSet | null;
 	}
 
 	/** MEOS: overleft_int_spanset */
@@ -12670,8 +12670,8 @@ export class QuadbinSet extends SpatialSet {
 	}
 
 	/** MEOS: minus_quadbin_set */
-	static minus(cell: Quadbin, s: Set): Set | null {
-		return wrapSetOrNull(F.minus_quadbin_set(cell.value, s.ptr)) as Set | null;
+	static minus(cell: Quadbin, s: Set): QuadbinSet | null {
+		return wrapSetOrNull(F.minus_quadbin_set(cell.value, s.ptr)) as QuadbinSet | null;
 	}
 }
 
@@ -14394,8 +14394,8 @@ export class S2CellSet extends SpatialSet {
 	}
 
 	/** MEOS: minus_s2cell_set */
-	static minus(cell: S2Cell, s: Set): Set | null {
-		return wrapSetOrNull(F.minus_s2cell_set(cell.value, s.ptr)) as Set | null;
+	static minus(cell: S2Cell, s: Set): S2CellSet | null {
+		return wrapSetOrNull(F.minus_s2cell_set(cell.value, s.ptr)) as S2CellSet | null;
 	}
 }
 
@@ -18885,8 +18885,8 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: div_bigint_tbigint */
-	static tDiv(i: bigint, tnumber: Temporal): Temporal {
-		return wrapTemporal(F.div_bigint_tbigint(i, tnumber.ptr)) as Temporal;
+	static tDiv(i: bigint, tnumber: Temporal): TBigInt {
+		return wrapTemporal(F.div_bigint_tbigint(i, tnumber.ptr)) as TBigInt;
 	}
 
 	/** Aggregate tMaxAgg: MEOS tbigint_tmax_transfn over the values, then temporal_tagg_finalfn */
@@ -18904,8 +18904,8 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: sub_bigint_tbigint */
-	static tSub(i: bigint, tnumber: Temporal): Temporal {
-		return wrapTemporal(F.sub_bigint_tbigint(i, tnumber.ptr)) as Temporal;
+	static tSub(i: bigint, tnumber: Temporal): TBigInt {
+		return wrapTemporal(F.sub_bigint_tbigint(i, tnumber.ptr)) as TBigInt;
 	}
 
 	/** Aggregate tSum: MEOS tbigint_tsum_transfn over the values, then temporal_tagg_finalfn */
@@ -23654,8 +23654,8 @@ export class TFloat extends TNumber {
 	}
 
 	/** MEOS: div_float_tfloat */
-	static tDiv(d: number, tnumber: Temporal): Temporal {
-		return wrapTemporal(F.div_float_tfloat(d, tnumber.ptr)) as Temporal;
+	static tDiv(d: number, tnumber: Temporal): TFloat {
+		return wrapTemporal(F.div_float_tfloat(d, tnumber.ptr)) as TFloat;
 	}
 
 	/** Aggregate tMaxAgg: MEOS tfloat_tmax_transfn over the values, then temporal_tagg_finalfn */
@@ -23673,8 +23673,8 @@ export class TFloat extends TNumber {
 	}
 
 	/** MEOS: sub_float_tfloat */
-	static tSub(d: number, tnumber: Temporal): Temporal {
-		return wrapTemporal(F.sub_float_tfloat(d, tnumber.ptr)) as Temporal;
+	static tSub(d: number, tnumber: Temporal): TFloat {
+		return wrapTemporal(F.sub_float_tfloat(d, tnumber.ptr)) as TFloat;
 	}
 
 	/** Aggregate tSum: MEOS tfloat_tsum_transfn over the values, then temporal_tagg_finalfn */
@@ -29175,8 +29175,8 @@ export class TInt extends TNumber {
 	}
 
 	/** MEOS: div_int_tint */
-	static tDiv(i: number, tnumber: Temporal): Temporal {
-		return wrapTemporal(F.div_int_tint(i, tnumber.ptr)) as Temporal;
+	static tDiv(i: number, tnumber: Temporal): TInt {
+		return wrapTemporal(F.div_int_tint(i, tnumber.ptr)) as TInt;
 	}
 
 	/** Aggregate tMaxAgg: MEOS tint_tmax_transfn over the values, then temporal_tagg_finalfn */
@@ -29194,8 +29194,8 @@ export class TInt extends TNumber {
 	}
 
 	/** MEOS: sub_int_tint */
-	static tSub(i: number, tnumber: Temporal): Temporal {
-		return wrapTemporal(F.sub_int_tint(i, tnumber.ptr)) as Temporal;
+	static tSub(i: number, tnumber: Temporal): TInt {
+		return wrapTemporal(F.sub_int_tint(i, tnumber.ptr)) as TInt;
 	}
 
 	/** Aggregate tSum: MEOS tint_tsum_transfn over the values, then temporal_tagg_finalfn */
@@ -33759,8 +33759,8 @@ export class TPose extends TSpatial {
 	}
 
 	/** MEOS: tpose_from_geopose */
-	static fromGeoPose(json: string): Temporal | null {
-		return wrapTemporalOrNull(F.tpose_from_geopose(json)) as Temporal | null;
+	static fromGeoPose(json: string): TPose | null {
+		return wrapTemporalOrNull(F.tpose_from_geopose(json)) as TPose | null;
 	}
 
 	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPose */
@@ -34380,8 +34380,8 @@ export class TPoseChain extends TSpatial {
 	}
 
 	/** MEOS: tposechain_from_geopose */
-	static fromGeoPose(json: string): Temporal | null {
-		return wrapTemporalOrNull(F.tposechain_from_geopose(json)) as Temporal | null;
+	static fromGeoPose(json: string): TPoseChain | null {
+		return wrapTemporalOrNull(F.tposechain_from_geopose(json)) as TPoseChain | null;
 	}
 
 	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoseChain */
@@ -38992,8 +38992,8 @@ export class TsTzSet extends Set {
 	}
 
 	/** MEOS: minus_timestamptz_set */
-	static minus(t: TimestampTz, s: Set): Set | null {
-		return wrapSetOrNull(F.minus_timestamptz_set(t, s.ptr)) as Set | null;
+	static minus(t: TimestampTz, s: Set): TsTzSet | null {
+		return wrapSetOrNull(F.minus_timestamptz_set(t, s.ptr)) as TsTzSet | null;
 	}
 
 	/** MEOS: overafter_timestamptz_set */
@@ -39527,10 +39527,10 @@ export class TsTzSpan extends Span {
 	}
 
 	/** MEOS: tstzspan_get_bin */
-	static getBin(t: TimestampTz, duration: Interval, torigin: TimestampTz): Span {
+	static getBin(t: TimestampTz, duration: Interval, torigin: TimestampTz): TsTzSpan {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapSpan(F.tstzspan_get_bin(t, _duration, torigin)) as Span;
+			return wrapSpan(F.tstzspan_get_bin(t, _duration, torigin)) as TsTzSpan;
 		} finally {
 			_free(_duration);
 		}
@@ -40113,8 +40113,8 @@ export class TsTzSpanSet extends SpanSet {
 	}
 
 	/** MEOS: minus_timestamptz_spanset */
-	static minus(t: TimestampTz, ss: SpanSet): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_timestamptz_spanset(t, ss.ptr)) as SpanSet | null;
+	static minus(t: TimestampTz, ss: SpanSet): TsTzSpanSet | null {
+		return wrapSpanSetOrNull(F.minus_timestamptz_spanset(t, ss.ptr)) as TsTzSpanSet | null;
 	}
 
 	/** MEOS: overafter_timestamptz_spanset */
@@ -40150,7 +40150,8 @@ export function wrapCBufferOrNull(ptr: Ptr | null): CBuffer | null {
 
 /** The value at `ptr` as the Geo class its runtime type names. */
 export function wrapGeo(ptr: Ptr): Geo {
-	return new Geo(ptr);
+	// GSERIALIZED.gflags, at byte 7; LWFLAG_GEODETIC is 8
+	return _byte(ptr, 7) & 8 ? new Geography(ptr) : new Geometry(ptr);
 }
 
 /** As wrapGeo, answering null for a null pointer or no answer. */

@@ -26,7 +26,7 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../core/runtime/meos.js';
-import { Temporal, TBool, TBoolInst, TBoolSeq, TGeogPoint, TGeomPoint, TInt, TText } from '../../core/objects/objects.generated.js';
+import { Geo, Geography, Geometry, GeomSet, Temporal, TBool, TBoolInst, TBoolSeq, TGeogPoint, TGeomPoint, TInt, TText } from '../../core/objects/objects.generated.js';
 
 // A reader a class inherits from an ancestor reads any value of the ancestor
 // (temporal_from_hexwkb reads the WKB of every temporal type), and the factory
@@ -81,5 +81,46 @@ describe('generated object layer: a reader answers a value of its class', () => 
 		assert.ok(seq instanceof TBoolSeq);
 		using any = TBool.fromText('t@2001-01-01');
 		assert.ok(any instanceof TBoolInst);
+	});
+});
+
+describe('generated object layer: a geometry and a geography are values of their own classes', () => {
+	const POINT = '{"type":"Point","coordinates":[4,50]}';
+
+	it('answers each in its class through the readers of the parent', () => {
+		using planar = Geo.fromText('POINT(1 2)', 0);
+		assert.ok(planar instanceof Geometry);
+		using geodetic = Geography.fromEWKT('POINT(4 50)');
+		assert.ok(geodetic instanceof Geography);
+		assert.equal(geodetic.asText(6), 'POINT(4 50)');
+	});
+
+	it('reads every format of a geometry as a Geometry', () => {
+		using point = Geometry.fromEWKT('SRID=4326;POINT(4 50)');
+		using json = Geometry.fromGeoJSON(POINT);
+		using binary = Geometry.fromBinary(point.asEWKB(), 4326);
+		using hex = Geometry.fromHexEWKB(point.asHexEWKB());
+		for (const read of [json, binary, hex]) {
+			assert.ok(read instanceof Geometry);
+			assert.equal(read.asText(6), 'POINT(4 50)');
+		}
+	});
+
+	it('reads the hexadecimal format of a geography back as a Geography alone', () => {
+		using geodetic = Geography.fromEWKT('POINT(4 50)');
+		const hex = geodetic.asHexEWKB();
+		using back = Geography.fromHexEWKB(hex);
+		assert.ok(back instanceof Geography);
+		assert.ok(!(back instanceof Geometry));
+	});
+
+	it('answers a member typed as a geometry with the members of a Geometry', () => {
+		using trip = TGeomPoint.fromText('[Point(0 0)@2000-01-01, Point(2 0)@2000-01-02]');
+		using start = trip.startValue();
+		assert.ok(start instanceof Geometry);
+		assert.equal(start.minimumBoundingRadius().radius, 0);
+		using set = GeomSet.fromText('{Point(0 0), Point(1 1)}');
+		using end = set.endValue();
+		assert.ok(end instanceof Geometry);
 	});
 });
