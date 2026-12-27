@@ -13148,13 +13148,13 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_as_gdal */
-	asGdal(format: string, options: string[], srid: number): Uint8Array {
-		const _options_t = options.map(x => F.makeText(x));
-		const _options = _ptrArray(_options_t);
+	asGdal(format: string, options: string[] | null, srid: number): Uint8Array {
+		const _options_t = options === null ? [] : options.map(x => F.makeText(x));
+		const _options = options === null ? 0 : _ptrArray(_options_t);
 		try {
-			return F.readWkb(_sizeOut => F.raster_as_gdal(this.ptr, format, _options, options.length, srid, _sizeOut));
+			return F.readWkb(_sizeOut => F.raster_as_gdal(this.ptr, format, _options, (options?.length ?? 0), srid, _sizeOut));
 		} finally {
-			_free(_options);
+			if (_options) _free(_options);
 			_options_t.forEach(x => _free(x));
 		}
 	}
@@ -13165,37 +13165,37 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_as_jpeg */
-	asJPEG(options: string[]): Uint8Array {
-		const _options_t = options.map(x => F.makeText(x));
-		const _options = _ptrArray(_options_t);
+	asJPEG(options: string[] | null): Uint8Array {
+		const _options_t = options === null ? [] : options.map(x => F.makeText(x));
+		const _options = options === null ? 0 : _ptrArray(_options_t);
 		try {
-			return F.readWkb(_sizeOut => F.raster_as_jpeg(this.ptr, _options, options.length, _sizeOut));
+			return F.readWkb(_sizeOut => F.raster_as_jpeg(this.ptr, _options, (options?.length ?? 0), _sizeOut));
 		} finally {
-			_free(_options);
+			if (_options) _free(_options);
 			_options_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: raster_as_png */
-	asPNG(options: string[]): Uint8Array {
-		const _options_t = options.map(x => F.makeText(x));
-		const _options = _ptrArray(_options_t);
+	asPNG(options: string[] | null): Uint8Array {
+		const _options_t = options === null ? [] : options.map(x => F.makeText(x));
+		const _options = options === null ? 0 : _ptrArray(_options_t);
 		try {
-			return F.readWkb(_sizeOut => F.raster_as_png(this.ptr, _options, options.length, _sizeOut));
+			return F.readWkb(_sizeOut => F.raster_as_png(this.ptr, _options, (options?.length ?? 0), _sizeOut));
 		} finally {
-			_free(_options);
+			if (_options) _free(_options);
 			_options_t.forEach(x => _free(x));
 		}
 	}
 
 	/** MEOS: raster_as_tiff */
-	asTIFF(options: string[], srid: number): Uint8Array {
-		const _options_t = options.map(x => F.makeText(x));
-		const _options = _ptrArray(_options_t);
+	asTIFF(options: string[] | null, srid: number): Uint8Array {
+		const _options_t = options === null ? [] : options.map(x => F.makeText(x));
+		const _options = options === null ? 0 : _ptrArray(_options_t);
 		try {
-			return F.readWkb(_sizeOut => F.raster_as_tiff(this.ptr, _options, options.length, srid, _sizeOut));
+			return F.readWkb(_sizeOut => F.raster_as_tiff(this.ptr, _options, (options?.length ?? 0), srid, _sizeOut));
 		} finally {
-			_free(_options);
+			if (_options) _free(_options);
 			_options_t.forEach(x => _free(x));
 		}
 	}
@@ -13221,16 +13221,16 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_clip */
-	clip(bands: number[], gs: Geo, nodata: number[], crop: boolean, touched: boolean): Raster | null {
-		const _bands = _alloc(Math.max(bands.length, 1) * 4);
-		{ const _v = _view(_bands, Math.max(bands.length, 1) * 4); bands.forEach((_x, _i) => _v.setInt32(_i * 4, _x, true)); }
-		const _nodata = _alloc(Math.max(nodata.length, 1) * 8);
-		{ const _v = _view(_nodata, Math.max(nodata.length, 1) * 8); nodata.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
+	clip(bands: number[] | null, gs: Geo, nodata: number[] | null, crop: boolean, touched: boolean): Raster | null {
+		const _bands = bands === null ? 0 : _alloc(Math.max(bands.length, 1) * 4);
+		if (bands !== null) { const _v = _view(_bands, Math.max(bands.length, 1) * 4); bands.forEach((_x, _i) => _v.setInt32(_i * 4, _x, true)); }
+		const _nodata = nodata === null ? 0 : _alloc(Math.max(nodata.length, 1) * 8);
+		if (nodata !== null) { const _v = _view(_nodata, Math.max(nodata.length, 1) * 8); nodata.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
 		try {
-			return wrapRasterOrNull(F.raster_clip(this.ptr, _bands, bands.length, gs.ptr, _nodata, nodata.length, crop, touched)) as Raster | null;
+			return wrapRasterOrNull(F.raster_clip(this.ptr, _bands, (bands?.length ?? 0), gs.ptr, _nodata, (nodata?.length ?? 0), crop, touched)) as Raster | null;
 		} finally {
-			_free(_bands);
-			_free(_nodata);
+			if (_bands) _free(_bands);
+			if (_nodata) _free(_nodata);
 		}
 	}
 
@@ -13485,13 +13485,13 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_value_count */
-	valueCount(band: number, exclude_nodata: boolean, searchvalues: number[], roundto: number): ValueCount[] {
+	valueCount(band: number, exclude_nodata: boolean, searchvalues: number[] | null, roundto: number): ValueCount[] {
 		const _answered = ((): _ValueCount[] => {
-			const _searchvalues = _alloc(Math.max(searchvalues.length, 1) * 8);
-			{ const _v = _view(_searchvalues, Math.max(searchvalues.length, 1) * 8); searchvalues.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
+			const _searchvalues = searchvalues === null ? 0 : _alloc(Math.max(searchvalues.length, 1) * 8);
+			if (searchvalues !== null) { const _v = _view(_searchvalues, Math.max(searchvalues.length, 1) * 8); searchvalues.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
 			const _count = _alloc(4);
 			try {
-				const _arr = F.raster_value_count(this.ptr, band, exclude_nodata, _searchvalues, searchvalues.length, roundto, _count);
+				const _arr = F.raster_value_count(this.ptr, band, exclude_nodata, _searchvalues, (searchvalues?.length ?? 0), roundto, _count);
 				if (!_arr) return [];
 				try {
 					const _n = _view(_count, 4).getInt32(0, true);
@@ -13503,7 +13503,7 @@ export class Raster extends Value {
 					_free(_arr);
 				}
 			} finally {
-				_free(_searchvalues);
+				if (_searchvalues) _free(_searchvalues);
 				_free(_count);
 			}
 		})();
@@ -25016,14 +25016,14 @@ export class TPoint extends TGeo {
 	}
 
 	/** MEOS: tpointseq_make_coords */
-	static makeCoords(xcoords: number[], ycoords: number[], zcoords: number[], times: bigint[], srid: number, geodetic: boolean, lower_inc: boolean, upper_inc: boolean, interp: string, normalize: boolean): Temporal {
-		if (xcoords.length !== ycoords.length || xcoords.length !== zcoords.length || xcoords.length !== times.length) throw new RangeError('xcoords, ycoords, zcoords and times are read in step, so they hold the same number of elements');
+	static makeCoords(xcoords: number[], ycoords: number[], zcoords: number[] | null, times: bigint[], srid: number, geodetic: boolean, lower_inc: boolean, upper_inc: boolean, interp: string, normalize: boolean): Temporal {
+		if (xcoords.length !== ycoords.length || (zcoords !== null && xcoords.length !== zcoords.length) || xcoords.length !== times.length) throw new RangeError('xcoords, ycoords, zcoords and times are read in step, so they hold the same number of elements');
 		const _xcoords = _alloc(Math.max(xcoords.length, 1) * 8);
 		{ const _v = _view(_xcoords, Math.max(xcoords.length, 1) * 8); xcoords.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
 		const _ycoords = _alloc(Math.max(ycoords.length, 1) * 8);
 		{ const _v = _view(_ycoords, Math.max(ycoords.length, 1) * 8); ycoords.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
-		const _zcoords = _alloc(Math.max(zcoords.length, 1) * 8);
-		{ const _v = _view(_zcoords, Math.max(zcoords.length, 1) * 8); zcoords.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
+		const _zcoords = zcoords === null ? 0 : _alloc(Math.max(zcoords.length, 1) * 8);
+		if (zcoords !== null) { const _v = _view(_zcoords, Math.max(zcoords.length, 1) * 8); zcoords.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
 		const _times = _alloc(Math.max(times.length, 1) * 8);
 		{ const _v = _view(_times, Math.max(times.length, 1) * 8); times.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
 		try {
@@ -25031,7 +25031,7 @@ export class TPoint extends TGeo {
 		} finally {
 			_free(_xcoords);
 			_free(_ycoords);
-			_free(_zcoords);
+			if (_zcoords) _free(_zcoords);
 			_free(_times);
 		}
 	}
