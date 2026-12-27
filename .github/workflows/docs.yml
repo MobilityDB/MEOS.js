@@ -8,6 +8,12 @@ on:
 permissions:
   contents: write
 
+# One deployment pushes gh-pages at a time; of the pushes waiting behind it,
+# only the newest runs.
+concurrency:
+  group: docs-gh-pages
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
