@@ -8707,6 +8707,16 @@ export class Jsonb extends Value {
 		return this.asText();
 	}
 
+	/** MEOS: contained_jsonb_jsonb */
+	private _contained_jsonb_jsonb(jb2: Jsonb): boolean {
+		return F.contained_jsonb_jsonb(this.ptr, jb2.ptr);
+	}
+
+	/** MEOS: contained_jsonb_set */
+	private _contained_jsonb_set(s: JsonbSet): boolean {
+		return F.contained_jsonb_set(this.ptr, s.ptr);
+	}
+
 	/** MEOS: always_eq_jsonb_tjsonb */
 	aEqual(temp: TJsonb): number | null {
 		return F.always_eq_jsonb_tjsonb(this.ptr, temp.ptr);
@@ -8797,14 +8807,18 @@ export class Jsonb extends Value {
 		return wrapJsonb(F.jsonb_concat(this.ptr, jb2.ptr)) as this;
 	}
 
-	/** MEOS: jsonb_contained */
-	contained(jb2: Jsonb): boolean {
-		return F.jsonb_contained(this.ptr, jb2.ptr);
+	/** MEOS: contained_jsonb_jsonb, contained_jsonb_set, chosen by the arguments' types */
+	contained(s: JsonbSet): boolean;
+	contained(jb2: Jsonb): boolean;
+	contained(jb2: Jsonb | JsonbSet): boolean {
+		if (jb2 instanceof JsonbSet) return this._contained_jsonb_set(jb2 as JsonbSet);
+		if (jb2 instanceof Jsonb) return this._contained_jsonb_jsonb(jb2 as Jsonb);
+		throw new TypeError(`Jsonb.contained: no overload takes these arguments`);
 	}
 
-	/** MEOS: jsonb_contains */
+	/** MEOS: contains_jsonb_jsonb */
 	contains(jb2: Jsonb): boolean {
-		return F.jsonb_contains(this.ptr, jb2.ptr);
+		return F.contains_jsonb_jsonb(this.ptr, jb2.ptr);
 	}
 
 	/** MEOS: jsonb_copy */
@@ -29826,6 +29840,18 @@ export class TJsonb extends TAlpha {
 		if (jb instanceof TJsonb) return this._contains_tjsonb_tjsonb(jb as TJsonb);
 		if (jb instanceof Jsonb) return this._contains_tjsonb_jsonb(jb as Jsonb);
 		throw new TypeError(`TJsonb.tjsonbContains: no overload takes these arguments`);
+	}
+
+	/** MEOS: tjsonb_insert */
+	tjsonbInsert(keys: string[], newjb: Jsonb, after: boolean): this | null {
+		const _keys_t = keys.map(x => F.makeText(x));
+		const _keys = _ptrArray(_keys_t);
+		try {
+			return wrapTemporalOrNull(F.tjsonb_insert(this.ptr, _keys, keys.length, newjb.ptr, after)) as this | null;
+		} finally {
+			_free(_keys);
+			_keys_t.forEach(x => _free(x));
+		}
 	}
 
 	/** MEOS: tne_tjsonb_jsonb, chosen by the arguments' types */

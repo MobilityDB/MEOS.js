@@ -13910,6 +13910,16 @@ char * json_typeof_w(const char * js) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int contained_jsonb_jsonb_w(const Jsonb * jb1, const Jsonb * jb2) {
+  return (int) contained_jsonb_jsonb(jb1, jb2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contains_jsonb_jsonb_w(const Jsonb * jb1, const Jsonb * jb2) {
+  return (int) contains_jsonb_jsonb(jb1, jb2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Jsonb * jsonb_array_element_w(const Jsonb * jb, int element) {
   return jsonb_array_element(jb, element);
 }
@@ -13937,16 +13947,6 @@ text ** jsonb_array_elements_text_w(const Jsonb * jb, int * count) {
 EMSCRIPTEN_KEEPALIVE
 int jsonb_array_length_w(const Jsonb * jb) {
   return jsonb_array_length(jb);
-}
-
-EMSCRIPTEN_KEEPALIVE
-int jsonb_contained_w(const Jsonb * jb1, const Jsonb * jb2) {
-  return (int) jsonb_contained(jb1, jb2);
-}
-
-EMSCRIPTEN_KEEPALIVE
-int jsonb_contains_w(const Jsonb * jb1, const Jsonb * jb2) {
-  return (int) jsonb_contains(jb1, jb2);
 }
 
 EMSCRIPTEN_KEEPALIVE
