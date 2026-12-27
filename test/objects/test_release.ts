@@ -167,8 +167,8 @@ describe('generated object layer: who releases a value', () => {
 		})();
 		// The three spans inserted and the query, each once; not the tree.
 		assert.equal(await released(from), 4);
-		assert.equal(cursor.next()?.[0], 1n);
-		assert.equal(cursor.next()?.[0], 2n);
+		assert.equal(cursor.next()?.id, 1n);
+		assert.equal(cursor.next()?.id, 2n);
 		cursor.free();
 		// The cursor, then the tree it held.
 		assert.equal(await released(from), 6);
