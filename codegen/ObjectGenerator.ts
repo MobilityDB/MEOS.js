@@ -708,7 +708,14 @@ class Generator {
 		// pointer and its length; which parameters those are is the catalog's to say.
 		const inputArrays = new Map((shape.inputArrays ?? []).map(a => [a.param, a]));
 		const lengthOf = new Map<string, string>();
-		for (const a of shape.inputArrays ?? [])
+		// An array MEOS takes as NULL (`shape.nullable`, as `zcoords` of
+		// tpointseq_make_coords) is also `null`, which crosses as a null pointer, as
+		// #nullableParam passes a value. The arrays MEOS always reads state the count
+		// first, a null one counting no elements.
+		const nullArrays = new Set((shape.nullable ?? []).filter(n => inputArrays.has(n)));
+		const countedFirst = [...(shape.inputArrays ?? [])]
+			.sort((a, b) => Number(nullArrays.has(a.param)) - Number(nullArrays.has(b.param)));
+		for (const a of countedFirst)
 			if (a.lengthFrom.kind === 'param' && !lengthOf.has(a.lengthFrom.name)) lengthOf.set(a.lengthFrom.name, a.param);
 
 		// A block of rows a signature's layout states (`sqlSignatures[].inputShape`), as
@@ -839,20 +846,25 @@ class Generator {
 			}
 			if (lengthOf.has(p.name)) {
 				// A length of 64 bits (size_t) is a bigint in the flat layer.
-				const len = `${safe(lengthOf.get(p.name)!)}.length`;
+				const counted = lengthOf.get(p.name)!;
+				const len = nullArrays.has(counted) ? `(${safe(counted)}?.length ?? 0)` : `${safe(counted)}.length`;
 				args.set(p.name, p.ts === 'bigint' ? `BigInt(${len})` : len);
 				continue;
 			}
 			const arr = inputArrays.get(p.name);
+			const isNull = nullArrays.has(p.name) ? `${p.tsName} === null` : undefined;
+			const orNull = isNull ? ' | null' : '';
+			const unlessNull = isNull ? `${isNull} ? 0 : ` : '';
+			const freed = (t: string) => isNull ? `if (${t}) _free(${t});` : `_free(${t});`;
 			if (arr && clean(arr.element.canonical) === 'text *') {
 				// An array of texts is an array of strings, as a `text *` the flat
 				// layer takes alone is a string: each is made a text (F.makeText)
 				// for the call and freed after it.
 				const tmp = temp(p.name);
-				decl.push({ name: p.tsName, ts: 'string[]' });
-				setup.push(`const ${tmp}_t = ${p.tsName}.map(x => F.makeText(x));`,
-					`const ${tmp} = _ptrArray(${tmp}_t);`);
-				teardown.push(`_free(${tmp});`, `${tmp}_t.forEach(x => _free(x));`);
+				decl.push({ name: p.tsName, ts: `string[]${orNull}` });
+				setup.push(`const ${tmp}_t = ${isNull ? `${isNull} ? [] : ` : ''}${p.tsName}.map(x => F.makeText(x));`,
+					`const ${tmp} = ${unlessNull}_ptrArray(${tmp}_t);`);
+				teardown.push(freed(tmp), `${tmp}_t.forEach(x => _free(x));`);
 				args.set(p.name, tmp);
 				continue;
 			}
@@ -863,10 +875,10 @@ class Generator {
 				const owner = this.m.wrapRoot.get(clean(arr.element.canonical));
 				const stride = owner && this.inlineSize(clean(arr.element.canonical));
 				if (!elem && owner && stride) {
-					decl.push({ name: p.tsName, ts: `${owner}[]` });
+					decl.push({ name: p.tsName, ts: `${owner}[]${orNull}` });
 					const tmp = temp(p.name);
-					setup.push(`const ${tmp} = _structArray(${p.tsName}.map(x => x.ptr), ${stride});`);
-					teardown.push(`_free(${tmp});`);
+					setup.push(`const ${tmp} = ${unlessNull}_structArray(${p.tsName}.map(x => x.ptr), ${stride});`);
+					teardown.push(freed(tmp));
 					args.set(p.name, tmp);
 					continue;
 				}
@@ -877,18 +889,18 @@ class Generator {
 				if (!elem && scalar) {
 					const tmp = temp(p.name);
 					if (scalar.width === 1 && scalar.ts === 'number') {
-						decl.push({ name: p.tsName, ts: 'Uint8Array' });
-						setup.push(`const ${tmp} = _bytes(${p.tsName});`);
+						decl.push({ name: p.tsName, ts: `Uint8Array${orNull}` });
+						setup.push(`const ${tmp} = ${unlessNull}_bytes(${p.tsName});`);
 					} else {
 						// The values of a class MEOS passes by value (the slot's
 						// `typedef`, #arrayElement) are written as the values they hold.
 						const value = this.valueClass(f.params.find(q => q.name === p.name)?.typedef ?? '');
-						decl.push({ name: p.tsName, ts: `${value ?? scalar.ts}[]` });
+						decl.push({ name: p.tsName, ts: `${value ?? scalar.ts}[]${orNull}` });
 						const w = scalar.width;
-						setup.push(`const ${tmp} = _alloc(Math.max(${p.tsName}.length, 1) * ${w});`,
-							`{ const _v = _view(${tmp}, Math.max(${p.tsName}.length, 1) * ${w}); ${p.tsName}.forEach((_x, _i) => ${scalar.write.replace('{o}', `_i * ${w}`).replace('{x}', value ? '_x.value' : '_x')}); }`);
+						setup.push(`const ${tmp} = ${unlessNull}_alloc(Math.max(${p.tsName}.length, 1) * ${w});`,
+							`${isNull ? `if (${p.tsName} !== null) ` : ''}{ const _v = _view(${tmp}, Math.max(${p.tsName}.length, 1) * ${w}); ${p.tsName}.forEach((_x, _i) => ${scalar.write.replace('{o}', `_i * ${w}`).replace('{x}', value ? '_x.value' : '_x')}); }`);
 					}
-					teardown.push(`_free(${tmp});`);
+					teardown.push(freed(tmp));
 					args.set(p.name, tmp);
 					continue;
 				}
@@ -898,20 +910,20 @@ class Generator {
 				const written = elem ? undefined : clean(arr.element.canonical);
 				if (written && this.writtenStruct(written)) {
 					this.usedWritten.add(written);
-					decl.push({ name: p.tsName, ts: `${written}[]` });
+					decl.push({ name: p.tsName, ts: `${written}[]${orNull}` });
 					const tmp = temp(p.name);
-					setup.push(`const ${tmp}Strs: Ptr[] = [];`, `const ${tmp} = _write${written}Array(${p.tsName}, ${tmp}Strs);`);
-					teardown.push(`${tmp}Strs.forEach(_free);`, `_free(${tmp});`);
+					setup.push(`const ${tmp}Strs: Ptr[] = [];`, `const ${tmp} = ${unlessNull}_write${written}Array(${p.tsName}, ${tmp}Strs);`);
+					teardown.push(`${tmp}Strs.forEach(_free);`, freed(tmp));
 					args.set(p.name, tmp);
 					continue;
 				}
 				if (!elem)
 					return this.defer(cls, oo, 'argument needs a class',
 						`argument ${p.name} is an array of ${clean(arr.element.canonical)}, which has no class`);
-				decl.push({ name: p.tsName, ts: `${elem}[]` });
+				decl.push({ name: p.tsName, ts: `${elem}[]${orNull}` });
 				const tmp = temp(p.name);
-				setup.push(`const ${tmp} = _ptrArray(${p.tsName}.map(x => x.ptr));`);
-				teardown.push(`_free(${tmp});`);
+				setup.push(`const ${tmp} = ${unlessNull}_ptrArray(${p.tsName}.map(x => x.ptr));`);
+				teardown.push(freed(tmp));
 				args.set(p.name, tmp);
 				continue;
 			}
@@ -1133,7 +1145,11 @@ class Generator {
 				.map(a => sig.params.find(q => q.name === a.param)!.tsName)
 				.filter(t => decl.some(d => d.name === t));
 			if (names.length < 2) continue;
-			const test = names.slice(1).map(t => `${names[0]}.length !== ${t}.length`).join(' || ');
+			const first = safe(lengthOf.get(count)!);
+			const test = names.filter(t => t !== first).map(t => {
+				const differs = `${first}.length !== ${t}.length`;
+				return [...nullArrays].some(n => safe(n) === t) ? `(${t} !== null && ${differs})` : differs;
+			}).join(' || ');
 			const named = `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 			setup.unshift(`if (${test}) throw new RangeError('${named} are read in step, so they hold the same number of elements');`);
 		}
