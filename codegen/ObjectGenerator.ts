@@ -94,6 +94,11 @@ interface MethodEntry {
 	otherClass?: string;
 	/** Every SQL signature answers the receiver's own type (`answersReceiver`). */
 	answersReceiver?: boolean;
+	/**
+	 * The record holding the values the function answers together, each field
+	 * the out-parameter it is read from or the function's own result.
+	 */
+	record?: { name: string; fields: { name: string; param?: string; result?: boolean }[] };
 	/** The class each receiver class gets back, where the answer is a template. */
 	returnInstantiations?: { receiverClass: string; returnClass: string }[];
 }
@@ -114,6 +119,8 @@ interface ObjectModel {
 	lattice: Record<string, LatticeNode>;
 	axes: { subtype: { values: { name: string; value: number; class: string | null }[] } };
 	companions: Record<string, { nodes?: Record<string, CompanionNode> } | string>;
+	/** The records of several values answered together, which `methods[].record` names. */
+	records?: Record<string, { doc: string; fields: { name: string; cType: string; canonical: string }[] }>;
 	/**
 	 * `byValue`: MEOS passes the class's values by value, and `cType` is then
 	 * the type passed (a grid cell's `H3Index`), not the struct a pointer
@@ -701,7 +708,7 @@ class Generator {
 
 		const setup: string[] = [];
 		const teardown: string[] = [];
-		const outReads: { ts: string; expr: string }[] = [];
+		const outReads: { param: string; ts: string; expr: string }[] = [];
 		const decl: { name: string; ts: string }[] = [];
 
 		// An array ARGUMENT is one parameter to the caller and two to MEOS, the
@@ -837,11 +844,11 @@ class Generator {
 				teardown.push(`_free(${tmp});`);
 				args.set(p.name, tmp);
 				if (handle) {
-					outReads.push({ ts: handle, expr: `wrap${this.rootOf(handle)}(Number(_view(${tmp}, 8).getBigUint64(0, true))) as ${handle}` });
+					outReads.push({ param: p.name, ts: handle, expr: `wrap${this.rootOf(handle)}(Number(_view(${tmp}, 8).getBigUint64(0, true))) as ${handle}` });
 					continue;
 				}
 				const kept = pointee === 'TimestampTz' || pointee === 'DateADT' ? pointee : reader!.ts;
-				outReads.push({ ts: kept, expr: `((_v: DataView) => ${reader!.read.replace('{o}', '0')})(_view(${tmp}, ${reader!.width}))` });
+				outReads.push({ param: p.name, ts: kept, expr: `((_v: DataView) => ${reader!.read.replace('{o}', '0')})(_view(${tmp}, ${reader!.width}))` });
 				continue;
 			}
 			if (lengthOf.has(p.name)) {
@@ -961,8 +968,10 @@ class Generator {
 			if (!r || nullable)
 				return this.defer(cls, oo, 'out-parameter needs a reader',
 					`${outReads.length} value(s) answered beside a ${sig.retCanonical} return`);
-			ret = `[${[r.ts, ...outReads.map(o => o.ts)].join(', ')}]`;
-			body = [`const _r = ${r.wrap.replace('$', call)};`, `return [_r, ${outReads.map(o => o.expr).join(', ')}];`];
+			const rec = this.answeredRecord(entry, outReads, { ts: r.ts, expr: '_r' });
+			ret = rec?.ts ?? `[${[r.ts, ...outReads.map(o => o.ts)].join(', ')}]`;
+			body = [`const _r = ${r.wrap.replace('$', call)};`,
+				`return ${rec?.expr ?? `[_r, ${outReads.map(o => o.expr).join(', ')}]`};`];
 		} else if (outReads.length) {
 			// A `bool` beside the values MEOS writes says whether they exist, so
 			// the method answers the value, or the values together, or null, as
@@ -970,10 +979,11 @@ class Generator {
 			if (sig.ret !== 'boolean' || sig.folded || arrayReturn || sizeOut)
 				return this.defer(cls, oo, 'out-parameter needs a reader',
 					`${outReads.length} value(s) answered beside a ${sig.retCanonical} return`);
+			const rec = this.answeredRecord(entry, outReads);
 			const one = outReads.length === 1;
-			ret = `${one ? outReads[0].ts : `[${outReads.map(o => o.ts).join(', ')}]`} | null`;
+			ret = `${rec?.ts ?? (one ? outReads[0].ts : `[${outReads.map(o => o.ts).join(', ')}]`)} | null`;
 			body = [`if (!${call}) return null;`,
-				`return ${one ? outReads[0].expr : `[${outReads.map(o => o.expr).join(', ')}]`};`];
+				`return ${rec?.expr ?? (one ? outReads[0].expr : `[${outReads.map(o => o.expr).join(', ')}]`)};`];
 		} else if (outArrays.length && !arrayReturn && countOut && args.get(countOut) === '_count') {
 			// One value answered beside the arrays MEOS fills, all of the count it
 			// writes (`tpoint_as_mvtgeom`: a geometry and the time of each of its
@@ -1165,11 +1175,37 @@ class Generator {
 	}
 
 	/** The records the layer declares: name -> its fields and the SQL type of its row, or the struct standing for it. */
-	readonly records = new Map<string, { fields: { name: string; ts: string }[]; of: string; struct?: boolean }>();
+	readonly records = new Map<string, { fields: { name: string; ts: string }[]; of: string; struct?: boolean; doc?: string }>();
 	/** class -> the members an ancestor hands down to it, its signatures naming one record a class (#asRows). */
 	readonly handed = new Map<string, MethodEntry[]>();
 	/** The structs a record of another layout takes the name of, declared in the module alone as `_<name>`. */
 	readonly shadowed = new Set<string>();
+
+	/**
+	 * The record holding the values a member answers together, as the catalog
+	 * states it (`methods[].record`, `objectModel.records`): each field is the
+	 * value MEOS writes through the parameter it names, or the function's own
+	 * result. Answers undefined for a member the catalog names no record of.
+	 */
+	private answeredRecord(entry: MethodEntry, outs: { param: string; ts: string; expr: string }[],
+		result?: { ts: string; expr: string }): { ts: string; expr: string } | undefined {
+		const stated = entry.record;
+		if (!stated) return undefined;
+		const fields: { name: string; ts: string }[] = [];
+		const items: string[] = [];
+		for (const x of stated.fields) {
+			const from = x.result ? result : outs.find(o => o.param === x.param);
+			if (!from) throw new Error(`${entry.function}: no value answers the field ${x.name} of ${stated.name}`);
+			const name = this.fieldName(x.name);
+			fields.push({ name, ts: from.ts });
+			items.push(`${name}: ${from.expr}`);
+		}
+		const known = this.records.get(stated.name);
+		if (known && JSON.stringify(known.fields) !== JSON.stringify(fields))
+			throw new Error(`${entry.function}: the record ${stated.name} has other fields elsewhere`);
+		this.records.set(stated.name, { fields, of: entry.function, doc: this.m.om.records![stated.name].doc });
+		return { ts: stated.name, expr: `{ ${items.join(', ')} }` };
+	}
 
 	/** Whether a signature of the function states the columns of the rows it answers. */
 	private hasRows(f: IdlFunction): boolean {
@@ -1416,12 +1452,12 @@ class Generator {
 		return { ...m, ret, body: lines, returnPairs: undefined, rows: true };
 	}
 
-	/** The records of the rows the members answer, each a row of its SQL type. */
+	/** The records the members answer: a row of its SQL type, or values answered together (#answeredRecord). */
 	recordCode(): string {
 		const lines: string[] = [];
 		for (const [name, r] of [...this.records].sort(([a], [b]) => a.localeCompare(b))) {
 			if (r.struct) continue;
-			lines.push(`/** A row of \`${r.of}\`. */`, `export interface ${name} {`);
+			lines.push(`/** ${r.doc ?? `A row of \`${r.of}\`.`} */`, `export interface ${name} {`);
 			for (const x of r.fields) lines.push(`\treadonly ${x.name}: ${x.ts};`);
 			lines.push('}', '');
 		}

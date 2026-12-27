@@ -26,7 +26,9 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../core/runtime/meos.js';
-import { Geo, Jsonb, Raster, SpanSet, STBox, TFloat, TGeomPoint, TInt } from '../../core/objects/objects.generated.js';
+import {
+	Geo, Geometry, IntSpan, Jsonb, MeosArray, Raster, RTree, RTreeNNCursor, SpanSet, STBox, TFloat, TGeomPoint, TInt,
+} from '../../core/objects/objects.generated.js';
 
 // The values MEOS writes through a method's out-parameters, read by the object
 // layer (codegen/ObjectGenerator.ts) as MEOS.NET's tools/objectgen.py reads them:
@@ -105,5 +107,48 @@ describe('generated object layer: a value MEOS answers beside the arrays it fill
 		using t = TGeomPoint.fromText('Point(5000 5000)@2001-01-01 00:00:00+00');
 		using bounds = STBox.fromText('STBOX X((0,0),(1000,1000))');
 		assert.equal(t.asMVTGeom(bounds), null);
+	});
+});
+
+describe('generated object layer: the values the catalog names a record of', () => {
+	it('answers the circle bounding a geometry as its center and its radius', () => {
+		using read = Geo.fromText('LINESTRING(0 0,2 0)', 0);
+		const line = new Geometry(read.ptr);
+		const circle = line.minimumBoundingRadius();
+		using center = circle.center;
+		assert.match(center.asText(6), /POINT\(1 0\)$/);
+		assert.equal(circle.radius, 1);
+		assert.deepEqual(Object.keys(circle), ['center', 'radius']);
+	});
+
+	it('answers each step of a nearest-neighbour walk as an id and its distance', () => {
+		using tree = RTree.createIntspan();
+		for (const [text, id] of [['[1, 3)', 1n], ['[11, 14)', 5000000000n]] as const) {
+			using s = IntSpan.fromText(text);
+			assert.ok(tree.insertSpan(s, id));
+		}
+		using query = IntSpan.fromText('[1, 3)');
+		using cursor = RTreeNNCursor.openSpan(tree, query);
+		assert.deepEqual(cursor.next(), { id: 1n, distance: 0 });
+		const second = cursor.next();
+		assert.equal(second?.id, 5000000000n);
+		assert.ok(second!.distance > 0);
+		assert.equal(cursor.next(), null);
+	});
+});
+
+describe('generated object layer: the ids an index search answers', () => {
+	it('fills the array made for them, and refuses to read past the last id', () => {
+		using tree = RTree.createIntspan();
+		for (const [text, id] of [['[1, 3)', 1n], ['[11, 14)', 5000000000n]] as const) {
+			using s = IntSpan.fromText(text);
+			assert.ok(tree.insertSpan(s, id));
+		}
+		using query = IntSpan.fromText('[12, 13)');
+		const found = MeosArray.createIndexResult();
+		assert.equal(tree.searchSpan('overlaps', query, found), 1);
+		assert.equal(found.id(0), 5000000000n);
+		assert.throws(() => found.id(1), /Invalid array index 1/);
+		found.destroy();
 	});
 });

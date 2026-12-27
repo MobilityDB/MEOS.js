@@ -530,6 +530,12 @@ export interface BoolTsTzSpanSet {
 	readonly time: TsTzSpanSet;
 }
 
+/** The smallest circle that contains a geometry: its center point and its radius. */
+export interface BoundingCircle {
+	readonly center: Geo;
+	readonly radius: number;
+}
+
 /** A row of `cbuffer_tstzspanset`. */
 export interface CBufferTsTzSpanSet {
 	readonly value: CBuffer;
@@ -576,6 +582,12 @@ export interface H3IndexTPoint {
 export interface H3IndexTsTzSpanSet {
 	readonly value: H3Index;
 	readonly time: TsTzSpanSet;
+}
+
+/** An entry a nearest-neighbour walk of an index answers: its id and its distance to the query. */
+export interface IndexNeighbor {
+	readonly id: bigint;
+	readonly distance: number;
 }
 
 /** A row of `index_stbox`. */
@@ -7264,11 +7276,11 @@ export class Geometry extends Geo {
 	}
 
 	/** MEOS: geom_minimum_bounding_radius */
-	minimumBoundingRadius(): [Geo, number] {
+	minimumBoundingRadius(): BoundingCircle {
 		const _radius = _alloc(8);
 		try {
 			const _r = wrapGeo(F.geom_minimum_bounding_radius(this.ptr, _radius)) as Geo;
-			return [_r, ((_v: DataView) => _v.getFloat64(0, true))(_view(_radius, 8))];
+			return { center: _r, radius: ((_v: DataView) => _v.getFloat64(0, true))(_view(_radius, 8)) };
 		} finally {
 			_free(_radius);
 		}
@@ -9642,14 +9654,9 @@ export class JsonbSet extends Set {
 }
 
 /**
- * The growable array MEOS builds its own results in. MEOS registers it in no enum, so it names no temptype.
+ * The growable array MEOS builds its own results in, the ids an index search or join answers among them: createIndexResult makes the array a search fills and id reads the n-th id. MEOS registers it in no enum, so it names no temptype.
  */
 export class MeosArray extends Value {
-
-	/** MEOS: meos_array_add */
-	add(value: Ptr): void {
-		F.meos_array_add(this.ptr, value);
-	}
 
 	/** MEOS: meos_array_count */
 	count(): number {
@@ -9668,9 +9675,15 @@ export class MeosArray extends Value {
 		_giveUp(this);
 	}
 
-	/** MEOS: meos_array_get */
-	get(n: number): Ptr {
-		return F.meos_array_get(this.ptr, n);
+	/** MEOS: index_result_id */
+	id(n: number): bigint | null {
+		const _id = _alloc(8);
+		try {
+			if (!F.index_result_id(this.ptr, n, _id)) return null;
+			return ((_v: DataView) => _v.getBigInt64(0, true))(_view(_id, 8));
+		} finally {
+			_free(_id);
+		}
 	}
 
 	/** MEOS: meos_array_reset */
@@ -9686,6 +9699,11 @@ export class MeosArray extends Value {
 	/** MEOS: meos_array_create */
 	static create(elem_size: number): MeosArray {
 		return wrapMeosArray(F.meos_array_create(elem_size)) as MeosArray;
+	}
+
+	/** MEOS: index_result_create */
+	static createIndexResult(): MeosArray {
+		return wrapMeosArray(F.index_result_create()) as MeosArray;
 	}
 }
 
@@ -12853,12 +12871,12 @@ export class RTreeNNCursor extends Value {
 	}
 
 	/** MEOS: rtree_nn_cursor_next */
-	next(): [bigint, number] | null {
+	next(): IndexNeighbor | null {
 		const _id_out = _alloc(8);
 		const _dist_out = _alloc(8);
 		try {
 			if (!F.rtree_nn_cursor_next(this.ptr, _id_out, _dist_out)) return null;
-			return [((_v: DataView) => _v.getBigInt64(0, true))(_view(_id_out, 8)), ((_v: DataView) => _v.getFloat64(0, true))(_view(_dist_out, 8))];
+			return { id: ((_v: DataView) => _v.getBigInt64(0, true))(_view(_id_out, 8)), distance: ((_v: DataView) => _v.getFloat64(0, true))(_view(_dist_out, 8)) };
 		} finally {
 			_free(_id_out);
 			_free(_dist_out);
@@ -14392,12 +14410,12 @@ export class SPNNCursor extends Value {
 	}
 
 	/** MEOS: sptree_nn_cursor_next */
-	next(): [bigint, number] | null {
+	next(): IndexNeighbor | null {
 		const _id_out = _alloc(8);
 		const _dist_out = _alloc(8);
 		try {
 			if (!F.sptree_nn_cursor_next(this.ptr, _id_out, _dist_out)) return null;
-			return [((_v: DataView) => _v.getBigInt64(0, true))(_view(_id_out, 8)), ((_v: DataView) => _v.getFloat64(0, true))(_view(_dist_out, 8))];
+			return { id: ((_v: DataView) => _v.getBigInt64(0, true))(_view(_id_out, 8)), distance: ((_v: DataView) => _v.getFloat64(0, true))(_view(_dist_out, 8)) };
 		} finally {
 			_free(_id_out);
 			_free(_dist_out);
