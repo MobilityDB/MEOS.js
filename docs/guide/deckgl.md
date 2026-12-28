@@ -11,15 +11,15 @@ on deck.gl or React:
 
 | Import | Depends on | Contents |
 |---|---|---|
-| `meos.js/deckgl` | nothing (only MEOS.js) | the adapter and the temporal helpers |
-| `meos.js/deckgl/layer` | `@deck.gl/*` (peer) | the ready-to-use `TripsLayer` factory |
+| `meos.js/deckgl` | nothing (only MEOS.js) | the adapter, the temporal helpers and the shapes |
+| `meos.js/deckgl/layer` | `@deck.gl/*` (peer) | the ready-to-use layer factories |
 
-`@deck.gl/core` and `@deck.gl/geo-layers` are **optional peer dependencies**:
+`@deck.gl/core`, `@deck.gl/geo-layers` and `@deck.gl/layers` are **optional peer dependencies**:
 installing `meos.js` does not pull them in. Install them yourself when you use
 `meos.js/deckgl/layer`:
 
 ```bash
-npm install @deck.gl/core @deck.gl/geo-layers
+npm install @deck.gl/core @deck.gl/geo-layers @deck.gl/layers
 ```
 
 ## The adapter
@@ -140,6 +140,44 @@ const t = TGeomPoint.fromText('SRID=4326;[POINT(4.35 50.85)@2024-01-15 09:00:00+
 const trips = tripsWithSpeed(t); // (Trip & { speeds: number[] })[]
 ```
 
+### Values over time: `valueSeries`
+
+Answers the values and timestamps of a `TFloat` or a `TInt`, one segment per
+sequence, for a chart whose cursor follows the clock. It takes the options of
+the adapter, so a pinned `timeOrigin` puts the chart on the clock of the trips:
+
+```ts
+import { TFloat } from 'meos.js';
+import { valueSeries } from 'meos.js/deckgl';
+
+const t = TFloat.fromText('[10@2024-01-15 09:00:00+00, 20@2024-01-15 09:10:00+00]');
+const series = valueSeries(t); // [{ values: [10, 20], timestamps: [0, 600] }]
+```
+
+## Shapes at a time: `shapesAt`
+
+A value other than a point is drawn as its shape at the time of the clock.
+`shapesAt` asks MEOS for each value at that time and answers its shape in
+longitude and latitude:
+
+| Value | Shape |
+|---|---|
+| `TCBuffer` | `{ type: 'circle', center, radius }`, the radius in meters on the ground |
+| `TGeometry`, `TGeography`, `TRGeometry` | `{ type: 'polygon', polygon }`, one per polygon |
+| `TH3Index` | `{ type: 'hexagon', hexagon }`, the cell in hexadecimal |
+
+Each shape carries the `index` of its value in the list. A value that is not
+defined at the time has no shape, and a geometry that is not a polygon at the
+time throws a `TypeError`.
+
+```ts
+import { TCBuffer } from 'meos.js';
+import { shapesAt } from 'meos.js/deckgl';
+
+const t = TCBuffer.fromText('SRID=3857;[Cbuffer(Point(484000 6590000),100)@2024-01-15 09:00:00+00, Cbuffer(Point(485000 6590000),200)@2024-01-15 09:10:00+00]');
+const shapes = shapesAt([t], t.startTimestamptz());
+```
+
 ## The ready-to-use layer
 
 `meos.js/deckgl/layer` builds a configured `TripsLayer` for you. It is a
@@ -185,6 +223,22 @@ const layer = tripsLayerFromTGeompoints(trajectories, { currentTime, widthMinPix
 If you need the shared `timeRange` / `timeOrigin` to drive the animation clock,
 call `tgeompointsToTrips` then `tripsLayer` directly; this convenience discards
 that metadata.
+
+### `shapesLayer`
+
+Builds the layers that draw the shapes of a frame: a `ScatterplotLayer`, a
+`PolygonLayer` and an `H3HexagonLayer`, which share the props given:
+
+```ts
+import { TCBuffer } from 'meos.js';
+import { shapesAt } from 'meos.js/deckgl';
+import { shapesLayer } from 'meos.js/deckgl/layer';
+
+const t = TCBuffer.fromText('SRID=3857;[Cbuffer(Point(484000 6590000),100)@2024-01-15 09:00:00+00, Cbuffer(Point(485000 6590000),200)@2024-01-15 09:10:00+00]');
+const layers = shapesLayer(shapesAt([t], t.startTimestamptz()), {
+    getFillColor: [253, 128, 93, 120],
+});
+```
 
 ## Interleaving over a MapLibre basemap
 

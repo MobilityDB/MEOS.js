@@ -32,7 +32,7 @@
  * `react`. They own the WASM lifecycle of every intermediate value they create.
  */
 
-import { Geo, TGeomPoint, TsTzSpan } from '../core/objects/objects.generated.js';
+import { Geo, TGeomPoint, TsTzSpan, type TFloat, type TInt } from '../core/objects/objects.generated.js';
 import type { Trip, ToTripsOptions } from './adapter.js';
 import { tgeompointToTrips } from './adapter.js';
 import {
@@ -96,12 +96,32 @@ export function atTime(
 	}
 }
 
-/** A per-segment scalar series aligned in time with a trajectory's vertices. */
-export interface SpeedSegment {
-	// Instantaneous speed values (CRS units per second).
+/** The values of one segment of a temporal number. */
+export interface ValueSegment {
 	values: number[];
 	// Timestamps aligned with `values`, relative to the origin (see options).
 	timestamps: number[];
+}
+
+/**
+ * A per-segment scalar series aligned in time with a trajectory's vertices, its
+ * values the instantaneous speed (CRS units per second).
+ */
+export type SpeedSegment = ValueSegment;
+
+/**
+ * The values and timestamps of a temporal number, one segment per sequence, for
+ * a chart whose cursor follows the clock. A gap in time separates two segments.
+ * The values of a step sequence hold until the next timestamp.
+ */
+export function valueSeries(t: TFloat | TInt, opts: ToTripsOptions = {}): ValueSegment[] {
+	const segments = extractSegments(t.asMFJSON(0, 3, opts.precision ?? 6, null));
+	const origin = opts.timeOrigin ?? minTimestampMs(segments);
+	const divisor = divisorFor(opts.timeUnit);
+	return segments.map(seg => ({
+		values: (seg.values ?? []).slice(),
+		timestamps: relativeTimestamps(seg.datetimes, origin, divisor),
+	}));
 }
 
 /**
@@ -115,13 +135,7 @@ export function speedSeries(t: TGeomPoint, opts: ToTripsOptions = {}): SpeedSegm
 	const speed = t.speed(true);
 	if (speed === null) return [];
 	try {
-		const segments = extractSegments(speed.asMFJSON(0, 3, opts.precision ?? 6, null));
-		const origin = opts.timeOrigin ?? minTimestampMs(segments);
-		const divisor = divisorFor(opts.timeUnit);
-		return segments.map(seg => ({
-			values: (seg.values ?? []).slice(),
-			timestamps: relativeTimestamps(seg.datetimes, origin, divisor),
-		}));
+		return valueSeries(speed as TFloat, opts);
 	} finally {
 		speed.free();
 	}

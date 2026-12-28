@@ -53,7 +53,8 @@
   "license": "PostgreSQL",
   "peerDependencies": {
     "@deck.gl/core": ">=9",
-    "@deck.gl/geo-layers": ">=9"
+    "@deck.gl/geo-layers": ">=9",
+    "@deck.gl/layers": ">=9"
   },
   "peerDependenciesMeta": {
     "@deck.gl/core": {
@@ -61,11 +62,15 @@
     },
     "@deck.gl/geo-layers": {
       "optional": true
+    },
+    "@deck.gl/layers": {
+      "optional": true
     }
   },
   "devDependencies": {
     "@deck.gl/core": "^9.3.3",
     "@deck.gl/geo-layers": "^9.3.3",
+    "@deck.gl/layers": "^9.3.3",
     "@types/node": "^25.5.2",
     "shx": "^0.4.0",
     "tsx": "^4.21.0",
