@@ -66,6 +66,7 @@ import {
 	emittedSignatures,
 	ownTypeNames,
 	ownTypeAliases,
+	TS_KEPT_ALIASES,
 	type Idl,
 	type IdlFunction,
 	type WrapperParam,
@@ -2291,7 +2292,7 @@ class Generator {
 		if (ts === 'Uint8Array') return { key: 'bytes', test: `${v} instanceof Uint8Array` };
 		if (this.valueStructs().has(ts))
 			return { key: 'struct', test: `typeof ${v} === 'object' && ${v} !== null && !(${v} instanceof MeosObject) && !Array.isArray(${v})` };
-		const alias = ownTypeAliases().get(ts);
+		const alias = ownTypeAliases().get(ts) ?? TS_KEPT_ALIASES.get(ts);
 		const prim = alias ?? (['string', 'boolean', 'bigint'].includes(ts) ? ts : 'number');
 		return { key: prim, test: `typeof ${v} === '${prim}'` };
 	}
