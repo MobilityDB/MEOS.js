@@ -707,6 +707,10 @@ class Generator {
 			// operands, `TFloat.sub(10, t)`, as #operator_methods of GoMEOS's
 			// tools/objectgen.py and #method_for of MEOS.NET's emit it.
 			isStatic = true;
+		} else if (entry.role === 'constructor' && this.builtOfAnother(cls, f)) {
+			// Its first argument is no value of the class (#builtOfAnother), so it
+			// has no receiver: `TCBuffer.make(tpoint, tfloat)`.
+			isStatic = true;
 		} else if (r && recv && r.ts === 'Ptr' && clean(r.canonical) === `${recv} *`) {
 			isStatic = false;
 			args.set(r.name, 'this.ptr');
@@ -1899,6 +1903,40 @@ class Generator {
 		return `(${m.params.map(p => p.ts).join(',')})=>${m.ret}`;
 	}
 
+	/**
+	 * Whether SQL states the first argument of a constructor as a type of another
+	 * class. The C type cannot tell: tcbuffer_make, SQL
+	 * `tcbuffer(tgeompoint, tfloat)`, takes a `Temporal *`, as a value of TCBuffer
+	 * is held. A constructor with no SQL signature (`temporal_copy`) copies the
+	 * value it is called on, which stays its receiver.
+	 */
+	private builtOfAnother(cls: string, f: IdlFunction): boolean {
+		const sigs = (f as RowFunction).sqlSignatures ?? [];
+		return sigs.length > 0 && sigs.every(s => {
+			const first = this.m.sqlClass.get(s.args?.[0] ?? '');
+			return first !== undefined && first !== cls
+				&& !this.m.ancestors(cls).includes(first) && !this.m.ancestors(first).includes(cls);
+		});
+	}
+
+	/**
+	 * A static whose name an ancestor's static has with other parameters, as one
+	 * method choosing by its arguments (#dispatcher): TCBufferInst.make takes a
+	 * circular buffer and a timestamp, and passes a temporal point and a temporal
+	 * radius to TCBuffer.make. Undefined where no argument test tells them apart.
+	 */
+	private staticOverride(cls: string, m: Emitted): Emitted[] | undefined {
+		if (!m.isStatic) return undefined;
+		const prior = this.m.ancestors(cls)
+			.map(a => this.publicStatics.get(a)?.find(o => o.name === m.name)).find(o => o);
+		if (!prior || this.testKey(prior) === this.testKey(m)) return undefined;
+		const inherited = { params: prior.params.map(p => this.members(p.ts)), rets: this.members(prior.ret),
+			overloads: prior.overloads ?? [this.overload(prior)] };
+		if (!this.members(m.ret).every(r => inherited.rets.some(p => this.assignable(r, p)))) return undefined;
+		const dispatcher = this.dispatcher(cls, m.name, [m], inherited);
+		return dispatcher && [{ ...m, name: this.helperName(m.fn), helper: true }, dispatcher.method];
+	}
+
 	private inheritedSig(cls: string, name: string, statics: boolean): string | undefined {
 		const table = statics ? this.staticSigs : this.memberSigs;
 		for (const a of this.m.ancestors(cls)) {
@@ -2060,6 +2098,11 @@ class Generator {
 				m = { ...m, name: portable };
 			}
 			if (!this.compatible(cls, m)) {
+				const override = this.staticOverride(cls, m);
+				if (override) {
+					own.push(...override);
+					continue;
+				}
 				this.defer(cls, m.name, 'name taken by an ancestor',
 					`${m.fn} ${this.sigKey(m)} beside the inherited ${this.inheritedSig(cls, m.name, m.isStatic)}`);
 				continue;

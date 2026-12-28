@@ -21996,11 +21996,6 @@ export class TCBuffer extends TSpatial {
 		return wrapTemporal(F.tcbuffer_expand(this.ptr, dist)) as this;
 	}
 
-	/** MEOS: tcbuffer_make */
-	make(tfloat: Temporal): TCBuffer | null {
-		return wrapTemporalOrNull(F.tcbuffer_make(this.ptr, tfloat.ptr)) as TCBuffer | null;
-	}
-
 	/** MEOS: mindistance_tcbuffer_tcbuffer */
 	mindistance(temp2: TCBuffer, threshold: number): number {
 		return F.mindistance_tcbuffer_tcbuffer(this.ptr, temp2.ptr, threshold);
@@ -22470,6 +22465,11 @@ export class TCBuffer extends TSpatial {
 		return wrapTemporal(F.tcbuffer_in(str)) as TCBuffer;
 	}
 
+	/** MEOS: tcbuffer_make */
+	static make(tpoint: Temporal, tfloat: Temporal): TCBuffer | null {
+		return wrapTemporalOrNull(F.tcbuffer_make(tpoint.ptr, tfloat.ptr)) as TCBuffer | null;
+	}
+
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TCBuffer[]): Temporal | null {
 		let _state: Ptr = 0;
@@ -22507,6 +22507,11 @@ export class TCBufferInst extends TCBuffer {
 		return F.tinstant_timestamptz(this.ptr);
 	}
 
+	/** MEOS: tcbufferinst_make */
+	private static _tcbufferinst_make(cb: CBuffer, t: TimestampTz): TCBufferInst {
+		return wrapTemporal(F.tcbufferinst_make(cb.ptr, t)) as TCBufferInst;
+	}
+
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBufferInst */
 	static fromBinary(wkb: Uint8Array): TCBufferInst {
 		return _ofClass(super.fromBinary(wkb), TCBufferInst);
@@ -22542,9 +22547,12 @@ export class TCBufferInst extends TCBuffer {
 		return _ofClass(super.fromText(str), TCBufferInst);
 	}
 
-	/** MEOS: tcbufferinst_make */
-	static make(cb: CBuffer, t: TimestampTz): TCBufferInst {
-		return wrapTemporal(F.tcbufferinst_make(cb.ptr, t)) as TCBufferInst;
+	/** MEOS: tcbufferinst_make, chosen by the arguments' types */
+	static make(cb: CBuffer, t: TimestampTz): TCBufferInst;
+	static make(tpoint: Temporal, tfloat: Temporal): TCBuffer | null;
+	static make(cb: CBuffer | Temporal, t: TimestampTz | Temporal): TCBufferInst | TCBuffer | null {
+		if (cb instanceof CBuffer && typeof t === 'bigint') return this._tcbufferinst_make(cb as CBuffer, t as TimestampTz);
+		return (super.make as unknown as (arg0?: Temporal, arg1?: Temporal) => TCBuffer | null)(cb as Temporal, t as Temporal);
 	}
 }
 
@@ -33442,11 +33450,6 @@ export class TPose extends TSpatial {
 		return wrapTemporalOrNull(F.tpose_inverse(this.ptr)) as this | null;
 	}
 
-	/** MEOS: tpose_make */
-	make(ttheta: Temporal): TPose | null {
-		return wrapTemporalOrNull(F.tpose_make(this.ptr, ttheta.ptr)) as TPose | null;
-	}
-
 	/** MEOS: tpose_minus_elevation */
 	minusElevation(s: Span): this | null {
 		return wrapTemporalOrNull(F.tpose_minus_elevation(this.ptr, s.ptr)) as this | null;
@@ -33807,6 +33810,11 @@ export class TPose extends TSpatial {
 	/** MEOS: tpose_in */
 	static fromText(str: string): TPose {
 		return wrapTemporal(F.tpose_in(str)) as TPose;
+	}
+
+	/** MEOS: tpose_make */
+	static make(tpoint: Temporal, ttheta: Temporal): TPose | null {
+		return wrapTemporalOrNull(F.tpose_make(tpoint.ptr, ttheta.ptr)) as TPose | null;
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
@@ -34615,6 +34623,11 @@ export class TPoseInst extends TPose {
 		return F.tinstant_timestamptz(this.ptr);
 	}
 
+	/** MEOS: tposeinst_make */
+	private static _tposeinst_make(pose: Pose, t: TimestampTz): TPoseInst {
+		return wrapTemporal(F.tposeinst_make(pose.ptr, t)) as TPoseInst;
+	}
+
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseInst */
 	static fromBinary(wkb: Uint8Array): TPoseInst {
 		return _ofClass(super.fromBinary(wkb), TPoseInst);
@@ -34650,9 +34663,12 @@ export class TPoseInst extends TPose {
 		return _ofClass(super.fromText(str), TPoseInst);
 	}
 
-	/** MEOS: tposeinst_make */
-	static make(pose: Pose, t: TimestampTz): TPoseInst {
-		return wrapTemporal(F.tposeinst_make(pose.ptr, t)) as TPoseInst;
+	/** MEOS: tposeinst_make, chosen by the arguments' types */
+	static make(pose: Pose, t: TimestampTz): TPoseInst;
+	static make(tpoint: Temporal, ttheta: Temporal): TPose | null;
+	static make(pose: Pose | Temporal, t: TimestampTz | Temporal): TPoseInst | TPose | null {
+		if (pose instanceof Pose && typeof t === 'bigint') return this._tposeinst_make(pose as Pose, t as TimestampTz);
+		return (super.make as unknown as (arg0?: Temporal, arg1?: Temporal) => TPose | null)(pose as Temporal, t as Temporal);
 	}
 }
 
