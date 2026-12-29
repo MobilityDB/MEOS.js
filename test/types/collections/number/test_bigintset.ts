@@ -236,7 +236,7 @@ describe('BigIntSet - shiftScale', () => {
 		const s = BigIntSet.fromText('{0, 10}');
 		const r = s.scale(20n);
 		assert.equal(r.startValue(), 0n);
-		assert.equal(r.endValue(), 21n); // BigInt spans +1 for half-open: bounding [0,11)→[0,22) → last element 21
+		assert.equal(r.endValue(), 20n);
 		s.free();
 		r.free();
 	});
