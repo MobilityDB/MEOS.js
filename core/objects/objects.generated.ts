@@ -16139,8 +16139,9 @@ export class Temporal extends MeosObject {
 	appendTinstant(inst: Temporal, interp: string, maxdist: number, maxt: Interval | null, expand: boolean): this {
 		const _maxt = maxt === null ? 0 : _putInterval(maxt);
 		try {
-			const _answer = wrapTemporal(F.temporal_append_tinstant(this.ptr, inst.ptr, F.interptype_from_string(interp), maxdist, _maxt, expand)) as this;
+			const _raw = F.temporal_append_tinstant(this.ptr, inst.ptr, F.interptype_from_string(interp), maxdist, _maxt, expand);
 			_giveUp(this);
+			const _answer = wrapTemporal(_raw) as this;
 			return _answer;
 		} finally {
 			if (_maxt) _free(_maxt);
@@ -16149,8 +16150,9 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_append_tsequence */
 	appendTsequence(seq: Temporal, expand: boolean): this {
-		const _answer = wrapTemporal(F.temporal_append_tsequence(this.ptr, seq.ptr, expand)) as this;
+		const _raw = F.temporal_append_tsequence(this.ptr, seq.ptr, expand);
 		_giveUp(this);
+		const _answer = wrapTemporal(_raw) as this;
 		return _answer;
 	}
 
