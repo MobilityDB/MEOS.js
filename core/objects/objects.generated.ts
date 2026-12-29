@@ -15948,6 +15948,80 @@ export class SkipList extends Value {
 _releases.set(SkipList, F.skiplist_free);
 
 /**
+ * The statistics of an array of spans: the histograms of their bounds and of their lengths, from which the share of the spans that satisfy an operator is estimated. MEOS registers it in no enum, so it names no temptype.
+ */
+export class SpanStats extends Value {
+
+	/** MEOS: span_stats_bounds */
+	bounds(): Span[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.span_stats_bounds(this.ptr, _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 24);
+				const _out: Span[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapSpan(_copy(_arr + _i * 24, 24)) as Span);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
+	}
+
+	/** MEOS: span_stats_lengths */
+	lengths(): number[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.span_stats_lengths(this.ptr, _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 8);
+				const _out: number[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(_v.getFloat64(_i * 8, true));
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
+	}
+
+	/** MEOS: span_stats_serialize */
+	serialize(): Uint8Array {
+		return F.readWkb(_sizeOut => F.span_stats_serialize(this.ptr, _sizeOut));
+	}
+
+	/** MEOS: span_stats_deserialize */
+	static deserialize(bytes: Uint8Array): SpanStats {
+		const _bytes_ = _bytes(bytes);
+		try {
+			return wrapSpanStats(F.span_stats_deserialize(_bytes_, BigInt(bytes.length))) as SpanStats;
+		} finally {
+			_free(_bytes_);
+		}
+	}
+
+	/** MEOS: span_stats_make */
+	static make(spans: Span[], nbins: number): SpanStats {
+		const _spans = _structArray(spans.map(x => x.ptr), 24);
+		try {
+			return wrapSpanStats(F.span_stats_make(_spans, spans.length, nbins)) as SpanStats;
+		} finally {
+			_free(_spans);
+		}
+	}
+}
+
+// A SpanStats is released with MEOS span_stats_free.
+_releases.set(SpanStats, F.span_stats_free);
+
+/**
  * Superclass of every temporal type; temporal_* functions are late-bound over `subtype` and `temptype`.
  */
 export class Temporal extends MeosObject {
@@ -40448,6 +40522,16 @@ export function wrapSpanSet(ptr: Ptr): SpanSet {
 /** As wrapSpanSet, answering null for a null pointer or no answer. */
 export function wrapSpanSetOrNull(ptr: Ptr | null): SpanSet | null {
 	return ptr ? wrapSpanSet(ptr) : null;
+}
+
+/** The value at `ptr` as the SpanStats class its runtime type names. */
+export function wrapSpanStats(ptr: Ptr): SpanStats {
+	return new SpanStats(ptr);
+}
+
+/** As wrapSpanStats, answering null for a null pointer or no answer. */
+export function wrapSpanStatsOrNull(ptr: Ptr | null): SpanStats | null {
+	return ptr ? wrapSpanStats(ptr) : null;
 }
 
 /** The value at `ptr` as the TBox class its runtime type names. */
