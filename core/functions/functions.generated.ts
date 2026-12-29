@@ -2397,8 +2397,8 @@ export function textset_upper(s: Ptr): Ptr {
 	return _r;
 }
 
-export function timestamptz_tprecision(t: TimestampTz, duration: Ptr, torigin: TimestampTz): TimestampTz {
-	const _r = call<bigint>('timestamptz_tprecision_w', 'bigint', ['bigint', ptrArgType(), 'bigint'], [t, ptrArgVal(duration), torigin]);
+export function timestamptz_tprecision(t: TimestampTz, duration: Ptr, torigin: TimestampTz, zone: string): TimestampTz {
+	const _r = call<bigint>('timestamptz_tprecision_w', 'bigint', ['bigint', ptrArgType(), 'bigint', 'string'], [t, ptrArgVal(duration), torigin, zone]);
 	checkMeosError();
 	return _r;
 }
@@ -2421,8 +2421,8 @@ export function tstzset_shift_scale(s: Ptr, shift: Ptr, duration: Ptr): Ptr {
 	return _r;
 }
 
-export function tstzset_tprecision(s: Ptr, duration: Ptr, torigin: TimestampTz): Ptr {
-	const _r = callPtr('tstzset_tprecision_w', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(s), ptrArgVal(duration), torigin]);
+export function tstzset_tprecision(s: Ptr, duration: Ptr, torigin: TimestampTz, zone: string): Ptr {
+	const _r = callPtr('tstzset_tprecision_w', [ptrArgType(), ptrArgType(), 'bigint', 'string'], [ptrArgVal(s), ptrArgVal(duration), torigin, zone]);
 	checkMeosError();
 	return _r;
 }
@@ -2445,8 +2445,8 @@ export function tstzspan_shift_scale(s: Ptr, shift: Ptr, duration: Ptr): Ptr {
 	return _r;
 }
 
-export function tstzspan_tprecision(s: Ptr, duration: Ptr, torigin: TimestampTz): Ptr {
-	const _r = callPtr('tstzspan_tprecision_w', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(s), ptrArgVal(duration), torigin]);
+export function tstzspan_tprecision(s: Ptr, duration: Ptr, torigin: TimestampTz, zone: string): Ptr {
+	const _r = callPtr('tstzspan_tprecision_w', [ptrArgType(), ptrArgType(), 'bigint', 'string'], [ptrArgVal(s), ptrArgVal(duration), torigin, zone]);
 	checkMeosError();
 	return _r;
 }
@@ -2469,8 +2469,8 @@ export function tstzspanset_shift_scale(ss: Ptr, shift: Ptr, duration: Ptr): Ptr
 	return _r;
 }
 
-export function tstzspanset_tprecision(ss: Ptr, duration: Ptr, torigin: TimestampTz): Ptr {
-	const _r = callPtr('tstzspanset_tprecision_w', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(ss), ptrArgVal(duration), torigin]);
+export function tstzspanset_tprecision(ss: Ptr, duration: Ptr, torigin: TimestampTz, zone: string): Ptr {
+	const _r = callPtr('tstzspanset_tprecision_w', [ptrArgType(), ptrArgType(), 'bigint', 'string'], [ptrArgVal(ss), ptrArgVal(duration), torigin, zone]);
 	checkMeosError();
 	return _r;
 }
@@ -5169,6 +5169,41 @@ export function timestamptz_union_transfn(state: Ptr, t: TimestampTz): Ptr {
 	return _r;
 }
 
+export function span_stats_bounds(stats: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('span_stats_bounds_w', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(count)]);
+	checkMeosError();
+	return _r;
+}
+
+export function span_stats_deserialize(bytes: Ptr, size: bigint): Ptr {
+	const _r = callPtr('span_stats_deserialize_w', [ptrArgType(), 'bigint'], [ptrArgVal(bytes), size]);
+	checkMeosError();
+	return _r;
+}
+
+export function span_stats_free(stats: Ptr): void {
+	call<void>('span_stats_free_w', null, [ptrArgType()], [ptrArgVal(stats)]);
+	checkMeosError();
+}
+
+export function span_stats_lengths(stats: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('span_stats_lengths_w', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(count)]);
+	checkMeosError();
+	return _r;
+}
+
+export function span_stats_make(spans: Ptr, count: number, nbins: number): Ptr {
+	const _r = callPtr('span_stats_make_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(spans), count, nbins]);
+	checkMeosError();
+	return _r;
+}
+
+export function span_stats_serialize(stats: Ptr, size_out: Ptr): Ptr {
+	const _r = callPtr('span_stats_serialize_w', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(size_out)]);
+	checkMeosError();
+	return _r;
+}
+
 export function bigint_get_bin(value: bigint, vsize: bigint, vorigin: bigint): bigint {
 	const _r = call<bigint>('bigint_get_bin_w', 'bigint', ['bigint', 'bigint', 'bigint'], [value, vsize, vorigin]);
 	checkMeosError();
@@ -5265,26 +5300,26 @@ export function intspanset_bins(ss: Ptr, vsize: number, vorigin: number, border_
 	return _r;
 }
 
-export function timestamptz_get_bin(t: TimestampTz, duration: Ptr, torigin: TimestampTz): TimestampTz {
-	const _r = call<bigint>('timestamptz_get_bin_w', 'bigint', ['bigint', ptrArgType(), 'bigint'], [t, ptrArgVal(duration), torigin]);
+export function timestamptz_get_bin(t: TimestampTz, duration: Ptr, torigin: TimestampTz, zone: string): TimestampTz {
+	const _r = call<bigint>('timestamptz_get_bin_w', 'bigint', ['bigint', ptrArgType(), 'bigint', 'string'], [t, ptrArgVal(duration), torigin, zone]);
 	checkMeosError();
 	return _r;
 }
 
-export function tstzspan_bins(s: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tstzspan_bins_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(s), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tstzspan_bins(s: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tstzspan_bins_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(s), ptrArgVal(duration), torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tstzspan_get_bin(t: TimestampTz, duration: Ptr, torigin: TimestampTz): Ptr {
-	const _r = callPtr('tstzspan_get_bin_w', ['bigint', ptrArgType(), 'bigint'], [t, ptrArgVal(duration), torigin]);
+export function tstzspan_get_bin(t: TimestampTz, duration: Ptr, torigin: TimestampTz, zone: string): Ptr {
+	const _r = callPtr('tstzspan_get_bin_w', ['bigint', ptrArgType(), 'bigint', 'string'], [t, ptrArgVal(duration), torigin, zone]);
 	checkMeosError();
 	return _r;
 }
 
-export function tstzspanset_bins(ss: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tstzspanset_bins_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(ss), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tstzspanset_bins(ss: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tstzspanset_bins_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(ss), ptrArgVal(duration), torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -10010,14 +10045,14 @@ export function temporal_min_time_delta_simplify(temp: Ptr, mint: Ptr): Ptr {
 	return _r;
 }
 
-export function temporal_tprecision(temp: Ptr, duration: Ptr, torigin: TimestampTz): Ptr {
-	const _r = callPtr('temporal_tprecision_w', [ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(temp), ptrArgVal(duration), torigin]);
+export function temporal_tprecision(temp: Ptr, duration: Ptr, torigin: TimestampTz, zone: string): Ptr {
+	const _r = callPtr('temporal_tprecision_w', [ptrArgType(), ptrArgType(), 'bigint', 'string'], [ptrArgVal(temp), ptrArgVal(duration), torigin, zone]);
 	checkMeosError();
 	return _r;
 }
 
-export function temporal_tsample(temp: Ptr, duration: Ptr, torigin: TimestampTz, interp: number): Ptr {
-	const _r = callPtr('temporal_tsample_w', [ptrArgType(), ptrArgType(), 'bigint', 'number'], [ptrArgVal(temp), ptrArgVal(duration), torigin, interp]);
+export function temporal_tsample(temp: Ptr, duration: Ptr, torigin: TimestampTz, interp: number, zone: string): Ptr {
+	const _r = callPtr('temporal_tsample_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string'], [ptrArgVal(temp), ptrArgVal(duration), torigin, interp, zone]);
 	checkMeosError();
 	return _r;
 }
@@ -10135,20 +10170,20 @@ export function reachabilitystate_serialize(state: Ptr, size_out: Ptr): Ptr {
 	return _r;
 }
 
-export function temporal_time_bins(temp: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('temporal_time_bins_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function temporal_time_bins(temp: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('temporal_time_bins_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function temporal_time_split(temp: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, bins: Ptr, count: Ptr): Ptr {
-	const _r = callPtr('temporal_time_split_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(bins), ptrArgVal(count)]);
+export function temporal_time_split(temp: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, bins: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('temporal_time_split_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, border_inc ? 1 : 0, zone, ptrArgVal(bins), ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbigint_time_boxes(temp: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tbigint_time_boxes_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tbigint_time_boxes(temp: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tbigint_time_boxes_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -10171,20 +10206,20 @@ export function tbigint_value_split(temp: Ptr, vsize: bigint, vorigin: bigint, b
 	return _r;
 }
 
-export function tbigint_value_time_boxes(temp: Ptr, vsize: bigint, duration: Ptr, vorigin: bigint, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tbigint_value_time_boxes_w', [ptrArgType(), 'bigint', ptrArgType(), 'bigint', 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tbigint_value_time_boxes(temp: Ptr, vsize: bigint, duration: Ptr, vorigin: bigint, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tbigint_value_time_boxes_w', [ptrArgType(), 'bigint', ptrArgType(), 'bigint', 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(temp), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbigint_value_time_split(temp: Ptr, vsize: bigint, duration: Ptr, vorigin: bigint, torigin: TimestampTz, border_inc: boolean, value_bins: Ptr, time_bins: Ptr, count: Ptr): Ptr {
-	const _r = callPtr('tbigint_value_time_split_w', [ptrArgType(), 'bigint', ptrArgType(), 'bigint', 'bigint', 'number', ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(temp), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(value_bins), ptrArgVal(time_bins), ptrArgVal(count)]);
+export function tbigint_value_time_split(temp: Ptr, vsize: bigint, duration: Ptr, vorigin: bigint, torigin: TimestampTz, border_inc: boolean, zone: string, value_bins: Ptr, time_bins: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('tbigint_value_time_split_w', [ptrArgType(), 'bigint', ptrArgType(), 'bigint', 'bigint', 'number', 'string', ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(temp), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, zone, ptrArgVal(value_bins), ptrArgVal(time_bins), ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbigintbox_time_tiles(bbox: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tbigintbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tbigintbox_time_tiles(bbox: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tbigintbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration), torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -10195,14 +10230,14 @@ export function tbigintbox_value_tiles(bbox: Ptr, vsize: bigint, vorigin: bigint
 	return _r;
 }
 
-export function tbigintbox_value_time_tiles(bbox: Ptr, vsize: bigint, duration: Ptr, vorigin: bigint, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tbigintbox_value_time_tiles_w', [ptrArgType(), 'bigint', ptrArgType(), 'bigint', 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tbigintbox_value_time_tiles(bbox: Ptr, vsize: bigint, duration: Ptr, vorigin: bigint, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tbigintbox_value_time_tiles_w', [ptrArgType(), 'bigint', ptrArgType(), 'bigint', 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(bbox), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_get_time_tile(t: TimestampTz, duration: Ptr, torigin: TimestampTz): Ptr {
-	const _r = callPtr('tbox_get_time_tile_w', ['bigint', ptrArgType(), 'bigint'], [t, ptrArgVal(duration), torigin]);
+export function tbox_get_time_tile(t: TimestampTz, duration: Ptr, torigin: TimestampTz, zone: string): Ptr {
+	const _r = callPtr('tbox_get_time_tile_w', ['bigint', ptrArgType(), 'bigint', 'string'], [t, ptrArgVal(duration), torigin, zone]);
 	checkMeosError();
 	return _r;
 }
@@ -10213,20 +10248,20 @@ export function tbox_get_value_tile(value: number, vsize: number, vorigin: numbe
 	return _r;
 }
 
-export function tbox_get_value_time_tile(value: number, t: TimestampTz, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz): Ptr {
-	const _r = callPtr('tbox_get_value_time_tile_w', ['number', 'bigint', 'number', ptrArgType(), 'number', 'bigint'], [value, t, vsize, ptrArgVal(duration), vorigin, torigin]);
+export function tbox_get_value_time_tile(value: number, t: TimestampTz, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, zone: string): Ptr {
+	const _r = callPtr('tbox_get_value_time_tile_w', ['number', 'bigint', 'number', ptrArgType(), 'number', 'bigint', 'string'], [value, t, vsize, ptrArgVal(duration), vorigin, torigin, zone]);
 	checkMeosError();
 	return _r;
 }
 
-export function tbox_time_tiles(bbox: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tbox_time_tiles(bbox: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration), torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tfloat_time_boxes(temp: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tfloat_time_boxes_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tfloat_time_boxes(temp: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tfloat_time_boxes_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -10249,20 +10284,20 @@ export function tfloat_value_split(temp: Ptr, vsize: number, vorigin: number, bo
 	return _r;
 }
 
-export function tfloat_value_time_boxes(temp: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tfloat_value_time_boxes_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tfloat_value_time_boxes(temp: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tfloat_value_time_boxes_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(temp), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tfloat_value_time_split(temp: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, value_bins: Ptr, time_bins: Ptr, count: Ptr): Ptr {
-	const _r = callPtr('tfloat_value_time_split_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(temp), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(value_bins), ptrArgVal(time_bins), ptrArgVal(count)]);
+export function tfloat_value_time_split(temp: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, zone: string, value_bins: Ptr, time_bins: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('tfloat_value_time_split_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', 'string', ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(temp), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, zone, ptrArgVal(value_bins), ptrArgVal(time_bins), ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tfloatbox_time_tiles(bbox: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tfloatbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tfloatbox_time_tiles(bbox: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tfloatbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration), torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -10273,14 +10308,14 @@ export function tfloatbox_value_tiles(bbox: Ptr, vsize: number, vorigin: number,
 	return _r;
 }
 
-export function tfloatbox_value_time_tiles(bbox: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tfloatbox_value_time_tiles_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tfloatbox_value_time_tiles(bbox: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tfloatbox_value_time_tiles_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(bbox), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tint_time_boxes(temp: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tint_time_boxes_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tint_time_boxes(temp: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tint_time_boxes_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -10303,20 +10338,20 @@ export function tint_value_split(temp: Ptr, vsize: number, vorigin: number, bord
 	return _r;
 }
 
-export function tint_value_time_boxes(temp: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tint_value_time_boxes_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', ptrArgType()], [ptrArgVal(temp), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tint_value_time_boxes(temp: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tint_value_time_boxes_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(temp), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tint_value_time_split(temp: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, value_bins: Ptr, time_bins: Ptr, count: Ptr): Ptr {
-	const _r = callPtr('tint_value_time_split_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(temp), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(value_bins), ptrArgVal(time_bins), ptrArgVal(count)]);
+export function tint_value_time_split(temp: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, zone: string, value_bins: Ptr, time_bins: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('tint_value_time_split_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', 'string', ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(temp), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, zone, ptrArgVal(value_bins), ptrArgVal(time_bins), ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tintbox_time_tiles(bbox: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tintbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tintbox_time_tiles(bbox: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tintbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(bbox), ptrArgVal(duration), torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -10327,8 +10362,8 @@ export function tintbox_value_tiles(bbox: Ptr, vsize: number, vorigin: number, b
 	return _r;
 }
 
-export function tintbox_value_time_tiles(bbox: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tintbox_value_time_tiles_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', ptrArgType()], [ptrArgVal(bbox), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tintbox_value_time_tiles(bbox: Ptr, vsize: number, duration: Ptr, vorigin: number, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tintbox_value_time_tiles_w', [ptrArgType(), 'number', ptrArgType(), 'number', 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(bbox), vsize, ptrArgVal(duration), vorigin, torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -12544,14 +12579,14 @@ export function tgeo_space_boxes(temp: Ptr, xsize: number, ysize: number, zsize:
 	return _r;
 }
 
-export function tgeo_time_boxes(temp: Ptr, duration: Ptr, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tgeo_time_boxes_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'number', ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, bitmatrix ? 1 : 0, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tgeo_time_boxes(temp: Ptr, duration: Ptr, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tgeo_time_boxes_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'number', 'string', ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, bitmatrix ? 1 : 0, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function tgeo_space_time_boxes(temp: Ptr, xsize: number, ysize: number, zsize: number, duration: Ptr, sorigin: Ptr, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('tgeo_space_time_boxes_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType(), ptrArgType(), 'bigint', 'number', 'number', ptrArgType()], [ptrArgVal(temp), xsize, ysize, zsize, ptrArgVal(duration), ptrArgVal(sorigin), torigin, bitmatrix ? 1 : 0, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function tgeo_space_time_boxes(temp: Ptr, xsize: number, ysize: number, zsize: number, duration: Ptr, sorigin: Ptr, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('tgeo_space_time_boxes_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType(), ptrArgType(), 'bigint', 'number', 'number', 'string', ptrArgType()], [ptrArgVal(temp), xsize, ysize, zsize, ptrArgVal(duration), ptrArgVal(sorigin), torigin, bitmatrix ? 1 : 0, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -13546,14 +13581,14 @@ export function stbox_get_space_tile(point: Ptr, xsize: number, ysize: number, z
 	return _r;
 }
 
-export function stbox_get_space_time_tile(point: Ptr, t: TimestampTz, xsize: number, ysize: number, zsize: number, duration: Ptr, sorigin: Ptr, torigin: TimestampTz): Ptr {
-	const _r = callPtr('stbox_get_space_time_tile_w', [ptrArgType(), 'bigint', 'number', 'number', 'number', ptrArgType(), ptrArgType(), 'bigint'], [ptrArgVal(point), t, xsize, ysize, zsize, ptrArgVal(duration), ptrArgVal(sorigin), torigin]);
+export function stbox_get_space_time_tile(point: Ptr, t: TimestampTz, xsize: number, ysize: number, zsize: number, duration: Ptr, sorigin: Ptr, torigin: TimestampTz, zone: string): Ptr {
+	const _r = callPtr('stbox_get_space_time_tile_w', [ptrArgType(), 'bigint', 'number', 'number', 'number', ptrArgType(), ptrArgType(), 'bigint', 'string'], [ptrArgVal(point), t, xsize, ysize, zsize, ptrArgVal(duration), ptrArgVal(sorigin), torigin, zone]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_get_time_tile(t: TimestampTz, duration: Ptr, torigin: TimestampTz): Ptr {
-	const _r = callPtr('stbox_get_time_tile_w', ['bigint', ptrArgType(), 'bigint'], [t, ptrArgVal(duration), torigin]);
+export function stbox_get_time_tile(t: TimestampTz, duration: Ptr, torigin: TimestampTz, zone: string): Ptr {
+	const _r = callPtr('stbox_get_time_tile_w', ['bigint', ptrArgType(), 'bigint', 'string'], [t, ptrArgVal(duration), torigin, zone]);
 	checkMeosError();
 	return _r;
 }
@@ -13564,14 +13599,14 @@ export function stbox_space_tiles(bounds: Ptr, xsize: number, ysize: number, zsi
 	return _r;
 }
 
-export function stbox_space_time_tiles(bounds: Ptr, xsize: number, ysize: number, zsize: number, duration: Ptr, sorigin: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('stbox_space_time_tiles_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(bounds), xsize, ysize, zsize, ptrArgVal(duration), ptrArgVal(sorigin), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function stbox_space_time_tiles(bounds: Ptr, xsize: number, ysize: number, zsize: number, duration: Ptr, sorigin: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('stbox_space_time_tiles_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(bounds), xsize, ysize, zsize, ptrArgVal(duration), ptrArgVal(sorigin), torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function stbox_time_tiles(bounds: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('stbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', ptrArgType()], [ptrArgVal(bounds), ptrArgVal(duration), torigin, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function stbox_time_tiles(bounds: Ptr, duration: Ptr, torigin: TimestampTz, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('stbox_time_tiles_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'string', ptrArgType()], [ptrArgVal(bounds), ptrArgVal(duration), torigin, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -13582,8 +13617,8 @@ export function tgeo_space_split(temp: Ptr, xsize: number, ysize: number, zsize:
 	return _r;
 }
 
-export function tgeo_space_time_split(temp: Ptr, xsize: number, ysize: number, zsize: number, duration: Ptr, sorigin: Ptr, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, space_bins: Ptr, time_bins: Ptr, count: Ptr): Ptr {
-	const _r = callPtr('tgeo_space_time_split_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType(), ptrArgType(), 'bigint', 'number', 'number', ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(temp), xsize, ysize, zsize, ptrArgVal(duration), ptrArgVal(sorigin), torigin, bitmatrix ? 1 : 0, border_inc ? 1 : 0, ptrArgVal(space_bins), ptrArgVal(time_bins), ptrArgVal(count)]);
+export function tgeo_space_time_split(temp: Ptr, xsize: number, ysize: number, zsize: number, duration: Ptr, sorigin: Ptr, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string, space_bins: Ptr, time_bins: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('tgeo_space_time_split_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType(), ptrArgType(), 'bigint', 'number', 'number', 'string', ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(temp), xsize, ysize, zsize, ptrArgVal(duration), ptrArgVal(sorigin), torigin, bitmatrix ? 1 : 0, border_inc ? 1 : 0, zone, ptrArgVal(space_bins), ptrArgVal(time_bins), ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -23439,14 +23474,14 @@ export function trgeometry_space_boxes(temp: Ptr, xsize: number, ysize: number, 
 	return _r;
 }
 
-export function trgeometry_time_boxes(temp: Ptr, duration: Ptr, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('trgeometry_time_boxes_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'number', ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, bitmatrix ? 1 : 0, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function trgeometry_time_boxes(temp: Ptr, duration: Ptr, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('trgeometry_time_boxes_w', [ptrArgType(), ptrArgType(), 'bigint', 'number', 'number', 'string', ptrArgType()], [ptrArgVal(temp), ptrArgVal(duration), torigin, bitmatrix ? 1 : 0, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
 
-export function trgeometry_space_time_boxes(temp: Ptr, xsize: number, ysize: number, zsize: number, duration: Ptr, sorigin: Ptr, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, count: Ptr): Ptr {
-	const _r = callPtr('trgeometry_space_time_boxes_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType(), ptrArgType(), 'bigint', 'number', 'number', ptrArgType()], [ptrArgVal(temp), xsize, ysize, zsize, ptrArgVal(duration), ptrArgVal(sorigin), torigin, bitmatrix ? 1 : 0, border_inc ? 1 : 0, ptrArgVal(count)]);
+export function trgeometry_space_time_boxes(temp: Ptr, xsize: number, ysize: number, zsize: number, duration: Ptr, sorigin: Ptr, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string, count: Ptr): Ptr {
+	const _r = callPtr('trgeometry_space_time_boxes_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType(), ptrArgType(), 'bigint', 'number', 'number', 'string', ptrArgType()], [ptrArgVal(temp), xsize, ysize, zsize, ptrArgVal(duration), ptrArgVal(sorigin), torigin, bitmatrix ? 1 : 0, border_inc ? 1 : 0, zone, ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
