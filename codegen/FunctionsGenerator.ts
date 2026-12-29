@@ -256,8 +256,8 @@ const C_WIDTHS: Record<string, Kind> = {
 	'float': 'number', 'double': 'number',
 };
 
-/** TypeScript aliases the header template declares for kept PostgreSQL names. */
-const TS_KEPT_ALIASES = new Set(['TimestampTz', 'DateADT']);
+/** TypeScript aliases the header template declares for kept PostgreSQL names, each with its type. */
+export const TS_KEPT_ALIASES = new Map([['TimestampTz', 'bigint'], ['DateADT', 'number']]);
 
 /**
  * Maps a slot's type from the catalog alone.
@@ -899,7 +899,7 @@ function emRetType(m: Mapped): EmType {
  * The TypeScript type of a mapped slot (see TypeMap.map).
  *
  *   bool               -> boolean
- *   TimestampTz        -> TimestampTz  (alias for number, microseconds since 2000-01-01 UTC)
+ *   TimestampTz        -> TimestampTz  (alias for bigint, microseconds since 2000-01-01 UTC)
  *   DateADT            -> DateADT      (alias for number, days since 2000-01-01)
  *   char* / text*      -> string
  *   T* / T**           -> Ptr          (opaque WASM linear memory address)

@@ -38832,7 +38832,7 @@ export class TsTzSet extends Set {
 	override contains(t: TimestampTz): boolean;
 	override contains(s2: Set): boolean;
 	override contains(t: TimestampTz | Set): boolean {
-		if (typeof t === 'number') return this._contains_set_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._contains_set_timestamptz(t as TimestampTz);
 		return (super.contains as unknown as (arg0?: Set) => boolean)(t as Set);
 	}
 
@@ -38845,7 +38845,7 @@ export class TsTzSet extends Set {
 		if (t instanceof TsTzSet) return this._distance_tstzset_tstzset(t as TsTzSet);
 		if (t instanceof TsTzSpan) return this._distance_tstzset_tstzspan(t as TsTzSpan);
 		if (t instanceof TsTzSpanSet) return this._distance_tstzset_tstzspanset(t as TsTzSpanSet);
-		if (typeof t === 'number') return this._distance_set_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._distance_set_timestamptz(t as TimestampTz);
 		throw new TypeError(`TsTzSet.distance: no overload takes these arguments`);
 	}
 
@@ -38860,7 +38860,7 @@ export class TsTzSet extends Set {
 	override intersection(s: Span): SpanSet | null;
 	override intersection(ss: SpanSet): SpanSet | null;
 	override intersection(t: TimestampTz | Set | Span | SpanSet): this | null | SpanSet {
-		if (typeof t === 'number') return this._intersection_set_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._intersection_set_timestamptz(t as TimestampTz);
 		return (super.intersection as unknown as (arg0?: Set | Span | SpanSet) => this | null | SpanSet)(t as Set | Span | SpanSet);
 	}
 
@@ -38870,7 +38870,7 @@ export class TsTzSet extends Set {
 	override minus(s: Span): SpanSet | null;
 	override minus(ss: SpanSet): SpanSet | null;
 	override minus(t: TimestampTz | Set | Span | SpanSet): this | null | SpanSet {
-		if (typeof t === 'number') return this._minus_set_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._minus_set_timestamptz(t as TimestampTz);
 		return (super.minus as unknown as (arg0?: Set | Span | SpanSet) => this | null | SpanSet)(t as Set | Span | SpanSet);
 	}
 
@@ -38957,7 +38957,7 @@ export class TsTzSet extends Set {
 	override union(s: Span): SpanSet | null;
 	override union(ss: SpanSet): SpanSet | null;
 	override union(t: TimestampTz | Set | Span | SpanSet): this | null | SpanSet {
-		if (typeof t === 'number') return this._union_set_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._union_set_timestamptz(t as TimestampTz);
 		return (super.union as unknown as (arg0?: Set | Span | SpanSet) => this | null | SpanSet)(t as Set | Span | SpanSet);
 	}
 
@@ -39254,7 +39254,7 @@ export class TsTzSpan extends Span {
 		if (t instanceof TBox) return this._adjacent_tstzspan_tbox(t as TBox);
 		if (t instanceof STBox) return this._adjacent_tstzspan_stbox(t as STBox);
 		if (t instanceof Temporal) return this._adjacent_tstzspan_temporal(t as Temporal);
-		if (typeof t === 'number') return this._adjacent_span_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._adjacent_span_timestamptz(t as TimestampTz);
 		return (super.adjacent as unknown as (arg0?: Span | SpanSet) => boolean)(t as Span | SpanSet);
 	}
 
@@ -39267,7 +39267,7 @@ export class TsTzSpan extends Span {
 		if (t instanceof TBox) return this._after_tstzspan_tbox(t as TBox);
 		if (t instanceof STBox) return this._after_tstzspan_stbox(t as STBox);
 		if (t instanceof Temporal) return this._after_tstzspan_temporal(t as Temporal);
-		if (typeof t === 'number') return this._after_span_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._after_span_timestamptz(t as TimestampTz);
 		throw new TypeError(`TsTzSpan.after: no overload takes these arguments`);
 	}
 
@@ -39290,7 +39290,7 @@ export class TsTzSpan extends Span {
 		if (t instanceof TBox) return this._before_tstzspan_tbox(t as TBox);
 		if (t instanceof STBox) return this._before_tstzspan_stbox(t as STBox);
 		if (t instanceof Temporal) return this._before_tstzspan_temporal(t as Temporal);
-		if (typeof t === 'number') return this._before_span_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._before_span_timestamptz(t as TimestampTz);
 		throw new TypeError(`TsTzSpan.before: no overload takes these arguments`);
 	}
 
@@ -39340,7 +39340,7 @@ export class TsTzSpan extends Span {
 		if (t instanceof TBox) return this._contains_tstzspan_tbox(t as TBox);
 		if (t instanceof STBox) return this._contains_tstzspan_stbox(t as STBox);
 		if (t instanceof Temporal) return this._contains_tstzspan_temporal(t as Temporal);
-		if (typeof t === 'number') return this._contains_span_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._contains_span_timestamptz(t as TimestampTz);
 		return (super.contains as unknown as (arg0?: Span | SpanSet) => boolean)(t as Span | SpanSet);
 	}
 
@@ -39355,7 +39355,7 @@ export class TsTzSpan extends Span {
 		if (t instanceof TBox) return this._distance_tstzspan_tbox(t as TBox);
 		if (t instanceof STBox) return this._distance_tstzspan_stbox(t as STBox);
 		if (t instanceof Temporal) return this._distance_tstzspan_temporal(t as Temporal);
-		if (typeof t === 'number') return this._distance_span_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._distance_span_timestamptz(t as TimestampTz);
 		throw new TypeError(`TsTzSpan.distance: no overload takes these arguments`);
 	}
 
@@ -39390,7 +39390,7 @@ export class TsTzSpan extends Span {
 	override intersection(s2: Span): this | null;
 	override intersection(ss: SpanSet): SpanSet | null;
 	override intersection(t: TimestampTz | Set | Span | SpanSet): this | null | SpanSet {
-		if (typeof t === 'number') return this._intersection_span_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._intersection_span_timestamptz(t as TimestampTz);
 		return (super.intersection as unknown as (arg0?: Set | Span | SpanSet) => SpanSet | null | this)(t as Set | Span | SpanSet);
 	}
 
@@ -39405,7 +39405,7 @@ export class TsTzSpan extends Span {
 	override minus(s2: Span): SpanSet | null;
 	override minus(ss: SpanSet): SpanSet | null;
 	override minus(t: TimestampTz | Set | Span | SpanSet): SpanSet | null {
-		if (typeof t === 'number') return this._minus_span_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._minus_span_timestamptz(t as TimestampTz);
 		return (super.minus as unknown as (arg0?: Set | Span | SpanSet) => SpanSet | null)(t as Set | Span | SpanSet);
 	}
 
@@ -39418,7 +39418,7 @@ export class TsTzSpan extends Span {
 		if (t instanceof TBox) return this._overafter_tstzspan_tbox(t as TBox);
 		if (t instanceof STBox) return this._overafter_tstzspan_stbox(t as STBox);
 		if (t instanceof Temporal) return this._overafter_tstzspan_temporal(t as Temporal);
-		if (typeof t === 'number') return this._overafter_span_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._overafter_span_timestamptz(t as TimestampTz);
 		throw new TypeError(`TsTzSpan.overafter: no overload takes these arguments`);
 	}
 
@@ -39431,7 +39431,7 @@ export class TsTzSpan extends Span {
 		if (t instanceof TBox) return this._overbefore_tstzspan_tbox(t as TBox);
 		if (t instanceof STBox) return this._overbefore_tstzspan_stbox(t as STBox);
 		if (t instanceof Temporal) return this._overbefore_tstzspan_temporal(t as Temporal);
-		if (typeof t === 'number') return this._overbefore_span_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._overbefore_span_timestamptz(t as TimestampTz);
 		throw new TypeError(`TsTzSpan.overbefore: no overload takes these arguments`);
 	}
 
@@ -39523,7 +39523,7 @@ export class TsTzSpan extends Span {
 	override union(s2: Span): SpanSet;
 	override union(ss: SpanSet): SpanSet | null;
 	override union(t: TimestampTz | Set | Span | SpanSet): SpanSet | null {
-		if (typeof t === 'number') return this._union_span_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._union_span_timestamptz(t as TimestampTz);
 		return (super.union as unknown as (arg0?: Set | Span | SpanSet) => SpanSet | null)(t as Set | Span | SpanSet);
 	}
 
@@ -39809,7 +39809,7 @@ export class TsTzSpanSet extends SpanSet {
 		if (t instanceof TBox) return this._adjacent_tstzspanset_tbox(t as TBox);
 		if (t instanceof STBox) return this._adjacent_tstzspanset_stbox(t as STBox);
 		if (t instanceof Temporal) return this._adjacent_tstzspanset_temporal(t as Temporal);
-		if (typeof t === 'number') return this._adjacent_spanset_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._adjacent_spanset_timestamptz(t as TimestampTz);
 		return (super.adjacent as unknown as (arg0?: Span | SpanSet) => boolean)(t as Span | SpanSet);
 	}
 
@@ -39822,7 +39822,7 @@ export class TsTzSpanSet extends SpanSet {
 		if (t instanceof TBox) return this._after_tstzspanset_tbox(t as TBox);
 		if (t instanceof STBox) return this._after_tstzspanset_stbox(t as STBox);
 		if (t instanceof Temporal) return this._after_tstzspanset_temporal(t as Temporal);
-		if (typeof t === 'number') return this._after_spanset_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._after_spanset_timestamptz(t as TimestampTz);
 		throw new TypeError(`TsTzSpanSet.after: no overload takes these arguments`);
 	}
 
@@ -39845,7 +39845,7 @@ export class TsTzSpanSet extends SpanSet {
 		if (t instanceof TBox) return this._before_tstzspanset_tbox(t as TBox);
 		if (t instanceof STBox) return this._before_tstzspanset_stbox(t as STBox);
 		if (t instanceof Temporal) return this._before_tstzspanset_temporal(t as Temporal);
-		if (typeof t === 'number') return this._before_spanset_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._before_spanset_timestamptz(t as TimestampTz);
 		throw new TypeError(`TsTzSpanSet.before: no overload takes these arguments`);
 	}
 
@@ -39895,7 +39895,7 @@ export class TsTzSpanSet extends SpanSet {
 		if (t instanceof TBox) return this._contains_tstzspanset_tbox(t as TBox);
 		if (t instanceof STBox) return this._contains_tstzspanset_stbox(t as STBox);
 		if (t instanceof Temporal) return this._contains_tstzspanset_temporal(t as Temporal);
-		if (typeof t === 'number') return this._contains_spanset_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._contains_spanset_timestamptz(t as TimestampTz);
 		return (super.contains as unknown as (arg0?: Span | SpanSet) => boolean)(t as Span | SpanSet);
 	}
 
@@ -39912,7 +39912,7 @@ export class TsTzSpanSet extends SpanSet {
 		if (t instanceof TBox) return this._distance_tstzspanset_tbox(t as TBox);
 		if (t instanceof STBox) return this._distance_tstzspanset_stbox(t as STBox);
 		if (t instanceof Temporal) return this._distance_tstzspanset_temporal(t as Temporal);
-		if (typeof t === 'number') return this._distance_spanset_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._distance_spanset_timestamptz(t as TimestampTz);
 		throw new TypeError(`TsTzSpanSet.distance: no overload takes these arguments`);
 	}
 
@@ -39947,7 +39947,7 @@ export class TsTzSpanSet extends SpanSet {
 	override intersection(s: Span): this | null;
 	override intersection(ss2: SpanSet): this | null;
 	override intersection(t: TimestampTz | Set | Span | SpanSet): this | null {
-		if (typeof t === 'number') return this._intersection_spanset_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._intersection_spanset_timestamptz(t as TimestampTz);
 		return (super.intersection as unknown as (arg0?: Set | Span | SpanSet) => this | null)(t as Set | Span | SpanSet);
 	}
 
@@ -39962,7 +39962,7 @@ export class TsTzSpanSet extends SpanSet {
 	override minus(s: Span): this | null;
 	override minus(ss2: SpanSet): this | null;
 	override minus(t: TimestampTz | Set | Span | SpanSet): this | null {
-		if (typeof t === 'number') return this._minus_spanset_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._minus_spanset_timestamptz(t as TimestampTz);
 		return (super.minus as unknown as (arg0?: Set | Span | SpanSet) => this | null)(t as Set | Span | SpanSet);
 	}
 
@@ -39980,7 +39980,7 @@ export class TsTzSpanSet extends SpanSet {
 		if (t instanceof TBox) return this._overafter_tstzspanset_tbox(t as TBox);
 		if (t instanceof STBox) return this._overafter_tstzspanset_stbox(t as STBox);
 		if (t instanceof Temporal) return this._overafter_tstzspanset_temporal(t as Temporal);
-		if (typeof t === 'number') return this._overafter_spanset_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._overafter_spanset_timestamptz(t as TimestampTz);
 		throw new TypeError(`TsTzSpanSet.overafter: no overload takes these arguments`);
 	}
 
@@ -39993,7 +39993,7 @@ export class TsTzSpanSet extends SpanSet {
 		if (t instanceof TBox) return this._overbefore_tstzspanset_tbox(t as TBox);
 		if (t instanceof STBox) return this._overbefore_tstzspanset_stbox(t as STBox);
 		if (t instanceof Temporal) return this._overbefore_tstzspanset_temporal(t as Temporal);
-		if (typeof t === 'number') return this._overbefore_spanset_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._overbefore_spanset_timestamptz(t as TimestampTz);
 		throw new TypeError(`TsTzSpanSet.overbefore: no overload takes these arguments`);
 	}
 
@@ -40109,7 +40109,7 @@ export class TsTzSpanSet extends SpanSet {
 	override union(s: Span): this | null;
 	override union(ss2: SpanSet): this | null;
 	override union(t: TimestampTz | Set | Span | SpanSet): this | null {
-		if (typeof t === 'number') return this._union_spanset_timestamptz(t as TimestampTz);
+		if (typeof t === 'bigint') return this._union_spanset_timestamptz(t as TimestampTz);
 		return (super.union as unknown as (arg0?: Set | Span | SpanSet) => this | null)(t as Set | Span | SpanSet);
 	}
 
