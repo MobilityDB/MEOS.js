@@ -12062,8 +12062,8 @@ export function tgeompoint_to_tgeometry(temp: Ptr): Ptr {
 	return _r;
 }
 
-export function tpoint_as_mvtgeom(temp: Ptr, bounds: Ptr, extent: number, buffer: number, clip_geom: boolean, timesarr: Ptr, count: Ptr): Ptr {
-	const _r = callPtr('tpoint_as_mvtgeom_w', [ptrArgType(), ptrArgType(), 'number', 'number', 'number', ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bounds), extent, buffer, clip_geom ? 1 : 0, ptrArgVal(timesarr), ptrArgVal(count)]);
+export function tpoint_as_mvtgeom(temp: Ptr, bounds: Ptr, extent: number, buffer: number, clip_geom: boolean, syncdist: boolean, timesarr: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('tpoint_as_mvtgeom_w', [ptrArgType(), ptrArgType(), 'number', 'number', 'number', 'number', ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(bounds), extent, buffer, clip_geom ? 1 : 0, syncdist ? 1 : 0, ptrArgVal(timesarr), ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }

@@ -24838,12 +24838,12 @@ export class TPoint extends TGeo {
 	}
 
 	/** MEOS: tpoint_as_mvtgeom */
-	asMVTGeom(bounds: STBox, extent: number = 4096, buffer: number = 256, clip_geom: boolean = true): GeomTimes | null {
+	asMVTGeom(bounds: STBox, extent: number = 4096, buffer: number = 256, clip_geom: boolean = true, syncdist: boolean = true): GeomTimes | null {
 		const _answered = ((): [Geo, bigint[]] | null => {
 			const _timesarr = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _r = F.tpoint_as_mvtgeom(this.ptr, bounds.ptr, extent, buffer, clip_geom, _timesarr, _count);
+				const _r = F.tpoint_as_mvtgeom(this.ptr, bounds.ptr, extent, buffer, clip_geom, syncdist, _timesarr, _count);
 				if (!_r) return null;
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a0 = Number(_view(_timesarr, 8).getBigUint64(0, true));

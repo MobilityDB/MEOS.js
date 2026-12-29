@@ -10498,8 +10498,8 @@ Temporal * tgeompoint_to_tgeometry_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * tpoint_as_mvtgeom_w(const Temporal * temp, const STBox * bounds, int32 extent, int32 buffer, int clip_geom, int64 ** timesarr, int * count) {
-  return tpoint_as_mvtgeom(temp, bounds, extent, buffer, (bool) clip_geom, timesarr, count);
+GSERIALIZED * tpoint_as_mvtgeom_w(const Temporal * temp, const STBox * bounds, int32 extent, int32 buffer, int clip_geom, int syncdist, int64 ** timesarr, int * count) {
+  return tpoint_as_mvtgeom(temp, bounds, extent, buffer, (bool) clip_geom, (bool) syncdist, timesarr, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
