@@ -21576,7 +21576,7 @@ DateADT add_date_int_w(DateADT date, int32 days) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-DateADT add_date_interval_w(DateADT date, Interval * interv) {
+long long add_date_interval_w(DateADT date, Interval * interv) {
   return add_date_interval(date, interv);
 }
 
@@ -21786,7 +21786,7 @@ DateADT minus_date_int_w(DateADT date, int32 days) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-DateADT minus_date_interval_w(DateADT date, Interval * span) {
+long long minus_date_interval_w(DateADT date, Interval * span) {
   return minus_date_interval(date, span);
 }
 
