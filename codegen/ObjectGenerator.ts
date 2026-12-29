@@ -1504,7 +1504,8 @@ class Generator {
 	/**
 	 * The defaults the SQL signatures state for the trailing parameters
 	 * (`sqlSignatures[].argDefaults`): intspan_make's lower_inc and upper_inc
-	 * default to the `[)` bounds, floatspan_out's maxdd to 15. A parameter takes
+	 * default to the `[)` bounds, floatspan_out's maxdd to 15, the zone of
+	 * temporal_time_split to 'UTC'. A parameter takes
 	 * one only where every signature states the same default for it, read in the
 	 * signature's own order where `sqlArgParams` gives one, and the literal is of
 	 * the parameter's own TypeScript kind: a SQL default of another type
@@ -1542,6 +1543,8 @@ class Generator {
 			const v = lit.trim().toLowerCase();
 			if (ts === 'boolean' && (v === 'true' || v === 'false')) return v;
 			if (ts === 'number' && /^-?\d+(\.\d+)?$/.test(v)) return v;
+			const text = ts === 'string' ? /^'((?:[^']|'')*)'$/.exec(lit.trim()) : null;
+			if (text) return `'${text[1].replace(/''/g, "'").replace(/[\\']/g, '\\$&')}'`;
 			return undefined;
 		};
 		const tsNameToC = new Map(f.params.map(p => [safe(p.name), p.name]));

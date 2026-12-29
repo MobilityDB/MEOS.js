@@ -7101,7 +7101,7 @@ export class Geometry extends Geo {
 	}
 
 	/** MEOS: geom_buffer */
-	buffer(size: number, options: string): this | null {
+	buffer(size: number, options: string = ''): this | null {
 		return wrapGeoOrNull(F.geom_buffer(this.ptr, size, options)) as this | null;
 	}
 
@@ -9311,12 +9311,12 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_array_element */
-	arrayElement(idx: number, null_handle: string): this | null {
+	arrayElement(idx: number, null_handle: string = 'use_json_null'): this | null {
 		return wrapSetOrNull(F.jsonbset_array_element(this.ptr, idx, F.nullhandletype_from_string(null_handle))) as this | null;
 	}
 
 	/** MEOS: jsonbset_array_element_text */
-	arrayElementText(idx: number, null_handle: string): Set | null {
+	arrayElementText(idx: number, null_handle: string = 'use_json_null'): Set | null {
 		return wrapSetOrNull(F.jsonbset_array_element_text(this.ptr, idx, F.nullhandletype_from_string(null_handle))) as Set | null;
 	}
 
@@ -9478,12 +9478,12 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_object_field */
-	objectField(key: string, null_handle: string): this | null {
+	objectField(key: string, null_handle: string = 'use_json_null'): this | null {
 		return wrapSetOrNull(F.jsonbset_object_field(this.ptr, key, F.nullhandletype_from_string(null_handle))) as this | null;
 	}
 
 	/** MEOS: jsonbset_object_field_text */
-	objectFieldText(key: string, null_handle: string): Set | null {
+	objectFieldText(key: string, null_handle: string = 'use_json_null'): Set | null {
 		return wrapSetOrNull(F.jsonbset_object_field_text(this.ptr, key, F.nullhandletype_from_string(null_handle))) as Set | null;
 	}
 
@@ -9582,17 +9582,17 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_to_bigintset */
-	toBigintset(key: string, null_handle: string): Set | null {
+	toBigintset(key: string, null_handle: string = 'raise_exception'): Set | null {
 		return wrapSetOrNull(F.jsonbset_to_bigintset(this.ptr, key, F.nullhandletype_from_string(null_handle))) as Set | null;
 	}
 
 	/** MEOS: jsonbset_to_floatset */
-	toFloatset(key: string, null_handle: string): Set | null {
+	toFloatset(key: string, null_handle: string = 'raise_exception'): Set | null {
 		return wrapSetOrNull(F.jsonbset_to_floatset(this.ptr, key, F.nullhandletype_from_string(null_handle))) as Set | null;
 	}
 
 	/** MEOS: jsonbset_to_intset */
-	toIntset(key: string, null_handle: string): Set | null {
+	toIntset(key: string, null_handle: string = 'raise_exception'): Set | null {
 		return wrapSetOrNull(F.jsonbset_to_intset(this.ptr, key, F.nullhandletype_from_string(null_handle))) as Set | null;
 	}
 
@@ -9602,7 +9602,7 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_to_textset_key */
-	toTextsetKey(key: string, null_handle: string): Set | null {
+	toTextsetKey(key: string, null_handle: string = 'raise_exception'): Set | null {
 		return wrapSetOrNull(F.jsonbset_to_textset_key(this.ptr, key, F.nullhandletype_from_string(null_handle))) as Set | null;
 	}
 
@@ -13399,7 +13399,7 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_rescale */
-	rescale(scale_x: number, scale_y: number, algorithm: string, max_err: number = 0.125): Raster | null {
+	rescale(scale_x: number, scale_y: number, algorithm: string = 'NearestNeighbour', max_err: number = 0.125): Raster | null {
 		return wrapRasterOrNull(F.raster_rescale(this.ptr, scale_x, scale_y, algorithm, max_err)) as Raster | null;
 	}
 
@@ -13487,17 +13487,17 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_transform */
-	transform(srid: number, algorithm: string, max_err: number = 0.125, scale_x: number = 0, scale_y: number = 0): Raster | null {
+	transform(srid: number, algorithm: string = 'NearestNeighbour', max_err: number = 0.125, scale_x: number = 0, scale_y: number = 0): Raster | null {
 		return wrapRasterOrNull(F.raster_transform(this.ptr, srid, algorithm, max_err, scale_x, scale_y)) as Raster | null;
 	}
 
 	/** MEOS: raster_transform_pipeline */
-	transformPipeline(pipelinestr: string, srid: number, is_forward: boolean, algorithm: string, max_err: number = 0.125, scale_x: number = 0, scale_y: number = 0): Raster | null {
+	transformPipeline(pipelinestr: string, srid: number = 0, is_forward: boolean = true, algorithm: string = 'NearestNeighbour', max_err: number = 0.125, scale_x: number = 0, scale_y: number = 0): Raster | null {
 		return wrapRasterOrNull(F.raster_transform_pipeline(this.ptr, pipelinestr, srid, is_forward, algorithm, max_err, scale_x, scale_y)) as Raster | null;
 	}
 
 	/** MEOS: raster_transform_raster */
-	transformRaster(alignto: Raster, algorithm: string, max_err: number = 0.125): Raster | null {
+	transformRaster(alignto: Raster, algorithm: string = 'NearestNeighbour', max_err: number = 0.125): Raster | null {
 		return wrapRasterOrNull(F.raster_transform_raster(this.ptr, alignto.ptr, algorithm, max_err)) as Raster | null;
 	}
 
@@ -13963,7 +13963,7 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_value */
-	static value(traj: Temporal, rast: Raster, band: number, exclude_nodata: boolean, resample: string): Temporal | null {
+	static value(traj: Temporal, rast: Raster, band: number = 1, exclude_nodata: boolean = true, resample: string = 'nearest'): Temporal | null {
 		return wrapTemporalOrNull(F.raster_value(traj.ptr, rast.ptr, band, exclude_nodata, resample)) as Temporal | null;
 	}
 
@@ -15586,12 +15586,12 @@ export class STBox extends Box {
 	}
 
 	/** MEOS: stbox_space_time_tiles */
-	spaceTimeTiles(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, border_inc: boolean): IndexSTBox[] {
+	spaceTimeTiles(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, border_inc: boolean, zone: string): IndexSTBox[] {
 		const _answered = ((): STBox[] => {
 			const _duration = _putInterval(duration);
 			const _count = _alloc(4);
 			try {
-				const _arr = F.stbox_space_time_tiles(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, border_inc, _count);
+				const _arr = F.stbox_space_time_tiles(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, border_inc, zone, _count);
 				if (!_arr) return [];
 				try {
 					const _n = _view(_count, 4).getInt32(0, true);
@@ -15621,12 +15621,12 @@ export class STBox extends Box {
 	}
 
 	/** MEOS: stbox_time_tiles */
-	timeTiles(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): IndexSTBox[] {
+	timeTiles(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): IndexSTBox[] {
 		const _answered = ((): STBox[] => {
 			const _duration = _putInterval(duration);
 			const _count = _alloc(4);
 			try {
-				const _arr = F.stbox_time_tiles(this.ptr, _duration, torigin, border_inc, _count);
+				const _arr = F.stbox_time_tiles(this.ptr, _duration, torigin, border_inc, zone, _count);
 				if (!_arr) return [];
 				try {
 					const _n = _view(_count, 4).getInt32(0, true);
@@ -15898,20 +15898,20 @@ export class STBox extends Box {
 	}
 
 	/** MEOS: stbox_get_space_time_tile */
-	static getSpaceTimeTile(point: Geo, t: TimestampTz, xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz): STBox | null {
+	static getSpaceTimeTile(point: Geo, t: TimestampTz, xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, zone: string): STBox | null {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapSTBoxOrNull(F.stbox_get_space_time_tile(point.ptr, t, xsize, ysize, zsize, _duration, sorigin.ptr, torigin)) as STBox | null;
+			return wrapSTBoxOrNull(F.stbox_get_space_time_tile(point.ptr, t, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, zone)) as STBox | null;
 		} finally {
 			_free(_duration);
 		}
 	}
 
 	/** MEOS: stbox_get_time_tile */
-	static getTimeTile(t: TimestampTz, duration: Interval, torigin: TimestampTz): STBox {
+	static getTimeTile(t: TimestampTz, duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): STBox {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapSTBox(F.stbox_get_time_tile(t, _duration, torigin)) as STBox;
+			return wrapSTBox(F.stbox_get_time_tile(t, _duration, torigin, zone)) as STBox;
 		} finally {
 			_free(_duration);
 		}
@@ -17031,11 +17031,11 @@ export class Temporal extends MeosObject {
 	}
 
 	/** MEOS: temporal_time_bins */
-	timeBins(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): Span[] {
+	timeBins(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): Span[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.temporal_time_bins(this.ptr, _duration, torigin, border_inc, _count);
+			const _arr = F.temporal_time_bins(this.ptr, _duration, torigin, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -17103,20 +17103,20 @@ export class Temporal extends MeosObject {
 	}
 
 	/** MEOS: temporal_tprecision */
-	tprecision(duration: Interval, torigin: TimestampTz): Temporal {
+	tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): Temporal {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapTemporal(F.temporal_tprecision(this.ptr, _duration, torigin)) as Temporal;
+			return wrapTemporal(F.temporal_tprecision(this.ptr, _duration, torigin, zone)) as Temporal;
 		} finally {
 			_free(_duration);
 		}
 	}
 
 	/** MEOS: temporal_tsample */
-	tsample(duration: Interval, torigin: TimestampTz, interp: string): this | null {
+	tsample(duration: Interval, torigin: TimestampTz, interp: string = 'discrete', zone: string = 'UTC'): this | null {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapTemporalOrNull(F.temporal_tsample(this.ptr, _duration, torigin, F.interptype_from_string(interp))) as this | null;
+			return wrapTemporalOrNull(F.temporal_tsample(this.ptr, _duration, torigin, F.interptype_from_string(interp), zone)) as this | null;
 		} finally {
 			_free(_duration);
 		}
@@ -18493,11 +18493,11 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: tbigint_time_boxes */
-	timeBoxes(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TBox[] {
+	timeBoxes(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tbigint_time_boxes(this.ptr, _duration, torigin, border_inc, _count);
+			const _arr = F.tbigint_time_boxes(this.ptr, _duration, torigin, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -18515,13 +18515,13 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTBigInt[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTBigInt[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -18612,8 +18612,8 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TFloat for a TBigInt */
-	override tprecision(duration: Interval, torigin: TimestampTz): TFloat {
-		return super.tprecision(duration, torigin) as TFloat;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TFloat {
+		return super.tprecision(duration, torigin, zone) as TFloat;
 	}
 
 	/** MEOS: tnumber_trend, which answers a TInt for a TBigInt */
@@ -18771,11 +18771,11 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: tbigint_value_time_boxes */
-	valueTimeBoxes(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true): TBox[] {
+	valueTimeBoxes(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tbigint_value_time_boxes(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _count);
+			const _arr = F.tbigint_value_time_boxes(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -18793,14 +18793,14 @@ export class TBigInt extends TNumber {
 	}
 
 	/** MEOS: tbigint_value_time_split */
-	valueTimeSplit(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true): NumberTimeTBigInt[] {
+	valueTimeSplit(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): NumberTimeTBigInt[] {
 		const _answered = ((): [Temporal[], bigint[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _value_bins = _alloc(8);
 			const _time_bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.tbigint_value_time_split(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _value_bins, _time_bins, _count);
+				const _a0 = F.tbigint_value_time_split(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _value_bins, _time_bins, _count);
 				if (!_a0) return [[], [], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_value_bins, 8).getBigUint64(0, true));
@@ -19293,13 +19293,13 @@ export class TBool extends TAlpha {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTBool[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTBool[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -20269,12 +20269,12 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: tbox_time_tiles */
-	timeTiles(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): IndexTBox[] {
+	timeTiles(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): IndexTBox[] {
 		const _answered = ((): TBox[] => {
 			const _duration = _putInterval(duration);
 			const _count = _alloc(4);
 			try {
-				const _arr = F.tbox_time_tiles(this.ptr, _duration, torigin, border_inc, _count);
+				const _arr = F.tbox_time_tiles(this.ptr, _duration, torigin, border_inc, zone, _count);
 				if (!_arr) return [];
 				try {
 					const _n = _view(_count, 4).getInt32(0, true);
@@ -20294,11 +20294,11 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: tbigintbox_time_tiles */
-	timeTilesBigint(duration: Interval, torigin: TimestampTz, border_inc: boolean): TBox[] {
+	timeTilesBigint(duration: Interval, torigin: TimestampTz, border_inc: boolean, zone: string): TBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tbigintbox_time_tiles(this.ptr, _duration, torigin, border_inc, _count);
+			const _arr = F.tbigintbox_time_tiles(this.ptr, _duration, torigin, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -20316,11 +20316,11 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: tfloatbox_time_tiles */
-	timeTilesFloat(duration: Interval, torigin: TimestampTz, border_inc: boolean): TBox[] {
+	timeTilesFloat(duration: Interval, torigin: TimestampTz, border_inc: boolean, zone: string): TBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tfloatbox_time_tiles(this.ptr, _duration, torigin, border_inc, _count);
+			const _arr = F.tfloatbox_time_tiles(this.ptr, _duration, torigin, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -20338,11 +20338,11 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: tintbox_time_tiles */
-	timeTilesInt(duration: Interval, torigin: TimestampTz, border_inc: boolean): TBox[] {
+	timeTilesInt(duration: Interval, torigin: TimestampTz, border_inc: boolean, zone: string): TBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tintbox_time_tiles(this.ptr, _duration, torigin, border_inc, _count);
+			const _arr = F.tintbox_time_tiles(this.ptr, _duration, torigin, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -20479,12 +20479,12 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: tbigintbox_value_time_tiles */
-	valueTimeTilesBigint(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true): IndexTBox[] {
+	valueTimeTilesBigint(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): IndexTBox[] {
 		const _answered = ((): TBox[] => {
 			const _duration = _putInterval(duration);
 			const _count = _alloc(4);
 			try {
-				const _arr = F.tbigintbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _count);
+				const _arr = F.tbigintbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _count);
 				if (!_arr) return [];
 				try {
 					const _n = _view(_count, 4).getInt32(0, true);
@@ -20504,12 +20504,12 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: tfloatbox_value_time_tiles */
-	valueTimeTilesFloat(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): IndexTBox[] {
+	valueTimeTilesFloat(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): IndexTBox[] {
 		const _answered = ((): TBox[] => {
 			const _duration = _putInterval(duration);
 			const _count = _alloc(4);
 			try {
-				const _arr = F.tfloatbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _count);
+				const _arr = F.tfloatbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _count);
 				if (!_arr) return [];
 				try {
 					const _n = _view(_count, 4).getInt32(0, true);
@@ -20529,12 +20529,12 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: tintbox_value_time_tiles */
-	valueTimeTilesInt(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): IndexTBox[] {
+	valueTimeTilesInt(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): IndexTBox[] {
 		const _answered = ((): TBox[] => {
 			const _duration = _putInterval(duration);
 			const _count = _alloc(4);
 			try {
-				const _arr = F.tintbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _count);
+				const _arr = F.tintbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _count);
 				if (!_arr) return [];
 				try {
 					const _n = _view(_count, 4).getInt32(0, true);
@@ -20661,10 +20661,10 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: tbox_get_time_tile */
-	static getTimeTile(t: TimestampTz, duration: Interval, torigin: TimestampTz): TBox {
+	static getTimeTile(t: TimestampTz, duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TBox {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapTBox(F.tbox_get_time_tile(t, _duration, torigin)) as TBox;
+			return wrapTBox(F.tbox_get_time_tile(t, _duration, torigin, zone)) as TBox;
 		} finally {
 			_free(_duration);
 		}
@@ -20676,10 +20676,10 @@ export class TBox extends Box {
 	}
 
 	/** MEOS: tbox_get_value_time_tile */
-	static getValueTimeTile(value: number, t: TimestampTz, vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz): TBox {
+	static getValueTimeTile(value: number, t: TimestampTz, vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, zone: string = 'UTC'): TBox {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapTBox(F.tbox_get_value_time_tile(value, t, vsize, _duration, vorigin, torigin)) as TBox;
+			return wrapTBox(F.tbox_get_value_time_tile(value, t, vsize, _duration, vorigin, torigin, zone)) as TBox;
 		} finally {
 			_free(_duration);
 		}
@@ -22239,13 +22239,13 @@ export class TCBuffer extends TSpatial {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTCBuffer[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTCBuffer[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -22308,8 +22308,8 @@ export class TCBuffer extends TSpatial {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TCBuffer for a TCBuffer */
-	override tprecision(duration: Interval, torigin: TimestampTz): TCBuffer {
-		return super.tprecision(duration, torigin) as TCBuffer;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TCBuffer {
+		return super.tprecision(duration, torigin, zone) as TCBuffer;
 	}
 
 	/** MEOS: tcbuffer_translate */
@@ -22569,7 +22569,7 @@ export class TCBufferSeq extends TCBuffer {
 	}
 
 	/** MEOS: tcbufferseq_from_base_tstzspan */
-	static fromBaseTstzspan(cb: CBuffer, s: Span, interp: string): TCBufferSeq {
+	static fromBaseTstzspan(cb: CBuffer, s: Span, interp: string = 'linear'): TCBufferSeq {
 		return wrapTemporal(F.tcbufferseq_from_base_tstzspan(cb.ptr, s.ptr, F.interptype_from_string(interp))) as TCBufferSeq;
 	}
 
@@ -22615,7 +22615,7 @@ export class TCBufferSeq extends TCBuffer {
 export class TCBufferSeqSet extends TCBuffer {
 
 	/** MEOS: tcbufferseqset_from_base_tstzspanset */
-	static fromBaseTstzspanset(cb: CBuffer, ss: SpanSet, interp: string): TCBufferSeqSet {
+	static fromBaseTstzspanset(cb: CBuffer, ss: SpanSet, interp: string = 'linear'): TCBufferSeqSet {
 		return wrapTemporal(F.tcbufferseqset_from_base_tstzspanset(cb.ptr, ss.ptr, F.interptype_from_string(interp))) as TCBufferSeqSet;
 	}
 
@@ -23278,11 +23278,11 @@ export class TFloat extends TNumber {
 	}
 
 	/** MEOS: tfloat_time_boxes */
-	timeBoxes(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TBox[] {
+	timeBoxes(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tfloat_time_boxes(this.ptr, _duration, torigin, border_inc, _count);
+			const _arr = F.tfloat_time_boxes(this.ptr, _duration, torigin, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -23300,13 +23300,13 @@ export class TFloat extends TNumber {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTFloat[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTFloat[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -23382,8 +23382,8 @@ export class TFloat extends TNumber {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TFloat for a TFloat */
-	override tprecision(duration: Interval, torigin: TimestampTz): TFloat {
-		return super.tprecision(duration, torigin) as TFloat;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TFloat {
+		return super.tprecision(duration, torigin, zone) as TFloat;
 	}
 
 	/** MEOS: tnumber_trend, which answers a TInt for a TFloat */
@@ -23541,11 +23541,11 @@ export class TFloat extends TNumber {
 	}
 
 	/** MEOS: tfloat_value_time_boxes */
-	valueTimeBoxes(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): TBox[] {
+	valueTimeBoxes(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tfloat_value_time_boxes(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _count);
+			const _arr = F.tfloat_value_time_boxes(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -23563,14 +23563,14 @@ export class TFloat extends TNumber {
 	}
 
 	/** MEOS: tfloat_value_time_split */
-	valueTimeSplit(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): NumberTimeTFloat[] {
+	valueTimeSplit(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): NumberTimeTFloat[] {
 		const _answered = ((): [Temporal[], number[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _value_bins = _alloc(8);
 			const _time_bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.tfloat_value_time_split(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _value_bins, _time_bins, _count);
+				const _a0 = F.tfloat_value_time_split(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _value_bins, _time_bins, _count);
 				if (!_a0) return [[], [], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_value_bins, 8).getBigUint64(0, true));
@@ -23816,7 +23816,7 @@ export class TFloatSeq extends TFloat {
 	}
 
 	/** MEOS: tfloatseq_from_base_tstzspan */
-	static fromBaseTstzspan(d: number, s: Span, interp: string): TFloatSeq {
+	static fromBaseTstzspan(d: number, s: Span, interp: string = 'linear'): TFloatSeq {
 		return wrapTemporal(F.tfloatseq_from_base_tstzspan(d, s.ptr, F.interptype_from_string(interp))) as TFloatSeq;
 	}
 
@@ -23847,7 +23847,7 @@ export class TFloatSeq extends TFloat {
 export class TFloatSeqSet extends TFloat {
 
 	/** MEOS: tfloatseqset_from_base_tstzspanset */
-	static fromBaseTstzspanset(d: number, ss: SpanSet, interp: string): TFloatSeqSet {
+	static fromBaseTstzspanset(d: number, ss: SpanSet, interp: string = 'linear'): TFloatSeqSet {
 		return wrapTemporal(F.tfloatseqset_from_base_tstzspanset(d, ss.ptr, F.interptype_from_string(interp))) as TFloatSeqSet;
 	}
 
@@ -24520,11 +24520,11 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: tgeo_space_time_boxes */
-	spaceTimeBoxes(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean): STBox[] {
+	spaceTimeBoxes(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string): STBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tgeo_space_time_boxes(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, _count);
+			const _arr = F.tgeo_space_time_boxes(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -24695,11 +24695,11 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: tgeo_time_boxes */
-	timeBoxes(duration: Interval, torigin: TimestampTz, bitmatrix: boolean = true, border_inc: boolean = true): STBox[] {
+	timeBoxes(duration: Interval, torigin: TimestampTz, bitmatrix: boolean = true, border_inc: boolean = true, zone: string = 'UTC'): STBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tgeo_time_boxes(this.ptr, _duration, torigin, bitmatrix, border_inc, _count);
+			const _arr = F.tgeo_time_boxes(this.ptr, _duration, torigin, bitmatrix, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -24799,12 +24799,12 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: tgeoseq_from_base_tstzspan */
-	static fromBaseTstzspan(gs: Geo, s: Span, interp: string): TGeo {
+	static fromBaseTstzspan(gs: Geo, s: Span, interp: string = 'step'): TGeo {
 		return wrapTemporal(F.tgeoseq_from_base_tstzspan(gs.ptr, s.ptr, F.interptype_from_string(interp))) as TGeo;
 	}
 
 	/** MEOS: tgeoseqset_from_base_tstzspanset */
-	static fromBaseTstzspanset(gs: Geo, ss: SpanSet, interp: string): TGeo {
+	static fromBaseTstzspanset(gs: Geo, ss: SpanSet, interp: string = 'step'): TGeo {
 		return wrapTemporal(F.tgeoseqset_from_base_tstzspanset(gs.ptr, ss.ptr, F.interptype_from_string(interp))) as TGeo;
 	}
 
@@ -25028,12 +25028,12 @@ export class TPoint extends TGeo {
 	}
 
 	/** MEOS: tpointseq_from_base_tstzspan */
-	static fromBaseTstzspan(gs: Geo, s: Span, interp: string): TPoint {
+	static fromBaseTstzspan(gs: Geo, s: Span, interp: string = 'linear'): TPoint {
 		return wrapTemporal(F.tpointseq_from_base_tstzspan(gs.ptr, s.ptr, F.interptype_from_string(interp))) as TPoint;
 	}
 
 	/** MEOS: tpointseqset_from_base_tstzspanset */
-	static fromBaseTstzspanset(gs: Geo, ss: SpanSet, interp: string): TPoint {
+	static fromBaseTstzspanset(gs: Geo, ss: SpanSet, interp: string = 'linear'): TPoint {
 		return wrapTemporal(F.tpointseqset_from_base_tstzspanset(gs.ptr, ss.ptr, F.interptype_from_string(interp))) as TPoint;
 	}
 
@@ -25257,14 +25257,14 @@ export class TGeogPoint extends TPoint {
 	}
 
 	/** MEOS: tgeo_space_time_split */
-	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean): PointTimeTGeogPoint[] {
+	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string): PointTimeTGeogPoint[] {
 		const _answered = ((): [Temporal[], Geo[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _space_bins = _alloc(8);
 			const _time_bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, _space_bins, _time_bins, _count);
+				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, zone, _space_bins, _time_bins, _count);
 				if (!_a0) return [[], [], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
@@ -25363,13 +25363,13 @@ export class TGeogPoint extends TPoint {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTGeogPoint[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTGeogPoint[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -25438,8 +25438,8 @@ export class TGeogPoint extends TPoint {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TGeogPoint for a TGeogPoint */
-	override tprecision(duration: Interval, torigin: TimestampTz): TGeogPoint {
-		return super.tprecision(duration, torigin) as TGeogPoint;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TGeogPoint {
+		return super.tprecision(duration, torigin, zone) as TGeogPoint;
 	}
 
 	/** MEOS: tpoint_trajectory, which answers a Geography for a TGeogPoint */
@@ -25809,13 +25809,13 @@ export class TGeography extends TGeo {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTgeog[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTgeog[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -25864,8 +25864,8 @@ export class TGeography extends TGeo {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TGeography for a TGeography */
-	override tprecision(duration: Interval, torigin: TimestampTz): TGeography {
-		return super.tprecision(duration, torigin) as TGeography;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TGeography {
+		return super.tprecision(duration, torigin, zone) as TGeography;
 	}
 
 	/** MEOS: tgeo_traversed_area, which answers a Geography for a TGeography */
@@ -26323,14 +26323,14 @@ export class TGeomPoint extends TPoint {
 	}
 
 	/** MEOS: tgeo_space_time_split */
-	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean): PointTimeTPoint[] {
+	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string): PointTimeTPoint[] {
 		const _answered = ((): [Temporal[], Geo[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _space_bins = _alloc(8);
 			const _time_bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, _space_bins, _time_bins, _count);
+				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, zone, _space_bins, _time_bins, _count);
 				if (!_a0) return [[], [], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
@@ -26429,13 +26429,13 @@ export class TGeomPoint extends TPoint {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTGeomPoint[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTGeomPoint[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -26509,8 +26509,8 @@ export class TGeomPoint extends TPoint {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TGeomPoint for a TGeomPoint */
-	override tprecision(duration: Interval, torigin: TimestampTz): TGeomPoint {
-		return super.tprecision(duration, torigin) as TGeomPoint;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TGeomPoint {
+		return super.tprecision(duration, torigin, zone) as TGeomPoint;
 	}
 
 	/** MEOS: tpoint_trajectory, which answers a Geometry for a TGeomPoint */
@@ -27063,14 +27063,14 @@ export class TGeometry extends TGeo {
 	}
 
 	/** MEOS: tgeo_space_time_split */
-	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean): PointTimeTGeo[] {
+	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string): PointTimeTGeo[] {
 		const _answered = ((): [Temporal[], Geo[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _space_bins = _alloc(8);
 			const _time_bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, _space_bins, _time_bins, _count);
+				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, zone, _space_bins, _time_bins, _count);
 				if (!_a0) return [[], [], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
@@ -27198,13 +27198,13 @@ export class TGeometry extends TGeo {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTgeom[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTgeom[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -27258,8 +27258,8 @@ export class TGeometry extends TGeo {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TGeometry for a TGeometry */
-	override tprecision(duration: Interval, torigin: TimestampTz): TGeometry {
-		return super.tprecision(duration, torigin) as TGeometry;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TGeometry {
+		return super.tprecision(duration, torigin, zone) as TGeometry;
 	}
 
 	/** MEOS: tgeo_traversed_area, which answers a Geometry for a TGeometry */
@@ -27872,13 +27872,13 @@ export class TH3Index extends TCellIndex {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTH3Index[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTH3Index[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -27930,8 +27930,8 @@ export class TH3Index extends TCellIndex {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TH3Index for a TH3Index */
-	override tprecision(duration: Interval, torigin: TimestampTz): TH3Index {
-		return super.tprecision(duration, torigin) as TH3Index;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TH3Index {
+		return super.tprecision(duration, torigin, zone) as TH3Index;
 	}
 
 	/** MEOS: th3index_unnest */
@@ -28806,11 +28806,11 @@ export class TInt extends TNumber {
 	}
 
 	/** MEOS: tint_time_boxes */
-	timeBoxes(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TBox[] {
+	timeBoxes(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tint_time_boxes(this.ptr, _duration, torigin, border_inc, _count);
+			const _arr = F.tint_time_boxes(this.ptr, _duration, torigin, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -28828,13 +28828,13 @@ export class TInt extends TNumber {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTInt[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTInt[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -28910,8 +28910,8 @@ export class TInt extends TNumber {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TFloat for a TInt */
-	override tprecision(duration: Interval, torigin: TimestampTz): TFloat {
-		return super.tprecision(duration, torigin) as TFloat;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TFloat {
+		return super.tprecision(duration, torigin, zone) as TFloat;
 	}
 
 	/** MEOS: tnumber_trend, which answers a TInt for a TInt */
@@ -29069,11 +29069,11 @@ export class TInt extends TNumber {
 	}
 
 	/** MEOS: tint_value_time_boxes */
-	valueTimeBoxes(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): TBox[] {
+	valueTimeBoxes(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tint_value_time_boxes(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _count);
+			const _arr = F.tint_value_time_boxes(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -29091,14 +29091,14 @@ export class TInt extends TNumber {
 	}
 
 	/** MEOS: tint_value_time_split */
-	valueTimeSplit(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true): NumberTimeTInt[] {
+	valueTimeSplit(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): NumberTimeTInt[] {
 		const _answered = ((): [Temporal[], number[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _value_bins = _alloc(8);
 			const _time_bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.tint_value_time_split(this.ptr, vsize, _duration, vorigin, torigin, border_inc, _value_bins, _time_bins, _count);
+				const _a0 = F.tint_value_time_split(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _value_bins, _time_bins, _count);
 				if (!_a0) return [[], [], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_value_bins, 8).getBigUint64(0, true));
@@ -29524,12 +29524,12 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_array_element */
-	arrayElement(idx: number, null_handle: string): this | null {
+	arrayElement(idx: number, null_handle: string = 'use_json_null'): this | null {
 		return wrapTemporalOrNull(F.tjsonb_array_element(this.ptr, idx, F.nullhandletype_from_string(null_handle))) as this | null;
 	}
 
 	/** MEOS: tjsonb_array_element_text */
-	arrayElementText(idx: number, null_handle: string): Temporal | null {
+	arrayElementText(idx: number, null_handle: string = 'use_json_null'): Temporal | null {
 		return wrapTemporalOrNull(F.tjsonb_array_element_text(this.ptr, idx, F.nullhandletype_from_string(null_handle))) as Temporal | null;
 	}
 
@@ -29693,12 +29693,12 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_object_field */
-	objectField(key: string, null_handle: string): this | null {
+	objectField(key: string, null_handle: string = 'use_json_null'): this | null {
 		return wrapTemporalOrNull(F.tjsonb_object_field(this.ptr, key, F.nullhandletype_from_string(null_handle))) as this | null;
 	}
 
 	/** MEOS: tjsonb_object_field_text */
-	objectFieldText(key: string, null_handle: string): Temporal | null {
+	objectFieldText(key: string, null_handle: string = 'use_json_null'): Temporal | null {
 		return wrapTemporalOrNull(F.tjsonb_object_field_text(this.ptr, key, F.nullhandletype_from_string(null_handle))) as Temporal | null;
 	}
 
@@ -29805,13 +29805,13 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTJsonb[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTJsonb[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -29873,42 +29873,42 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_to_tbigint */
-	toTbigint(key: string, null_handle: string): Temporal | null {
+	toTbigint(key: string, null_handle: string = 'raise_exception'): Temporal | null {
 		return wrapTemporalOrNull(F.tjsonb_to_tbigint(this.ptr, key, F.nullhandletype_from_string(null_handle))) as Temporal | null;
 	}
 
 	/** MEOS: tjsonb_to_tbool */
-	toTbool(key: string, null_handle: string): Temporal | null {
+	toTbool(key: string, null_handle: string = 'raise_exception'): Temporal | null {
 		return wrapTemporalOrNull(F.tjsonb_to_tbool(this.ptr, key, F.nullhandletype_from_string(null_handle))) as Temporal | null;
 	}
 
 	/** MEOS: tjsonb_to_tfloat */
-	toTfloat(key: string, interp: string, null_handle: string): Temporal | null {
+	toTfloat(key: string, interp: string = 'linear', null_handle: string = 'raise_exception'): Temporal | null {
 		return wrapTemporalOrNull(F.tjsonb_to_tfloat(this.ptr, key, F.interptype_from_string(interp), F.nullhandletype_from_string(null_handle))) as Temporal | null;
 	}
 
 	/** MEOS: tjsonb_to_tgeogpoint */
-	toTgeogpoint(key: string, interp: string, null_handle: string): Temporal | null {
+	toTgeogpoint(key: string, interp: string = 'linear', null_handle: string = 'raise_exception'): Temporal | null {
 		return wrapTemporalOrNull(F.tjsonb_to_tgeogpoint(this.ptr, key, F.interptype_from_string(interp), F.nullhandletype_from_string(null_handle))) as Temporal | null;
 	}
 
 	/** MEOS: tjsonb_to_tgeography */
-	toTgeography(key: string, null_handle: string): Temporal | null {
+	toTgeography(key: string, null_handle: string = 'raise_exception'): Temporal | null {
 		return wrapTemporalOrNull(F.tjsonb_to_tgeography(this.ptr, key, F.nullhandletype_from_string(null_handle))) as Temporal | null;
 	}
 
 	/** MEOS: tjsonb_to_tgeometry */
-	toTgeometry(key: string, null_handle: string): Temporal | null {
+	toTgeometry(key: string, null_handle: string = 'raise_exception'): Temporal | null {
 		return wrapTemporalOrNull(F.tjsonb_to_tgeometry(this.ptr, key, F.nullhandletype_from_string(null_handle))) as Temporal | null;
 	}
 
 	/** MEOS: tjsonb_to_tgeompoint */
-	toTgeompoint(key: string, interp: string, null_handle: string): Temporal | null {
+	toTgeompoint(key: string, interp: string = 'linear', null_handle: string = 'raise_exception'): Temporal | null {
 		return wrapTemporalOrNull(F.tjsonb_to_tgeompoint(this.ptr, key, F.interptype_from_string(interp), F.nullhandletype_from_string(null_handle))) as Temporal | null;
 	}
 
 	/** MEOS: tjsonb_to_tint */
-	toTint(key: string, null_handle: string): Temporal | null {
+	toTint(key: string, null_handle: string = 'raise_exception'): Temporal | null {
 		return wrapTemporalOrNull(F.tjsonb_to_tint(this.ptr, key, F.nullhandletype_from_string(null_handle))) as Temporal | null;
 	}
 
@@ -29923,7 +29923,7 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_to_ttext_key */
-	toTtextKey(key: string, null_handle: string): Temporal | null {
+	toTtextKey(key: string, null_handle: string = 'raise_exception'): Temporal | null {
 		return wrapTemporalOrNull(F.tjsonb_to_ttext_key(this.ptr, key, F.nullhandletype_from_string(null_handle))) as Temporal | null;
 	}
 
@@ -30721,13 +30721,13 @@ export class TNPoint extends TSpatial {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTNPoint[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTNPoint[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -31013,7 +31013,7 @@ export class TNPointSeq extends TNPoint {
 	}
 
 	/** MEOS: tnpointseq_from_base_tstzspan */
-	static fromBaseTstzspan(np: NPoint, s: Span, interp: string): TNPointSeq {
+	static fromBaseTstzspan(np: NPoint, s: Span, interp: string = 'linear'): TNPointSeq {
 		return wrapTemporal(F.tnpointseq_from_base_tstzspan(np.ptr, s.ptr, F.interptype_from_string(interp))) as TNPointSeq;
 	}
 
@@ -31059,7 +31059,7 @@ export class TNPointSeq extends TNPoint {
 export class TNPointSeqSet extends TNPoint {
 
 	/** MEOS: tnpointseqset_from_base_tstzspanset */
-	static fromBaseTstzspanset(np: NPoint, ss: SpanSet, interp: string): TNPointSeqSet {
+	static fromBaseTstzspanset(np: NPoint, ss: SpanSet, interp: string = 'linear'): TNPointSeqSet {
 		return wrapTemporal(F.tnpointseqset_from_base_tstzspanset(np.ptr, ss.ptr, F.interptype_from_string(interp))) as TNPointSeqSet;
 	}
 
@@ -32089,13 +32089,13 @@ export class TPCPatch extends TSpatial {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTPCPatch[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTPCPatch[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -32751,13 +32751,13 @@ export class TPCPoint extends TSpatial {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTPCPoint[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTPCPoint[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -33026,7 +33026,7 @@ export class TPCPointSeq extends TPCPoint {
 	}
 
 	/** MEOS: tpcpointseq_from_base_tstzspan */
-	static fromBaseTstzspan(pt: PCPoint, sp: Span, interp: string): TPCPointSeq {
+	static fromBaseTstzspan(pt: PCPoint, sp: Span, interp: string = 'linear'): TPCPointSeq {
 		return wrapTemporal(F.tpcpointseq_from_base_tstzspan(pt.ptr, sp.ptr, F.interptype_from_string(interp))) as TPCPointSeq;
 	}
 
@@ -33072,7 +33072,7 @@ export class TPCPointSeq extends TPCPoint {
 export class TPCPointSeqSet extends TPCPoint {
 
 	/** MEOS: tpcpointseqset_from_base_tstzspanset */
-	static fromBaseTstzspanset(pt: PCPoint, ss: SpanSet, interp: string): TPCPointSeqSet {
+	static fromBaseTstzspanset(pt: PCPoint, ss: SpanSet, interp: string = 'linear'): TPCPointSeqSet {
 		return wrapTemporal(F.tpcpointseqset_from_base_tstzspanset(pt.ptr, ss.ptr, F.interptype_from_string(interp))) as TPCPointSeqSet;
 	}
 
@@ -33598,13 +33598,13 @@ export class TPose extends TSpatial {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTPose[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTPose[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -33656,8 +33656,8 @@ export class TPose extends TSpatial {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TPose for a TPose */
-	override tprecision(duration: Interval, torigin: TimestampTz): TPose {
-		return super.tprecision(duration, torigin) as TPose;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TPose {
+		return super.tprecision(duration, torigin, zone) as TPose;
 	}
 
 	/** MEOS: tpose_trajectory */
@@ -34234,13 +34234,13 @@ export class TPoseChain extends TSpatial {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTPoseChain[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTPoseChain[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -34292,8 +34292,8 @@ export class TPoseChain extends TSpatial {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TPoseChain for a TPoseChain */
-	override tprecision(duration: Interval, torigin: TimestampTz): TPoseChain {
-		return super.tprecision(duration, torigin) as TPoseChain;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TPoseChain {
+		return super.tprecision(duration, torigin, zone) as TPoseChain;
 	}
 
 	/** MEOS: tposechain_translate */
@@ -34529,7 +34529,7 @@ export class TPoseChainSeq extends TPoseChain {
 	}
 
 	/** MEOS: tposechainseq_from_base_tstzspan */
-	static fromBaseTstzspan(pc: PoseChain, s: Span, interp: string): TPoseChainSeq {
+	static fromBaseTstzspan(pc: PoseChain, s: Span, interp: string = 'linear'): TPoseChainSeq {
 		return wrapTemporal(F.tposechainseq_from_base_tstzspan(pc.ptr, s.ptr, F.interptype_from_string(interp))) as TPoseChainSeq;
 	}
 
@@ -34575,7 +34575,7 @@ export class TPoseChainSeq extends TPoseChain {
 export class TPoseChainSeqSet extends TPoseChain {
 
 	/** MEOS: tposechainseqset_from_base_tstzspanset */
-	static fromBaseTstzspanset(pc: PoseChain, ss: SpanSet, interp: string): TPoseChainSeqSet {
+	static fromBaseTstzspanset(pc: PoseChain, ss: SpanSet, interp: string = 'linear'): TPoseChainSeqSet {
 		return wrapTemporal(F.tposechainseqset_from_base_tstzspanset(pc.ptr, ss.ptr, F.interptype_from_string(interp))) as TPoseChainSeqSet;
 	}
 
@@ -34685,7 +34685,7 @@ export class TPoseSeq extends TPose {
 	}
 
 	/** MEOS: tposeseq_from_base_tstzspan */
-	static fromBaseTstzspan(pose: Pose, s: Span, interp: string): TPoseSeq {
+	static fromBaseTstzspan(pose: Pose, s: Span, interp: string = 'linear'): TPoseSeq {
 		return wrapTemporal(F.tposeseq_from_base_tstzspan(pose.ptr, s.ptr, F.interptype_from_string(interp))) as TPoseSeq;
 	}
 
@@ -34731,7 +34731,7 @@ export class TPoseSeq extends TPose {
 export class TPoseSeqSet extends TPose {
 
 	/** MEOS: tposeseqset_from_base_tstzspanset */
-	static fromBaseTstzspanset(pose: Pose, ss: SpanSet, interp: string): TPoseSeqSet {
+	static fromBaseTstzspanset(pose: Pose, ss: SpanSet, interp: string = 'linear'): TPoseSeqSet {
 		return wrapTemporal(F.tposeseqset_from_base_tstzspanset(pose.ptr, ss.ptr, F.interptype_from_string(interp))) as TPoseSeqSet;
 	}
 
@@ -35061,13 +35061,13 @@ export class TQuadbin extends TCellIndex {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTQuadbin[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTQuadbin[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -35114,8 +35114,8 @@ export class TQuadbin extends TCellIndex {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TQuadbin for a TQuadbin */
-	override tprecision(duration: Interval, torigin: TimestampTz): TQuadbin {
-		return super.tprecision(duration, torigin) as TQuadbin;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TQuadbin {
+		return super.tprecision(duration, torigin, zone) as TQuadbin;
 	}
 
 	/** MEOS: tquadbin_unnest */
@@ -36193,11 +36193,11 @@ export class TRGeometry extends TSpatial {
 	}
 
 	/** MEOS: trgeometry_space_time_boxes */
-	spaceTimeBoxes(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean): STBox[] {
+	spaceTimeBoxes(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string): STBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.trgeometry_space_time_boxes(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, _count);
+			const _arr = F.trgeometry_space_time_boxes(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -36375,11 +36375,11 @@ export class TRGeometry extends TSpatial {
 	}
 
 	/** MEOS: trgeometry_time_boxes */
-	timeBoxes(duration: Interval, torigin: TimestampTz, bitmatrix: boolean = true, border_inc: boolean = true): STBox[] {
+	timeBoxes(duration: Interval, torigin: TimestampTz, bitmatrix: boolean = true, border_inc: boolean = true, zone: string = 'UTC'): STBox[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.trgeometry_time_boxes(this.ptr, _duration, torigin, bitmatrix, border_inc, _count);
+			const _arr = F.trgeometry_time_boxes(this.ptr, _duration, torigin, bitmatrix, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -36397,13 +36397,13 @@ export class TRGeometry extends TSpatial {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTRGeometry[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTRGeometry[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -36474,8 +36474,8 @@ export class TRGeometry extends TSpatial {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TRGeometry for a TRGeometry */
-	override tprecision(duration: Interval, torigin: TimestampTz): TRGeometry {
-		return super.tprecision(duration, torigin) as TRGeometry;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TRGeometry {
+		return super.tprecision(duration, torigin, zone) as TRGeometry;
 	}
 
 	/** MEOS: trgeometry_translate */
@@ -37072,13 +37072,13 @@ export class TS2Cell extends TCellIndex {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTS2Cell[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTS2Cell[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -37125,8 +37125,8 @@ export class TS2Cell extends TCellIndex {
 	}
 
 	/** MEOS: temporal_tprecision, which answers a TS2Cell for a TS2Cell */
-	override tprecision(duration: Interval, torigin: TimestampTz): TS2Cell {
-		return super.tprecision(duration, torigin) as TS2Cell;
+	override tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TS2Cell {
+		return super.tprecision(duration, torigin, zone) as TS2Cell;
 	}
 
 	/** MEOS: ts2cell_unnest */
@@ -37971,13 +37971,13 @@ export class TText extends TAlpha {
 	}
 
 	/** MEOS: temporal_time_split */
-	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): TimeTText[] {
+	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTText[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
 			const _duration = _putInterval(duration);
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, _bins, _count);
+				const _a0 = F.temporal_time_split(this.ptr, _duration, torigin, border_inc, zone, _bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_bins, 8).getBigUint64(0, true));
@@ -38960,10 +38960,10 @@ export class TsTzSet extends Set {
 	}
 
 	/** MEOS: tstzset_tprecision */
-	tprecision(duration: Interval, torigin: TimestampTz): this {
+	tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): this {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapSet(F.tstzset_tprecision(this.ptr, _duration, torigin)) as this;
+			return wrapSet(F.tstzset_tprecision(this.ptr, _duration, torigin, zone)) as this;
 		} finally {
 			_free(_duration);
 		}
@@ -39313,11 +39313,11 @@ export class TsTzSpan extends Span {
 	}
 
 	/** MEOS: tstzspan_bins */
-	bins(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): Span[] {
+	bins(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): Span[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tstzspan_bins(this.ptr, _duration, torigin, border_inc, _count);
+			const _arr = F.tstzspan_bins(this.ptr, _duration, torigin, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -39526,10 +39526,10 @@ export class TsTzSpan extends Span {
 	}
 
 	/** MEOS: tstzspan_tprecision */
-	tprecision(duration: Interval, torigin: TimestampTz): this {
+	tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): this {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapSpan(F.tstzspan_tprecision(this.ptr, _duration, torigin)) as this;
+			return wrapSpan(F.tstzspan_tprecision(this.ptr, _duration, torigin, zone)) as this;
 		} finally {
 			_free(_duration);
 		}
@@ -39571,10 +39571,10 @@ export class TsTzSpan extends Span {
 	}
 
 	/** MEOS: tstzspan_get_bin */
-	static getBin(t: TimestampTz, duration: Interval, torigin: TimestampTz): TsTzSpan {
+	static getBin(t: TimestampTz, duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TsTzSpan {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapSpan(F.tstzspan_get_bin(t, _duration, torigin)) as TsTzSpan;
+			return wrapSpan(F.tstzspan_get_bin(t, _duration, torigin, zone)) as TsTzSpan;
 		} finally {
 			_free(_duration);
 		}
@@ -39868,11 +39868,11 @@ export class TsTzSpanSet extends SpanSet {
 	}
 
 	/** MEOS: tstzspanset_bins */
-	bins(duration: Interval, torigin: TimestampTz, border_inc: boolean = true): Span[] {
+	bins(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): Span[] {
 		const _duration = _putInterval(duration);
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tstzspanset_bins(this.ptr, _duration, torigin, border_inc, _count);
+			const _arr = F.tstzspanset_bins(this.ptr, _duration, torigin, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -40112,10 +40112,10 @@ export class TsTzSpanSet extends SpanSet {
 	}
 
 	/** MEOS: tstzspanset_tprecision */
-	tprecision(duration: Interval, torigin: TimestampTz): this {
+	tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): this {
 		const _duration = _putInterval(duration);
 		try {
-			return wrapSpanSet(F.tstzspanset_tprecision(this.ptr, _duration, torigin)) as this;
+			return wrapSpanSet(F.tstzspanset_tprecision(this.ptr, _duration, torigin, zone)) as this;
 		} finally {
 			_free(_duration);
 		}

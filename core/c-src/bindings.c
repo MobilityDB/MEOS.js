@@ -2032,8 +2032,11 @@ Set * textset_upper_w(const Set * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-long long timestamptz_tprecision_w(long long t, const Interval * duration, long long torigin) {
-  return timestamptz_tprecision((TimestampTz) t, duration, (TimestampTz) torigin);
+long long timestamptz_tprecision_w(long long t, const Interval * duration, long long torigin, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  long long _r = timestamptz_tprecision((TimestampTz) t, duration, (TimestampTz) torigin, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -2052,8 +2055,11 @@ Set * tstzset_shift_scale_w(const Set * s, const Interval * shift, const Interva
 }
 
 EMSCRIPTEN_KEEPALIVE
-Set * tstzset_tprecision_w(const Set * s, const Interval * duration, long long torigin) {
-  return tstzset_tprecision(s, duration, (TimestampTz) torigin);
+Set * tstzset_tprecision_w(const Set * s, const Interval * duration, long long torigin, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  Set * _r = tstzset_tprecision(s, duration, (TimestampTz) torigin, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -2072,8 +2078,11 @@ Span * tstzspan_shift_scale_w(const Span * s, const Interval * shift, const Inte
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * tstzspan_tprecision_w(const Span * s, const Interval * duration, long long torigin) {
-  return tstzspan_tprecision(s, duration, (TimestampTz) torigin);
+Span * tstzspan_tprecision_w(const Span * s, const Interval * duration, long long torigin, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  Span * _r = tstzspan_tprecision(s, duration, (TimestampTz) torigin, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -2092,8 +2101,11 @@ SpanSet * tstzspanset_shift_scale_w(const SpanSet * ss, const Interval * shift, 
 }
 
 EMSCRIPTEN_KEEPALIVE
-SpanSet * tstzspanset_tprecision_w(const SpanSet * ss, const Interval * duration, long long torigin) {
-  return tstzspanset_tprecision(ss, duration, (TimestampTz) torigin);
+SpanSet * tstzspanset_tprecision_w(const SpanSet * ss, const Interval * duration, long long torigin, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  SpanSet * _r = tstzspanset_tprecision(ss, duration, (TimestampTz) torigin, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -4393,6 +4405,36 @@ Set * timestamptz_union_transfn_w(Set * state, long long t) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+Span * span_stats_bounds_w(const SpanStats * stats, int * count) {
+  return span_stats_bounds(stats, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanStats * span_stats_deserialize_w(const uint8 * bytes, size_t size) {
+  return span_stats_deserialize(bytes, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void span_stats_free_w(SpanStats * stats) {
+  span_stats_free(stats);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double * span_stats_lengths_w(const SpanStats * stats, int * count) {
+  return span_stats_lengths(stats, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanStats * span_stats_make_w(const Span * spans, int count, int nbins) {
+  return span_stats_make(spans, count, nbins);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint8 * span_stats_serialize_w(const SpanStats * stats, size_t * size_out) {
+  return span_stats_serialize(stats, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int64 bigint_get_bin_w(int64 value, int64 vsize, int64 vorigin) {
   return bigint_get_bin(value, vsize, vorigin);
 }
@@ -4473,23 +4515,35 @@ Span * intspanset_bins_w(const SpanSet * ss, int32 vsize, int32 vorigin, int bor
 }
 
 EMSCRIPTEN_KEEPALIVE
-long long timestamptz_get_bin_w(long long t, const Interval * duration, long long torigin) {
-  return timestamptz_get_bin((TimestampTz) t, duration, (TimestampTz) torigin);
+long long timestamptz_get_bin_w(long long t, const Interval * duration, long long torigin, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  long long _r = timestamptz_get_bin((TimestampTz) t, duration, (TimestampTz) torigin, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * tstzspan_bins_w(const Span * s, const Interval * duration, long long torigin, int border_inc, int * count) {
-  return tstzspan_bins(s, duration, (TimestampTz) torigin, (bool) border_inc, count);
+Span * tstzspan_bins_w(const Span * s, const Interval * duration, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  Span * _r = tstzspan_bins(s, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * tstzspan_get_bin_w(long long t, const Interval * duration, long long torigin) {
-  return tstzspan_get_bin((TimestampTz) t, duration, (TimestampTz) torigin);
+Span * tstzspan_get_bin_w(long long t, const Interval * duration, long long torigin, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  Span * _r = tstzspan_get_bin((TimestampTz) t, duration, (TimestampTz) torigin, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * tstzspanset_bins_w(const SpanSet * ss, const Interval * duration, long long torigin, int border_inc, int * count) {
-  return tstzspanset_bins(ss, duration, (TimestampTz) torigin, (bool) border_inc, count);
+Span * tstzspanset_bins_w(const SpanSet * ss, const Interval * duration, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  Span * _r = tstzspanset_bins(ss, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8699,13 +8753,19 @@ Temporal * temporal_min_time_delta_simplify_w(const Temporal * temp, const Inter
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * temporal_tprecision_w(const Temporal * temp, const Interval * duration, long long torigin) {
-  return temporal_tprecision(temp, duration, (TimestampTz) torigin);
+Temporal * temporal_tprecision_w(const Temporal * temp, const Interval * duration, long long torigin, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  Temporal * _r = temporal_tprecision(temp, duration, (TimestampTz) torigin, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal * temporal_tsample_w(const Temporal * temp, const Interval * duration, long long torigin, interpType interp) {
-  return temporal_tsample(temp, duration, (TimestampTz) torigin, interp);
+Temporal * temporal_tsample_w(const Temporal * temp, const Interval * duration, long long torigin, interpType interp, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  Temporal * _r = temporal_tsample(temp, duration, (TimestampTz) torigin, interp, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8804,18 +8864,27 @@ uint8 * reachabilitystate_serialize_w(const ReachabilityState * state, size_t * 
 }
 
 EMSCRIPTEN_KEEPALIVE
-Span * temporal_time_bins_w(const Temporal * temp, const Interval * duration, long long torigin, int border_inc, int * count) {
-  return temporal_time_bins(temp, duration, (TimestampTz) torigin, (bool) border_inc, count);
+Span * temporal_time_bins_w(const Temporal * temp, const Interval * duration, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  Span * _r = temporal_time_bins(temp, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal ** temporal_time_split_w(const Temporal * temp, const Interval * duration, long long torigin, int border_inc, TimestampTz ** bins, int * count) {
-  return temporal_time_split(temp, duration, (TimestampTz) torigin, (bool) border_inc, bins, count);
+Temporal ** temporal_time_split_w(const Temporal * temp, const Interval * duration, long long torigin, int border_inc, const char * zone, TimestampTz ** bins, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  Temporal ** _r = temporal_time_split(temp, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, bins, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbigint_time_boxes_w(const Temporal * temp, const Interval * duration, long long torigin, int border_inc, int * count) {
-  return tbigint_time_boxes(temp, duration, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tbigint_time_boxes_w(const Temporal * temp, const Interval * duration, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tbigint_time_boxes(temp, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8834,18 +8903,27 @@ Temporal ** tbigint_value_split_w(const Temporal * temp, int64 vsize, int64 vori
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbigint_value_time_boxes_w(const Temporal * temp, int64 vsize, const Interval * duration, int64 vorigin, long long torigin, int border_inc, int * count) {
-  return tbigint_value_time_boxes(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tbigint_value_time_boxes_w(const Temporal * temp, int64 vsize, const Interval * duration, int64 vorigin, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tbigint_value_time_boxes(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal ** tbigint_value_time_split_w(const Temporal * temp, int64 vsize, const Interval * duration, int64 vorigin, long long torigin, int border_inc, int64 ** value_bins, TimestampTz ** time_bins, int * count) {
-  return tbigint_value_time_split(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, value_bins, time_bins, count);
+Temporal ** tbigint_value_time_split_w(const Temporal * temp, int64 vsize, const Interval * duration, int64 vorigin, long long torigin, int border_inc, const char * zone, int64 ** value_bins, TimestampTz ** time_bins, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  Temporal ** _r = tbigint_value_time_split(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, value_bins, time_bins, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbigintbox_time_tiles_w(const TBox * bbox, const Interval * duration, long long torigin, int border_inc, int * count) {
-  return tbigintbox_time_tiles(bbox, duration, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tbigintbox_time_tiles_w(const TBox * bbox, const Interval * duration, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tbigintbox_time_tiles(bbox, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8854,13 +8932,19 @@ TBox * tbigintbox_value_tiles_w(const TBox * bbox, int64 vsize, int64 vorigin, i
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbigintbox_value_time_tiles_w(const TBox * bbox, int64 vsize, const Interval * duration, int64 vorigin, long long torigin, int border_inc, int * count) {
-  return tbigintbox_value_time_tiles(bbox, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tbigintbox_value_time_tiles_w(const TBox * bbox, int64 vsize, const Interval * duration, int64 vorigin, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tbigintbox_value_time_tiles(bbox, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbox_get_time_tile_w(long long t, const Interval * duration, long long torigin) {
-  return tbox_get_time_tile((TimestampTz) t, duration, (TimestampTz) torigin);
+TBox * tbox_get_time_tile_w(long long t, const Interval * duration, long long torigin, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tbox_get_time_tile((TimestampTz) t, duration, (TimestampTz) torigin, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8869,18 +8953,27 @@ TBox * tbox_get_value_tile_w(double value, double vsize, double vorigin) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbox_get_value_time_tile_w(double value, long long t, double vsize, const Interval * duration, double vorigin, long long torigin) {
-  return tbox_get_value_time_tile(value, (TimestampTz) t, vsize, duration, vorigin, (TimestampTz) torigin);
+TBox * tbox_get_value_time_tile_w(double value, long long t, double vsize, const Interval * duration, double vorigin, long long torigin, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tbox_get_value_time_tile(value, (TimestampTz) t, vsize, duration, vorigin, (TimestampTz) torigin, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tbox_time_tiles_w(const TBox * bbox, const Interval * duration, long long torigin, int border_inc, int * count) {
-  return tbox_time_tiles(bbox, duration, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tbox_time_tiles_w(const TBox * bbox, const Interval * duration, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tbox_time_tiles(bbox, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tfloat_time_boxes_w(const Temporal * temp, const Interval * duration, long long torigin, int border_inc, int * count) {
-  return tfloat_time_boxes(temp, duration, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tfloat_time_boxes_w(const Temporal * temp, const Interval * duration, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tfloat_time_boxes(temp, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8899,18 +8992,27 @@ Temporal ** tfloat_value_split_w(const Temporal * temp, double vsize, double vor
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tfloat_value_time_boxes_w(const Temporal * temp, double vsize, const Interval * duration, double vorigin, long long torigin, int border_inc, int * count) {
-  return tfloat_value_time_boxes(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tfloat_value_time_boxes_w(const Temporal * temp, double vsize, const Interval * duration, double vorigin, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tfloat_value_time_boxes(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal ** tfloat_value_time_split_w(const Temporal * temp, double vsize, const Interval * duration, double vorigin, long long torigin, int border_inc, double ** value_bins, TimestampTz ** time_bins, int * count) {
-  return tfloat_value_time_split(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, value_bins, time_bins, count);
+Temporal ** tfloat_value_time_split_w(const Temporal * temp, double vsize, const Interval * duration, double vorigin, long long torigin, int border_inc, const char * zone, double ** value_bins, TimestampTz ** time_bins, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  Temporal ** _r = tfloat_value_time_split(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, value_bins, time_bins, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tfloatbox_time_tiles_w(const TBox * bbox, const Interval * duration, long long torigin, int border_inc, int * count) {
-  return tfloatbox_time_tiles(bbox, duration, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tfloatbox_time_tiles_w(const TBox * bbox, const Interval * duration, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tfloatbox_time_tiles(bbox, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8919,13 +9021,19 @@ TBox * tfloatbox_value_tiles_w(const TBox * bbox, double vsize, double vorigin, 
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tfloatbox_value_time_tiles_w(const TBox * bbox, double vsize, const Interval * duration, double vorigin, long long torigin, int border_inc, int * count) {
-  return tfloatbox_value_time_tiles(bbox, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tfloatbox_value_time_tiles_w(const TBox * bbox, double vsize, const Interval * duration, double vorigin, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tfloatbox_value_time_tiles(bbox, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tint_time_boxes_w(const Temporal * temp, const Interval * duration, long long torigin, int border_inc, int * count) {
-  return tint_time_boxes(temp, duration, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tint_time_boxes_w(const Temporal * temp, const Interval * duration, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tint_time_boxes(temp, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8944,18 +9052,27 @@ Temporal ** tint_value_split_w(const Temporal * temp, int32 vsize, int32 vorigin
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tint_value_time_boxes_w(const Temporal * temp, int32 vsize, const Interval * duration, int32 vorigin, long long torigin, int border_inc, int * count) {
-  return tint_value_time_boxes(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tint_value_time_boxes_w(const Temporal * temp, int32 vsize, const Interval * duration, int32 vorigin, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tint_value_time_boxes(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal ** tint_value_time_split_w(const Temporal * temp, int32 vsize, const Interval * duration, int32 vorigin, long long torigin, int border_inc, int32 ** value_bins, TimestampTz ** time_bins, int * count) {
-  return tint_value_time_split(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, value_bins, time_bins, count);
+Temporal ** tint_value_time_split_w(const Temporal * temp, int32 vsize, const Interval * duration, int32 vorigin, long long torigin, int border_inc, const char * zone, int32 ** value_bins, TimestampTz ** time_bins, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  Temporal ** _r = tint_value_time_split(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, value_bins, time_bins, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tintbox_time_tiles_w(const TBox * bbox, const Interval * duration, long long torigin, int border_inc, int * count) {
-  return tintbox_time_tiles(bbox, duration, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tintbox_time_tiles_w(const TBox * bbox, const Interval * duration, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tintbox_time_tiles(bbox, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8964,8 +9081,11 @@ TBox * tintbox_value_tiles_w(const TBox * bbox, int vsize, int vorigin, int bord
 }
 
 EMSCRIPTEN_KEEPALIVE
-TBox * tintbox_value_time_tiles_w(const TBox * bbox, int vsize, const Interval * duration, int vorigin, long long torigin, int border_inc, int * count) {
-  return tintbox_value_time_tiles(bbox, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, count);
+TBox * tintbox_value_time_tiles_w(const TBox * bbox, int vsize, const Interval * duration, int vorigin, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tintbox_value_time_tiles(bbox, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 
@@ -10923,13 +11043,19 @@ STBox * tgeo_space_boxes_w(const Temporal * temp, double xsize, double ysize, do
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * tgeo_time_boxes_w(const Temporal * temp, const Interval * duration, long long torigin, int bitmatrix, int border_inc, int * count) {
-  return tgeo_time_boxes(temp, duration, (TimestampTz) torigin, (bool) bitmatrix, (bool) border_inc, count);
+STBox * tgeo_time_boxes_w(const Temporal * temp, const Interval * duration, long long torigin, int bitmatrix, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  STBox * _r = tgeo_time_boxes(temp, duration, (TimestampTz) torigin, (bool) bitmatrix, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * tgeo_space_time_boxes_w(const Temporal * temp, double xsize, double ysize, double zsize, const Interval * duration, const GSERIALIZED * sorigin, long long torigin, int bitmatrix, int border_inc, int * count) {
-  return tgeo_space_time_boxes(temp, xsize, ysize, zsize, duration, sorigin, (TimestampTz) torigin, (bool) bitmatrix, (bool) border_inc, count);
+STBox * tgeo_space_time_boxes_w(const Temporal * temp, double xsize, double ysize, double zsize, const Interval * duration, const GSERIALIZED * sorigin, long long torigin, int bitmatrix, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  STBox * _r = tgeo_space_time_boxes(temp, xsize, ysize, zsize, duration, sorigin, (TimestampTz) torigin, (bool) bitmatrix, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -11758,13 +11884,19 @@ STBox * stbox_get_space_tile_w(const GSERIALIZED * point, double xsize, double y
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * stbox_get_space_time_tile_w(const GSERIALIZED * point, long long t, double xsize, double ysize, double zsize, const Interval * duration, const GSERIALIZED * sorigin, long long torigin) {
-  return stbox_get_space_time_tile(point, (TimestampTz) t, xsize, ysize, zsize, duration, sorigin, (TimestampTz) torigin);
+STBox * stbox_get_space_time_tile_w(const GSERIALIZED * point, long long t, double xsize, double ysize, double zsize, const Interval * duration, const GSERIALIZED * sorigin, long long torigin, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  STBox * _r = stbox_get_space_time_tile(point, (TimestampTz) t, xsize, ysize, zsize, duration, sorigin, (TimestampTz) torigin, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * stbox_get_time_tile_w(long long t, const Interval * duration, long long torigin) {
-  return stbox_get_time_tile((TimestampTz) t, duration, (TimestampTz) torigin);
+STBox * stbox_get_time_tile_w(long long t, const Interval * duration, long long torigin, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  STBox * _r = stbox_get_time_tile((TimestampTz) t, duration, (TimestampTz) torigin, _txt_zone);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -11773,13 +11905,19 @@ STBox * stbox_space_tiles_w(const STBox * bounds, double xsize, double ysize, do
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * stbox_space_time_tiles_w(const STBox * bounds, double xsize, double ysize, double zsize, const Interval * duration, const GSERIALIZED * sorigin, long long torigin, int border_inc, int * count) {
-  return stbox_space_time_tiles(bounds, xsize, ysize, zsize, duration, sorigin, (TimestampTz) torigin, (bool) border_inc, count);
+STBox * stbox_space_time_tiles_w(const STBox * bounds, double xsize, double ysize, double zsize, const Interval * duration, const GSERIALIZED * sorigin, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  STBox * _r = stbox_space_time_tiles(bounds, xsize, ysize, zsize, duration, sorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * stbox_time_tiles_w(const STBox * bounds, const Interval * duration, long long torigin, int border_inc, int * count) {
-  return stbox_time_tiles(bounds, duration, (TimestampTz) torigin, (bool) border_inc, count);
+STBox * stbox_time_tiles_w(const STBox * bounds, const Interval * duration, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  STBox * _r = stbox_time_tiles(bounds, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -11788,8 +11926,11 @@ Temporal ** tgeo_space_split_w(const Temporal * temp, double xsize, double ysize
 }
 
 EMSCRIPTEN_KEEPALIVE
-Temporal ** tgeo_space_time_split_w(const Temporal * temp, double xsize, double ysize, double zsize, const Interval * duration, const GSERIALIZED * sorigin, long long torigin, int bitmatrix, int border_inc, GSERIALIZED *** space_bins, TimestampTz ** time_bins, int * count) {
-  return tgeo_space_time_split(temp, xsize, ysize, zsize, duration, sorigin, (TimestampTz) torigin, (bool) bitmatrix, (bool) border_inc, space_bins, time_bins, count);
+Temporal ** tgeo_space_time_split_w(const Temporal * temp, double xsize, double ysize, double zsize, const Interval * duration, const GSERIALIZED * sorigin, long long torigin, int bitmatrix, int border_inc, const char * zone, GSERIALIZED *** space_bins, TimestampTz ** time_bins, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  Temporal ** _r = tgeo_space_time_split(temp, xsize, ysize, zsize, duration, sorigin, (TimestampTz) torigin, (bool) bitmatrix, (bool) border_inc, _txt_zone, space_bins, time_bins, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -20508,13 +20649,19 @@ STBox * trgeometry_space_boxes_w(const Temporal * temp, double xsize, double ysi
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * trgeometry_time_boxes_w(const Temporal * temp, const Interval * duration, long long torigin, int bitmatrix, int border_inc, int * count) {
-  return trgeometry_time_boxes(temp, duration, (TimestampTz) torigin, (bool) bitmatrix, (bool) border_inc, count);
+STBox * trgeometry_time_boxes_w(const Temporal * temp, const Interval * duration, long long torigin, int bitmatrix, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  STBox * _r = trgeometry_time_boxes(temp, duration, (TimestampTz) torigin, (bool) bitmatrix, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
-STBox * trgeometry_space_time_boxes_w(const Temporal * temp, double xsize, double ysize, double zsize, const Interval * duration, const GSERIALIZED * sorigin, long long torigin, int bitmatrix, int border_inc, int * count) {
-  return trgeometry_space_time_boxes(temp, xsize, ysize, zsize, duration, sorigin, (TimestampTz) torigin, (bool) bitmatrix, (bool) border_inc, count);
+STBox * trgeometry_space_time_boxes_w(const Temporal * temp, double xsize, double ysize, double zsize, const Interval * duration, const GSERIALIZED * sorigin, long long torigin, int bitmatrix, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  STBox * _r = trgeometry_space_time_boxes(temp, xsize, ysize, zsize, duration, sorigin, (TimestampTz) torigin, (bool) bitmatrix, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
