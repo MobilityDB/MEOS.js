@@ -24690,8 +24690,8 @@ export function add_date_int(date: DateADT, days: number): DateADT {
 	return _r;
 }
 
-export function add_date_interval(date: DateADT, interv: Ptr): DateADT {
-	const _r = call<DateADT>('add_date_interval_w', 'number', ['number', ptrArgType()], [date, ptrArgVal(interv)]);
+export function add_date_interval(date: DateADT, interv: Ptr): bigint {
+	const _r = call<bigint>('add_date_interval_w', 'bigint', ['number', ptrArgType()], [date, ptrArgVal(interv)]);
 	checkMeosError();
 	return _r;
 }
@@ -24942,8 +24942,8 @@ export function minus_date_int(date: DateADT, days: number): DateADT {
 	return _r;
 }
 
-export function minus_date_interval(date: DateADT, span: Ptr): DateADT {
-	const _r = call<DateADT>('minus_date_interval_w', 'number', ['number', ptrArgType()], [date, ptrArgVal(span)]);
+export function minus_date_interval(date: DateADT, span: Ptr): bigint {
+	const _r = call<bigint>('minus_date_interval_w', 'bigint', ['number', ptrArgType()], [date, ptrArgVal(span)]);
 	checkMeosError();
 	return _r;
 }
