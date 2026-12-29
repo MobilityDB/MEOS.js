@@ -1160,14 +1160,21 @@ class Generator {
 				return !isStatic && i === at ? 'this' : sig.params[i].tsName;
 			};
 			if (taken.length || kept.length) {
-				// The answer reads the borrowed arguments until it is released, so its
-				// owner holds theirs (#_keepAlive); the arguments the call takes are
-				// its after it, so their owners give them up (#_giveUp).
-				body = [ret === 'void' ? `${answer};` : `const _answer = ${answer};`];
+				// The arguments the call takes are its after it, so their owners give
+				// them up (#_giveUp) before the answer is wrapped: MEOS may answer the
+				// pointer it took (an append with room for the instant), whose owner is
+				// the one #_own makes for the answer. The answer reads the borrowed
+				// arguments until it is released, so its owner holds theirs
+				// (#_keepAlive).
+				const giveUp = taken.length ? [`_giveUp(${taken.map(objectOf).join(', ')});`] : [];
+				if (ret === 'void')
+					body = [`${answer};`, ...giveUp];
+				else if (taken.length && wrap !== '$')
+					body = [`const _raw = ${call};`, ...giveUp, `const _answer = ${wrap.replace('$', '_raw')};`];
+				else
+					body = [`const _answer = ${answer};`, ...giveUp];
 				if (kept.length)
 					body.push(`_keepAlive(_answer, [${kept.map(objectOf).join(', ')}]);`);
-				if (taken.length)
-					body.push(`_giveUp(${taken.map(objectOf).join(', ')});`);
 				if (ret !== 'void') body.push('return _answer;');
 			} else
 				body = [wrap === '$' ? (ret === 'void' ? `${call};` : `return ${call};`) : `return ${answer};`];

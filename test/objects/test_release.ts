@@ -156,6 +156,23 @@ describe('generated object layer: who releases a value', () => {
 		assert.equal(await released(from), 2);
 	});
 
+	it('appends to a sequence with room for the instant, which MEOS answers in place', async () => {
+		const from = await settled();
+		(() => {
+			let seq = TInt.fromText('[1@2001-01-01]');
+			let inPlace = 0;
+			for (let day = 2; day <= 9; day++) {
+				const ptr = seq.ptr;
+				seq = seq.appendTinstant(TInt.fromText(`${day}@2001-01-0${day}`), 'Step', 0, null, true);
+				if (seq.ptr === ptr) inPlace++;
+				assert.equal(seq.numInstants(), day);
+			}
+			assert.ok(inPlace > 0, 'no append is answered in place');
+		})();
+		// The eight instants and the last answer, each once.
+		assert.equal(await released(from), 9);
+	});
+
 	it('keeps the tree a cursor walks until the cursor is released', async () => {
 		const from = await settled();
 		const cursor = (() => {
