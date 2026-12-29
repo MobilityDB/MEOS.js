@@ -35,7 +35,9 @@
  * MapLibre basemap, so it can sit on top of an existing MapLibre map.
  */
 
-import { TripsLayer, type TripsLayerProps } from '@deck.gl/geo-layers';
+import type { Accessor, Color, LayerProps } from '@deck.gl/core';
+import { H3HexagonLayer, TripsLayer, type TripsLayerProps } from '@deck.gl/geo-layers';
+import { PolygonLayer, ScatterplotLayer } from '@deck.gl/layers';
 import {
 	tgeompointsToTrips,
 	type Trip,
@@ -44,6 +46,7 @@ import {
 	type CoordsSource,
 	type MfjsonSource,
 } from './adapter.js';
+import type { CircleShape, HexagonShape, PolygonShape, Shape } from './shapes.js';
 
 /** TripsLayer props except `data`, which the factory derives from the trips. */
 export type MobilityTripsLayerProps = Partial<Omit<TripsLayerProps<Trip>, 'data'>>;
@@ -83,4 +86,53 @@ export function tripsLayerFromTGeompoints(
 	options: ToTripsOptions = {}
 ): TripsLayer<Trip> {
 	return tripsLayer(tgeompointsToTrips(tgeompoints, options), props);
+}
+
+/** The props the layers of `shapesLayer` share; `data` comes from the shapes. */
+export type ShapesLayerProps = Partial<Omit<LayerProps, 'data'>> & {
+	filled?: boolean;
+	stroked?: boolean;
+	getFillColor?: Accessor<Shape, Color>;
+	getLineColor?: Accessor<Shape, Color>;
+	lineWidthMinPixels?: number;
+};
+
+/** The layers of `shapesLayer`: circles, polygons and H3 cells, in this order. */
+export type ShapesLayers = [
+	ScatterplotLayer<CircleShape>, PolygonLayer<PolygonShape>, H3HexagonLayer<HexagonShape>,
+];
+
+/**
+ * Build the layers that draw the shapes of `shapesAt`: a `ScatterplotLayer` for
+ * the circles, a `PolygonLayer` for the polygons and an `H3HexagonLayer` for the
+ * cells, each with the id of the props and the name of its shape. The three are
+ * always answered, one without shapes being empty, so deck.gl keeps each layer
+ * from one frame to the next. Pure, with no MEOS dependency.
+ */
+export function shapesLayer(shapes: Shape[], props: ShapesLayerProps = {}): ShapesLayers {
+	const { id = 'mobility-shapes', ...rest } = props;
+	const of = <T extends Shape>(type: T['type']) => shapes.filter((s): s is T => s.type === type);
+	return [
+		new ScatterplotLayer<CircleShape>({
+			...rest,
+			id: `${id}-circle`,
+			data: of<CircleShape>('circle'),
+			getPosition: d => d.center,
+			getRadius: d => d.radius,
+			radiusUnits: 'meters',
+		}),
+		new PolygonLayer<PolygonShape>({
+			...rest,
+			id: `${id}-polygon`,
+			data: of<PolygonShape>('polygon'),
+			getPolygon: d => d.polygon,
+		}),
+		new H3HexagonLayer<HexagonShape>({
+			extruded: false,
+			...rest,
+			id: `${id}-hexagon`,
+			data: of<HexagonShape>('hexagon'),
+			getHexagon: d => d.hexagon,
+		}),
+	];
 }

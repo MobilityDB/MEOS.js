@@ -26,8 +26,8 @@
 /**
  * Public surface for the optional `meos.js/deckgl` adapter.
  *
- * Framework-free: converts MEOS.js temporal points into DeckGL TripsLayer data
- * and runs MobilityDB temporal logic (zone/time restriction, speed) in the
+ * Framework-free: converts MEOS.js temporal points into DeckGL TripsLayer data,
+ * answers the shape of the other spatial types at a time, and runs MobilityDB temporal logic (zone/time restriction, speed) in the
  * browser. `deck.gl` / `react` are not dependencies of this module.
  */
 
@@ -36,5 +36,9 @@ export type { CoordsSource, MfjsonSource, Trip, ToTripsOptions, TripCollection }
 export { tgeompointToTrips, tgeompointsToTrips, mfjsonDatetimeToMs } from './adapter.js';
 
 // Helpers (MEOS temporal logic -> trips).
-export type { SpeedSegment, SpeedTrip } from './helpers.js';
-export { atGeometry, atTime, speedSeries, tripsWithSpeed } from './helpers.js';
+export type { SpeedSegment, SpeedTrip, ValueSegment } from './helpers.js';
+export { atGeometry, atTime, speedSeries, tripsWithSpeed, valueSeries } from './helpers.js';
+
+// Shapes (the circle, polygon or cell of a value at a time).
+export type { CircleShape, HexagonShape, PolygonShape, Shape, ShapeSource } from './shapes.js';
+export { shapesAt } from './shapes.js';

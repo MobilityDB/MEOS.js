@@ -282,10 +282,10 @@ MEOS.js ships an optional, framework-free adapter for rendering temporal points 
 
 | Import | Depends on | Contents |
 |---|---|---|
-| `meos.js/deckgl` | nothing (only MEOS.js) | adapter + browser-side temporal helpers |
-| `meos.js/deckgl/layer` | `@deck.gl/*` (peer) | ready-to-use `TripsLayer` factory |
+| `meos.js/deckgl` | nothing (only MEOS.js) | adapter, browser-side temporal helpers and shapes at a time |
+| `meos.js/deckgl/layer` | `@deck.gl/*` (peer) | ready-to-use layer factories |
 
-`@deck.gl/core` and `@deck.gl/geo-layers` are declared as **optional peer dependencies**: installing `meos.js` does not pull them in. Install them yourself when you use `meos.js/deckgl/layer`.
+`@deck.gl/core`, `@deck.gl/geo-layers` and `@deck.gl/layers` are declared as **optional peer dependencies**: installing `meos.js` does not pull them in. Install them yourself when you use `meos.js/deckgl/layer`.
 
 ### Adapter
 
