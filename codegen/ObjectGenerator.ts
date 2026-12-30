@@ -1629,29 +1629,21 @@ class Generator {
 	/**
 	 * One argument as #param maps it, which MEOS takes as NULL when the shape lists
 	 * it in `nullable` (MEOS's `@nullable`, as `maxt` of temporal_append_tinstant):
-	 * a pointer to a MEOS value or to a value struct is then also `null`, which
-	 * crosses as a null pointer, as an optional block of pixels does; a string the
-	 * flat layer already types `string | null` (#emittedSignatures).
+	 * a pointer to a MEOS value or to a value struct is then also typed `null`. A
+	 * string the flat layer already types `string | null` (#emittedSignatures).
 	 */
 	private nullableParam(p: WrapperParam, nullable: boolean):
 		{ ts: string; arg: string; setup?: string; teardown?: string } | undefined {
 		const mapped = this.param(p);
 		if (!mapped || !nullable || p.ts !== 'Ptr' || mapped.ts === 'Ptr') return mapped;
-		const v = p.tsName;
-		if (!mapped.setup)
-			return { ts: `${mapped.ts} | null`, arg: `(${v} === null ? 0 : ${mapped.arg})` };
-		const tmp = mapped.arg;
-		return {
-			ts: `${mapped.ts} | null`,
-			arg: tmp,
-			setup: mapped.setup.replace(` = `, ` = ${v} === null ? 0 : `),
-			teardown: `if (${tmp}) ${mapped.teardown}`,
-		};
+		return { ...mapped, ts: `${mapped.ts} | null` };
 	}
 
 	/**
 	 * One argument: #map_param of MEOS.NET. A value struct (#value_struct) is
-	 * written into a buffer of its catalog size for the call.
+	 * written into a buffer of its catalog size for the call. A null crosses as a
+	 * null pointer, whatever its type: MEOS answers its error for an argument it
+	 * needs and reads one whose NULL has a meaning (#nullableParam).
 	 */
 	private param(p: WrapperParam): { ts: string; arg: string; setup?: string; teardown?: string } | undefined {
 		if (p.ts !== 'Ptr') {
@@ -1662,12 +1654,12 @@ class Generator {
 			return text ? { ts: 'string', arg: `F.${text.fromString}(${p.tsName})` } : { ts: p.ts, arg: p.tsName };
 		}
 		const cls = this.m.classForCtype(p.canonical);
-		if (cls) return { ts: cls, arg: `${p.tsName}.ptr` };
+		if (cls) return { ts: cls, arg: `(${p.tsName}?.ptr ?? 0)` };
 		const vs = this.valueStruct(p.canonical);
 		if (vs) {
 			const tmp = temp(p.name);
 			this.usedStructs.add(vs);
-			return { ts: vs, arg: tmp, setup: `const ${tmp} = _put${vs}(${p.tsName});`, teardown: `_free(${tmp});` };
+			return { ts: vs, arg: tmp, setup: `const ${tmp} = ${p.tsName} ? _put${vs}(${p.tsName}) : 0;`, teardown: `if (${tmp}) _free(${tmp});` };
 		}
 		// An untyped pointer stays untyped: MEOS states nothing about what it
 		// points at, so the caller hands over the `ptr` of the value it means.

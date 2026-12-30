@@ -1022,47 +1022,47 @@ export class Set extends Collection {
 
 	/** MEOS: intersection_set_set */
 	private _intersection_set_set(s2: Set): this | null {
-		return wrapSetOrNull(F.intersection_set_set(this.ptr, s2.ptr)) as this | null;
+		return wrapSetOrNull(F.intersection_set_set(this.ptr, (s2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: intersection_set_span */
 	private _intersection_set_span(s: Span): SpanSet | null {
-		return wrapSpanSetOrNull(F.intersection_set_span(this.ptr, s.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.intersection_set_span(this.ptr, (s?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: intersection_set_spanset */
 	private _intersection_set_spanset(ss: SpanSet): SpanSet | null {
-		return wrapSpanSetOrNull(F.intersection_set_spanset(this.ptr, ss.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.intersection_set_spanset(this.ptr, (ss?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: minus_set_set */
 	private _minus_set_set(s2: Set): this | null {
-		return wrapSetOrNull(F.minus_set_set(this.ptr, s2.ptr)) as this | null;
+		return wrapSetOrNull(F.minus_set_set(this.ptr, (s2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: minus_set_span */
 	private _minus_set_span(s: Span): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_set_span(this.ptr, s.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.minus_set_span(this.ptr, (s?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: minus_set_spanset */
 	private _minus_set_spanset(ss: SpanSet): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_set_spanset(this.ptr, ss.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.minus_set_spanset(this.ptr, (ss?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: union_set_set */
 	private _union_set_set(s2: Set): this | null {
-		return wrapSetOrNull(F.union_set_set(this.ptr, s2.ptr)) as this | null;
+		return wrapSetOrNull(F.union_set_set(this.ptr, (s2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: union_set_span */
 	private _union_set_span(s: Span): SpanSet | null {
-		return wrapSpanSetOrNull(F.union_set_span(this.ptr, s.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.union_set_span(this.ptr, (s?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: union_set_spanset */
 	private _union_set_spanset(ss: SpanSet): SpanSet | null {
-		return wrapSpanSetOrNull(F.union_set_spanset(this.ptr, ss.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.union_set_spanset(this.ptr, (ss?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: set_as_wkb */
@@ -1082,17 +1082,17 @@ export class Set extends Collection {
 
 	/** MEOS: set_cmp */
 	cmp(s2: Set): number {
-		return F.set_cmp(this.ptr, s2.ptr);
+		return F.set_cmp(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_set_set */
 	contained(s2: Set): boolean {
-		return F.contained_set_set(this.ptr, s2.ptr);
+		return F.contained_set_set(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_set_set */
 	contains(s2: Set): boolean {
-		return F.contains_set_set(this.ptr, s2.ptr);
+		return F.contains_set_set(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: set_copy */
@@ -1102,17 +1102,17 @@ export class Set extends Collection {
 
 	/** MEOS: set_eq */
 	eq(s2: Set): boolean {
-		return F.set_eq(this.ptr, s2.ptr);
+		return F.set_eq(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: set_ge */
 	ge(s2: Set): boolean {
-		return F.set_ge(this.ptr, s2.ptr);
+		return F.set_ge(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: set_gt */
 	gt(s2: Set): boolean {
-		return F.set_gt(this.ptr, s2.ptr);
+		return F.set_gt(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: set_hash */
@@ -1138,17 +1138,17 @@ export class Set extends Collection {
 
 	/** MEOS: set_le */
 	le(s2: Set): boolean {
-		return F.set_le(this.ptr, s2.ptr);
+		return F.set_le(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: left_set_set */
 	left(s2: Set): boolean {
-		return F.left_set_set(this.ptr, s2.ptr);
+		return F.left_set_set(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: set_lt */
 	lt(s2: Set): boolean {
-		return F.set_lt(this.ptr, s2.ptr);
+		return F.set_lt(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: set_mem_size */
@@ -1200,7 +1200,7 @@ export class Set extends Collection {
 	mergeQuerySpans(query: Span): Span[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.set_merge_query_spans(this.ptr, query.ptr, _count);
+			const _arr = F.set_merge_query_spans(this.ptr, (query?.ptr ?? 0), _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -1229,7 +1229,7 @@ export class Set extends Collection {
 
 	/** MEOS: set_ne */
 	ne(s2: Set): boolean {
-		return F.set_ne(this.ptr, s2.ptr);
+		return F.set_ne(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: set_num_values */
@@ -1239,22 +1239,22 @@ export class Set extends Collection {
 
 	/** MEOS: overlaps_set_set */
 	overlaps(s2: Set): boolean {
-		return F.overlaps_set_set(this.ptr, s2.ptr);
+		return F.overlaps_set_set(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_set_set */
 	overleft(s2: Set): boolean {
-		return F.overleft_set_set(this.ptr, s2.ptr);
+		return F.overleft_set_set(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_set_set */
 	overright(s2: Set): boolean {
-		return F.overright_set_set(this.ptr, s2.ptr);
+		return F.overright_set_set(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: right_set_set */
 	right(s2: Set): boolean {
-		return F.right_set_set(this.ptr, s2.ptr);
+		return F.right_set_set(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: set_round */
@@ -1356,7 +1356,7 @@ export class Set extends Collection {
 	/** Aggregate extent: MEOS set_extent_transfn over the values, its state the answer */
 	static extent(values: Set[]): Span | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.set_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.set_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSpanOrNull(_state) as Span | null;
 	}
 
@@ -1378,14 +1378,14 @@ export class Set extends Collection {
 	/** Aggregate setUnionAgg: MEOS set_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: Set[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.set_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.set_union_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 
 	/** Aggregate tCount: MEOS tstzset_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: Set[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tstzset_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tstzset_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 }
@@ -1407,17 +1407,17 @@ export class BigIntSet extends Set {
 
 	/** MEOS: distance_bigintset_bigintset */
 	private _distance_bigintset_bigintset(s2: BigIntSet): bigint {
-		return F.distance_bigintset_bigintset(this.ptr, s2.ptr);
+		return F.distance_bigintset_bigintset(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_bigintset_bigintspan */
 	private _distance_bigintset_bigintspan(s: BigIntSpan): bigint {
-		return F.distance_bigintset_bigintspan(this.ptr, s.ptr);
+		return F.distance_bigintset_bigintspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_bigintset_bigintspanset */
 	private _distance_bigintset_bigintspanset(ss: BigIntSpanSet): bigint {
-		return F.distance_bigintset_bigintspanset(this.ptr, ss.ptr);
+		return F.distance_bigintset_bigintspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_set_bigint */
@@ -1462,7 +1462,7 @@ export class BigIntSet extends Set {
 
 	/** MEOS: contained_rid_bigintset_tnpoint */
 	containedRid(temp: TNPoint): boolean {
-		return F.contained_rid_bigintset_tnpoint(this.ptr, temp.ptr);
+		return F.contained_rid_bigintset_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_set_bigint, chosen by the arguments' types */
@@ -1475,7 +1475,7 @@ export class BigIntSet extends Set {
 
 	/** MEOS: contains_rid_bigintset_tnpoint */
 	containsRid(temp: TNPoint): boolean {
-		return F.contains_rid_bigintset_tnpoint(this.ptr, temp.ptr);
+		return F.contains_rid_bigintset_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_bigintset_bigintset, distance_bigintset_bigintspan, distance_bigintset_bigintspanset, distance_set_bigint, chosen by the arguments' types */
@@ -1526,7 +1526,7 @@ export class BigIntSet extends Set {
 
 	/** MEOS: overlaps_rid_bigintset_tnpoint */
 	overlapsRid(temp: TNPoint): boolean {
-		return F.overlaps_rid_bigintset_tnpoint(this.ptr, temp.ptr);
+		return F.overlaps_rid_bigintset_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_set_bigint, chosen by the arguments' types */
@@ -1555,7 +1555,7 @@ export class BigIntSet extends Set {
 
 	/** MEOS: same_rid_bigintset_tnpoint */
 	sameRid(temp: TNPoint): boolean {
-		return F.same_rid_bigintset_tnpoint(this.ptr, temp.ptr);
+		return F.same_rid_bigintset_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: bigintset_scale */
@@ -1657,17 +1657,17 @@ export class BigIntSet extends Set {
 
 	/** MEOS: minus_bigint_set */
 	static minus(i: bigint, s: Set): BigIntSet | null {
-		return wrapSetOrNull(F.minus_bigint_set(i, s.ptr)) as BigIntSet | null;
+		return wrapSetOrNull(F.minus_bigint_set(i, (s?.ptr ?? 0))) as BigIntSet | null;
 	}
 
 	/** MEOS: overleft_bigint_set */
 	static overleft(i: bigint, s: Set): boolean {
-		return F.overleft_bigint_set(i, s.ptr);
+		return F.overleft_bigint_set(i, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_bigint_set */
 	static overright(i: bigint, s: Set): boolean {
-		return F.overright_bigint_set(i, s.ptr);
+		return F.overright_bigint_set(i, (s?.ptr ?? 0));
 	}
 }
 
@@ -1683,127 +1683,127 @@ export class Span extends Collection {
 
 	/** MEOS: adjacent_span_span */
 	private _adjacent_span_span(s2: Span): boolean {
-		return F.adjacent_span_span(this.ptr, s2.ptr);
+		return F.adjacent_span_span(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_span_spanset */
 	private _adjacent_span_spanset(ss: SpanSet): boolean {
-		return F.adjacent_span_spanset(this.ptr, ss.ptr);
+		return F.adjacent_span_spanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_span_span */
 	private _contained_span_span(s2: Span): boolean {
-		return F.contained_span_span(this.ptr, s2.ptr);
+		return F.contained_span_span(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_span_spanset */
 	private _contained_span_spanset(ss: SpanSet): boolean {
-		return F.contained_span_spanset(this.ptr, ss.ptr);
+		return F.contained_span_spanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_span_span */
 	private _contains_span_span(s2: Span): boolean {
-		return F.contains_span_span(this.ptr, s2.ptr);
+		return F.contains_span_span(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_span_spanset */
 	private _contains_span_spanset(ss: SpanSet): boolean {
-		return F.contains_span_spanset(this.ptr, ss.ptr);
+		return F.contains_span_spanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: intersection_span_set */
 	private _intersection_span_set(set: Set): SpanSet | null {
-		return wrapSpanSetOrNull(F.intersection_span_set(this.ptr, set.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.intersection_span_set(this.ptr, (set?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: intersection_span_span */
 	private _intersection_span_span(s2: Span): this | null {
-		return wrapSpanOrNull(F.intersection_span_span(this.ptr, s2.ptr)) as this | null;
+		return wrapSpanOrNull(F.intersection_span_span(this.ptr, (s2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: intersection_span_spanset */
 	private _intersection_span_spanset(ss: SpanSet): SpanSet | null {
-		return wrapSpanSetOrNull(F.intersection_span_spanset(this.ptr, ss.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.intersection_span_spanset(this.ptr, (ss?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: left_span_span */
 	private _left_span_span(s2: Span): boolean {
-		return F.left_span_span(this.ptr, s2.ptr);
+		return F.left_span_span(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: left_span_spanset */
 	private _left_span_spanset(ss: SpanSet): boolean {
-		return F.left_span_spanset(this.ptr, ss.ptr);
+		return F.left_span_spanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: minus_span_set */
 	private _minus_span_set(set: Set): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_span_set(this.ptr, set.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.minus_span_set(this.ptr, (set?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: minus_span_span */
 	private _minus_span_span(s2: Span): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_span_span(this.ptr, s2.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.minus_span_span(this.ptr, (s2?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: minus_span_spanset */
 	private _minus_span_spanset(ss: SpanSet): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_span_spanset(this.ptr, ss.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.minus_span_spanset(this.ptr, (ss?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: overlaps_span_span */
 	private _overlaps_span_span(s2: Span): boolean {
-		return F.overlaps_span_span(this.ptr, s2.ptr);
+		return F.overlaps_span_span(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_span_spanset */
 	private _overlaps_span_spanset(ss: SpanSet): boolean {
-		return F.overlaps_span_spanset(this.ptr, ss.ptr);
+		return F.overlaps_span_spanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_span_span */
 	private _overleft_span_span(s2: Span): boolean {
-		return F.overleft_span_span(this.ptr, s2.ptr);
+		return F.overleft_span_span(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_span_spanset */
 	private _overleft_span_spanset(ss: SpanSet): boolean {
-		return F.overleft_span_spanset(this.ptr, ss.ptr);
+		return F.overleft_span_spanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_span_span */
 	private _overright_span_span(s2: Span): boolean {
-		return F.overright_span_span(this.ptr, s2.ptr);
+		return F.overright_span_span(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_span_spanset */
 	private _overright_span_spanset(ss: SpanSet): boolean {
-		return F.overright_span_spanset(this.ptr, ss.ptr);
+		return F.overright_span_spanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: right_span_span */
 	private _right_span_span(s2: Span): boolean {
-		return F.right_span_span(this.ptr, s2.ptr);
+		return F.right_span_span(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: right_span_spanset */
 	private _right_span_spanset(ss: SpanSet): boolean {
-		return F.right_span_spanset(this.ptr, ss.ptr);
+		return F.right_span_spanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: union_span_set */
 	private _union_span_set(set: Set): SpanSet | null {
-		return wrapSpanSetOrNull(F.union_span_set(this.ptr, set.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.union_span_set(this.ptr, (set?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: union_span_span */
 	private _union_span_span(s2: Span): SpanSet {
-		return wrapSpanSet(F.union_span_span(this.ptr, s2.ptr)) as SpanSet;
+		return wrapSpanSet(F.union_span_span(this.ptr, (s2?.ptr ?? 0))) as SpanSet;
 	}
 
 	/** MEOS: union_span_spanset */
 	private _union_span_spanset(ss: SpanSet): SpanSet | null {
-		return wrapSpanSetOrNull(F.union_span_spanset(this.ptr, ss.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.union_span_spanset(this.ptr, (ss?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: adjacent_span_span, adjacent_span_spanset, chosen by the arguments' types */
@@ -1832,7 +1832,7 @@ export class Span extends Collection {
 
 	/** MEOS: span_cmp */
 	cmp(s2: Span): number {
-		return F.span_cmp(this.ptr, s2.ptr);
+		return F.span_cmp(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_span_span, contained_span_spanset, chosen by the arguments' types */
@@ -1860,17 +1860,17 @@ export class Span extends Collection {
 
 	/** MEOS: span_eq */
 	eq(s2: Span): boolean {
-		return F.span_eq(this.ptr, s2.ptr);
+		return F.span_eq(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: span_ge */
 	ge(s2: Span): boolean {
-		return F.span_ge(this.ptr, s2.ptr);
+		return F.span_ge(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: span_gt */
 	gt(s2: Span): boolean {
-		return F.span_gt(this.ptr, s2.ptr);
+		return F.span_gt(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: span_hash */
@@ -1896,7 +1896,7 @@ export class Span extends Collection {
 
 	/** MEOS: span_le */
 	le(s2: Span): boolean {
-		return F.span_le(this.ptr, s2.ptr);
+		return F.span_le(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: left_span_span, left_span_spanset, chosen by the arguments' types */
@@ -1915,7 +1915,7 @@ export class Span extends Collection {
 
 	/** MEOS: span_lt */
 	lt(s2: Span): boolean {
-		return F.span_lt(this.ptr, s2.ptr);
+		return F.span_lt(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: minus_span_set, minus_span_span, minus_span_spanset, chosen by the arguments' types */
@@ -1931,7 +1931,7 @@ export class Span extends Collection {
 
 	/** MEOS: span_ne */
 	ne(s2: Span): boolean {
-		return F.span_ne(this.ptr, s2.ptr);
+		return F.span_ne(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_span_span, overlaps_span_spanset, chosen by the arguments' types */
@@ -1972,7 +1972,7 @@ export class Span extends Collection {
 
 	/** MEOS: same_span_span */
 	same(s2: Span): boolean {
-		return F.same_span_span(this.ptr, s2.ptr);
+		return F.same_span_span(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: span_sortkey */
@@ -2009,7 +2009,7 @@ export class Span extends Collection {
 	/** Aggregate extent: MEOS span_extent_transfn over the values, its state the answer */
 	static extent(values: Span[]): Span | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.span_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.span_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSpanOrNull(_state) as Span | null;
 	}
 
@@ -2031,14 +2031,14 @@ export class Span extends Collection {
 	/** Aggregate spanUnionAgg: MEOS span_union_transfn over the values, then spanset_union_finalfn */
 	static spanUnionAgg(values: Span[]): SpanSet | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.span_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.span_union_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSpanSetOrNull(F.spanset_union_finalfn(_state)) as SpanSet | null;
 	}
 
 	/** Aggregate tCount: MEOS tstzspan_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: Span[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tstzspan_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tstzspan_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 }
@@ -2060,7 +2060,7 @@ export class BigIntSpan extends Span {
 
 	/** MEOS: distance_bigintspan_bigintspan */
 	private _distance_bigintspan_bigintspan(s2: BigIntSpan): bigint {
-		return F.distance_bigintspan_bigintspan(this.ptr, s2.ptr);
+		return F.distance_bigintspan_bigintspan(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_span_bigint */
@@ -2191,7 +2191,7 @@ export class BigIntSpan extends Span {
 
 	/** MEOS: nad_bigintspan_tbox */
 	nad(bbox: TBox): bigint {
-		return F.nad_bigintspan_tbox(this.ptr, bbox.ptr);
+		return F.nad_bigintspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_span_bigint, chosen by the arguments' types */
@@ -2303,17 +2303,17 @@ export class BigIntSpan extends Span {
 
 	/** MEOS: minus_bigint_span */
 	static minus(i: bigint, s: Span): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_bigint_span(i, s.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.minus_bigint_span(i, (s?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: overleft_bigint_span */
 	static overleft(i: bigint, s: Span): boolean {
-		return F.overleft_bigint_span(i, s.ptr);
+		return F.overleft_bigint_span(i, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_bigint_span */
 	static overright(i: bigint, s: Span): boolean {
-		return F.overright_bigint_span(i, s.ptr);
+		return F.overright_bigint_span(i, (s?.ptr ?? 0));
 	}
 }
 
@@ -2329,127 +2329,127 @@ export class SpanSet extends Collection {
 
 	/** MEOS: adjacent_spanset_span */
 	private _adjacent_spanset_span(s: Span): boolean {
-		return F.adjacent_spanset_span(this.ptr, s.ptr);
+		return F.adjacent_spanset_span(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_spanset_spanset */
 	private _adjacent_spanset_spanset(ss2: SpanSet): boolean {
-		return F.adjacent_spanset_spanset(this.ptr, ss2.ptr);
+		return F.adjacent_spanset_spanset(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_spanset_span */
 	private _contained_spanset_span(s: Span): boolean {
-		return F.contained_spanset_span(this.ptr, s.ptr);
+		return F.contained_spanset_span(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_spanset_spanset */
 	private _contained_spanset_spanset(ss2: SpanSet): boolean {
-		return F.contained_spanset_spanset(this.ptr, ss2.ptr);
+		return F.contained_spanset_spanset(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_spanset_span */
 	private _contains_spanset_span(s: Span): boolean {
-		return F.contains_spanset_span(this.ptr, s.ptr);
+		return F.contains_spanset_span(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_spanset_spanset */
 	private _contains_spanset_spanset(ss2: SpanSet): boolean {
-		return F.contains_spanset_spanset(this.ptr, ss2.ptr);
+		return F.contains_spanset_spanset(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: intersection_spanset_set */
 	private _intersection_spanset_set(set: Set): this | null {
-		return wrapSpanSetOrNull(F.intersection_spanset_set(this.ptr, set.ptr)) as this | null;
+		return wrapSpanSetOrNull(F.intersection_spanset_set(this.ptr, (set?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: intersection_spanset_span */
 	private _intersection_spanset_span(s: Span): this | null {
-		return wrapSpanSetOrNull(F.intersection_spanset_span(this.ptr, s.ptr)) as this | null;
+		return wrapSpanSetOrNull(F.intersection_spanset_span(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: intersection_spanset_spanset */
 	private _intersection_spanset_spanset(ss2: SpanSet): this | null {
-		return wrapSpanSetOrNull(F.intersection_spanset_spanset(this.ptr, ss2.ptr)) as this | null;
+		return wrapSpanSetOrNull(F.intersection_spanset_spanset(this.ptr, (ss2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: left_spanset_span */
 	private _left_spanset_span(s: Span): boolean {
-		return F.left_spanset_span(this.ptr, s.ptr);
+		return F.left_spanset_span(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: left_spanset_spanset */
 	private _left_spanset_spanset(ss2: SpanSet): boolean {
-		return F.left_spanset_spanset(this.ptr, ss2.ptr);
+		return F.left_spanset_spanset(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: minus_spanset_set */
 	private _minus_spanset_set(set: Set): this | null {
-		return wrapSpanSetOrNull(F.minus_spanset_set(this.ptr, set.ptr)) as this | null;
+		return wrapSpanSetOrNull(F.minus_spanset_set(this.ptr, (set?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: minus_spanset_span */
 	private _minus_spanset_span(s: Span): this | null {
-		return wrapSpanSetOrNull(F.minus_spanset_span(this.ptr, s.ptr)) as this | null;
+		return wrapSpanSetOrNull(F.minus_spanset_span(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: minus_spanset_spanset */
 	private _minus_spanset_spanset(ss2: SpanSet): this | null {
-		return wrapSpanSetOrNull(F.minus_spanset_spanset(this.ptr, ss2.ptr)) as this | null;
+		return wrapSpanSetOrNull(F.minus_spanset_spanset(this.ptr, (ss2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: overlaps_spanset_span */
 	private _overlaps_spanset_span(s: Span): boolean {
-		return F.overlaps_spanset_span(this.ptr, s.ptr);
+		return F.overlaps_spanset_span(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_spanset_spanset */
 	private _overlaps_spanset_spanset(ss2: SpanSet): boolean {
-		return F.overlaps_spanset_spanset(this.ptr, ss2.ptr);
+		return F.overlaps_spanset_spanset(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_spanset_span */
 	private _overleft_spanset_span(s: Span): boolean {
-		return F.overleft_spanset_span(this.ptr, s.ptr);
+		return F.overleft_spanset_span(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_spanset_spanset */
 	private _overleft_spanset_spanset(ss2: SpanSet): boolean {
-		return F.overleft_spanset_spanset(this.ptr, ss2.ptr);
+		return F.overleft_spanset_spanset(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_spanset_span */
 	private _overright_spanset_span(s: Span): boolean {
-		return F.overright_spanset_span(this.ptr, s.ptr);
+		return F.overright_spanset_span(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_spanset_spanset */
 	private _overright_spanset_spanset(ss2: SpanSet): boolean {
-		return F.overright_spanset_spanset(this.ptr, ss2.ptr);
+		return F.overright_spanset_spanset(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: right_spanset_span */
 	private _right_spanset_span(s: Span): boolean {
-		return F.right_spanset_span(this.ptr, s.ptr);
+		return F.right_spanset_span(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: right_spanset_spanset */
 	private _right_spanset_spanset(ss2: SpanSet): boolean {
-		return F.right_spanset_spanset(this.ptr, ss2.ptr);
+		return F.right_spanset_spanset(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: union_spanset_set */
 	private _union_spanset_set(set: Set): this | null {
-		return wrapSpanSetOrNull(F.union_spanset_set(this.ptr, set.ptr)) as this | null;
+		return wrapSpanSetOrNull(F.union_spanset_set(this.ptr, (set?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: union_spanset_span */
 	private _union_spanset_span(s: Span): this | null {
-		return wrapSpanSetOrNull(F.union_spanset_span(this.ptr, s.ptr)) as this | null;
+		return wrapSpanSetOrNull(F.union_spanset_span(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: union_spanset_spanset */
 	private _union_spanset_spanset(ss2: SpanSet): this | null {
-		return wrapSpanSetOrNull(F.union_spanset_spanset(this.ptr, ss2.ptr)) as this | null;
+		return wrapSpanSetOrNull(F.union_spanset_spanset(this.ptr, (ss2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: adjacent_spanset_span, adjacent_spanset_spanset, chosen by the arguments' types */
@@ -2478,7 +2478,7 @@ export class SpanSet extends Collection {
 
 	/** MEOS: spanset_cmp */
 	cmp(ss2: SpanSet): number {
-		return F.spanset_cmp(this.ptr, ss2.ptr);
+		return F.spanset_cmp(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_spanset_span, contained_spanset_spanset, chosen by the arguments' types */
@@ -2511,17 +2511,17 @@ export class SpanSet extends Collection {
 
 	/** MEOS: spanset_eq */
 	eq(ss2: SpanSet): boolean {
-		return F.spanset_eq(this.ptr, ss2.ptr);
+		return F.spanset_eq(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: spanset_ge */
 	ge(ss2: SpanSet): boolean {
-		return F.spanset_ge(this.ptr, ss2.ptr);
+		return F.spanset_ge(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: spanset_gt */
 	gt(ss2: SpanSet): boolean {
-		return F.spanset_gt(this.ptr, ss2.ptr);
+		return F.spanset_gt(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: spanset_hash */
@@ -2547,7 +2547,7 @@ export class SpanSet extends Collection {
 
 	/** MEOS: spanset_le */
 	le(ss2: SpanSet): boolean {
-		return F.spanset_le(this.ptr, ss2.ptr);
+		return F.spanset_le(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: left_spanset_span, left_spanset_spanset, chosen by the arguments' types */
@@ -2566,7 +2566,7 @@ export class SpanSet extends Collection {
 
 	/** MEOS: spanset_lt */
 	lt(ss2: SpanSet): boolean {
-		return F.spanset_lt(this.ptr, ss2.ptr);
+		return F.spanset_lt(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: spanset_mem_size */
@@ -2618,7 +2618,7 @@ export class SpanSet extends Collection {
 	mergeQuerySpans(query: Span): Span[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.spanset_merge_query_spans(this.ptr, query.ptr, _count);
+			const _arr = F.spanset_merge_query_spans(this.ptr, (query?.ptr ?? 0), _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -2647,7 +2647,7 @@ export class SpanSet extends Collection {
 
 	/** MEOS: spanset_ne */
 	ne(ss2: SpanSet): boolean {
-		return F.spanset_ne(this.ptr, ss2.ptr);
+		return F.spanset_ne(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: spanset_num_spans */
@@ -2815,7 +2815,7 @@ export class SpanSet extends Collection {
 	/** Aggregate extent: MEOS spanset_extent_transfn over the values, its state the answer */
 	static extent(values: SpanSet[]): Span | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.spanset_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.spanset_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSpanOrNull(_state) as Span | null;
 	}
 
@@ -2848,14 +2848,14 @@ export class SpanSet extends Collection {
 	/** Aggregate spansetUnionAgg: MEOS spanset_union_transfn over the values, then spanset_union_finalfn */
 	static spansetUnionAgg(values: SpanSet[]): SpanSet | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.spanset_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.spanset_union_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSpanSetOrNull(F.spanset_union_finalfn(_state)) as SpanSet | null;
 	}
 
 	/** Aggregate tCount: MEOS tstzspanset_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: SpanSet[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tstzspanset_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tstzspanset_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 }
@@ -2877,12 +2877,12 @@ export class BigIntSpanSet extends SpanSet {
 
 	/** MEOS: distance_bigintspanset_bigintspan */
 	private _distance_bigintspanset_bigintspan(s: BigIntSpan): bigint {
-		return F.distance_bigintspanset_bigintspan(this.ptr, s.ptr);
+		return F.distance_bigintspanset_bigintspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_bigintspanset_bigintspanset */
 	private _distance_bigintspanset_bigintspanset(ss2: BigIntSpanSet): bigint {
-		return F.distance_bigintspanset_bigintspanset(this.ptr, ss2.ptr);
+		return F.distance_bigintspanset_bigintspanset(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_spanset_bigint */
@@ -3112,17 +3112,17 @@ export class BigIntSpanSet extends SpanSet {
 
 	/** MEOS: minus_bigint_spanset */
 	static minus(i: bigint, ss: SpanSet): BigIntSpanSet | null {
-		return wrapSpanSetOrNull(F.minus_bigint_spanset(i, ss.ptr)) as BigIntSpanSet | null;
+		return wrapSpanSetOrNull(F.minus_bigint_spanset(i, (ss?.ptr ?? 0))) as BigIntSpanSet | null;
 	}
 
 	/** MEOS: overleft_bigint_spanset */
 	static overleft(i: bigint, ss: SpanSet): boolean {
-		return F.overleft_bigint_spanset(i, ss.ptr);
+		return F.overleft_bigint_spanset(i, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_bigint_spanset */
 	static overright(i: bigint, ss: SpanSet): boolean {
-		return F.overright_bigint_spanset(i, ss.ptr);
+		return F.overright_bigint_spanset(i, (ss?.ptr ?? 0));
 	}
 }
 
@@ -3144,92 +3144,92 @@ export class CBuffer extends Value {
 
 	/** MEOS: distance_cbuffer_cbuffer */
 	private _distance_cbuffer_cbuffer(cb2: CBuffer): number | null {
-		return F.distance_cbuffer_cbuffer(this.ptr, cb2.ptr);
+		return F.distance_cbuffer_cbuffer(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_cbuffer_geo */
 	private _distance_cbuffer_geo(gs: Geometry): number | null {
-		return F.distance_cbuffer_geo(this.ptr, gs.ptr);
+		return F.distance_cbuffer_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_cbuffer_stbox */
 	private _distance_cbuffer_stbox(bbox: STBox): number | null {
-		return F.distance_cbuffer_stbox(this.ptr, bbox.ptr);
+		return F.distance_cbuffer_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: acontains_cbuffer_tcbuffer */
 	aContains(temp: TCBuffer): number | null {
-		return F.acontains_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.acontains_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: acovers_cbuffer_tcbuffer */
 	aCovers(temp: TCBuffer): number | null {
-		return F.acovers_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.acovers_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adisjoint_cbuffer_tcbuffer */
 	aDisjoint(temp: TCBuffer): number | null {
-		return F.adisjoint_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.adisjoint_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adwithin_cbuffer_tcbuffer */
 	aDwithin(temp: TCBuffer, dist: number): number | null {
-		return F.adwithin_cbuffer_tcbuffer(this.ptr, temp.ptr, dist);
+		return F.adwithin_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: always_eq_cbuffer_tcbuffer */
 	aEqual(temp: TCBuffer): number | null {
-		return F.always_eq_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.always_eq_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: aintersects_cbuffer_tcbuffer */
 	aIntersects(temp: TCBuffer): number | null {
-		return F.aintersects_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.aintersects_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: acontains_cbuffer_tcbuffer */
 	alwaysContains(temp: TCBuffer): number | null {
-		return F.acontains_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.acontains_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: acovers_cbuffer_tcbuffer */
 	alwaysCovers(temp: TCBuffer): number | null {
-		return F.acovers_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.acovers_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adisjoint_cbuffer_tcbuffer */
 	alwaysDisjoint(temp: TCBuffer): number | null {
-		return F.adisjoint_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.adisjoint_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adwithin_cbuffer_tcbuffer */
 	alwaysDwithin(temp: TCBuffer, dist: number): number | null {
-		return F.adwithin_cbuffer_tcbuffer(this.ptr, temp.ptr, dist);
+		return F.adwithin_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: always_eq_cbuffer_tcbuffer */
 	alwaysEqual(temp: TCBuffer): number | null {
-		return F.always_eq_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.always_eq_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: aintersects_cbuffer_tcbuffer */
 	alwaysIntersects(temp: TCBuffer): number | null {
-		return F.aintersects_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.aintersects_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_cbuffer_tcbuffer */
 	alwaysNotEqual(temp: TCBuffer): number | null {
-		return F.always_ne_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.always_ne_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: atouches_cbuffer_tcbuffer */
 	alwaysTouches(temp: TCBuffer): number | null {
-		return F.atouches_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.atouches_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_cbuffer_tcbuffer */
 	aNotEqual(temp: TCBuffer): number | null {
-		return F.always_ne_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.always_ne_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: cbuffer_as_wkb */
@@ -3264,22 +3264,22 @@ export class CBuffer extends Value {
 
 	/** MEOS: atouches_cbuffer_tcbuffer */
 	aTouches(temp: TCBuffer): number | null {
-		return F.atouches_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.atouches_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: cbuffer_cmp */
 	cmp(cb2: CBuffer): number {
-		return F.cbuffer_cmp(this.ptr, cb2.ptr);
+		return F.cbuffer_cmp(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_cbuffer_set */
 	contained(s: CBufferSet): boolean {
-		return F.contained_cbuffer_set(this.ptr, s.ptr);
+		return F.contained_cbuffer_set(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_cbuffer_cbuffer */
 	contains(cb2: CBuffer): number | null {
-		return F.contains_cbuffer_cbuffer(this.ptr, cb2.ptr);
+		return F.contains_cbuffer_cbuffer(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: cbuffer_copy */
@@ -3289,12 +3289,12 @@ export class CBuffer extends Value {
 
 	/** MEOS: covers_cbuffer_cbuffer */
 	covers(cb2: CBuffer): number | null {
-		return F.covers_cbuffer_cbuffer(this.ptr, cb2.ptr);
+		return F.covers_cbuffer_cbuffer(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: disjoint_cbuffer_cbuffer */
 	disjoint(cb2: CBuffer): number | null {
-		return F.disjoint_cbuffer_cbuffer(this.ptr, cb2.ptr);
+		return F.disjoint_cbuffer_cbuffer(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_cbuffer_cbuffer, distance_cbuffer_geo, distance_cbuffer_stbox, chosen by the arguments' types */
@@ -3310,102 +3310,102 @@ export class CBuffer extends Value {
 
 	/** MEOS: dwithin_cbuffer_cbuffer */
 	dwithin(cb2: CBuffer, dist: number): number | null {
-		return F.dwithin_cbuffer_cbuffer(this.ptr, cb2.ptr, dist);
+		return F.dwithin_cbuffer_cbuffer(this.ptr, (cb2?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: econtains_cbuffer_tcbuffer */
 	eContains(temp: TCBuffer): number | null {
-		return F.econtains_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.econtains_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ecovers_cbuffer_tcbuffer */
 	eCovers(temp: TCBuffer): number | null {
-		return F.ecovers_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.ecovers_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_cbuffer_tcbuffer */
 	eDisjoint(temp: TCBuffer): number | null {
-		return F.edisjoint_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.edisjoint_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: edwithin_cbuffer_tcbuffer */
 	eDwithin(temp: TCBuffer, dist: number): number | null {
-		return F.edwithin_cbuffer_tcbuffer(this.ptr, temp.ptr, dist);
+		return F.edwithin_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: ever_eq_cbuffer_tcbuffer */
 	eEqual(temp: TCBuffer): number | null {
-		return F.ever_eq_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.ever_eq_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: eintersects_cbuffer_tcbuffer */
 	eIntersects(temp: TCBuffer): number | null {
-		return F.eintersects_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.eintersects_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_cbuffer_tcbuffer */
 	eNotEqual(temp: TCBuffer): number | null {
-		return F.ever_ne_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.ever_ne_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: cbuffer_eq */
 	eq(cb2: CBuffer): boolean {
-		return F.cbuffer_eq(this.ptr, cb2.ptr);
+		return F.cbuffer_eq(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: etouches_cbuffer_tcbuffer */
 	eTouches(temp: TCBuffer): number | null {
-		return F.etouches_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.etouches_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: econtains_cbuffer_tcbuffer */
 	everContains(temp: TCBuffer): number | null {
-		return F.econtains_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.econtains_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ecovers_cbuffer_tcbuffer */
 	everCovers(temp: TCBuffer): number | null {
-		return F.ecovers_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.ecovers_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_cbuffer_tcbuffer */
 	everDisjoint(temp: TCBuffer): number | null {
-		return F.edisjoint_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.edisjoint_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: edwithin_cbuffer_tcbuffer */
 	everDwithin(temp: TCBuffer, dist: number): number | null {
-		return F.edwithin_cbuffer_tcbuffer(this.ptr, temp.ptr, dist);
+		return F.edwithin_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: ever_eq_cbuffer_tcbuffer */
 	everEqual(temp: TCBuffer): number | null {
-		return F.ever_eq_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.ever_eq_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: eintersects_cbuffer_tcbuffer */
 	everIntersects(temp: TCBuffer): number | null {
-		return F.eintersects_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.eintersects_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_cbuffer_tcbuffer */
 	everNotEqual(temp: TCBuffer): number | null {
-		return F.ever_ne_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.ever_ne_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: etouches_cbuffer_tcbuffer */
 	everTouches(temp: TCBuffer): number | null {
-		return F.etouches_cbuffer_tcbuffer(this.ptr, temp.ptr);
+		return F.etouches_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: cbuffer_ge */
 	ge(cb2: CBuffer): boolean {
-		return F.cbuffer_ge(this.ptr, cb2.ptr);
+		return F.cbuffer_ge(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: cbuffer_gt */
 	gt(cb2: CBuffer): boolean {
-		return F.cbuffer_gt(this.ptr, cb2.ptr);
+		return F.cbuffer_gt(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: cbuffer_hash */
@@ -3420,22 +3420,22 @@ export class CBuffer extends Value {
 
 	/** MEOS: intersection_cbuffer_set */
 	intersection(s: CBufferSet): Set | null {
-		return wrapSetOrNull(F.intersection_cbuffer_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.intersection_cbuffer_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: intersects_cbuffer_cbuffer */
 	intersects(cb2: CBuffer): number | null {
-		return F.intersects_cbuffer_cbuffer(this.ptr, cb2.ptr);
+		return F.intersects_cbuffer_cbuffer(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: cbuffer_le */
 	le(cb2: CBuffer): boolean {
-		return F.cbuffer_le(this.ptr, cb2.ptr);
+		return F.cbuffer_le(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: cbuffer_lt */
 	lt(cb2: CBuffer): boolean {
-		return F.cbuffer_lt(this.ptr, cb2.ptr);
+		return F.cbuffer_lt(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: cbuffer_mem_size */
@@ -3445,12 +3445,12 @@ export class CBuffer extends Value {
 
 	/** MEOS: minus_cbuffer_set */
 	minus(s: CBufferSet): Set | null {
-		return wrapSetOrNull(F.minus_cbuffer_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.minus_cbuffer_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: cbuffer_ne */
 	ne(cb2: CBuffer): boolean {
-		return F.cbuffer_ne(this.ptr, cb2.ptr);
+		return F.cbuffer_ne(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: cbuffer_point */
@@ -3480,77 +3480,77 @@ export class CBuffer extends Value {
 
 	/** MEOS: tcontains_cbuffer_tcbuffer */
 	tContains(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tcontains_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcontains_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcovers_cbuffer_tcbuffer */
 	tCovers(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tcovers_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcovers_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdisjoint_cbuffer_tcbuffer */
 	tDisjoint(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_cbuffer_tcbuffer */
 	tDwithin(temp: TCBuffer, dist: number): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_cbuffer_tcbuffer(this.ptr, temp.ptr, dist)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0), dist)) as Temporal | null;
 	}
 
 	/** MEOS: tcontains_cbuffer_tcbuffer */
 	temporalContains(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tcontains_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcontains_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcovers_cbuffer_tcbuffer */
 	temporalCovers(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tcovers_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcovers_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdisjoint_cbuffer_tcbuffer */
 	temporalDisjoint(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_cbuffer_tcbuffer */
 	temporalDwithin(temp: TCBuffer, dist: number): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_cbuffer_tcbuffer(this.ptr, temp.ptr, dist)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0), dist)) as Temporal | null;
 	}
 
 	/** MEOS: teq_cbuffer_tcbuffer */
 	temporalEqual(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.teq_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_cbuffer_tcbuffer */
 	temporalIntersects(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_cbuffer_tcbuffer */
 	temporalNotEqual(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tne_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: ttouches_cbuffer_tcbuffer */
 	temporalTouches(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.ttouches_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.ttouches_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: teq_cbuffer_tcbuffer */
 	tEqual(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.teq_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_cbuffer_tcbuffer */
 	tIntersects(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_cbuffer_tcbuffer */
 	tNotEqual(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tne_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: cbuffer_to_geog */
@@ -3575,7 +3575,7 @@ export class CBuffer extends Value {
 
 	/** MEOS: touches_cbuffer_cbuffer */
 	touches(cb2: CBuffer): number | null {
-		return F.touches_cbuffer_cbuffer(this.ptr, cb2.ptr);
+		return F.touches_cbuffer_cbuffer(this.ptr, (cb2?.ptr ?? 0));
 	}
 
 	/** MEOS: cbuffer_transform */
@@ -3590,12 +3590,12 @@ export class CBuffer extends Value {
 
 	/** MEOS: ttouches_cbuffer_tcbuffer */
 	tTouches(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.ttouches_cbuffer_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.ttouches_cbuffer_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: union_cbuffer_set */
 	union(s: CBufferSet): Set | null {
-		return wrapSetOrNull(F.union_cbuffer_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.union_cbuffer_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: cbuffer_from_wkb */
@@ -3635,13 +3635,13 @@ export class CBuffer extends Value {
 
 	/** MEOS: cbuffer_make */
 	static make(point: Geo, radius: number): CBuffer {
-		return wrapCBuffer(F.cbuffer_make(point.ptr, radius)) as CBuffer;
+		return wrapCBuffer(F.cbuffer_make((point?.ptr ?? 0), radius)) as CBuffer;
 	}
 
 	/** Aggregate setUnionAgg: MEOS cbuffer_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: CBuffer[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.cbuffer_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.cbuffer_union_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -3719,22 +3719,22 @@ export class CBufferSet extends SpatialSet {
 
 	/** MEOS: contains_set_cbuffer */
 	private _contains_set_cbuffer(cb: CBuffer): boolean {
-		return F.contains_set_cbuffer(this.ptr, cb.ptr);
+		return F.contains_set_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: intersection_set_cbuffer */
 	private _intersection_set_cbuffer(cb: CBuffer): this | null {
-		return wrapSetOrNull(F.intersection_set_cbuffer(this.ptr, cb.ptr)) as this | null;
+		return wrapSetOrNull(F.intersection_set_cbuffer(this.ptr, (cb?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: minus_set_cbuffer */
 	private _minus_set_cbuffer(cb: CBuffer): this | null {
-		return wrapSetOrNull(F.minus_set_cbuffer(this.ptr, cb.ptr)) as this | null;
+		return wrapSetOrNull(F.minus_set_cbuffer(this.ptr, (cb?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: union_set_cbuffer */
 	private _union_set_cbuffer(cb: CBuffer): this | null {
-		return wrapSetOrNull(F.union_set_cbuffer(this.ptr, cb.ptr)) as this | null;
+		return wrapSetOrNull(F.union_set_cbuffer(this.ptr, (cb?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: contains_set_cbuffer, chosen by the arguments' types */
@@ -3747,7 +3747,7 @@ export class CBufferSet extends SpatialSet {
 
 	/** MEOS: distance_cbufferset_cbufferset */
 	distance(s2: CBufferSet): number {
-		return F.distance_cbufferset_cbufferset(this.ptr, s2.ptr);
+		return F.distance_cbufferset_cbufferset(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: cbufferset_end_value */
@@ -3874,17 +3874,17 @@ export class DateSet extends Set {
 
 	/** MEOS: distance_dateset_dateset */
 	private _distance_dateset_dateset(s2: DateSet): number {
-		return F.distance_dateset_dateset(this.ptr, s2.ptr);
+		return F.distance_dateset_dateset(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_dateset_datespan */
 	private _distance_dateset_datespan(s: DateSpan): number {
-		return F.distance_dateset_datespan(this.ptr, s.ptr);
+		return F.distance_dateset_datespan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_dateset_datespanset */
 	private _distance_dateset_datespanset(ss: DateSpanSet): number {
-		return F.distance_dateset_datespanset(this.ptr, ss.ptr);
+		return F.distance_dateset_datespanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_set_date */
@@ -3970,11 +3970,11 @@ export class DateSet extends Set {
 
 	/** MEOS: dateset_origins_interval */
 	originsInterval(zone: string, local: Interval): Set {
-		const _local = _putInterval(local);
+		const _local = local ? _putInterval(local) : 0;
 		try {
 			return wrapSet(F.dateset_origins_interval(this.ptr, zone, _local)) as Set;
 		} finally {
-			_free(_local);
+			if (_local) _free(_local);
 		}
 	}
 
@@ -4092,17 +4092,17 @@ export class DateSet extends Set {
 
 	/** MEOS: minus_date_set */
 	static minus(d: DateADT, s: Set): DateSet | null {
-		return wrapSetOrNull(F.minus_date_set(d, s.ptr)) as DateSet | null;
+		return wrapSetOrNull(F.minus_date_set(d, (s?.ptr ?? 0))) as DateSet | null;
 	}
 
 	/** MEOS: overafter_date_set */
 	static overafter(d: DateADT, s: Set): boolean {
-		return F.overafter_date_set(d, s.ptr);
+		return F.overafter_date_set(d, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_date_set */
 	static overbefore(d: DateADT, s: Set): boolean {
-		return F.overbefore_date_set(d, s.ptr);
+		return F.overbefore_date_set(d, (s?.ptr ?? 0));
 	}
 }
 
@@ -4123,7 +4123,7 @@ export class DateSpan extends Span {
 
 	/** MEOS: distance_datespan_datespan */
 	private _distance_datespan_datespan(s2: DateSpan): number {
-		return F.distance_datespan_datespan(this.ptr, s2.ptr);
+		return F.distance_datespan_datespan(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_span_date */
@@ -4167,7 +4167,7 @@ export class DateSpan extends Span {
 
 	/** MEOS: datespan_bins */
 	bins(duration: Interval, torigin: DateADT, border_inc: boolean = true): Span[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.datespan_bins(this.ptr, _duration, torigin, border_inc, _count);
@@ -4182,7 +4182,7 @@ export class DateSpan extends Span {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -4312,11 +4312,11 @@ export class DateSpan extends Span {
 
 	/** MEOS: datespan_get_bin */
 	static getBin(d: DateADT, duration: Interval, torigin: DateADT): DateSpan {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSpan(F.datespan_get_bin(d, _duration, torigin)) as DateSpan;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -4327,17 +4327,17 @@ export class DateSpan extends Span {
 
 	/** MEOS: minus_date_span */
 	static minus(d: DateADT, s: Span): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_date_span(d, s.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.minus_date_span(d, (s?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: overafter_date_span */
 	static overafter(d: DateADT, s: Span): boolean {
-		return F.overafter_date_span(d, s.ptr);
+		return F.overafter_date_span(d, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_date_span */
 	static overbefore(d: DateADT, s: Span): boolean {
-		return F.overbefore_date_span(d, s.ptr);
+		return F.overbefore_date_span(d, (s?.ptr ?? 0));
 	}
 }
 
@@ -4358,12 +4358,12 @@ export class DateSpanSet extends SpanSet {
 
 	/** MEOS: distance_datespanset_datespan */
 	private _distance_datespanset_datespan(s: DateSpan): number {
-		return F.distance_datespanset_datespan(this.ptr, s.ptr);
+		return F.distance_datespanset_datespan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_datespanset_datespanset */
 	private _distance_datespanset_datespanset(ss2: DateSpanSet): number {
-		return F.distance_datespanset_datespanset(this.ptr, ss2.ptr);
+		return F.distance_datespanset_datespanset(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_spanset_date */
@@ -4407,7 +4407,7 @@ export class DateSpanSet extends SpanSet {
 
 	/** MEOS: datespanset_bins */
 	bins(duration: Interval, torigin: DateADT, border_inc: boolean = true): Span[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.datespanset_bins(this.ptr, _duration, torigin, border_inc, _count);
@@ -4422,7 +4422,7 @@ export class DateSpanSet extends SpanSet {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -4589,17 +4589,17 @@ export class DateSpanSet extends SpanSet {
 
 	/** MEOS: minus_date_spanset */
 	static minus(d: DateADT, ss: SpanSet): DateSpanSet | null {
-		return wrapSpanSetOrNull(F.minus_date_spanset(d, ss.ptr)) as DateSpanSet | null;
+		return wrapSpanSetOrNull(F.minus_date_spanset(d, (ss?.ptr ?? 0))) as DateSpanSet | null;
 	}
 
 	/** MEOS: overafter_date_spanset */
 	static overafter(d: DateADT, ss: SpanSet): boolean {
-		return F.overafter_date_spanset(d, ss.ptr);
+		return F.overafter_date_spanset(d, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_date_spanset */
 	static overbefore(d: DateADT, ss: SpanSet): boolean {
-		return F.overbefore_date_spanset(d, ss.ptr);
+		return F.overbefore_date_spanset(d, (ss?.ptr ?? 0));
 	}
 }
 
@@ -4620,17 +4620,17 @@ export class FloatSet extends Set {
 
 	/** MEOS: distance_floatset_floatset */
 	private _distance_floatset_floatset(s2: FloatSet): number {
-		return F.distance_floatset_floatset(this.ptr, s2.ptr);
+		return F.distance_floatset_floatset(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_floatset_floatspan */
 	private _distance_floatset_floatspan(s: FloatSpan): number {
-		return F.distance_floatset_floatspan(this.ptr, s.ptr);
+		return F.distance_floatset_floatspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_floatset_floatspanset */
 	private _distance_floatset_floatspanset(ss: FloatSpanSet): number {
-		return F.distance_floatset_floatspanset(this.ptr, ss.ptr);
+		return F.distance_floatset_floatspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_set_float */
@@ -4875,17 +4875,17 @@ export class FloatSet extends Set {
 
 	/** MEOS: minus_float_set */
 	static minus(d: number, s: Set): FloatSet | null {
-		return wrapSetOrNull(F.minus_float_set(d, s.ptr)) as FloatSet | null;
+		return wrapSetOrNull(F.minus_float_set(d, (s?.ptr ?? 0))) as FloatSet | null;
 	}
 
 	/** MEOS: overleft_float_set */
 	static overleft(d: number, s: Set): boolean {
-		return F.overleft_float_set(d, s.ptr);
+		return F.overleft_float_set(d, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_float_set */
 	static overright(d: number, s: Set): boolean {
-		return F.overright_float_set(d, s.ptr);
+		return F.overright_float_set(d, (s?.ptr ?? 0));
 	}
 }
 
@@ -4906,7 +4906,7 @@ export class FloatSpan extends Span {
 
 	/** MEOS: distance_floatspan_floatspan */
 	private _distance_floatspan_floatspan(s2: FloatSpan): number {
-		return F.distance_floatspan_floatspan(this.ptr, s2.ptr);
+		return F.distance_floatspan_floatspan(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_span_float */
@@ -5052,7 +5052,7 @@ export class FloatSpan extends Span {
 
 	/** MEOS: nad_floatspan_tbox */
 	nad(bbox: TBox): number {
-		return F.nad_floatspan_tbox(this.ptr, bbox.ptr);
+		return F.nad_floatspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_span_float, chosen by the arguments' types */
@@ -5174,17 +5174,17 @@ export class FloatSpan extends Span {
 
 	/** MEOS: minus_float_span */
 	static minus(d: number, s: Span): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_float_span(d, s.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.minus_float_span(d, (s?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: overleft_float_span */
 	static overleft(d: number, s: Span): boolean {
-		return F.overleft_float_span(d, s.ptr);
+		return F.overleft_float_span(d, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_float_span */
 	static overright(d: number, s: Span): boolean {
-		return F.overright_float_span(d, s.ptr);
+		return F.overright_float_span(d, (s?.ptr ?? 0));
 	}
 }
 
@@ -5205,12 +5205,12 @@ export class FloatSpanSet extends SpanSet {
 
 	/** MEOS: distance_floatspanset_floatspan */
 	private _distance_floatspanset_floatspan(s: FloatSpan): number {
-		return F.distance_floatspanset_floatspan(this.ptr, s.ptr);
+		return F.distance_floatspanset_floatspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_floatspanset_floatspanset */
 	private _distance_floatspanset_floatspanset(ss2: FloatSpanSet): number {
-		return F.distance_floatspanset_floatspanset(this.ptr, ss2.ptr);
+		return F.distance_floatspanset_floatspanset(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_spanset_float */
@@ -5470,17 +5470,17 @@ export class FloatSpanSet extends SpanSet {
 
 	/** MEOS: minus_float_spanset */
 	static minus(d: number, ss: SpanSet): FloatSpanSet | null {
-		return wrapSpanSetOrNull(F.minus_float_spanset(d, ss.ptr)) as FloatSpanSet | null;
+		return wrapSpanSetOrNull(F.minus_float_spanset(d, (ss?.ptr ?? 0))) as FloatSpanSet | null;
 	}
 
 	/** MEOS: overleft_float_spanset */
 	static overleft(d: number, ss: SpanSet): boolean {
-		return F.overleft_float_spanset(d, ss.ptr);
+		return F.overleft_float_spanset(d, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_float_spanset */
 	static overright(d: number, ss: SpanSet): boolean {
-		return F.overright_float_spanset(d, ss.ptr);
+		return F.overright_float_spanset(d, (ss?.ptr ?? 0));
 	}
 }
 
@@ -5496,37 +5496,37 @@ export class Geo extends Value {
 
 	/** MEOS: bearing_point_point */
 	private _bearing_point_point(gs2: Geo): number | null {
-		return F.bearing_point_point(this.ptr, gs2.ptr);
+		return F.bearing_point_point(this.ptr, (gs2?.ptr ?? 0));
 	}
 
 	/** MEOS: bearing_point_tpoint */
 	private _bearing_point_tpoint(temp: TPoint): Temporal | null {
-		return wrapTemporalOrNull(F.bearing_point_tpoint(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.bearing_point_tpoint(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: acontains_geo_tgeo */
 	aContains(temp: TGeo): number | null {
-		return F.acontains_geo_tgeo(this.ptr, temp.ptr);
+		return F.acontains_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: acovers_geo_tgeo */
 	aCovers(temp: TGeo): number | null {
-		return F.acovers_geo_tgeo(this.ptr, temp.ptr);
+		return F.acovers_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adisjoint_geo_tgeo */
 	aDisjoint(temp: TGeo): number | null {
-		return F.adisjoint_geo_tgeo(this.ptr, temp.ptr);
+		return F.adisjoint_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adwithin_geo_tgeo */
 	aDwithin(temp: TGeo, dist: number, spheroid: boolean): number | null {
-		return F.adwithin_geo_tgeo(this.ptr, temp.ptr, dist, spheroid);
+		return F.adwithin_geo_tgeo(this.ptr, (temp?.ptr ?? 0), dist, spheroid);
 	}
 
 	/** MEOS: always_eq_geo_tgeo */
 	aEqual(temp: TGeo): number | null {
-		return F.always_eq_geo_tgeo(this.ptr, temp.ptr);
+		return F.always_eq_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_affine */
@@ -5536,52 +5536,52 @@ export class Geo extends Value {
 
 	/** MEOS: aintersects_geo_tgeo */
 	aIntersects(temp: TGeo): number | null {
-		return F.aintersects_geo_tgeo(this.ptr, temp.ptr);
+		return F.aintersects_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: acontains_geo_tgeo */
 	alwaysContains(temp: TGeo): number | null {
-		return F.acontains_geo_tgeo(this.ptr, temp.ptr);
+		return F.acontains_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: acovers_geo_tgeo */
 	alwaysCovers(temp: TGeo): number | null {
-		return F.acovers_geo_tgeo(this.ptr, temp.ptr);
+		return F.acovers_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adisjoint_geo_tgeo */
 	alwaysDisjoint(temp: TGeo): number | null {
-		return F.adisjoint_geo_tgeo(this.ptr, temp.ptr);
+		return F.adisjoint_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adwithin_geo_tgeo */
 	alwaysDwithin(temp: TGeo, dist: number, spheroid: boolean): number | null {
-		return F.adwithin_geo_tgeo(this.ptr, temp.ptr, dist, spheroid);
+		return F.adwithin_geo_tgeo(this.ptr, (temp?.ptr ?? 0), dist, spheroid);
 	}
 
 	/** MEOS: always_eq_geo_tgeo */
 	alwaysEqual(temp: TGeo): number | null {
-		return F.always_eq_geo_tgeo(this.ptr, temp.ptr);
+		return F.always_eq_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: aintersects_geo_tgeo */
 	alwaysIntersects(temp: TGeo): number | null {
-		return F.aintersects_geo_tgeo(this.ptr, temp.ptr);
+		return F.aintersects_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_geo_tgeo */
 	alwaysNotEqual(temp: TGeo): number | null {
-		return F.always_ne_geo_tgeo(this.ptr, temp.ptr);
+		return F.always_ne_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: atouches_geo_tpoint */
 	alwaysTouches(temp: TPoint): number | null {
-		return F.atouches_geo_tpoint(this.ptr, temp.ptr);
+		return F.atouches_geo_tpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_geo_tgeo */
 	aNotEqual(temp: TGeo): number | null {
-		return F.always_ne_geo_tgeo(this.ptr, temp.ptr);
+		return F.always_ne_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_area */
@@ -5631,7 +5631,7 @@ export class Geo extends Value {
 
 	/** MEOS: atouches_geo_tpoint */
 	aTouches(temp: TPoint): number | null {
-		return F.atouches_geo_tpoint(this.ptr, temp.ptr);
+		return F.atouches_geo_tpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: bearing_point_point, bearing_point_tpoint, chosen by the arguments' types */
@@ -5650,12 +5650,12 @@ export class Geo extends Value {
 
 	/** MEOS: contained_geo_set */
 	contained(s: GeoSet): boolean {
-		return F.contained_geo_set(this.ptr, s.ptr);
+		return F.contained_geo_set(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_contains */
 	contains(gs2: Geo): boolean {
-		return F.geo_contains(this.ptr, gs2.ptr);
+		return F.geo_contains(this.ptr, (gs2?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_copy */
@@ -5665,107 +5665,107 @@ export class Geo extends Value {
 
 	/** MEOS: geo_covers */
 	covers(gs2: Geo): boolean {
-		return F.geo_covers(this.ptr, gs2.ptr);
+		return F.geo_covers(this.ptr, (gs2?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_disjoint */
 	disjoint(gs2: Geo, spheroid: boolean): boolean {
-		return F.geo_disjoint(this.ptr, gs2.ptr, spheroid);
+		return F.geo_disjoint(this.ptr, (gs2?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: geo_distance */
 	distance(gs2: Geo, spheroid: boolean): number | null {
-		return F.geo_distance(this.ptr, gs2.ptr, spheroid);
+		return F.geo_distance(this.ptr, (gs2?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: geo_dwithin */
 	dwithin(gs2: Geo, dist: number, spheroid: boolean): boolean {
-		return F.geo_dwithin(this.ptr, gs2.ptr, dist, spheroid);
+		return F.geo_dwithin(this.ptr, (gs2?.ptr ?? 0), dist, spheroid);
 	}
 
 	/** MEOS: econtains_geo_tgeo */
 	eContains(temp: TGeo): number | null {
-		return F.econtains_geo_tgeo(this.ptr, temp.ptr);
+		return F.econtains_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ecovers_geo_tgeo */
 	eCovers(temp: TGeo): number | null {
-		return F.ecovers_geo_tgeo(this.ptr, temp.ptr);
+		return F.ecovers_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_geo_tgeo */
 	eDisjoint(temp: TGeo): number | null {
-		return F.edisjoint_geo_tgeo(this.ptr, temp.ptr);
+		return F.edisjoint_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: edwithin_geo_tgeo */
 	eDwithin(temp: TSpatial, dist: number, spheroid: boolean): number | null {
-		return F.edwithin_geo_tgeo(this.ptr, temp.ptr, dist, spheroid);
+		return F.edwithin_geo_tgeo(this.ptr, (temp?.ptr ?? 0), dist, spheroid);
 	}
 
 	/** MEOS: ever_eq_geo_tgeo */
 	eEqual(temp: TGeo): number | null {
-		return F.ever_eq_geo_tgeo(this.ptr, temp.ptr);
+		return F.ever_eq_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: eintersects_geo_tgeo */
 	eIntersects(temp: TSpatial): number | null {
-		return F.eintersects_geo_tgeo(this.ptr, temp.ptr);
+		return F.eintersects_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_geo_tgeo */
 	eNotEqual(temp: TGeo): number | null {
-		return F.ever_ne_geo_tgeo(this.ptr, temp.ptr);
+		return F.ever_ne_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_equals */
 	equals(gs2: Geo): number {
-		return F.geo_equals(this.ptr, gs2.ptr);
+		return F.geo_equals(this.ptr, (gs2?.ptr ?? 0));
 	}
 
 	/** MEOS: etouches_geo_tpoint */
 	eTouches(temp: TPoint): number | null {
-		return F.etouches_geo_tpoint(this.ptr, temp.ptr);
+		return F.etouches_geo_tpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: econtains_geo_tgeo */
 	everContains(temp: TGeo): number | null {
-		return F.econtains_geo_tgeo(this.ptr, temp.ptr);
+		return F.econtains_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ecovers_geo_tgeo */
 	everCovers(temp: TGeo): number | null {
-		return F.ecovers_geo_tgeo(this.ptr, temp.ptr);
+		return F.ecovers_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_geo_tgeo */
 	everDisjoint(temp: TGeo): number | null {
-		return F.edisjoint_geo_tgeo(this.ptr, temp.ptr);
+		return F.edisjoint_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: edwithin_geo_tgeo */
 	everDwithin(temp: TSpatial, dist: number, spheroid: boolean): number | null {
-		return F.edwithin_geo_tgeo(this.ptr, temp.ptr, dist, spheroid);
+		return F.edwithin_geo_tgeo(this.ptr, (temp?.ptr ?? 0), dist, spheroid);
 	}
 
 	/** MEOS: ever_eq_geo_tgeo */
 	everEqual(temp: TGeo): number | null {
-		return F.ever_eq_geo_tgeo(this.ptr, temp.ptr);
+		return F.ever_eq_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: eintersects_geo_tgeo */
 	everIntersects(temp: TSpatial): number | null {
-		return F.eintersects_geo_tgeo(this.ptr, temp.ptr);
+		return F.eintersects_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_geo_tgeo */
 	everNotEqual(temp: TGeo): number | null {
-		return F.ever_ne_geo_tgeo(this.ptr, temp.ptr);
+		return F.ever_ne_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: etouches_geo_tpoint */
 	everTouches(temp: TPoint): number | null {
-		return F.etouches_geo_tpoint(this.ptr, temp.ptr);
+		return F.etouches_geo_tpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_geometry_n */
@@ -5775,12 +5775,12 @@ export class Geo extends Value {
 
 	/** MEOS: intersection_geo_set */
 	intersection(s: GeoSet): Set | null {
-		return wrapSetOrNull(F.intersection_geo_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.intersection_geo_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: geo_intersects */
 	intersects(gs2: Geo, spheroid: boolean): boolean {
-		return F.geo_intersects(this.ptr, gs2.ptr, spheroid);
+		return F.geo_intersects(this.ptr, (gs2?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: geo_is_empty */
@@ -5800,7 +5800,7 @@ export class Geo extends Value {
 
 	/** MEOS: geo_max_distance */
 	maxDistance(gs2: Geo): number | null {
-		return F.geo_max_distance(this.ptr, gs2.ptr);
+		return F.geo_max_distance(this.ptr, (gs2?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_mem_size */
@@ -5852,7 +5852,7 @@ export class Geo extends Value {
 	mergeQueryStboxes(query: STBox): STBox[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.geo_merge_query_stboxes(this.ptr, query.ptr, _count);
+			const _arr = F.geo_merge_query_stboxes(this.ptr, (query?.ptr ?? 0), _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -5870,7 +5870,7 @@ export class Geo extends Value {
 
 	/** MEOS: minus_geo_set */
 	minus(s: GeoSet): Set | null {
-		return wrapSetOrNull(F.minus_geo_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.minus_geo_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: geo_num_geometries */
@@ -5915,12 +5915,12 @@ export class Geo extends Value {
 
 	/** MEOS: geo_relate */
 	relate(gs2: Geo): string {
-		return F.geo_relate(this.ptr, gs2.ptr);
+		return F.geo_relate(this.ptr, (gs2?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_relate_pattern */
 	relatePattern(gs2: Geo, patt: string): boolean {
-		return F.geo_relate_pattern(this.ptr, gs2.ptr, patt);
+		return F.geo_relate_pattern(this.ptr, (gs2?.ptr ?? 0), patt);
 	}
 
 	/** MEOS: geo_reverse */
@@ -5935,7 +5935,7 @@ export class Geo extends Value {
 
 	/** MEOS: geo_rotate_origin */
 	rotateOrigin(angle: number, origin: Geo): this {
-		return wrapGeo(F.geo_rotate_origin(this.ptr, angle, origin.ptr)) as this;
+		return wrapGeo(F.geo_rotate_origin(this.ptr, angle, (origin?.ptr ?? 0))) as this;
 	}
 
 	/** MEOS: geo_rotate_x */
@@ -5960,7 +5960,7 @@ export class Geo extends Value {
 
 	/** MEOS: geo_same */
 	same(gs2: Geo): boolean {
-		return F.geo_same(this.ptr, gs2.ptr);
+		return F.geo_same(this.ptr, (gs2?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_scale */
@@ -5970,12 +5970,12 @@ export class Geo extends Value {
 
 	/** MEOS: geo_scale_geo */
 	scaleGeo(scale: Geo): this | null {
-		return wrapGeoOrNull(F.geo_scale_geo(this.ptr, scale.ptr)) as this | null;
+		return wrapGeoOrNull(F.geo_scale_geo(this.ptr, (scale?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: geo_scale_geo_origin */
 	scaleGeoOrigin(scale: Geo, sorigin: Geo): this | null {
-		return wrapGeoOrNull(F.geo_scale_geo_origin(this.ptr, scale.ptr, sorigin.ptr)) as this | null;
+		return wrapGeoOrNull(F.geo_scale_geo_origin(this.ptr, (scale?.ptr ?? 0), (sorigin?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: geo_segmentize */
@@ -5990,7 +5990,7 @@ export class Geo extends Value {
 
 	/** MEOS: geo_shortestline */
 	shortestLine(gs2: Geo, spheroid: boolean): this | null {
-		return wrapGeoOrNull(F.geo_shortestline(this.ptr, gs2.ptr, spheroid)) as this | null;
+		return wrapGeoOrNull(F.geo_shortestline(this.ptr, (gs2?.ptr ?? 0), spheroid)) as this | null;
 	}
 
 	/** MEOS: geo_split_each_n_stboxes */
@@ -6060,77 +6060,77 @@ export class Geo extends Value {
 
 	/** MEOS: tcontains_geo_tgeo */
 	tContains(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tcontains_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcontains_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcovers_geo_tgeo */
 	tCovers(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tcovers_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcovers_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdisjoint_geo_tgeo */
 	tDisjoint(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_geo_tgeo */
 	tDwithin(temp: TGeo, dist: number, spheroid: boolean): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_geo_tgeo(this.ptr, temp.ptr, dist, spheroid)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_geo_tgeo(this.ptr, (temp?.ptr ?? 0), dist, spheroid)) as Temporal | null;
 	}
 
 	/** MEOS: tcontains_geo_tgeo */
 	temporalContains(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tcontains_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcontains_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcovers_geo_tgeo */
 	temporalCovers(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tcovers_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcovers_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdisjoint_geo_tgeo */
 	temporalDisjoint(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_geo_tgeo */
 	temporalDwithin(temp: TGeo, dist: number, spheroid: boolean): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_geo_tgeo(this.ptr, temp.ptr, dist, spheroid)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_geo_tgeo(this.ptr, (temp?.ptr ?? 0), dist, spheroid)) as Temporal | null;
 	}
 
 	/** MEOS: teq_geo_tgeo */
 	temporalEqual(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.teq_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_geo_tgeo */
 	temporalIntersects(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_geo_tgeo */
 	temporalNotEqual(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tne_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: ttouches_geo_tgeo */
 	temporalTouches(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.ttouches_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.ttouches_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: teq_geo_tgeo */
 	tEqual(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.teq_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_geo_tgeo */
 	tIntersects(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_geo_tgeo */
 	tNotEqual(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tne_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: geo_to_h3index_cell */
@@ -6175,7 +6175,7 @@ export class Geo extends Value {
 
 	/** MEOS: geo_touches */
 	touches(gs2: Geo): boolean {
-		return F.geo_touches(this.ptr, gs2.ptr);
+		return F.geo_touches(this.ptr, (gs2?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_transform */
@@ -6200,12 +6200,12 @@ export class Geo extends Value {
 
 	/** MEOS: ttouches_geo_tgeo */
 	tTouches(temp: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.ttouches_geo_tgeo(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.ttouches_geo_tgeo(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: union_geo_set */
 	union(s: GeoSet): Set | null {
-		return wrapSetOrNull(F.union_geo_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.union_geo_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: geo_cluster_dbscan */
@@ -6345,7 +6345,7 @@ export class Geo extends Value {
 	/** Aggregate setUnionAgg: MEOS geo_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: Geo[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.geo_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.geo_union_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 
@@ -6362,32 +6362,32 @@ export class GeoSet extends SpatialSet {
 
 	/** MEOS: contains_set_geo */
 	private _contains_set_geo(gs: Geo): boolean {
-		return F.contains_set_geo(this.ptr, gs.ptr);
+		return F.contains_set_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_geoset_geoset */
 	private _distance_geoset_geoset(s2: GeoSet, spheroid: boolean): number | null {
-		return F.distance_geoset_geoset(this.ptr, s2.ptr, spheroid);
+		return F.distance_geoset_geoset(this.ptr, (s2?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: distance_set_geo */
 	private _distance_set_geo(gs: Geo, spheroid: boolean): number | null {
-		return F.distance_set_geo(this.ptr, gs.ptr, spheroid);
+		return F.distance_set_geo(this.ptr, (gs?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: intersection_set_geo */
 	private _intersection_set_geo(gs: Geo): this | null {
-		return wrapSetOrNull(F.intersection_set_geo(this.ptr, gs.ptr)) as this | null;
+		return wrapSetOrNull(F.intersection_set_geo(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: minus_set_geo */
 	private _minus_set_geo(gs: Geo): this | null {
-		return wrapSetOrNull(F.minus_set_geo(this.ptr, gs.ptr)) as this | null;
+		return wrapSetOrNull(F.minus_set_geo(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: union_set_geo */
 	private _union_set_geo(gs: Geo): this | null {
-		return wrapSetOrNull(F.union_set_geo(this.ptr, gs.ptr)) as this | null;
+		return wrapSetOrNull(F.union_set_geo(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: contains_set_geo, chosen by the arguments' types */
@@ -6810,167 +6810,167 @@ export class Geometry extends Geo {
 
 	/** MEOS: acontains_geo_tcbuffer */
 	private _acontains_geo_tcbuffer(temp: TCBuffer): number | null {
-		return F.acontains_geo_tcbuffer(this.ptr, temp.ptr);
+		return F.acontains_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: acontains_geo_trgeometry */
 	private _acontains_geo_trgeometry(temp: TRGeometry): number | null {
-		return F.acontains_geo_trgeometry(this.ptr, temp.ptr);
+		return F.acontains_geo_trgeometry(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: acovers_geo_tcbuffer */
 	private _acovers_geo_tcbuffer(temp: TCBuffer): number | null {
-		return F.acovers_geo_tcbuffer(this.ptr, temp.ptr);
+		return F.acovers_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: acovers_geo_trgeometry */
 	private _acovers_geo_trgeometry(temp: TRGeometry): number | null {
-		return F.acovers_geo_trgeometry(this.ptr, temp.ptr);
+		return F.acovers_geo_trgeometry(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adisjoint_geo_tcbuffer */
 	private _adisjoint_geo_tcbuffer(temp: TCBuffer): number | null {
-		return F.adisjoint_geo_tcbuffer(this.ptr, temp.ptr);
+		return F.adisjoint_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adwithin_geo_tcbuffer */
 	private _adwithin_geo_tcbuffer(temp: TCBuffer, dist: number): number | null {
-		return F.adwithin_geo_tcbuffer(this.ptr, temp.ptr, dist);
+		return F.adwithin_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: aintersects_geo_tcbuffer */
 	private _aintersects_geo_tcbuffer(temp: TCBuffer): number | null {
-		return F.aintersects_geo_tcbuffer(this.ptr, temp.ptr);
+		return F.aintersects_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_geo_trgeometry */
 	private _always_eq_geo_trgeometry(temp: TRGeometry): number | null {
-		return F.always_eq_geo_trgeometry(this.ptr, temp.ptr);
+		return F.always_eq_geo_trgeometry(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_geo_trgeometry */
 	private _always_ne_geo_trgeometry(temp: TRGeometry): number | null {
-		return F.always_ne_geo_trgeometry(this.ptr, temp.ptr);
+		return F.always_ne_geo_trgeometry(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: atouches_geo_tcbuffer */
 	private _atouches_geo_tcbuffer(temp: TCBuffer): number | null {
-		return F.atouches_geo_tcbuffer(this.ptr, temp.ptr);
+		return F.atouches_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: atouches_geo_tgeo */
 	private _atouches_geo_tgeo(temp: TGeometry): number | null {
-		return F.atouches_geo_tgeo(this.ptr, temp.ptr);
+		return F.atouches_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: econtains_geo_tcbuffer */
 	private _econtains_geo_tcbuffer(temp: TCBuffer): number | null {
-		return F.econtains_geo_tcbuffer(this.ptr, temp.ptr);
+		return F.econtains_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: econtains_geo_trgeometry */
 	private _econtains_geo_trgeometry(temp: TRGeometry): number | null {
-		return F.econtains_geo_trgeometry(this.ptr, temp.ptr);
+		return F.econtains_geo_trgeometry(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ecovers_geo_tcbuffer */
 	private _ecovers_geo_tcbuffer(temp: TCBuffer): number | null {
-		return F.ecovers_geo_tcbuffer(this.ptr, temp.ptr);
+		return F.ecovers_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ecovers_geo_trgeometry */
 	private _ecovers_geo_trgeometry(temp: TRGeometry): number | null {
-		return F.ecovers_geo_trgeometry(this.ptr, temp.ptr);
+		return F.ecovers_geo_trgeometry(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_geo_tcbuffer */
 	private _edisjoint_geo_tcbuffer(temp: TCBuffer): number | null {
-		return F.edisjoint_geo_tcbuffer(this.ptr, temp.ptr);
+		return F.edisjoint_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: edwithin_geo_tcbuffer */
 	private _edwithin_geo_tcbuffer(temp: TCBuffer, dist: number): number | null {
-		return F.edwithin_geo_tcbuffer(this.ptr, temp.ptr, dist);
+		return F.edwithin_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: eintersects_geo_tcbuffer */
 	private _eintersects_geo_tcbuffer(temp: TCBuffer): number | null {
-		return F.eintersects_geo_tcbuffer(this.ptr, temp.ptr);
+		return F.eintersects_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: etouches_geo_tcbuffer */
 	private _etouches_geo_tcbuffer(temp: TCBuffer): number | null {
-		return F.etouches_geo_tcbuffer(this.ptr, temp.ptr);
+		return F.etouches_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: etouches_geo_tgeo */
 	private _etouches_geo_tgeo(temp: TGeometry): number | null {
-		return F.etouches_geo_tgeo(this.ptr, temp.ptr);
+		return F.etouches_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_geo_trgeometry */
 	private _ever_eq_geo_trgeometry(temp: TRGeometry): number | null {
-		return F.ever_eq_geo_trgeometry(this.ptr, temp.ptr);
+		return F.ever_eq_geo_trgeometry(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_geo_trgeometry */
 	private _ever_ne_geo_trgeometry(temp: TRGeometry): number | null {
-		return F.ever_ne_geo_trgeometry(this.ptr, temp.ptr);
+		return F.ever_ne_geo_trgeometry(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: tcontains_geo_tcbuffer */
 	private _tcontains_geo_tcbuffer(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tcontains_geo_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcontains_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcovers_geo_tcbuffer */
 	private _tcovers_geo_tcbuffer(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tcovers_geo_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcovers_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdisjoint_geo_tcbuffer */
 	private _tdisjoint_geo_tcbuffer(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_geo_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdisjoint_geo_trgeometry */
 	private _tdisjoint_geo_trgeometry(temp: TRGeometry): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_geo_trgeometry(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_geo_trgeometry(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_geo_tcbuffer */
 	private _tdwithin_geo_tcbuffer(temp: TCBuffer, dist: number): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_geo_tcbuffer(this.ptr, temp.ptr, dist)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0), dist)) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_geo_trgeometry */
 	private _tdwithin_geo_trgeometry(temp: TRGeometry, dist: number): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_geo_trgeometry(this.ptr, temp.ptr, dist)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_geo_trgeometry(this.ptr, (temp?.ptr ?? 0), dist)) as Temporal | null;
 	}
 
 	/** MEOS: teq_geo_trgeometry */
 	private _teq_geo_trgeometry(temp: TRGeometry): Temporal | null {
-		return wrapTemporalOrNull(F.teq_geo_trgeometry(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_geo_trgeometry(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_geo_tcbuffer */
 	private _tintersects_geo_tcbuffer(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_geo_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_geo_trgeometry */
 	private _tintersects_geo_trgeometry(temp: TRGeometry): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_geo_trgeometry(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_geo_trgeometry(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_geo_trgeometry */
 	private _tne_geo_trgeometry(temp: TRGeometry): Temporal | null {
-		return wrapTemporalOrNull(F.tne_geo_trgeometry(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_geo_trgeometry(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: ttouches_geo_tcbuffer */
 	private _ttouches_geo_tcbuffer(temp: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.ttouches_geo_tcbuffer(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.ttouches_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: acontains_geo_tcbuffer, acontains_geo_trgeometry, chosen by the arguments' types */
@@ -7120,7 +7120,7 @@ export class Geometry extends Geo {
 
 	/** MEOS: geom_azimuth */
 	azimuth(gs2: Geo): number | null {
-		return F.geom_azimuth(this.ptr, gs2.ptr);
+		return F.geom_azimuth(this.ptr, (gs2?.ptr ?? 0));
 	}
 
 	/** MEOS: geom_boundary */
@@ -7140,7 +7140,7 @@ export class Geometry extends Geo {
 
 	/** MEOS: geom_difference2d */
 	difference2d(gs2: Geo): this | null {
-		return wrapGeoOrNull(F.geom_difference2d(this.ptr, gs2.ptr)) as this | null;
+		return wrapGeoOrNull(F.geom_difference2d(this.ptr, (gs2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: econtains_geo_tcbuffer, econtains_geo_trgeometry, chosen by the arguments' types */
@@ -7290,12 +7290,12 @@ export class Geometry extends Geo {
 
 	/** MEOS: geom_intersection2d */
 	intersection2d(gs2: Geo): this | null {
-		return wrapGeoOrNull(F.geom_intersection2d(this.ptr, gs2.ptr)) as this | null;
+		return wrapGeoOrNull(F.geom_intersection2d(this.ptr, (gs2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: geom_intersection2d_coll */
 	intersection2dColl(gs2: Geo): Geo {
-		return wrapGeo(F.geom_intersection2d_coll(this.ptr, gs2.ptr)) as Geo;
+		return wrapGeo(F.geom_intersection2d_coll(this.ptr, (gs2?.ptr ?? 0))) as Geo;
 	}
 
 	/** MEOS: geom_is_simple */
@@ -7326,7 +7326,7 @@ export class Geometry extends Geo {
 
 	/** MEOS: geom_symdifference2d */
 	symdifference2d(gs2: Geo): this | null {
-		return wrapGeoOrNull(F.geom_symdifference2d(this.ptr, gs2.ptr)) as this | null;
+		return wrapGeoOrNull(F.geom_symdifference2d(this.ptr, (gs2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tcontains_geo_tcbuffer, chosen by the arguments' types */
@@ -7511,7 +7511,7 @@ export class Geometry extends Geo {
 
 	/** MEOS: geom_union2d */
 	union2d(gs2: Geo): this | null {
-		return wrapGeoOrNull(F.geom_union2d(this.ptr, gs2.ptr)) as this | null;
+		return wrapGeoOrNull(F.geom_union2d(this.ptr, (gs2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: geom_array_union */
@@ -7738,12 +7738,12 @@ export class H3IndexSet extends SpatialSet {
 
 	/** MEOS: always_eq_h3indexset_th3index */
 	aEqual(th3idx: TH3Index): number | null {
-		return F.always_eq_h3indexset_th3index(this.ptr, th3idx.ptr);
+		return F.always_eq_h3indexset_th3index(this.ptr, (th3idx?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_h3indexset_th3index */
 	alwaysEqual(th3idx: TH3Index): number | null {
-		return F.always_eq_h3indexset_th3index(this.ptr, th3idx.ptr);
+		return F.always_eq_h3indexset_th3index(this.ptr, (th3idx?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_set_h3index, chosen by the arguments' types */
@@ -7761,7 +7761,7 @@ export class H3IndexSet extends SpatialSet {
 
 	/** MEOS: ever_eq_h3indexset_th3index */
 	eEqual(th3idx: TH3Index): number | null {
-		return F.ever_eq_h3indexset_th3index(this.ptr, th3idx.ptr);
+		return F.ever_eq_h3indexset_th3index(this.ptr, (th3idx?.ptr ?? 0));
 	}
 
 	/** MEOS: h3indexset_end_value */
@@ -7771,7 +7771,7 @@ export class H3IndexSet extends SpatialSet {
 
 	/** MEOS: ever_eq_h3indexset_th3index */
 	everEqual(th3idx: TH3Index): number | null {
-		return F.ever_eq_h3indexset_th3index(this.ptr, th3idx.ptr);
+		return F.ever_eq_h3indexset_th3index(this.ptr, (th3idx?.ptr ?? 0));
 	}
 
 	/** MEOS: h3indexset_grid_disk */
@@ -7883,7 +7883,7 @@ export class H3IndexSet extends SpatialSet {
 
 	/** MEOS: minus_h3index_set */
 	static minus(cell: H3Index, s: Set): H3IndexSet | null {
-		return wrapSetOrNull(F.minus_h3index_set(cell.value, s.ptr)) as H3IndexSet | null;
+		return wrapSetOrNull(F.minus_h3index_set(cell.value, (s?.ptr ?? 0))) as H3IndexSet | null;
 	}
 }
 
@@ -7904,17 +7904,17 @@ export class IntSet extends Set {
 
 	/** MEOS: distance_intset_intset */
 	private _distance_intset_intset(s2: IntSet): number {
-		return F.distance_intset_intset(this.ptr, s2.ptr);
+		return F.distance_intset_intset(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_intset_intspan */
 	private _distance_intset_intspan(s: IntSpan): number {
-		return F.distance_intset_intspan(this.ptr, s.ptr);
+		return F.distance_intset_intspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_intset_intspanset */
 	private _distance_intset_intspanset(ss: IntSpanSet): number {
-		return F.distance_intset_intspanset(this.ptr, ss.ptr);
+		return F.distance_intset_intspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_set_int */
@@ -8139,17 +8139,17 @@ export class IntSet extends Set {
 
 	/** MEOS: minus_int_set */
 	static minus(i: number, s: Set): IntSet | null {
-		return wrapSetOrNull(F.minus_int_set(i, s.ptr)) as IntSet | null;
+		return wrapSetOrNull(F.minus_int_set(i, (s?.ptr ?? 0))) as IntSet | null;
 	}
 
 	/** MEOS: overleft_int_set */
 	static overleft(i: number, s: Set): boolean {
-		return F.overleft_int_set(i, s.ptr);
+		return F.overleft_int_set(i, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_int_set */
 	static overright(i: number, s: Set): boolean {
-		return F.overright_int_set(i, s.ptr);
+		return F.overright_int_set(i, (s?.ptr ?? 0));
 	}
 }
 
@@ -8170,7 +8170,7 @@ export class IntSpan extends Span {
 
 	/** MEOS: distance_intspan_intspan */
 	private _distance_intspan_intspan(s2: IntSpan): number {
-		return F.distance_intspan_intspan(this.ptr, s2.ptr);
+		return F.distance_intspan_intspan(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_span_int */
@@ -8301,7 +8301,7 @@ export class IntSpan extends Span {
 
 	/** MEOS: nad_intspan_tbox */
 	nad(bbox: TBox): number {
-		return F.nad_intspan_tbox(this.ptr, bbox.ptr);
+		return F.nad_intspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_span_int, chosen by the arguments' types */
@@ -8413,17 +8413,17 @@ export class IntSpan extends Span {
 
 	/** MEOS: minus_int_span */
 	static minus(i: number, s: Span): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_int_span(i, s.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.minus_int_span(i, (s?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: overleft_int_span */
 	static overleft(i: number, s: Span): boolean {
-		return F.overleft_int_span(i, s.ptr);
+		return F.overleft_int_span(i, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_int_span */
 	static overright(i: number, s: Span): boolean {
-		return F.overright_int_span(i, s.ptr);
+		return F.overright_int_span(i, (s?.ptr ?? 0));
 	}
 }
 
@@ -8444,12 +8444,12 @@ export class IntSpanSet extends SpanSet {
 
 	/** MEOS: distance_intspanset_intspan */
 	private _distance_intspanset_intspan(s: IntSpan): number {
-		return F.distance_intspanset_intspan(this.ptr, s.ptr);
+		return F.distance_intspanset_intspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_intspanset_intspanset */
 	private _distance_intspanset_intspanset(ss2: IntSpanSet): number {
-		return F.distance_intspanset_intspanset(this.ptr, ss2.ptr);
+		return F.distance_intspanset_intspanset(this.ptr, (ss2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_spanset_int */
@@ -8684,17 +8684,17 @@ export class IntSpanSet extends SpanSet {
 
 	/** MEOS: minus_int_spanset */
 	static minus(i: number, ss: SpanSet): IntSpanSet | null {
-		return wrapSpanSetOrNull(F.minus_int_spanset(i, ss.ptr)) as IntSpanSet | null;
+		return wrapSpanSetOrNull(F.minus_int_spanset(i, (ss?.ptr ?? 0))) as IntSpanSet | null;
 	}
 
 	/** MEOS: overleft_int_spanset */
 	static overleft(i: number, ss: SpanSet): boolean {
-		return F.overleft_int_spanset(i, ss.ptr);
+		return F.overleft_int_spanset(i, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_int_spanset */
 	static overright(i: number, ss: SpanSet): boolean {
-		return F.overright_int_spanset(i, ss.ptr);
+		return F.overright_int_spanset(i, (ss?.ptr ?? 0));
 	}
 }
 
@@ -8741,32 +8741,32 @@ export class Jsonb extends Value {
 
 	/** MEOS: contained_jsonb_jsonb */
 	private _contained_jsonb_jsonb(jb2: Jsonb): boolean {
-		return F.contained_jsonb_jsonb(this.ptr, jb2.ptr);
+		return F.contained_jsonb_jsonb(this.ptr, (jb2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_jsonb_set */
 	private _contained_jsonb_set(s: JsonbSet): boolean {
-		return F.contained_jsonb_set(this.ptr, s.ptr);
+		return F.contained_jsonb_set(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_jsonb_tjsonb */
 	aEqual(temp: TJsonb): number | null {
-		return F.always_eq_jsonb_tjsonb(this.ptr, temp.ptr);
+		return F.always_eq_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_jsonb_tjsonb */
 	alwaysEqual(temp: TJsonb): number | null {
-		return F.always_eq_jsonb_tjsonb(this.ptr, temp.ptr);
+		return F.always_eq_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_jsonb_tjsonb */
 	alwaysNotEqual(temp: TJsonb): number | null {
-		return F.always_ne_jsonb_tjsonb(this.ptr, temp.ptr);
+		return F.always_ne_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_jsonb_tjsonb */
 	aNotEqual(temp: TJsonb): number | null {
-		return F.always_ne_jsonb_tjsonb(this.ptr, temp.ptr);
+		return F.always_ne_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: jsonb_array_element */
@@ -8831,12 +8831,12 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_cmp */
 	cmp(jb2: Jsonb): number {
-		return F.jsonb_cmp(this.ptr, jb2.ptr);
+		return F.jsonb_cmp(this.ptr, (jb2?.ptr ?? 0));
 	}
 
 	/** MEOS: jsonb_concat */
 	concat(jb2: Jsonb): this {
-		return wrapJsonb(F.jsonb_concat(this.ptr, jb2.ptr)) as this;
+		return wrapJsonb(F.jsonb_concat(this.ptr, (jb2?.ptr ?? 0))) as this;
 	}
 
 	/** MEOS: contained_jsonb_jsonb, contained_jsonb_set, chosen by the arguments' types */
@@ -8850,7 +8850,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: contains_jsonb_jsonb */
 	contains(jb2: Jsonb): boolean {
-		return F.contains_jsonb_jsonb(this.ptr, jb2.ptr);
+		return F.contains_jsonb_jsonb(this.ptr, (jb2?.ptr ?? 0));
 	}
 
 	/** MEOS: jsonb_copy */
@@ -8950,27 +8950,27 @@ export class Jsonb extends Value {
 
 	/** MEOS: ever_eq_jsonb_tjsonb */
 	eEqual(temp: TJsonb): number | null {
-		return F.ever_eq_jsonb_tjsonb(this.ptr, temp.ptr);
+		return F.ever_eq_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_jsonb_tjsonb */
 	eNotEqual(temp: TJsonb): number | null {
-		return F.ever_ne_jsonb_tjsonb(this.ptr, temp.ptr);
+		return F.ever_ne_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: jsonb_eq */
 	eq(jb2: Jsonb): boolean {
-		return F.jsonb_eq(this.ptr, jb2.ptr);
+		return F.jsonb_eq(this.ptr, (jb2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_jsonb_tjsonb */
 	everEqual(temp: TJsonb): number | null {
-		return F.ever_eq_jsonb_tjsonb(this.ptr, temp.ptr);
+		return F.ever_eq_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_jsonb_tjsonb */
 	everNotEqual(temp: TJsonb): number | null {
-		return F.ever_ne_jsonb_tjsonb(this.ptr, temp.ptr);
+		return F.ever_ne_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: jsonb_exists */
@@ -9016,12 +9016,12 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_ge */
 	ge(jb2: Jsonb): boolean {
-		return F.jsonb_ge(this.ptr, jb2.ptr);
+		return F.jsonb_ge(this.ptr, (jb2?.ptr ?? 0));
 	}
 
 	/** MEOS: jsonb_gt */
 	gt(jb2: Jsonb): boolean {
-		return F.jsonb_gt(this.ptr, jb2.ptr);
+		return F.jsonb_gt(this.ptr, (jb2?.ptr ?? 0));
 	}
 
 	/** MEOS: jsonb_hash */
@@ -9039,7 +9039,7 @@ export class Jsonb extends Value {
 		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
-			return wrapJsonb(F.jsonb_insert(this.ptr, _path_elems, path_elems.length, newjb.ptr, after)) as this;
+			return wrapJsonb(F.jsonb_insert(this.ptr, _path_elems, path_elems.length, (newjb?.ptr ?? 0), after)) as this;
 		} finally {
 			_free(_path_elems);
 			_path_elems_t.forEach(x => { if (x) _free(x); });
@@ -9048,17 +9048,17 @@ export class Jsonb extends Value {
 
 	/** MEOS: intersection_jsonb_set */
 	intersection(s: JsonbSet): Set | null {
-		return wrapSetOrNull(F.intersection_jsonb_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.intersection_jsonb_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: jsonb_le */
 	le(jb2: Jsonb): boolean {
-		return F.jsonb_le(this.ptr, jb2.ptr);
+		return F.jsonb_le(this.ptr, (jb2?.ptr ?? 0));
 	}
 
 	/** MEOS: jsonb_lt */
 	lt(jb2: Jsonb): boolean {
-		return F.jsonb_lt(this.ptr, jb2.ptr);
+		return F.jsonb_lt(this.ptr, (jb2?.ptr ?? 0));
 	}
 
 	/** MEOS: jsonb_mem_size */
@@ -9068,12 +9068,12 @@ export class Jsonb extends Value {
 
 	/** MEOS: minus_jsonb_set */
 	minus(s: JsonbSet): Set | null {
-		return wrapSetOrNull(F.minus_jsonb_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.minus_jsonb_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: jsonb_ne */
 	ne(jb2: Jsonb): boolean {
-		return F.jsonb_ne(this.ptr, jb2.ptr);
+		return F.jsonb_ne(this.ptr, (jb2?.ptr ?? 0));
 	}
 
 	/** MEOS: jsonb_object_field */
@@ -9108,19 +9108,19 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_path_exists */
 	pathExists(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): number | null {
-		return F.jsonb_path_exists(this.ptr, jp.ptr, vars.ptr, silent, tz);
+		return F.jsonb_path_exists(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz);
 	}
 
 	/** MEOS: jsonb_path_match */
 	pathMatch(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): number | null {
-		return F.jsonb_path_match(this.ptr, jp.ptr, vars.ptr, silent, tz);
+		return F.jsonb_path_match(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz);
 	}
 
 	/** MEOS: jsonb_path_query_all */
 	pathQueryAll(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): Jsonb[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.jsonb_path_query_all(this.ptr, jp.ptr, vars.ptr, silent, tz, _count);
+			const _arr = F.jsonb_path_query_all(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -9138,12 +9138,12 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_path_query_array */
 	pathQueryArray(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): this | null {
-		return wrapJsonbOrNull(F.jsonb_path_query_array(this.ptr, jp.ptr, vars.ptr, silent, tz)) as this | null;
+		return wrapJsonbOrNull(F.jsonb_path_query_array(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz)) as this | null;
 	}
 
 	/** MEOS: jsonb_path_query_first */
 	pathQueryFirst(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): this | null {
-		return wrapJsonbOrNull(F.jsonb_path_query_first(this.ptr, jp.ptr, vars.ptr, silent, tz)) as this | null;
+		return wrapJsonbOrNull(F.jsonb_path_query_first(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz)) as this | null;
 	}
 
 	/** MEOS: jsonb_pretty */
@@ -9156,7 +9156,7 @@ export class Jsonb extends Value {
 		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
-			return wrapJsonb(F.jsonb_set(this.ptr, _path_elems, path_elems.length, newjb.ptr, create)) as this;
+			return wrapJsonb(F.jsonb_set(this.ptr, _path_elems, path_elems.length, (newjb?.ptr ?? 0), create)) as this;
 		} finally {
 			_free(_path_elems);
 			_path_elems_t.forEach(x => { if (x) _free(x); });
@@ -9165,7 +9165,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: concat_jsonb_jsonbset */
 	setConcat(s: JsonbSet): Set {
-		return wrapSet(F.concat_jsonb_jsonbset(this.ptr, s.ptr)) as Set;
+		return wrapSet(F.concat_jsonb_jsonbset(this.ptr, (s?.ptr ?? 0))) as Set;
 	}
 
 	/** MEOS: jsonb_set_lax */
@@ -9173,7 +9173,7 @@ export class Jsonb extends Value {
 		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
-			return wrapJsonbOrNull(F.jsonb_set_lax(this.ptr, _path_elems, path_elems.length, (newjb === null ? 0 : newjb.ptr), create, handle_null)) as this | null;
+			return wrapJsonbOrNull(F.jsonb_set_lax(this.ptr, _path_elems, path_elems.length, (newjb?.ptr ?? 0), create, handle_null)) as this | null;
 		} finally {
 			_free(_path_elems);
 			_path_elems_t.forEach(x => { if (x) _free(x); });
@@ -9187,37 +9187,37 @@ export class Jsonb extends Value {
 
 	/** MEOS: concat_jsonb_tjsonb */
 	tConcat(temp: TJsonb): Temporal {
-		return wrapTemporal(F.concat_jsonb_tjsonb(this.ptr, temp.ptr)) as Temporal;
+		return wrapTemporal(F.concat_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: teq_jsonb_tjsonb */
 	temporalEqual(temp: TJsonb): Temporal | null {
-		return wrapTemporalOrNull(F.teq_jsonb_tjsonb(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_jsonb_tjsonb */
 	temporalNotEqual(temp: TJsonb): Temporal | null {
-		return wrapTemporalOrNull(F.tne_jsonb_tjsonb(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: teq_jsonb_tjsonb */
 	tEqual(temp: TJsonb): Temporal | null {
-		return wrapTemporalOrNull(F.teq_jsonb_tjsonb(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: contained_jsonb_tjsonb */
 	tjsonbContained(temp: TJsonb): Temporal {
-		return wrapTemporal(F.contained_jsonb_tjsonb(this.ptr, temp.ptr)) as Temporal;
+		return wrapTemporal(F.contained_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: contains_jsonb_tjsonb */
 	tjsonbContains(temp: TJsonb): Temporal {
-		return wrapTemporal(F.contains_jsonb_tjsonb(this.ptr, temp.ptr)) as Temporal;
+		return wrapTemporal(F.contains_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tne_jsonb_tjsonb */
 	tNotEqual(temp: TJsonb): Temporal | null {
-		return wrapTemporalOrNull(F.tne_jsonb_tjsonb(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_jsonb_tjsonb(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: jsonb_to_bool */
@@ -9267,7 +9267,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: union_jsonb_set */
 	union(s: JsonbSet): Set | null {
-		return wrapSetOrNull(F.union_jsonb_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.union_jsonb_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: jsonb_from_text */
@@ -9308,7 +9308,7 @@ export class Jsonb extends Value {
 	/** Aggregate setUnionAgg: MEOS jsonb_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: Jsonb[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.jsonb_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.jsonb_union_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -9325,22 +9325,22 @@ export class JsonbSet extends Set {
 
 	/** MEOS: contains_set_jsonb */
 	private _contains_set_jsonb(jb: Jsonb): boolean {
-		return F.contains_set_jsonb(this.ptr, jb.ptr);
+		return F.contains_set_jsonb(this.ptr, (jb?.ptr ?? 0));
 	}
 
 	/** MEOS: intersection_set_jsonb */
 	private _intersection_set_jsonb(jb: Jsonb): this | null {
-		return wrapSetOrNull(F.intersection_set_jsonb(this.ptr, jb.ptr)) as this | null;
+		return wrapSetOrNull(F.intersection_set_jsonb(this.ptr, (jb?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: minus_set_jsonb */
 	private _minus_set_jsonb(jb: Jsonb): this | null {
-		return wrapSetOrNull(F.minus_set_jsonb(this.ptr, jb.ptr)) as this | null;
+		return wrapSetOrNull(F.minus_set_jsonb(this.ptr, (jb?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: union_set_jsonb */
 	private _union_set_jsonb(jb: Jsonb): this | null {
-		return wrapSetOrNull(F.union_set_jsonb(this.ptr, jb.ptr)) as this | null;
+		return wrapSetOrNull(F.union_set_jsonb(this.ptr, (jb?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: jsonbset_array_element */
@@ -9360,7 +9360,7 @@ export class JsonbSet extends Set {
 
 	/** MEOS: concat_jsonbset_jsonb */
 	concat(jb: Jsonb): this {
-		return wrapSet(F.concat_jsonbset_jsonb(this.ptr, jb.ptr)) as this;
+		return wrapSet(F.concat_jsonbset_jsonb(this.ptr, (jb?.ptr ?? 0))) as this;
 	}
 
 	/** MEOS: contains_set_jsonb, chosen by the arguments' types */
@@ -9483,7 +9483,7 @@ export class JsonbSet extends Set {
 		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
-			return wrapSetOrNull(F.jsonbset_insert(this.ptr, _path_elems, path_elems.length, newjb.ptr, after)) as this | null;
+			return wrapSetOrNull(F.jsonbset_insert(this.ptr, _path_elems, path_elems.length, (newjb?.ptr ?? 0), after)) as this | null;
 		} finally {
 			_free(_path_elems);
 			_path_elems_t.forEach(x => { if (x) _free(x); });
@@ -9524,7 +9524,7 @@ export class JsonbSet extends Set {
 	pathExists(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): boolean[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.jsonbset_path_exists(this.ptr, jp.ptr, vars.ptr, silent, tz, _count);
+			const _arr = F.jsonbset_path_exists(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -9544,7 +9544,7 @@ export class JsonbSet extends Set {
 	pathMatch(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): boolean[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.jsonbset_path_match(this.ptr, jp.ptr, vars.ptr, silent, tz, _count);
+			const _arr = F.jsonbset_path_match(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -9562,12 +9562,12 @@ export class JsonbSet extends Set {
 
 	/** MEOS: jsonbset_path_query_array */
 	pathQueryArray(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): this | null {
-		return wrapSetOrNull(F.jsonbset_path_query_array(this.ptr, jp.ptr, vars.ptr, silent, tz)) as this | null;
+		return wrapSetOrNull(F.jsonbset_path_query_array(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz)) as this | null;
 	}
 
 	/** MEOS: jsonbset_path_query_first */
 	pathQueryFirst(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): this | null {
-		return wrapSetOrNull(F.jsonbset_path_query_first(this.ptr, jp.ptr, vars.ptr, silent, tz)) as this | null;
+		return wrapSetOrNull(F.jsonbset_path_query_first(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz)) as this | null;
 	}
 
 	/** MEOS: jsonbset_pretty */
@@ -9580,7 +9580,7 @@ export class JsonbSet extends Set {
 		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
-			return wrapSetOrNull(F.jsonbset_set(this.ptr, _keys, keys.length, newjb.ptr, create)) as this | null;
+			return wrapSetOrNull(F.jsonbset_set(this.ptr, _keys, keys.length, (newjb?.ptr ?? 0), create)) as this | null;
 		} finally {
 			_free(_keys);
 			_keys_t.forEach(x => { if (x) _free(x); });
@@ -9592,7 +9592,7 @@ export class JsonbSet extends Set {
 		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
-			return wrapSetOrNull(F.jsonbset_set_lax(this.ptr, _keys, keys.length, (newjb === null ? 0 : newjb.ptr), create, null_handle)) as this | null;
+			return wrapSetOrNull(F.jsonbset_set_lax(this.ptr, _keys, keys.length, (newjb?.ptr ?? 0), create, null_handle)) as this | null;
 		} finally {
 			_free(_keys);
 			_keys_t.forEach(x => { if (x) _free(x); });
@@ -9802,22 +9802,22 @@ export class NDStats extends Value {
 
 	/** MEOS: tspatial_stats_joinsel */
 	joinsel(time1: TemporalStats, oper: number, space2: NDStats, time2: TemporalStats): number {
-		return F.tspatial_stats_joinsel(this.ptr, time1.ptr, oper, space2.ptr, time2.ptr);
+		return F.tspatial_stats_joinsel(this.ptr, (time1?.ptr ?? 0), oper, (space2?.ptr ?? 0), (time2?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_stats_joinsel */
 	joinselGeo(oper: number, stats2: NDStats): number {
-		return F.geo_stats_joinsel(this.ptr, oper, stats2.ptr);
+		return F.geo_stats_joinsel(this.ptr, oper, (stats2?.ptr ?? 0));
 	}
 
 	/** MEOS: tspatial_stats_sel */
 	sel(time: TemporalStats, oper: number, bbox: STBox): number {
-		return F.tspatial_stats_sel(this.ptr, time.ptr, oper, bbox.ptr);
+		return F.tspatial_stats_sel(this.ptr, (time?.ptr ?? 0), oper, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: geo_stats_sel */
 	selGeo(oper: number, bbox: STBox): number {
-		return F.geo_stats_sel(this.ptr, oper, bbox.ptr);
+		return F.geo_stats_sel(this.ptr, oper, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: tspatial_stats_serialize */
@@ -9888,22 +9888,22 @@ export class NPoint extends Value {
 
 	/** MEOS: always_eq_npoint_tnpoint */
 	aEqual(temp: TNPoint): number {
-		return F.always_eq_npoint_tnpoint(this.ptr, temp.ptr);
+		return F.always_eq_npoint_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_npoint_tnpoint */
 	alwaysEqual(temp: TNPoint): number {
-		return F.always_eq_npoint_tnpoint(this.ptr, temp.ptr);
+		return F.always_eq_npoint_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_npoint_tnpoint */
 	alwaysNotEqual(temp: TNPoint): number {
-		return F.always_ne_npoint_tnpoint(this.ptr, temp.ptr);
+		return F.always_ne_npoint_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_npoint_tnpoint */
 	aNotEqual(temp: TNPoint): number {
-		return F.always_ne_npoint_tnpoint(this.ptr, temp.ptr);
+		return F.always_ne_npoint_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: npoint_as_wkb */
@@ -9938,17 +9938,17 @@ export class NPoint extends Value {
 
 	/** MEOS: npoint_cmp */
 	cmp(np2: NPoint): number {
-		return F.npoint_cmp(this.ptr, np2.ptr);
+		return F.npoint_cmp(this.ptr, (np2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_npoint_set */
 	contained(s: NPointSet): boolean {
-		return F.contained_npoint_set(this.ptr, s.ptr);
+		return F.contained_npoint_set(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_rid_npoint_tnpoint */
 	containedRid(temp: TNPoint): boolean {
-		return F.contained_rid_npoint_tnpoint(this.ptr, temp.ptr);
+		return F.contained_rid_npoint_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: npoint_copy */
@@ -9958,37 +9958,37 @@ export class NPoint extends Value {
 
 	/** MEOS: ever_eq_npoint_tnpoint */
 	eEqual(temp: TNPoint): number {
-		return F.ever_eq_npoint_tnpoint(this.ptr, temp.ptr);
+		return F.ever_eq_npoint_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_npoint_tnpoint */
 	eNotEqual(temp: TNPoint): number {
-		return F.ever_ne_npoint_tnpoint(this.ptr, temp.ptr);
+		return F.ever_ne_npoint_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: npoint_eq */
 	eq(np2: NPoint): boolean {
-		return F.npoint_eq(this.ptr, np2.ptr);
+		return F.npoint_eq(this.ptr, (np2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_npoint_tnpoint */
 	everEqual(temp: TNPoint): number {
-		return F.ever_eq_npoint_tnpoint(this.ptr, temp.ptr);
+		return F.ever_eq_npoint_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_npoint_tnpoint */
 	everNotEqual(temp: TNPoint): number {
-		return F.ever_ne_npoint_tnpoint(this.ptr, temp.ptr);
+		return F.ever_ne_npoint_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: npoint_ge */
 	ge(np2: NPoint): boolean {
-		return F.npoint_ge(this.ptr, np2.ptr);
+		return F.npoint_ge(this.ptr, (np2?.ptr ?? 0));
 	}
 
 	/** MEOS: npoint_gt */
 	gt(np2: NPoint): boolean {
-		return F.npoint_gt(this.ptr, np2.ptr);
+		return F.npoint_gt(this.ptr, (np2?.ptr ?? 0));
 	}
 
 	/** MEOS: npoint_hash */
@@ -10003,27 +10003,27 @@ export class NPoint extends Value {
 
 	/** MEOS: intersection_npoint_set */
 	intersection(s: NPointSet): Set | null {
-		return wrapSetOrNull(F.intersection_npoint_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.intersection_npoint_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: npoint_le */
 	le(np2: NPoint): boolean {
-		return F.npoint_le(this.ptr, np2.ptr);
+		return F.npoint_le(this.ptr, (np2?.ptr ?? 0));
 	}
 
 	/** MEOS: npoint_lt */
 	lt(np2: NPoint): boolean {
-		return F.npoint_lt(this.ptr, np2.ptr);
+		return F.npoint_lt(this.ptr, (np2?.ptr ?? 0));
 	}
 
 	/** MEOS: minus_npoint_set */
 	minus(s: NPointSet): Set | null {
-		return wrapSetOrNull(F.minus_npoint_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.minus_npoint_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: npoint_ne */
 	ne(np2: NPoint): boolean {
-		return F.npoint_ne(this.ptr, np2.ptr);
+		return F.npoint_ne(this.ptr, (np2?.ptr ?? 0));
 	}
 
 	/** MEOS: npoint_position */
@@ -10043,7 +10043,7 @@ export class NPoint extends Value {
 
 	/** MEOS: same_rid_npoint_tnpoint */
 	sameRid(temp: TNPoint): boolean {
-		return F.same_rid_npoint_tnpoint(this.ptr, temp.ptr);
+		return F.same_rid_npoint_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: npoint_srid */
@@ -10078,7 +10078,7 @@ export class NPoint extends Value {
 
 	/** MEOS: union_npoint_set */
 	union(s: NPointSet): Set | null {
-		return wrapSetOrNull(F.union_npoint_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.union_npoint_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: npoint_from_wkb */
@@ -10103,12 +10103,12 @@ export class NPoint extends Value {
 
 	/** MEOS: geompoint_to_npoint */
 	static fromGeompoint(gs: Geo): NPoint | null {
-		return wrapNPointOrNull(F.geompoint_to_npoint(gs.ptr)) as NPoint | null;
+		return wrapNPointOrNull(F.geompoint_to_npoint((gs?.ptr ?? 0))) as NPoint | null;
 	}
 
 	/** MEOS: geompoint_to_npoint_tolerance */
 	static fromGeompointTolerance(gs: Geo, tolerance: number): NPoint | null {
-		return wrapNPointOrNull(F.geompoint_to_npoint_tolerance(gs.ptr, tolerance)) as NPoint | null;
+		return wrapNPointOrNull(F.geompoint_to_npoint_tolerance((gs?.ptr ?? 0), tolerance)) as NPoint | null;
 	}
 
 	/** MEOS: npoint_from_hexwkb */
@@ -10134,7 +10134,7 @@ export class NPoint extends Value {
 	/** Aggregate setUnionAgg: MEOS npoint_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: NPoint[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.npoint_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.npoint_union_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -10151,22 +10151,22 @@ export class NPointSet extends SpatialSet {
 
 	/** MEOS: contains_set_npoint */
 	private _contains_set_npoint(np: NPoint): boolean {
-		return F.contains_set_npoint(this.ptr, np.ptr);
+		return F.contains_set_npoint(this.ptr, (np?.ptr ?? 0));
 	}
 
 	/** MEOS: intersection_set_npoint */
 	private _intersection_set_npoint(np: NPoint): this | null {
-		return wrapSetOrNull(F.intersection_set_npoint(this.ptr, np.ptr)) as this | null;
+		return wrapSetOrNull(F.intersection_set_npoint(this.ptr, (np?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: minus_set_npoint */
 	private _minus_set_npoint(np: NPoint): this | null {
-		return wrapSetOrNull(F.minus_set_npoint(this.ptr, np.ptr)) as this | null;
+		return wrapSetOrNull(F.minus_set_npoint(this.ptr, (np?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: union_set_npoint */
 	private _union_set_npoint(np: NPoint): this | null {
-		return wrapSetOrNull(F.union_set_npoint(this.ptr, np.ptr)) as this | null;
+		return wrapSetOrNull(F.union_set_npoint(this.ptr, (np?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: contains_set_npoint, chosen by the arguments' types */
@@ -10179,7 +10179,7 @@ export class NPointSet extends SpatialSet {
 
 	/** MEOS: distance_npointset_npointset */
 	distance(s2: NPointSet): number {
-		return F.distance_npointset_npointset(this.ptr, s2.ptr);
+		return F.distance_npointset_npointset(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: npointset_end_value */
@@ -10336,7 +10336,7 @@ export class NSegment extends Value {
 
 	/** MEOS: nsegment_cmp */
 	cmp(ns2: NSegment): number {
-		return F.nsegment_cmp(this.ptr, ns2.ptr);
+		return F.nsegment_cmp(this.ptr, (ns2?.ptr ?? 0));
 	}
 
 	/** MEOS: nsegment_copy */
@@ -10351,17 +10351,17 @@ export class NSegment extends Value {
 
 	/** MEOS: nsegment_eq */
 	eq(ns2: NSegment): boolean {
-		return F.nsegment_eq(this.ptr, ns2.ptr);
+		return F.nsegment_eq(this.ptr, (ns2?.ptr ?? 0));
 	}
 
 	/** MEOS: nsegment_ge */
 	ge(ns2: NSegment): boolean {
-		return F.nsegment_ge(this.ptr, ns2.ptr);
+		return F.nsegment_ge(this.ptr, (ns2?.ptr ?? 0));
 	}
 
 	/** MEOS: nsegment_gt */
 	gt(ns2: NSegment): boolean {
-		return F.nsegment_gt(this.ptr, ns2.ptr);
+		return F.nsegment_gt(this.ptr, (ns2?.ptr ?? 0));
 	}
 
 	/** MEOS: nsegment_hash */
@@ -10376,17 +10376,17 @@ export class NSegment extends Value {
 
 	/** MEOS: nsegment_le */
 	le(ns2: NSegment): boolean {
-		return F.nsegment_le(this.ptr, ns2.ptr);
+		return F.nsegment_le(this.ptr, (ns2?.ptr ?? 0));
 	}
 
 	/** MEOS: nsegment_lt */
 	lt(ns2: NSegment): boolean {
-		return F.nsegment_lt(this.ptr, ns2.ptr);
+		return F.nsegment_lt(this.ptr, (ns2?.ptr ?? 0));
 	}
 
 	/** MEOS: nsegment_ne */
 	ne(ns2: NSegment): boolean {
-		return F.nsegment_ne(this.ptr, ns2.ptr);
+		return F.nsegment_ne(this.ptr, (ns2?.ptr ?? 0));
 	}
 
 	/** MEOS: nsegment_round */
@@ -10482,22 +10482,22 @@ export class PCPatch extends Value {
 
 	/** MEOS: always_eq_pcpatch_tpcpatch */
 	aEqual(temp: TPCPatch): number | null {
-		return F.always_eq_pcpatch_tpcpatch(this.ptr, temp.ptr);
+		return F.always_eq_pcpatch_tpcpatch(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_pcpatch_tpcpatch */
 	alwaysEqual(temp: TPCPatch): number | null {
-		return F.always_eq_pcpatch_tpcpatch(this.ptr, temp.ptr);
+		return F.always_eq_pcpatch_tpcpatch(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_pcpatch_tpcpatch */
 	alwaysNotEqual(temp: TPCPatch): number | null {
-		return F.always_ne_pcpatch_tpcpatch(this.ptr, temp.ptr);
+		return F.always_ne_pcpatch_tpcpatch(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_pcpatch_tpcpatch */
 	aNotEqual(temp: TPCPatch): number | null {
-		return F.always_ne_pcpatch_tpcpatch(this.ptr, temp.ptr);
+		return F.always_ne_pcpatch_tpcpatch(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpatch_as_wkb */
@@ -10517,12 +10517,12 @@ export class PCPatch extends Value {
 
 	/** MEOS: pcpatch_cmp */
 	cmp(pa2: PCPatch): number {
-		return F.pcpatch_cmp(this.ptr, pa2.ptr);
+		return F.pcpatch_cmp(this.ptr, (pa2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_pcpatch_set */
 	contained(s: PCPatchSet): boolean {
-		return F.contained_pcpatch_set(this.ptr, s.ptr);
+		return F.contained_pcpatch_set(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpatch_copy */
@@ -10532,32 +10532,32 @@ export class PCPatch extends Value {
 
 	/** MEOS: ever_eq_pcpatch_tpcpatch */
 	eEqual(temp: TPCPatch): number | null {
-		return F.ever_eq_pcpatch_tpcpatch(this.ptr, temp.ptr);
+		return F.ever_eq_pcpatch_tpcpatch(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_pcpatch_tpcpatch */
 	eNotEqual(temp: TPCPatch): number | null {
-		return F.ever_ne_pcpatch_tpcpatch(this.ptr, temp.ptr);
+		return F.ever_ne_pcpatch_tpcpatch(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpatch_eq */
 	eq(pa2: PCPatch): boolean {
-		return F.pcpatch_eq(this.ptr, pa2.ptr);
+		return F.pcpatch_eq(this.ptr, (pa2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_pcpatch_tpcpatch */
 	everEqual(temp: TPCPatch): number | null {
-		return F.ever_eq_pcpatch_tpcpatch(this.ptr, temp.ptr);
+		return F.ever_eq_pcpatch_tpcpatch(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_pcpatch_tpcpatch */
 	everNotEqual(temp: TPCPatch): number | null {
-		return F.ever_ne_pcpatch_tpcpatch(this.ptr, temp.ptr);
+		return F.ever_ne_pcpatch_tpcpatch(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpatch_ge */
 	ge(pa2: PCPatch): boolean {
-		return F.pcpatch_ge(this.ptr, pa2.ptr);
+		return F.pcpatch_ge(this.ptr, (pa2?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpatch_get_pcid */
@@ -10567,7 +10567,7 @@ export class PCPatch extends Value {
 
 	/** MEOS: pcpatch_gt */
 	gt(pa2: PCPatch): boolean {
-		return F.pcpatch_gt(this.ptr, pa2.ptr);
+		return F.pcpatch_gt(this.ptr, (pa2?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpatch_hash */
@@ -10582,17 +10582,17 @@ export class PCPatch extends Value {
 
 	/** MEOS: intersection_pcpatch_set */
 	intersection(s: PCPatchSet): Set | null {
-		return wrapSetOrNull(F.intersection_pcpatch_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.intersection_pcpatch_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: pcpatch_le */
 	le(pa2: PCPatch): boolean {
-		return F.pcpatch_le(this.ptr, pa2.ptr);
+		return F.pcpatch_le(this.ptr, (pa2?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpatch_lt */
 	lt(pa2: PCPatch): boolean {
-		return F.pcpatch_lt(this.ptr, pa2.ptr);
+		return F.pcpatch_lt(this.ptr, (pa2?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpatch_mem_size */
@@ -10602,12 +10602,12 @@ export class PCPatch extends Value {
 
 	/** MEOS: minus_pcpatch_set */
 	minus(s: PCPatchSet): Set | null {
-		return wrapSetOrNull(F.minus_pcpatch_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.minus_pcpatch_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: pcpatch_ne */
 	ne(pa2: PCPatch): boolean {
-		return F.pcpatch_ne(this.ptr, pa2.ptr);
+		return F.pcpatch_ne(this.ptr, (pa2?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpatch_num_points */
@@ -10642,22 +10642,22 @@ export class PCPatch extends Value {
 
 	/** MEOS: teq_pcpatch_tpcpatch */
 	temporalEqual(temp: TPCPatch): Temporal | null {
-		return wrapTemporalOrNull(F.teq_pcpatch_tpcpatch(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_pcpatch_tpcpatch(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_pcpatch_tpcpatch */
 	temporalNotEqual(temp: TPCPatch): Temporal | null {
-		return wrapTemporalOrNull(F.tne_pcpatch_tpcpatch(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_pcpatch_tpcpatch(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: teq_pcpatch_tpcpatch */
 	tEqual(temp: TPCPatch): Temporal | null {
-		return wrapTemporalOrNull(F.teq_pcpatch_tpcpatch(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_pcpatch_tpcpatch(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_pcpatch_tpcpatch */
 	tNotEqual(temp: TPCPatch): Temporal | null {
-		return wrapTemporalOrNull(F.tne_pcpatch_tpcpatch(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_pcpatch_tpcpatch(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: pcpatch_to_geog */
@@ -10687,7 +10687,7 @@ export class PCPatch extends Value {
 
 	/** MEOS: union_pcpatch_set */
 	union(s: PCPatchSet): Set | null {
-		return wrapSetOrNull(F.union_pcpatch_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.union_pcpatch_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: pcpatch_from_wkb */
@@ -10736,7 +10736,7 @@ export class PCPatch extends Value {
 	/** Aggregate setUnionAgg: MEOS pcpatch_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: PCPatch[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.pcpatch_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.pcpatch_union_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -10753,22 +10753,22 @@ export class PCPatchSet extends SpatialSet {
 
 	/** MEOS: contains_set_pcpatch */
 	private _contains_set_pcpatch(pa: PCPatch): boolean {
-		return F.contains_set_pcpatch(this.ptr, pa.ptr);
+		return F.contains_set_pcpatch(this.ptr, (pa?.ptr ?? 0));
 	}
 
 	/** MEOS: intersection_set_pcpatch */
 	private _intersection_set_pcpatch(pa: PCPatch): this | null {
-		return wrapSetOrNull(F.intersection_set_pcpatch(this.ptr, pa.ptr)) as this | null;
+		return wrapSetOrNull(F.intersection_set_pcpatch(this.ptr, (pa?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: minus_set_pcpatch */
 	private _minus_set_pcpatch(pa: PCPatch): this | null {
-		return wrapSetOrNull(F.minus_set_pcpatch(this.ptr, pa.ptr)) as this | null;
+		return wrapSetOrNull(F.minus_set_pcpatch(this.ptr, (pa?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: union_set_pcpatch */
 	private _union_set_pcpatch(pa: PCPatch): this | null {
-		return wrapSetOrNull(F.union_set_pcpatch(this.ptr, pa.ptr)) as this | null;
+		return wrapSetOrNull(F.union_set_pcpatch(this.ptr, (pa?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: contains_set_pcpatch, chosen by the arguments' types */
@@ -10898,22 +10898,22 @@ export class PCPoint extends Value {
 
 	/** MEOS: always_eq_pcpoint_tpcpoint */
 	aEqual(temp: TPCPoint): number | null {
-		return F.always_eq_pcpoint_tpcpoint(this.ptr, temp.ptr);
+		return F.always_eq_pcpoint_tpcpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_pcpoint_tpcpoint */
 	alwaysEqual(temp: TPCPoint): number | null {
-		return F.always_eq_pcpoint_tpcpoint(this.ptr, temp.ptr);
+		return F.always_eq_pcpoint_tpcpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_pcpoint_tpcpoint */
 	alwaysNotEqual(temp: TPCPoint): number | null {
-		return F.always_ne_pcpoint_tpcpoint(this.ptr, temp.ptr);
+		return F.always_ne_pcpoint_tpcpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_pcpoint_tpcpoint */
 	aNotEqual(temp: TPCPoint): number | null {
-		return F.always_ne_pcpoint_tpcpoint(this.ptr, temp.ptr);
+		return F.always_ne_pcpoint_tpcpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpoint_as_wkb */
@@ -10933,12 +10933,12 @@ export class PCPoint extends Value {
 
 	/** MEOS: pcpoint_cmp */
 	cmp(pt2: PCPoint): number {
-		return F.pcpoint_cmp(this.ptr, pt2.ptr);
+		return F.pcpoint_cmp(this.ptr, (pt2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_pcpoint_set */
 	contained(s: PCPointSet): boolean {
-		return F.contained_pcpoint_set(this.ptr, s.ptr);
+		return F.contained_pcpoint_set(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpoint_copy */
@@ -10948,32 +10948,32 @@ export class PCPoint extends Value {
 
 	/** MEOS: ever_eq_pcpoint_tpcpoint */
 	eEqual(temp: TPCPoint): number | null {
-		return F.ever_eq_pcpoint_tpcpoint(this.ptr, temp.ptr);
+		return F.ever_eq_pcpoint_tpcpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_pcpoint_tpcpoint */
 	eNotEqual(temp: TPCPoint): number | null {
-		return F.ever_ne_pcpoint_tpcpoint(this.ptr, temp.ptr);
+		return F.ever_ne_pcpoint_tpcpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpoint_eq */
 	eq(pt2: PCPoint): boolean {
-		return F.pcpoint_eq(this.ptr, pt2.ptr);
+		return F.pcpoint_eq(this.ptr, (pt2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_pcpoint_tpcpoint */
 	everEqual(temp: TPCPoint): number | null {
-		return F.ever_eq_pcpoint_tpcpoint(this.ptr, temp.ptr);
+		return F.ever_eq_pcpoint_tpcpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_pcpoint_tpcpoint */
 	everNotEqual(temp: TPCPoint): number | null {
-		return F.ever_ne_pcpoint_tpcpoint(this.ptr, temp.ptr);
+		return F.ever_ne_pcpoint_tpcpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpoint_ge */
 	ge(pt2: PCPoint): boolean {
-		return F.pcpoint_ge(this.ptr, pt2.ptr);
+		return F.pcpoint_ge(this.ptr, (pt2?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpoint_get_dim */
@@ -11003,7 +11003,7 @@ export class PCPoint extends Value {
 
 	/** MEOS: pcpoint_gt */
 	gt(pt2: PCPoint): boolean {
-		return F.pcpoint_gt(this.ptr, pt2.ptr);
+		return F.pcpoint_gt(this.ptr, (pt2?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpoint_hash */
@@ -11018,17 +11018,17 @@ export class PCPoint extends Value {
 
 	/** MEOS: intersection_pcpoint_set */
 	intersection(s: PCPointSet): Set | null {
-		return wrapSetOrNull(F.intersection_pcpoint_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.intersection_pcpoint_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: pcpoint_le */
 	le(pt2: PCPoint): boolean {
-		return F.pcpoint_le(this.ptr, pt2.ptr);
+		return F.pcpoint_le(this.ptr, (pt2?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpoint_lt */
 	lt(pt2: PCPoint): boolean {
-		return F.pcpoint_lt(this.ptr, pt2.ptr);
+		return F.pcpoint_lt(this.ptr, (pt2?.ptr ?? 0));
 	}
 
 	/** MEOS: pcpoint_mem_size */
@@ -11038,32 +11038,32 @@ export class PCPoint extends Value {
 
 	/** MEOS: minus_pcpoint_set */
 	minus(s: PCPointSet): Set | null {
-		return wrapSetOrNull(F.minus_pcpoint_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.minus_pcpoint_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: pcpoint_ne */
 	ne(pt2: PCPoint): boolean {
-		return F.pcpoint_ne(this.ptr, pt2.ptr);
+		return F.pcpoint_ne(this.ptr, (pt2?.ptr ?? 0));
 	}
 
 	/** MEOS: teq_pcpoint_tpcpoint */
 	temporalEqual(temp: TPCPoint): Temporal | null {
-		return wrapTemporalOrNull(F.teq_pcpoint_tpcpoint(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_pcpoint_tpcpoint(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_pcpoint_tpcpoint */
 	temporalNotEqual(temp: TPCPoint): Temporal | null {
-		return wrapTemporalOrNull(F.tne_pcpoint_tpcpoint(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_pcpoint_tpcpoint(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: teq_pcpoint_tpcpoint */
 	tEqual(temp: TPCPoint): Temporal | null {
-		return wrapTemporalOrNull(F.teq_pcpoint_tpcpoint(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_pcpoint_tpcpoint(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_pcpoint_tpcpoint */
 	tNotEqual(temp: TPCPoint): Temporal | null {
-		return wrapTemporalOrNull(F.tne_pcpoint_tpcpoint(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_pcpoint_tpcpoint(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: pcpoint_to_set */
@@ -11083,7 +11083,7 @@ export class PCPoint extends Value {
 
 	/** MEOS: union_pcpoint_set */
 	union(s: PCPointSet): Set | null {
-		return wrapSetOrNull(F.union_pcpoint_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.union_pcpoint_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: pcpoint_from_wkb */
@@ -11121,7 +11121,7 @@ export class PCPoint extends Value {
 	/** Aggregate setUnionAgg: MEOS pcpoint_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: PCPoint[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.pcpoint_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.pcpoint_union_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -11138,22 +11138,22 @@ export class PCPointSet extends SpatialSet {
 
 	/** MEOS: contains_set_pcpoint */
 	private _contains_set_pcpoint(pt: PCPoint): boolean {
-		return F.contains_set_pcpoint(this.ptr, pt.ptr);
+		return F.contains_set_pcpoint(this.ptr, (pt?.ptr ?? 0));
 	}
 
 	/** MEOS: intersection_set_pcpoint */
 	private _intersection_set_pcpoint(pt: PCPoint): this | null {
-		return wrapSetOrNull(F.intersection_set_pcpoint(this.ptr, pt.ptr)) as this | null;
+		return wrapSetOrNull(F.intersection_set_pcpoint(this.ptr, (pt?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: minus_set_pcpoint */
 	private _minus_set_pcpoint(pt: PCPoint): this | null {
-		return wrapSetOrNull(F.minus_set_pcpoint(this.ptr, pt.ptr)) as this | null;
+		return wrapSetOrNull(F.minus_set_pcpoint(this.ptr, (pt?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: union_set_pcpoint */
 	private _union_set_pcpoint(pt: PCPoint): this | null {
-		return wrapSetOrNull(F.union_set_pcpoint(this.ptr, pt.ptr)) as this | null;
+		return wrapSetOrNull(F.union_set_pcpoint(this.ptr, (pt?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: contains_set_pcpoint, chosen by the arguments' types */
@@ -11306,7 +11306,7 @@ export class PCSchema extends Value {
 
 	/** MEOS: meos_pc_schema_register */
 	static register(pcid: number, schema: PCSchema): void {
-		F.meos_pc_schema_register(pcid, schema.ptr);
+		F.meos_pc_schema_register(pcid, (schema?.ptr ?? 0));
 	}
 
 	/** MEOS: meos_pc_schema_register_dims */
@@ -11324,7 +11324,7 @@ export class PCSchema extends Value {
 
 	/** MEOS: meos_pc_schema_register_xml */
 	static registerXml(pcid: number, schema: PCSchema, xml_text: string): void {
-		F.meos_pc_schema_register_xml(pcid, schema.ptr, xml_text);
+		F.meos_pc_schema_register_xml(pcid, (schema?.ptr ?? 0), xml_text);
 	}
 
 	/** MEOS: meos_pc_schema_srid */
@@ -11353,47 +11353,47 @@ export class Pose extends Value {
 
 	/** MEOS: distance_pose_geo */
 	private _distance_pose_geo(gs: Geo): number | null {
-		return F.distance_pose_geo(this.ptr, gs.ptr);
+		return F.distance_pose_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_pose_pose */
 	private _distance_pose_pose(pose2: Pose): number | null {
-		return F.distance_pose_pose(this.ptr, pose2.ptr);
+		return F.distance_pose_pose(this.ptr, (pose2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_pose_stbox */
 	private _distance_pose_stbox(bbox: STBox): number | null {
-		return F.distance_pose_stbox(this.ptr, bbox.ptr);
+		return F.distance_pose_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_pose_tpose */
 	aEqual(temp: TPose): number | null {
-		return F.always_eq_pose_tpose(this.ptr, temp.ptr);
+		return F.always_eq_pose_tpose(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_pose_tpose */
 	alwaysEqual(temp: TPose): number | null {
-		return F.always_eq_pose_tpose(this.ptr, temp.ptr);
+		return F.always_eq_pose_tpose(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_pose_tpose */
 	alwaysNotEqual(temp: TPose): number | null {
-		return F.always_ne_pose_tpose(this.ptr, temp.ptr);
+		return F.always_ne_pose_tpose(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: pose_angular_distance */
 	angularDistance(pose2: Pose): number {
-		return F.pose_angular_distance(this.ptr, pose2.ptr);
+		return F.pose_angular_distance(this.ptr, (pose2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_pose_tpose */
 	aNotEqual(temp: TPose): number | null {
-		return F.always_ne_pose_tpose(this.ptr, temp.ptr);
+		return F.always_ne_pose_tpose(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: pose_apply_geo */
 	applyGeo(body: Geo): Geo | null {
-		return wrapGeoOrNull(F.pose_apply_geo(this.ptr, body.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.pose_apply_geo(this.ptr, (body?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: pose_as_wkb */
@@ -11433,22 +11433,22 @@ export class Pose extends Value {
 
 	/** MEOS: pose_cmp */
 	cmp(pose2: Pose): number {
-		return F.pose_cmp(this.ptr, pose2.ptr);
+		return F.pose_cmp(this.ptr, (pose2?.ptr ?? 0));
 	}
 
 	/** MEOS: pose_compose */
 	compose(frame: Pose): this | null {
-		return wrapPoseOrNull(F.pose_compose(this.ptr, frame.ptr)) as this | null;
+		return wrapPoseOrNull(F.pose_compose(this.ptr, (frame?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: pose_compose_tpose */
 	composeTpose(frame: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.pose_compose_tpose(this.ptr, frame.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.pose_compose_tpose(this.ptr, (frame?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: contained_pose_set */
 	contained(s: PoseSet): boolean {
-		return F.contained_pose_set(this.ptr, s.ptr);
+		return F.contained_pose_set(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: pose_copy */
@@ -11469,37 +11469,37 @@ export class Pose extends Value {
 
 	/** MEOS: ever_eq_pose_tpose */
 	eEqual(temp: TPose): number | null {
-		return F.ever_eq_pose_tpose(this.ptr, temp.ptr);
+		return F.ever_eq_pose_tpose(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_pose_tpose */
 	eNotEqual(temp: TPose): number | null {
-		return F.ever_ne_pose_tpose(this.ptr, temp.ptr);
+		return F.ever_ne_pose_tpose(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: pose_eq */
 	eq(pose2: Pose): boolean {
-		return F.pose_eq(this.ptr, pose2.ptr);
+		return F.pose_eq(this.ptr, (pose2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_pose_tpose */
 	everEqual(temp: TPose): number | null {
-		return F.ever_eq_pose_tpose(this.ptr, temp.ptr);
+		return F.ever_eq_pose_tpose(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_pose_tpose */
 	everNotEqual(temp: TPose): number | null {
-		return F.ever_ne_pose_tpose(this.ptr, temp.ptr);
+		return F.ever_ne_pose_tpose(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: pose_ge */
 	ge(pose2: Pose): boolean {
-		return F.pose_ge(this.ptr, pose2.ptr);
+		return F.pose_ge(this.ptr, (pose2?.ptr ?? 0));
 	}
 
 	/** MEOS: pose_gt */
 	gt(pose2: Pose): boolean {
-		return F.pose_gt(this.ptr, pose2.ptr);
+		return F.pose_gt(this.ptr, (pose2?.ptr ?? 0));
 	}
 
 	/** MEOS: pose_hash */
@@ -11514,7 +11514,7 @@ export class Pose extends Value {
 
 	/** MEOS: intersection_pose_set */
 	intersection(s: PoseSet): Set | null {
-		return wrapSetOrNull(F.intersection_pose_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.intersection_pose_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: pose_inverse */
@@ -11524,12 +11524,12 @@ export class Pose extends Value {
 
 	/** MEOS: pose_le */
 	le(pose2: Pose): boolean {
-		return F.pose_le(this.ptr, pose2.ptr);
+		return F.pose_le(this.ptr, (pose2?.ptr ?? 0));
 	}
 
 	/** MEOS: pose_lt */
 	lt(pose2: Pose): boolean {
-		return F.pose_lt(this.ptr, pose2.ptr);
+		return F.pose_lt(this.ptr, (pose2?.ptr ?? 0));
 	}
 
 	/** MEOS: pose_mem_size */
@@ -11539,12 +11539,12 @@ export class Pose extends Value {
 
 	/** MEOS: minus_pose_set */
 	minus(s: PoseSet): Set | null {
-		return wrapSetOrNull(F.minus_pose_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.minus_pose_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: pose_ne */
 	ne(pose2: Pose): boolean {
-		return F.pose_ne(this.ptr, pose2.ptr);
+		return F.pose_ne(this.ptr, (pose2?.ptr ?? 0));
 	}
 
 	/** MEOS: pose_normalize */
@@ -11603,22 +11603,22 @@ export class Pose extends Value {
 
 	/** MEOS: teq_pose_tpose */
 	temporalEqual(temp: TPose): Temporal | null {
-		return wrapTemporalOrNull(F.teq_pose_tpose(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_pose_tpose(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_pose_tpose */
 	temporalNotEqual(temp: TPose): Temporal | null {
-		return wrapTemporalOrNull(F.tne_pose_tpose(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_pose_tpose(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: teq_pose_tpose */
 	tEqual(temp: TPose): Temporal | null {
-		return wrapTemporalOrNull(F.teq_pose_tpose(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_pose_tpose(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_pose_tpose */
 	tNotEqual(temp: TPose): Temporal | null {
-		return wrapTemporalOrNull(F.tne_pose_tpose(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_pose_tpose(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: pose_to_geog */
@@ -11658,7 +11658,7 @@ export class Pose extends Value {
 
 	/** MEOS: union_pose_set */
 	union(s: PoseSet): Set | null {
-		return wrapSetOrNull(F.union_pose_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.union_pose_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: pose_yaw */
@@ -11742,23 +11742,23 @@ export class Pose extends Value {
 
 	/** MEOS: pose_make_point2d */
 	static makePoint2d(gs: Geo, theta: number): Pose {
-		return wrapPose(F.pose_make_point2d(gs.ptr, theta)) as Pose;
+		return wrapPose(F.pose_make_point2d((gs?.ptr ?? 0), theta)) as Pose;
 	}
 
 	/** MEOS: pose_make_point3d */
 	static makePoint3d(gs: Geo, W: number, X: number, Y: number, Z: number): Pose {
-		return wrapPose(F.pose_make_point3d(gs.ptr, W, X, Y, Z)) as Pose;
+		return wrapPose(F.pose_make_point3d((gs?.ptr ?? 0), W, X, Y, Z)) as Pose;
 	}
 
 	/** MEOS: pose_make_point3d_ypr */
 	static makePoint3dYpr(gs: Geo, yaw: number, pitch: number, roll: number): Pose {
-		return wrapPose(F.pose_make_point3d_ypr(gs.ptr, yaw, pitch, roll)) as Pose;
+		return wrapPose(F.pose_make_point3d_ypr((gs?.ptr ?? 0), yaw, pitch, roll)) as Pose;
 	}
 
 	/** Aggregate setUnionAgg: MEOS pose_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: Pose[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.pose_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.pose_union_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -11775,42 +11775,42 @@ export class PoseChain extends Value {
 
 	/** MEOS: distance_posechain_geo */
 	private _distance_posechain_geo(gs: Geo): number | null {
-		return F.distance_posechain_geo(this.ptr, gs.ptr);
+		return F.distance_posechain_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_posechain_posechain */
 	private _distance_posechain_posechain(pc2: PoseChain): number | null {
-		return F.distance_posechain_posechain(this.ptr, pc2.ptr);
+		return F.distance_posechain_posechain(this.ptr, (pc2?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_posechain_stbox */
 	private _distance_posechain_stbox(bbox: STBox): number | null {
-		return F.distance_posechain_stbox(this.ptr, bbox.ptr);
+		return F.distance_posechain_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_posechain_tposechain */
 	aEqual(temp: TPoseChain): number | null {
-		return F.always_eq_posechain_tposechain(this.ptr, temp.ptr);
+		return F.always_eq_posechain_tposechain(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_posechain_tposechain */
 	alwaysEqual(temp: TPoseChain): number | null {
-		return F.always_eq_posechain_tposechain(this.ptr, temp.ptr);
+		return F.always_eq_posechain_tposechain(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_posechain_tposechain */
 	alwaysNotEqual(temp: TPoseChain): number | null {
-		return F.always_ne_posechain_tposechain(this.ptr, temp.ptr);
+		return F.always_ne_posechain_tposechain(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_posechain_tposechain */
 	aNotEqual(temp: TPoseChain): number | null {
-		return F.always_ne_posechain_tposechain(this.ptr, temp.ptr);
+		return F.always_ne_posechain_tposechain(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: posechain_append */
 	append(pose: Pose): this {
-		return wrapPoseChain(F.posechain_append(this.ptr, pose.ptr)) as this;
+		return wrapPoseChain(F.posechain_append(this.ptr, (pose?.ptr ?? 0))) as this;
 	}
 
 	/** MEOS: posechain_as_wkb */
@@ -11845,12 +11845,12 @@ export class PoseChain extends Value {
 
 	/** MEOS: posechain_cmp */
 	cmp(pc2: PoseChain): number {
-		return F.posechain_cmp(this.ptr, pc2.ptr);
+		return F.posechain_cmp(this.ptr, (pc2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_posechain_set */
 	contained(s: PoseChainSet): boolean {
-		return F.contained_posechain_set(this.ptr, s.ptr);
+		return F.contained_posechain_set(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: posechain_copy */
@@ -11871,7 +11871,7 @@ export class PoseChain extends Value {
 
 	/** MEOS: ever_eq_posechain_tposechain */
 	eEqual(temp: TPoseChain): number | null {
-		return F.ever_eq_posechain_tposechain(this.ptr, temp.ptr);
+		return F.ever_eq_posechain_tposechain(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: posechain_end_pose */
@@ -11881,32 +11881,32 @@ export class PoseChain extends Value {
 
 	/** MEOS: ever_ne_posechain_tposechain */
 	eNotEqual(temp: TPoseChain): number | null {
-		return F.ever_ne_posechain_tposechain(this.ptr, temp.ptr);
+		return F.ever_ne_posechain_tposechain(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: posechain_eq */
 	eq(pc2: PoseChain): boolean {
-		return F.posechain_eq(this.ptr, pc2.ptr);
+		return F.posechain_eq(this.ptr, (pc2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_posechain_tposechain */
 	everEqual(temp: TPoseChain): number | null {
-		return F.ever_eq_posechain_tposechain(this.ptr, temp.ptr);
+		return F.ever_eq_posechain_tposechain(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_posechain_tposechain */
 	everNotEqual(temp: TPoseChain): number | null {
-		return F.ever_ne_posechain_tposechain(this.ptr, temp.ptr);
+		return F.ever_ne_posechain_tposechain(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: posechain_ge */
 	ge(pc2: PoseChain): boolean {
-		return F.posechain_ge(this.ptr, pc2.ptr);
+		return F.posechain_ge(this.ptr, (pc2?.ptr ?? 0));
 	}
 
 	/** MEOS: posechain_gt */
 	gt(pc2: PoseChain): boolean {
-		return F.posechain_gt(this.ptr, pc2.ptr);
+		return F.posechain_gt(this.ptr, (pc2?.ptr ?? 0));
 	}
 
 	/** MEOS: posechain_hash */
@@ -11921,17 +11921,17 @@ export class PoseChain extends Value {
 
 	/** MEOS: intersection_posechain_set */
 	intersection(s: PoseChainSet): Set | null {
-		return wrapSetOrNull(F.intersection_posechain_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.intersection_posechain_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: posechain_le */
 	le(pc2: PoseChain): boolean {
-		return F.posechain_le(this.ptr, pc2.ptr);
+		return F.posechain_le(this.ptr, (pc2?.ptr ?? 0));
 	}
 
 	/** MEOS: posechain_lt */
 	lt(pc2: PoseChain): boolean {
-		return F.posechain_lt(this.ptr, pc2.ptr);
+		return F.posechain_lt(this.ptr, (pc2?.ptr ?? 0));
 	}
 
 	/** MEOS: posechain_mem_size */
@@ -11941,12 +11941,12 @@ export class PoseChain extends Value {
 
 	/** MEOS: minus_posechain_set */
 	minus(s: PoseChainSet): Set | null {
-		return wrapSetOrNull(F.minus_posechain_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.minus_posechain_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: posechain_ne */
 	ne(pc2: PoseChain): boolean {
-		return F.posechain_ne(this.ptr, pc2.ptr);
+		return F.posechain_ne(this.ptr, (pc2?.ptr ?? 0));
 	}
 
 	/** MEOS: posechain_num_poses */
@@ -12006,22 +12006,22 @@ export class PoseChain extends Value {
 
 	/** MEOS: teq_posechain_tposechain */
 	temporalEqual(temp: TPoseChain): Temporal | null {
-		return wrapTemporalOrNull(F.teq_posechain_tposechain(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_posechain_tposechain(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_posechain_tposechain */
 	temporalNotEqual(temp: TPoseChain): Temporal | null {
-		return wrapTemporalOrNull(F.tne_posechain_tposechain(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_posechain_tposechain(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: teq_posechain_tposechain */
 	tEqual(temp: TPoseChain): Temporal | null {
-		return wrapTemporalOrNull(F.teq_posechain_tposechain(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_posechain_tposechain(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_posechain_tposechain */
 	tNotEqual(temp: TPoseChain): Temporal | null {
-		return wrapTemporalOrNull(F.tne_posechain_tposechain(this.ptr, temp.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_posechain_tposechain(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: posechain_to_geog */
@@ -12061,7 +12061,7 @@ export class PoseChain extends Value {
 
 	/** MEOS: union_posechain_set */
 	union(s: PoseChainSet): Set | null {
-		return wrapSetOrNull(F.union_posechain_set(this.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.union_posechain_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: posechain_from_wkb */
@@ -12113,7 +12113,7 @@ export class PoseChain extends Value {
 	/** Aggregate setUnionAgg: MEOS posechain_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: PoseChain[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.posechain_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.posechain_union_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -12130,22 +12130,22 @@ export class PoseChainSet extends SpatialSet {
 
 	/** MEOS: contains_set_posechain */
 	private _contains_set_posechain(pc: PoseChain): boolean {
-		return F.contains_set_posechain(this.ptr, pc.ptr);
+		return F.contains_set_posechain(this.ptr, (pc?.ptr ?? 0));
 	}
 
 	/** MEOS: intersection_set_posechain */
 	private _intersection_set_posechain(pc: PoseChain): this | null {
-		return wrapSetOrNull(F.intersection_set_posechain(this.ptr, pc.ptr)) as this | null;
+		return wrapSetOrNull(F.intersection_set_posechain(this.ptr, (pc?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: minus_set_posechain */
 	private _minus_set_posechain(pc: PoseChain): this | null {
-		return wrapSetOrNull(F.minus_set_posechain(this.ptr, pc.ptr)) as this | null;
+		return wrapSetOrNull(F.minus_set_posechain(this.ptr, (pc?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: union_set_posechain */
 	private _union_set_posechain(pc: PoseChain): this | null {
-		return wrapSetOrNull(F.union_set_posechain(this.ptr, pc.ptr)) as this | null;
+		return wrapSetOrNull(F.union_set_posechain(this.ptr, (pc?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: contains_set_posechain, chosen by the arguments' types */
@@ -12158,7 +12158,7 @@ export class PoseChainSet extends SpatialSet {
 
 	/** MEOS: distance_posechainset_posechainset */
 	distance(s2: PoseChainSet): number {
-		return F.distance_posechainset_posechainset(this.ptr, s2.ptr);
+		return F.distance_posechainset_posechainset(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: posechainset_end_value */
@@ -12280,22 +12280,22 @@ export class PoseSet extends SpatialSet {
 
 	/** MEOS: contains_set_pose */
 	private _contains_set_pose(pose: Pose): boolean {
-		return F.contains_set_pose(this.ptr, pose.ptr);
+		return F.contains_set_pose(this.ptr, (pose?.ptr ?? 0));
 	}
 
 	/** MEOS: intersection_set_pose */
 	private _intersection_set_pose(pose: Pose): this | null {
-		return wrapSetOrNull(F.intersection_set_pose(this.ptr, pose.ptr)) as this | null;
+		return wrapSetOrNull(F.intersection_set_pose(this.ptr, (pose?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: minus_set_pose */
 	private _minus_set_pose(pose: Pose): this | null {
-		return wrapSetOrNull(F.minus_set_pose(this.ptr, pose.ptr)) as this | null;
+		return wrapSetOrNull(F.minus_set_pose(this.ptr, (pose?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: union_set_pose */
 	private _union_set_pose(pose: Pose): this | null {
-		return wrapSetOrNull(F.union_set_pose(this.ptr, pose.ptr)) as this | null;
+		return wrapSetOrNull(F.union_set_pose(this.ptr, (pose?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: contains_set_pose, chosen by the arguments' types */
@@ -12308,7 +12308,7 @@ export class PoseSet extends SpatialSet {
 
 	/** MEOS: distance_poseset_poseset */
 	distance(s2: PoseSet): number {
-		return F.distance_poseset_poseset(this.ptr, s2.ptr);
+		return F.distance_poseset_poseset(this.ptr, (s2?.ptr ?? 0));
 	}
 
 	/** MEOS: poseset_end_value */
@@ -12694,12 +12694,12 @@ export class QuadbinSet extends SpatialSet {
 
 	/** MEOS: always_eq_quadbinset_tquadbin */
 	aEqual(tqb: TQuadbin): number | null {
-		return F.always_eq_quadbinset_tquadbin(this.ptr, tqb.ptr);
+		return F.always_eq_quadbinset_tquadbin(this.ptr, (tqb?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_quadbinset_tquadbin */
 	alwaysEqual(tqb: TQuadbin): number | null {
-		return F.always_eq_quadbinset_tquadbin(this.ptr, tqb.ptr);
+		return F.always_eq_quadbinset_tquadbin(this.ptr, (tqb?.ptr ?? 0));
 	}
 
 	/** MEOS: quadbinset_compact_cells */
@@ -12722,7 +12722,7 @@ export class QuadbinSet extends SpatialSet {
 
 	/** MEOS: ever_eq_quadbinset_tquadbin */
 	eEqual(tqb: TQuadbin): number | null {
-		return F.ever_eq_quadbinset_tquadbin(this.ptr, tqb.ptr);
+		return F.ever_eq_quadbinset_tquadbin(this.ptr, (tqb?.ptr ?? 0));
 	}
 
 	/** MEOS: quadbinset_end_value */
@@ -12732,7 +12732,7 @@ export class QuadbinSet extends SpatialSet {
 
 	/** MEOS: ever_eq_quadbinset_tquadbin */
 	everEqual(tqb: TQuadbin): number | null {
-		return F.ever_eq_quadbinset_tquadbin(this.ptr, tqb.ptr);
+		return F.ever_eq_quadbinset_tquadbin(this.ptr, (tqb?.ptr ?? 0));
 	}
 
 	/** MEOS: quadbinset_grid_disk */
@@ -12849,7 +12849,7 @@ export class QuadbinSet extends SpatialSet {
 
 	/** MEOS: minus_quadbin_set */
 	static minus(cell: Quadbin, s: Set): QuadbinSet | null {
-		return wrapSetOrNull(F.minus_quadbin_set(cell.value, s.ptr)) as QuadbinSet | null;
+		return wrapSetOrNull(F.minus_quadbin_set(cell.value, (s?.ptr ?? 0))) as QuadbinSet | null;
 	}
 }
 
@@ -12865,37 +12865,37 @@ export class RTree extends Value {
 
 	/** MEOS: rtree_insert_span */
 	insertSpan(bbox: Span, id: bigint): boolean {
-		return F.rtree_insert_span(this.ptr, bbox.ptr, id);
+		return F.rtree_insert_span(this.ptr, (bbox?.ptr ?? 0), id);
 	}
 
 	/** MEOS: rtree_insert_stbox */
 	insertStbox(bbox: STBox, id: bigint): boolean {
-		return F.rtree_insert_stbox(this.ptr, bbox.ptr, id);
+		return F.rtree_insert_stbox(this.ptr, (bbox?.ptr ?? 0), id);
 	}
 
 	/** MEOS: rtree_insert_tbox */
 	insertTbox(bbox: TBox, id: bigint): boolean {
-		return F.rtree_insert_tbox(this.ptr, bbox.ptr, id);
+		return F.rtree_insert_tbox(this.ptr, (bbox?.ptr ?? 0), id);
 	}
 
 	/** MEOS: rtree_insert_temporal */
 	insertTemporal(temp: Temporal, id: bigint): boolean {
-		return F.rtree_insert_temporal(this.ptr, temp.ptr, id);
+		return F.rtree_insert_temporal(this.ptr, (temp?.ptr ?? 0), id);
 	}
 
 	/** MEOS: rtree_insert_temporal_split */
 	insertTemporalSplit(temp: Temporal, id: bigint, maxboxes: number): boolean {
-		return F.rtree_insert_temporal_split(this.ptr, temp.ptr, id, maxboxes);
+		return F.rtree_insert_temporal_split(this.ptr, (temp?.ptr ?? 0), id, maxboxes);
 	}
 
 	/** MEOS: rtree_insert_tpcbox */
 	insertTpcbox(bbox: TPCBox, id: bigint): boolean {
-		return F.rtree_insert_tpcbox(this.ptr, bbox.ptr, id);
+		return F.rtree_insert_tpcbox(this.ptr, (bbox?.ptr ?? 0), id);
 	}
 
 	/** MEOS: rtree_join */
 	join(rtree2: RTree, op: string, result: MeosArray): number {
-		return F.rtree_join(this.ptr, rtree2.ptr, F.indexsearchop_from_string(op), result.ptr);
+		return F.rtree_join(this.ptr, (rtree2?.ptr ?? 0), F.indexsearchop_from_string(op), (result?.ptr ?? 0));
 	}
 
 	/** MEOS: rtree_load_span */
@@ -12974,32 +12974,32 @@ export class RTree extends Value {
 
 	/** MEOS: rtree_search_span */
 	searchSpan(op: string, query: Span, result: MeosArray): number {
-		return F.rtree_search_span(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
+		return F.rtree_search_span(this.ptr, F.indexsearchop_from_string(op), (query?.ptr ?? 0), (result?.ptr ?? 0));
 	}
 
 	/** MEOS: rtree_search_stbox */
 	searchStbox(op: string, query: STBox, result: MeosArray): number {
-		return F.rtree_search_stbox(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
+		return F.rtree_search_stbox(this.ptr, F.indexsearchop_from_string(op), (query?.ptr ?? 0), (result?.ptr ?? 0));
 	}
 
 	/** MEOS: rtree_search_tbox */
 	searchTbox(op: string, query: TBox, result: MeosArray): number {
-		return F.rtree_search_tbox(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
+		return F.rtree_search_tbox(this.ptr, F.indexsearchop_from_string(op), (query?.ptr ?? 0), (result?.ptr ?? 0));
 	}
 
 	/** MEOS: rtree_search_temporal */
 	searchTemporal(op: string, temp: Temporal, result: MeosArray): number {
-		return F.rtree_search_temporal(this.ptr, F.indexsearchop_from_string(op), temp.ptr, result.ptr);
+		return F.rtree_search_temporal(this.ptr, F.indexsearchop_from_string(op), (temp?.ptr ?? 0), (result?.ptr ?? 0));
 	}
 
 	/** MEOS: rtree_search_temporal_dedup */
 	searchTemporalDedup(op: string, temp: Temporal, maxboxes: number, result: MeosArray): number {
-		return F.rtree_search_temporal_dedup(this.ptr, F.indexsearchop_from_string(op), temp.ptr, maxboxes, result.ptr);
+		return F.rtree_search_temporal_dedup(this.ptr, F.indexsearchop_from_string(op), (temp?.ptr ?? 0), maxboxes, (result?.ptr ?? 0));
 	}
 
 	/** MEOS: rtree_search_tpcbox */
 	searchTpcbox(op: string, query: TPCBox, result: MeosArray): number {
-		return F.rtree_search_tpcbox(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
+		return F.rtree_search_tpcbox(this.ptr, F.indexsearchop_from_string(op), (query?.ptr ?? 0), (result?.ptr ?? 0));
 	}
 
 	/** MEOS: rtree_create_bigintspan */
@@ -13071,28 +13071,28 @@ export class RTreeNNCursor extends Value {
 
 	/** MEOS: rtree_nn_cursor_open_span */
 	static openSpan(rtree: RTree, query: Span): RTreeNNCursor {
-		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open_span(rtree.ptr, query.ptr)) as RTreeNNCursor;
+		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open_span((rtree?.ptr ?? 0), (query?.ptr ?? 0))) as RTreeNNCursor;
 		_keepAlive(_answer, [rtree]);
 		return _answer;
 	}
 
 	/** MEOS: rtree_nn_cursor_open_stbox */
 	static openStbox(rtree: RTree, query: STBox): RTreeNNCursor {
-		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open_stbox(rtree.ptr, query.ptr)) as RTreeNNCursor;
+		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open_stbox((rtree?.ptr ?? 0), (query?.ptr ?? 0))) as RTreeNNCursor;
 		_keepAlive(_answer, [rtree]);
 		return _answer;
 	}
 
 	/** MEOS: rtree_nn_cursor_open_tbox */
 	static openTbox(rtree: RTree, query: TBox): RTreeNNCursor {
-		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open_tbox(rtree.ptr, query.ptr)) as RTreeNNCursor;
+		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open_tbox((rtree?.ptr ?? 0), (query?.ptr ?? 0))) as RTreeNNCursor;
 		_keepAlive(_answer, [rtree]);
 		return _answer;
 	}
 
 	/** MEOS: rtree_nn_cursor_open_tpcbox */
 	static openTpcbox(rtree: RTree, query: TPCBox): RTreeNNCursor {
-		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open_tpcbox(rtree.ptr, query.ptr)) as RTreeNNCursor;
+		const _answer = wrapRTreeNNCursor(F.rtree_nn_cursor_open_tpcbox((rtree?.ptr ?? 0), (query?.ptr ?? 0))) as RTreeNNCursor;
 		_keepAlive(_answer, [rtree]);
 		return _answer;
 	}
@@ -13138,7 +13138,7 @@ export class RaQuet extends Value {
 
 	/** MEOS: raquet_cmp */
 	cmp(rq2: RaQuet): number {
-		return F.raquet_cmp(this.ptr, rq2.ptr);
+		return F.raquet_cmp(this.ptr, (rq2?.ptr ?? 0));
 	}
 
 	/** MEOS: raquet_copy */
@@ -13148,17 +13148,17 @@ export class RaQuet extends Value {
 
 	/** MEOS: raquet_eq */
 	eq(rq2: RaQuet): boolean {
-		return F.raquet_eq(this.ptr, rq2.ptr);
+		return F.raquet_eq(this.ptr, (rq2?.ptr ?? 0));
 	}
 
 	/** MEOS: raquet_ge */
 	ge(rq2: RaQuet): boolean {
-		return F.raquet_ge(this.ptr, rq2.ptr);
+		return F.raquet_ge(this.ptr, (rq2?.ptr ?? 0));
 	}
 
 	/** MEOS: raquet_gt */
 	gt(rq2: RaQuet): boolean {
-		return F.raquet_gt(this.ptr, rq2.ptr);
+		return F.raquet_gt(this.ptr, (rq2?.ptr ?? 0));
 	}
 
 	/** MEOS: raquet_hash */
@@ -13178,12 +13178,12 @@ export class RaQuet extends Value {
 
 	/** MEOS: raquet_le */
 	le(rq2: RaQuet): boolean {
-		return F.raquet_le(this.ptr, rq2.ptr);
+		return F.raquet_le(this.ptr, (rq2?.ptr ?? 0));
 	}
 
 	/** MEOS: raquet_lt */
 	lt(rq2: RaQuet): boolean {
-		return F.raquet_lt(this.ptr, rq2.ptr);
+		return F.raquet_lt(this.ptr, (rq2?.ptr ?? 0));
 	}
 
 	/** MEOS: raquet_mem_size */
@@ -13193,7 +13193,7 @@ export class RaQuet extends Value {
 
 	/** MEOS: raquet_ne */
 	ne(rq2: RaQuet): boolean {
-		return F.raquet_ne(this.ptr, rq2.ptr);
+		return F.raquet_ne(this.ptr, (rq2?.ptr ?? 0));
 	}
 
 	/** MEOS: raquet_pixels */
@@ -13289,7 +13289,7 @@ export class Raster extends Value {
 
 	/** MEOS: add_raster_raster */
 	private _add_raster_raster(rast2: Raster): Raster | null {
-		return wrapRasterOrNull(F.add_raster_raster(this.ptr, rast2.ptr)) as Raster | null;
+		return wrapRasterOrNull(F.add_raster_raster(this.ptr, (rast2?.ptr ?? 0))) as Raster | null;
 	}
 
 	/** MEOS: div_raster_float */
@@ -13299,7 +13299,7 @@ export class Raster extends Value {
 
 	/** MEOS: div_raster_raster */
 	private _div_raster_raster(rast2: Raster): Raster | null {
-		return wrapRasterOrNull(F.div_raster_raster(this.ptr, rast2.ptr)) as Raster | null;
+		return wrapRasterOrNull(F.div_raster_raster(this.ptr, (rast2?.ptr ?? 0))) as Raster | null;
 	}
 
 	/** MEOS: mul_raster_float */
@@ -13309,7 +13309,7 @@ export class Raster extends Value {
 
 	/** MEOS: mul_raster_raster */
 	private _mul_raster_raster(rast2: Raster): Raster | null {
-		return wrapRasterOrNull(F.mul_raster_raster(this.ptr, rast2.ptr)) as Raster | null;
+		return wrapRasterOrNull(F.mul_raster_raster(this.ptr, (rast2?.ptr ?? 0))) as Raster | null;
 	}
 
 	/** MEOS: sub_raster_float */
@@ -13319,7 +13319,7 @@ export class Raster extends Value {
 
 	/** MEOS: sub_raster_raster */
 	private _sub_raster_raster(rast2: Raster): Raster | null {
-		return wrapRasterOrNull(F.sub_raster_raster(this.ptr, rast2.ptr)) as Raster | null;
+		return wrapRasterOrNull(F.sub_raster_raster(this.ptr, (rast2?.ptr ?? 0))) as Raster | null;
 	}
 
 	/** MEOS: add_raster_float, add_raster_raster, chosen by the arguments' types */
@@ -13338,7 +13338,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_add_band_raster */
 	addBandRaster(fromrast: Raster, fromband: number, toindex: number): Raster | null {
-		return wrapRasterOrNull(F.raster_add_band_raster(this.ptr, fromrast.ptr, fromband, toindex)) as Raster | null;
+		return wrapRasterOrNull(F.raster_add_band_raster(this.ptr, (fromrast?.ptr ?? 0), fromband, toindex)) as Raster | null;
 	}
 
 	/** MEOS: raster_as_wkb */
@@ -13433,7 +13433,7 @@ export class Raster extends Value {
 		const _nodata = nodata === null ? 0 : _alloc(Math.max(nodata.length, 1) * 8);
 		if (nodata !== null) { const _v = _view(_nodata, Math.max(nodata.length, 1) * 8); nodata.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
 		try {
-			return wrapRasterOrNull(F.raster_clip(this.ptr, _bands, (bands?.length ?? 0), gs.ptr, _nodata, (nodata?.length ?? 0), crop, touched)) as Raster | null;
+			return wrapRasterOrNull(F.raster_clip(this.ptr, _bands, (bands?.length ?? 0), (gs?.ptr ?? 0), _nodata, (nodata?.length ?? 0), crop, touched)) as Raster | null;
 		} finally {
 			if (_bands) _free(_bands);
 			if (_nodata) _free(_nodata);
@@ -13518,7 +13518,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_map_algebra */
 	mapAlgebra(band: number, stat: string, pixeltype: string | null, extenttype: string | null, customextent: Raster | null, distancex: number = 0, distancey: number = 0): Raster | null {
-		return wrapRasterOrNull(F.raster_map_algebra(this.ptr, band, stat, pixeltype, extenttype, (customextent === null ? 0 : customextent.ptr), distancex, distancey)) as Raster | null;
+		return wrapRasterOrNull(F.raster_map_algebra(this.ptr, band, stat, pixeltype, extenttype, (customextent?.ptr ?? 0), distancex, distancey)) as Raster | null;
 	}
 
 	/** MEOS: raster_mem_size */
@@ -13537,7 +13537,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_not_same_alignment_reason */
 	notSameAlignmentReason(rast2: Raster): string {
-		return F.raster_not_same_alignment_reason(this.ptr, rast2.ptr);
+		return F.raster_not_same_alignment_reason(this.ptr, (rast2?.ptr ?? 0));
 	}
 
 	/** MEOS: raster_num_bands */
@@ -13579,7 +13579,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_same_alignment */
 	sameAlignment(rast2: Raster): boolean {
-		return F.raster_same_alignment(this.ptr, rast2.ptr);
+		return F.raster_same_alignment(this.ptr, (rast2?.ptr ?? 0));
 	}
 
 	/** MEOS: raster_scale_x */
@@ -13629,7 +13629,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_slope */
 	slope(band: number, customextent: Raster | null, pixeltype: string, units: string, scale: number, interpolate_nodata: boolean): Raster | null {
-		return wrapRasterOrNull(F.raster_slope(this.ptr, band, (customextent === null ? 0 : customextent.ptr), pixeltype, units, scale, interpolate_nodata)) as Raster | null;
+		return wrapRasterOrNull(F.raster_slope(this.ptr, band, (customextent?.ptr ?? 0), pixeltype, units, scale, interpolate_nodata)) as Raster | null;
 	}
 
 	/** MEOS: raster_srid */
@@ -13658,7 +13658,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_tpi */
 	tpi(band: number, customextent: Raster | null, pixeltype: string, interpolate_nodata: boolean): Raster | null {
-		return wrapRasterOrNull(F.raster_tpi(this.ptr, band, (customextent === null ? 0 : customextent.ptr), pixeltype, interpolate_nodata)) as Raster | null;
+		return wrapRasterOrNull(F.raster_tpi(this.ptr, band, (customextent?.ptr ?? 0), pixeltype, interpolate_nodata)) as Raster | null;
 	}
 
 	/** MEOS: raster_transform */
@@ -13673,12 +13673,12 @@ export class Raster extends Value {
 
 	/** MEOS: raster_transform_raster */
 	transformRaster(alignto: Raster, algorithm: string = 'NearestNeighbour', max_err: number = 0.125): Raster | null {
-		return wrapRasterOrNull(F.raster_transform_raster(this.ptr, alignto.ptr, algorithm, max_err)) as Raster | null;
+		return wrapRasterOrNull(F.raster_transform_raster(this.ptr, (alignto?.ptr ?? 0), algorithm, max_err)) as Raster | null;
 	}
 
 	/** MEOS: raster_tri */
 	tri(band: number, customextent: Raster | null, pixeltype: string, interpolate_nodata: boolean): Raster | null {
-		return wrapRasterOrNull(F.raster_tri(this.ptr, band, (customextent === null ? 0 : customextent.ptr), pixeltype, interpolate_nodata)) as Raster | null;
+		return wrapRasterOrNull(F.raster_tri(this.ptr, band, (customextent?.ptr ?? 0), pixeltype, interpolate_nodata)) as Raster | null;
 	}
 
 	/** MEOS: raster_upper_left_x */
@@ -13725,7 +13725,7 @@ export class Raster extends Value {
 
 	/** MEOS: araster_tile_value */
 	static alwaysTileValue(traj: Temporal, rq: RaQuet, vspan: Span): number | null {
-		return F.araster_tile_value(traj.ptr, rq.ptr, vspan.ptr);
+		return F.araster_tile_value((traj?.ptr ?? 0), (rq?.ptr ?? 0), (vspan?.ptr ?? 0));
 	}
 
 	/** MEOS: araster_tile_value_array */
@@ -13733,7 +13733,7 @@ export class Raster extends Value {
 		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
-			return F.araster_tile_value_array(traj.ptr, _rqarr, rqarr.length, vspan.ptr);
+			return F.araster_tile_value_array((traj?.ptr ?? 0), _rqarr, rqarr.length, (vspan?.ptr ?? 0));
 		} finally {
 			_free(_rqarr);
 		}
@@ -13747,7 +13747,7 @@ export class Raster extends Value {
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return F.araster_tile_value_series(traj.ptr, _rqarr, _spans, rqarr.length, vspan.ptr);
+			return F.araster_tile_value_series((traj?.ptr ?? 0), _rqarr, _spans, rqarr.length, (vspan?.ptr ?? 0));
 		} finally {
 			_free(_rqarr);
 			_free(_spans);
@@ -13756,12 +13756,12 @@ export class Raster extends Value {
 
 	/** MEOS: araster_value */
 	static alwaysValue(traj: Temporal, rast: Raster, band: number, vspan: Span): number | null {
-		return F.araster_value(traj.ptr, rast.ptr, band, vspan.ptr);
+		return F.araster_value((traj?.ptr ?? 0), (rast?.ptr ?? 0), band, (vspan?.ptr ?? 0));
 	}
 
 	/** MEOS: araster_value_gdal */
 	static alwaysValueGdal(traj: Temporal, path: string, band: number, vspan: Span): number | null {
-		return F.araster_value_gdal(traj.ptr, path, band, vspan.ptr);
+		return F.araster_value_gdal((traj?.ptr ?? 0), path, band, (vspan?.ptr ?? 0));
 	}
 
 	/** MEOS: araster_value_series */
@@ -13772,7 +13772,7 @@ export class Raster extends Value {
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return F.araster_value_series(traj.ptr, _rasts, _spans, rasts.length, band, vspan.ptr);
+			return F.araster_value_series((traj?.ptr ?? 0), _rasts, _spans, rasts.length, band, (vspan?.ptr ?? 0));
 		} finally {
 			_free(_rasts);
 			_free(_spans);
@@ -13781,7 +13781,7 @@ export class Raster extends Value {
 
 	/** MEOS: araster_tile_value */
 	static aTileValue(traj: Temporal, rq: RaQuet, vspan: Span): number | null {
-		return F.araster_tile_value(traj.ptr, rq.ptr, vspan.ptr);
+		return F.araster_tile_value((traj?.ptr ?? 0), (rq?.ptr ?? 0), (vspan?.ptr ?? 0));
 	}
 
 	/** MEOS: araster_tile_value_array */
@@ -13789,7 +13789,7 @@ export class Raster extends Value {
 		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
-			return F.araster_tile_value_array(traj.ptr, _rqarr, rqarr.length, vspan.ptr);
+			return F.araster_tile_value_array((traj?.ptr ?? 0), _rqarr, rqarr.length, (vspan?.ptr ?? 0));
 		} finally {
 			_free(_rqarr);
 		}
@@ -13803,7 +13803,7 @@ export class Raster extends Value {
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return F.araster_tile_value_series(traj.ptr, _rqarr, _spans, rqarr.length, vspan.ptr);
+			return F.araster_tile_value_series((traj?.ptr ?? 0), _rqarr, _spans, rqarr.length, (vspan?.ptr ?? 0));
 		} finally {
 			_free(_rqarr);
 			_free(_spans);
@@ -13812,12 +13812,12 @@ export class Raster extends Value {
 
 	/** MEOS: raster_at_value */
 	static atValue(traj: Temporal, rast: Raster, band: number, vspan: Span): Temporal | null {
-		return wrapTemporalOrNull(F.raster_at_value(traj.ptr, rast.ptr, band, vspan.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.raster_at_value((traj?.ptr ?? 0), (rast?.ptr ?? 0), band, (vspan?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: raster_at_value_gdal */
 	static atValueGdal(traj: Temporal, path: string, band: number, vspan: Span): Temporal | null {
-		return wrapTemporalOrNull(F.raster_at_value_gdal(traj.ptr, path, band, vspan.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.raster_at_value_gdal((traj?.ptr ?? 0), path, band, (vspan?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: raster_at_value_series */
@@ -13828,7 +13828,7 @@ export class Raster extends Value {
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return wrapTemporalOrNull(F.raster_at_value_series(traj.ptr, _rasts, _spans, rasts.length, band, vspan.ptr)) as Temporal | null;
+			return wrapTemporalOrNull(F.raster_at_value_series((traj?.ptr ?? 0), _rasts, _spans, rasts.length, band, (vspan?.ptr ?? 0))) as Temporal | null;
 		} finally {
 			_free(_rasts);
 			_free(_spans);
@@ -13837,12 +13837,12 @@ export class Raster extends Value {
 
 	/** MEOS: araster_value */
 	static aValue(traj: Temporal, rast: Raster, band: number, vspan: Span): number | null {
-		return F.araster_value(traj.ptr, rast.ptr, band, vspan.ptr);
+		return F.araster_value((traj?.ptr ?? 0), (rast?.ptr ?? 0), band, (vspan?.ptr ?? 0));
 	}
 
 	/** MEOS: araster_value_gdal */
 	static aValueGdal(traj: Temporal, path: string, band: number, vspan: Span): number | null {
-		return F.araster_value_gdal(traj.ptr, path, band, vspan.ptr);
+		return F.araster_value_gdal((traj?.ptr ?? 0), path, band, (vspan?.ptr ?? 0));
 	}
 
 	/** MEOS: araster_value_series */
@@ -13853,7 +13853,7 @@ export class Raster extends Value {
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return F.araster_value_series(traj.ptr, _rasts, _spans, rasts.length, band, vspan.ptr);
+			return F.araster_value_series((traj?.ptr ?? 0), _rasts, _spans, rasts.length, band, (vspan?.ptr ?? 0));
 		} finally {
 			_free(_rasts);
 			_free(_spans);
@@ -13862,12 +13862,12 @@ export class Raster extends Value {
 
 	/** MEOS: div_float_raster */
 	static div(d: number, rast: Raster): Raster | null {
-		return wrapRasterOrNull(F.div_float_raster(d, rast.ptr)) as Raster | null;
+		return wrapRasterOrNull(F.div_float_raster(d, (rast?.ptr ?? 0))) as Raster | null;
 	}
 
 	/** MEOS: eraster_tile_value */
 	static eTileValue(traj: Temporal, rq: RaQuet, vspan: Span): number | null {
-		return F.eraster_tile_value(traj.ptr, rq.ptr, vspan.ptr);
+		return F.eraster_tile_value((traj?.ptr ?? 0), (rq?.ptr ?? 0), (vspan?.ptr ?? 0));
 	}
 
 	/** MEOS: eraster_tile_value_array */
@@ -13875,7 +13875,7 @@ export class Raster extends Value {
 		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
-			return F.eraster_tile_value_array(traj.ptr, _rqarr, rqarr.length, vspan.ptr);
+			return F.eraster_tile_value_array((traj?.ptr ?? 0), _rqarr, rqarr.length, (vspan?.ptr ?? 0));
 		} finally {
 			_free(_rqarr);
 		}
@@ -13889,7 +13889,7 @@ export class Raster extends Value {
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return F.eraster_tile_value_series(traj.ptr, _rqarr, _spans, rqarr.length, vspan.ptr);
+			return F.eraster_tile_value_series((traj?.ptr ?? 0), _rqarr, _spans, rqarr.length, (vspan?.ptr ?? 0));
 		} finally {
 			_free(_rqarr);
 			_free(_spans);
@@ -13898,12 +13898,12 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_value */
 	static eValue(traj: Temporal, rast: Raster, band: number, vspan: Span): number | null {
-		return F.eraster_value(traj.ptr, rast.ptr, band, vspan.ptr);
+		return F.eraster_value((traj?.ptr ?? 0), (rast?.ptr ?? 0), band, (vspan?.ptr ?? 0));
 	}
 
 	/** MEOS: eraster_value_gdal */
 	static eValueGdal(traj: Temporal, path: string, band: number, vspan: Span): number | null {
-		return F.eraster_value_gdal(traj.ptr, path, band, vspan.ptr);
+		return F.eraster_value_gdal((traj?.ptr ?? 0), path, band, (vspan?.ptr ?? 0));
 	}
 
 	/** MEOS: eraster_value_series */
@@ -13914,7 +13914,7 @@ export class Raster extends Value {
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return F.eraster_value_series(traj.ptr, _rasts, _spans, rasts.length, band, vspan.ptr);
+			return F.eraster_value_series((traj?.ptr ?? 0), _rasts, _spans, rasts.length, band, (vspan?.ptr ?? 0));
 		} finally {
 			_free(_rasts);
 			_free(_spans);
@@ -13923,7 +13923,7 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_tile_value */
 	static everTileValue(traj: Temporal, rq: RaQuet, vspan: Span): number | null {
-		return F.eraster_tile_value(traj.ptr, rq.ptr, vspan.ptr);
+		return F.eraster_tile_value((traj?.ptr ?? 0), (rq?.ptr ?? 0), (vspan?.ptr ?? 0));
 	}
 
 	/** MEOS: eraster_tile_value_array */
@@ -13931,7 +13931,7 @@ export class Raster extends Value {
 		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
-			return F.eraster_tile_value_array(traj.ptr, _rqarr, rqarr.length, vspan.ptr);
+			return F.eraster_tile_value_array((traj?.ptr ?? 0), _rqarr, rqarr.length, (vspan?.ptr ?? 0));
 		} finally {
 			_free(_rqarr);
 		}
@@ -13945,7 +13945,7 @@ export class Raster extends Value {
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return F.eraster_tile_value_series(traj.ptr, _rqarr, _spans, rqarr.length, vspan.ptr);
+			return F.eraster_tile_value_series((traj?.ptr ?? 0), _rqarr, _spans, rqarr.length, (vspan?.ptr ?? 0));
 		} finally {
 			_free(_rqarr);
 			_free(_spans);
@@ -13954,12 +13954,12 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_value */
 	static everValue(traj: Temporal, rast: Raster, band: number, vspan: Span): number | null {
-		return F.eraster_value(traj.ptr, rast.ptr, band, vspan.ptr);
+		return F.eraster_value((traj?.ptr ?? 0), (rast?.ptr ?? 0), band, (vspan?.ptr ?? 0));
 	}
 
 	/** MEOS: eraster_value_gdal */
 	static everValueGdal(traj: Temporal, path: string, band: number, vspan: Span): number | null {
-		return F.eraster_value_gdal(traj.ptr, path, band, vspan.ptr);
+		return F.eraster_value_gdal((traj?.ptr ?? 0), path, band, (vspan?.ptr ?? 0));
 	}
 
 	/** MEOS: eraster_value_series */
@@ -13970,7 +13970,7 @@ export class Raster extends Value {
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return F.eraster_value_series(traj.ptr, _rasts, _spans, rasts.length, band, vspan.ptr);
+			return F.eraster_value_series((traj?.ptr ?? 0), _rasts, _spans, rasts.length, band, (vspan?.ptr ?? 0));
 		} finally {
 			_free(_rasts);
 			_free(_spans);
@@ -14019,12 +14019,12 @@ export class Raster extends Value {
 
 	/** MEOS: raster_minus_value */
 	static minusValue(traj: Temporal, rast: Raster, band: number, vspan: Span): Temporal | null {
-		return wrapTemporalOrNull(F.raster_minus_value(traj.ptr, rast.ptr, band, vspan.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.raster_minus_value((traj?.ptr ?? 0), (rast?.ptr ?? 0), band, (vspan?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: raster_minus_value_gdal */
 	static minusValueGdal(traj: Temporal, path: string, band: number, vspan: Span): Temporal | null {
-		return wrapTemporalOrNull(F.raster_minus_value_gdal(traj.ptr, path, band, vspan.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.raster_minus_value_gdal((traj?.ptr ?? 0), path, band, (vspan?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: raster_minus_value_series */
@@ -14035,7 +14035,7 @@ export class Raster extends Value {
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return wrapTemporalOrNull(F.raster_minus_value_series(traj.ptr, _rasts, _spans, rasts.length, band, vspan.ptr)) as Temporal | null;
+			return wrapTemporalOrNull(F.raster_minus_value_series((traj?.ptr ?? 0), _rasts, _spans, rasts.length, band, (vspan?.ptr ?? 0))) as Temporal | null;
 		} finally {
 			_free(_rasts);
 			_free(_spans);
@@ -14045,32 +14045,32 @@ export class Raster extends Value {
 	/** Aggregate rasterUnion: MEOS raster_union_transfn over the values, then raster_union_finalfn */
 	static rasterUnion(values: Raster[], band: number, uniontype: string | null): Raster | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.raster_union_transfn(_state, _v.ptr, band, uniontype);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.raster_union_transfn(_state, (_v?.ptr ?? 0), band, uniontype);
 		return wrapRasterOrNull(F.raster_union_finalfn(_state)) as Raster | null;
 	}
 
 	/** Aggregate sameAlignmentAgg: MEOS raster_same_alignment_transfn over the values, then raster_same_alignment_finalfn */
 	static sameAlignmentAgg(values: Raster[]): boolean {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.raster_same_alignment_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.raster_same_alignment_transfn(_state, (_v?.ptr ?? 0));
 		return F.raster_same_alignment_finalfn(_state);
 	}
 
 	/** MEOS: sub_float_raster */
 	static sub(d: number, rast: Raster): Raster | null {
-		return wrapRasterOrNull(F.sub_float_raster(d, rast.ptr)) as Raster | null;
+		return wrapRasterOrNull(F.sub_float_raster(d, (rast?.ptr ?? 0))) as Raster | null;
 	}
 
 	/** Aggregate summaryStatsAgg: MEOS raster_summary_stats_transfn over the values, then raster_summary_stats_finalfn */
 	static summaryStatsAgg(values: Raster[], band: number, exclude_nodata: boolean): BandStats | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.raster_summary_stats_transfn(_state, _v.ptr, band, exclude_nodata);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.raster_summary_stats_transfn(_state, (_v?.ptr ?? 0), band, exclude_nodata);
 		return wrapBandStatsOrNull(F.raster_summary_stats_finalfn(_state)) as BandStats | null;
 	}
 
 	/** MEOS: raster_tile_at_value */
 	static tileAtValue(traj: Temporal, rq: RaQuet, vspan: Span): Temporal | null {
-		return wrapTemporalOrNull(F.raster_tile_at_value(traj.ptr, rq.ptr, vspan.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.raster_tile_at_value((traj?.ptr ?? 0), (rq?.ptr ?? 0), (vspan?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: raster_tile_at_value_array */
@@ -14078,7 +14078,7 @@ export class Raster extends Value {
 		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
-			return wrapTemporalOrNull(F.raster_tile_at_value_array(traj.ptr, _rqarr, rqarr.length, vspan.ptr)) as Temporal | null;
+			return wrapTemporalOrNull(F.raster_tile_at_value_array((traj?.ptr ?? 0), _rqarr, rqarr.length, (vspan?.ptr ?? 0))) as Temporal | null;
 		} finally {
 			_free(_rqarr);
 		}
@@ -14092,7 +14092,7 @@ export class Raster extends Value {
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return wrapTemporalOrNull(F.raster_tile_at_value_series(traj.ptr, _rqarr, _spans, rqarr.length, vspan.ptr)) as Temporal | null;
+			return wrapTemporalOrNull(F.raster_tile_at_value_series((traj?.ptr ?? 0), _rqarr, _spans, rqarr.length, (vspan?.ptr ?? 0))) as Temporal | null;
 		} finally {
 			_free(_rqarr);
 			_free(_spans);
@@ -14101,7 +14101,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_tile_minus_value */
 	static tileMinusValue(traj: Temporal, rq: RaQuet, vspan: Span): Temporal | null {
-		return wrapTemporalOrNull(F.raster_tile_minus_value(traj.ptr, rq.ptr, vspan.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.raster_tile_minus_value((traj?.ptr ?? 0), (rq?.ptr ?? 0), (vspan?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: raster_tile_minus_value_array */
@@ -14109,7 +14109,7 @@ export class Raster extends Value {
 		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
-			return wrapTemporalOrNull(F.raster_tile_minus_value_array(traj.ptr, _rqarr, rqarr.length, vspan.ptr)) as Temporal | null;
+			return wrapTemporalOrNull(F.raster_tile_minus_value_array((traj?.ptr ?? 0), _rqarr, rqarr.length, (vspan?.ptr ?? 0))) as Temporal | null;
 		} finally {
 			_free(_rqarr);
 		}
@@ -14123,7 +14123,7 @@ export class Raster extends Value {
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return wrapTemporalOrNull(F.raster_tile_minus_value_series(traj.ptr, _rqarr, _spans, rqarr.length, vspan.ptr)) as Temporal | null;
+			return wrapTemporalOrNull(F.raster_tile_minus_value_series((traj?.ptr ?? 0), _rqarr, _spans, rqarr.length, (vspan?.ptr ?? 0))) as Temporal | null;
 		} finally {
 			_free(_rqarr);
 			_free(_spans);
@@ -14132,7 +14132,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_tile_value */
 	static tileValue(traj: Temporal, rq: RaQuet): Temporal | null {
-		return wrapTemporalOrNull(F.raster_tile_value(traj.ptr, rq.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.raster_tile_value((traj?.ptr ?? 0), (rq?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: raster_tile_value_array */
@@ -14140,7 +14140,7 @@ export class Raster extends Value {
 		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
-			return wrapTemporalOrNull(F.raster_tile_value_array(traj.ptr, _rqarr, rqarr.length)) as Temporal | null;
+			return wrapTemporalOrNull(F.raster_tile_value_array((traj?.ptr ?? 0), _rqarr, rqarr.length)) as Temporal | null;
 		} finally {
 			_free(_rqarr);
 		}
@@ -14150,7 +14150,7 @@ export class Raster extends Value {
 	static tileValueQuadbin(traj: Temporal, pixels: Uint8Array, width: number, height: number, quadbin: Quadbin, pixtype: string, nodata: number, has_nodata: boolean): Temporal | null {
 		const _pixels = _bytes(pixels);
 		try {
-			return wrapTemporalOrNull(F.raster_tile_value_quadbin(traj.ptr, _pixels, BigInt(pixels.length), width, height, quadbin.value, F.meospixtype_from_string(pixtype), nodata, has_nodata)) as Temporal | null;
+			return wrapTemporalOrNull(F.raster_tile_value_quadbin((traj?.ptr ?? 0), _pixels, BigInt(pixels.length), width, height, quadbin.value, F.meospixtype_from_string(pixtype), nodata, has_nodata)) as Temporal | null;
 		} finally {
 			_free(_pixels);
 		}
@@ -14164,7 +14164,7 @@ export class Raster extends Value {
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return wrapTemporalOrNull(F.raster_tile_value_series(traj.ptr, _rqarr, _spans, rqarr.length)) as Temporal | null;
+			return wrapTemporalOrNull(F.raster_tile_value_series((traj?.ptr ?? 0), _rqarr, _spans, rqarr.length)) as Temporal | null;
 		} finally {
 			_free(_rqarr);
 			_free(_spans);
@@ -14173,12 +14173,12 @@ export class Raster extends Value {
 
 	/** MEOS: raster_value */
 	static value(traj: Temporal, rast: Raster, band: number = 1, exclude_nodata: boolean = true, resample: string = 'nearest'): Temporal | null {
-		return wrapTemporalOrNull(F.raster_value(traj.ptr, rast.ptr, band, exclude_nodata, resample)) as Temporal | null;
+		return wrapTemporalOrNull(F.raster_value((traj?.ptr ?? 0), (rast?.ptr ?? 0), band, exclude_nodata, resample)) as Temporal | null;
 	}
 
 	/** MEOS: raster_value_gdal */
 	static valueGdal(traj: Temporal, path: string, band: number = 1): Temporal | null {
-		return wrapTemporalOrNull(F.raster_value_gdal(traj.ptr, path, band)) as Temporal | null;
+		return wrapTemporalOrNull(F.raster_value_gdal((traj?.ptr ?? 0), path, band)) as Temporal | null;
 	}
 
 	/** MEOS: raster_value_series */
@@ -14189,7 +14189,7 @@ export class Raster extends Value {
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
-			return wrapTemporalOrNull(F.raster_value_series(traj.ptr, _rasts, _spans, rasts.length, band)) as Temporal | null;
+			return wrapTemporalOrNull(F.raster_value_series((traj?.ptr ?? 0), _rasts, _spans, rasts.length, band)) as Temporal | null;
 		} finally {
 			_free(_rasts);
 			_free(_spans);
@@ -14471,12 +14471,12 @@ export class S2CellSet extends SpatialSet {
 
 	/** MEOS: always_eq_s2cellset_ts2cell */
 	aEqual(temp: TS2Cell): number | null {
-		return F.always_eq_s2cellset_ts2cell(this.ptr, temp.ptr);
+		return F.always_eq_s2cellset_ts2cell(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_s2cellset_ts2cell */
 	alwaysEqual(temp: TS2Cell): number | null {
-		return F.always_eq_s2cellset_ts2cell(this.ptr, temp.ptr);
+		return F.always_eq_s2cellset_ts2cell(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: s2cellset_compact_cells */
@@ -14499,7 +14499,7 @@ export class S2CellSet extends SpatialSet {
 
 	/** MEOS: ever_eq_s2cellset_ts2cell */
 	eEqual(temp: TS2Cell): number | null {
-		return F.ever_eq_s2cellset_ts2cell(this.ptr, temp.ptr);
+		return F.ever_eq_s2cellset_ts2cell(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: s2cellset_end_value */
@@ -14509,7 +14509,7 @@ export class S2CellSet extends SpatialSet {
 
 	/** MEOS: ever_eq_s2cellset_ts2cell */
 	everEqual(temp: TS2Cell): number | null {
-		return F.ever_eq_s2cellset_ts2cell(this.ptr, temp.ptr);
+		return F.ever_eq_s2cellset_ts2cell(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: intersection_set_s2cell, chosen by the arguments' types */
@@ -14621,7 +14621,7 @@ export class S2CellSet extends SpatialSet {
 
 	/** MEOS: minus_s2cell_set */
 	static minus(cell: S2Cell, s: Set): S2CellSet | null {
-		return wrapSetOrNull(F.minus_s2cell_set(cell.value, s.ptr)) as S2CellSet | null;
+		return wrapSetOrNull(F.minus_s2cell_set(cell.value, (s?.ptr ?? 0))) as S2CellSet | null;
 	}
 }
 
@@ -14650,28 +14650,28 @@ export class SPNNCursor extends Value {
 
 	/** MEOS: sptree_nn_cursor_open_span */
 	static openSpan(sptree: SPTree, query: Span): SPNNCursor {
-		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open_span(sptree.ptr, query.ptr)) as SPNNCursor;
+		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open_span((sptree?.ptr ?? 0), (query?.ptr ?? 0))) as SPNNCursor;
 		_keepAlive(_answer, [sptree]);
 		return _answer;
 	}
 
 	/** MEOS: sptree_nn_cursor_open_stbox */
 	static openStbox(sptree: SPTree, query: STBox): SPNNCursor {
-		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open_stbox(sptree.ptr, query.ptr)) as SPNNCursor;
+		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open_stbox((sptree?.ptr ?? 0), (query?.ptr ?? 0))) as SPNNCursor;
 		_keepAlive(_answer, [sptree]);
 		return _answer;
 	}
 
 	/** MEOS: sptree_nn_cursor_open_tbox */
 	static openTbox(sptree: SPTree, query: TBox): SPNNCursor {
-		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open_tbox(sptree.ptr, query.ptr)) as SPNNCursor;
+		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open_tbox((sptree?.ptr ?? 0), (query?.ptr ?? 0))) as SPNNCursor;
 		_keepAlive(_answer, [sptree]);
 		return _answer;
 	}
 
 	/** MEOS: sptree_nn_cursor_open_tpcbox */
 	static openTpcbox(sptree: SPTree, query: TPCBox): SPNNCursor {
-		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open_tpcbox(sptree.ptr, query.ptr)) as SPNNCursor;
+		const _answer = wrapSPNNCursor(F.sptree_nn_cursor_open_tpcbox((sptree?.ptr ?? 0), (query?.ptr ?? 0))) as SPNNCursor;
 		_keepAlive(_answer, [sptree]);
 		return _answer;
 	}
@@ -14692,37 +14692,37 @@ export class SPTree extends Value {
 
 	/** MEOS: sptree_insert_span */
 	insertSpan(bbox: Span, id: bigint): boolean {
-		return F.sptree_insert_span(this.ptr, bbox.ptr, id);
+		return F.sptree_insert_span(this.ptr, (bbox?.ptr ?? 0), id);
 	}
 
 	/** MEOS: sptree_insert_stbox */
 	insertStbox(bbox: STBox, id: bigint): boolean {
-		return F.sptree_insert_stbox(this.ptr, bbox.ptr, id);
+		return F.sptree_insert_stbox(this.ptr, (bbox?.ptr ?? 0), id);
 	}
 
 	/** MEOS: sptree_insert_tbox */
 	insertTbox(bbox: TBox, id: bigint): boolean {
-		return F.sptree_insert_tbox(this.ptr, bbox.ptr, id);
+		return F.sptree_insert_tbox(this.ptr, (bbox?.ptr ?? 0), id);
 	}
 
 	/** MEOS: sptree_insert_temporal */
 	insertTemporal(temp: Temporal, id: bigint): boolean {
-		return F.sptree_insert_temporal(this.ptr, temp.ptr, id);
+		return F.sptree_insert_temporal(this.ptr, (temp?.ptr ?? 0), id);
 	}
 
 	/** MEOS: sptree_insert_temporal_split */
 	insertTemporalSplit(temp: Temporal, id: bigint, maxboxes: number): boolean {
-		return F.sptree_insert_temporal_split(this.ptr, temp.ptr, id, maxboxes);
+		return F.sptree_insert_temporal_split(this.ptr, (temp?.ptr ?? 0), id, maxboxes);
 	}
 
 	/** MEOS: sptree_insert_tpcbox */
 	insertTpcbox(bbox: TPCBox, id: bigint): boolean {
-		return F.sptree_insert_tpcbox(this.ptr, bbox.ptr, id);
+		return F.sptree_insert_tpcbox(this.ptr, (bbox?.ptr ?? 0), id);
 	}
 
 	/** MEOS: sptree_join */
 	join(sptree2: SPTree, op: string, result: MeosArray): number {
-		return F.sptree_join(this.ptr, sptree2.ptr, F.indexsearchop_from_string(op), result.ptr);
+		return F.sptree_join(this.ptr, (sptree2?.ptr ?? 0), F.indexsearchop_from_string(op), (result?.ptr ?? 0));
 	}
 
 	/** MEOS: sptree_load_span */
@@ -14801,32 +14801,32 @@ export class SPTree extends Value {
 
 	/** MEOS: sptree_search_span */
 	searchSpan(op: string, query: Span, result: MeosArray): number {
-		return F.sptree_search_span(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
+		return F.sptree_search_span(this.ptr, F.indexsearchop_from_string(op), (query?.ptr ?? 0), (result?.ptr ?? 0));
 	}
 
 	/** MEOS: sptree_search_stbox */
 	searchStbox(op: string, query: STBox, result: MeosArray): number {
-		return F.sptree_search_stbox(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
+		return F.sptree_search_stbox(this.ptr, F.indexsearchop_from_string(op), (query?.ptr ?? 0), (result?.ptr ?? 0));
 	}
 
 	/** MEOS: sptree_search_tbox */
 	searchTbox(op: string, query: TBox, result: MeosArray): number {
-		return F.sptree_search_tbox(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
+		return F.sptree_search_tbox(this.ptr, F.indexsearchop_from_string(op), (query?.ptr ?? 0), (result?.ptr ?? 0));
 	}
 
 	/** MEOS: sptree_search_temporal */
 	searchTemporal(op: string, temp: Temporal, result: MeosArray): number {
-		return F.sptree_search_temporal(this.ptr, F.indexsearchop_from_string(op), temp.ptr, result.ptr);
+		return F.sptree_search_temporal(this.ptr, F.indexsearchop_from_string(op), (temp?.ptr ?? 0), (result?.ptr ?? 0));
 	}
 
 	/** MEOS: sptree_search_temporal_dedup */
 	searchTemporalDedup(op: string, temp: Temporal, maxboxes: number, result: MeosArray): number {
-		return F.sptree_search_temporal_dedup(this.ptr, F.indexsearchop_from_string(op), temp.ptr, maxboxes, result.ptr);
+		return F.sptree_search_temporal_dedup(this.ptr, F.indexsearchop_from_string(op), (temp?.ptr ?? 0), maxboxes, (result?.ptr ?? 0));
 	}
 
 	/** MEOS: sptree_search_tpcbox */
 	searchTpcbox(op: string, query: TPCBox, result: MeosArray): number {
-		return F.sptree_search_tpcbox(this.ptr, F.indexsearchop_from_string(op), query.ptr, result.ptr);
+		return F.sptree_search_tpcbox(this.ptr, F.indexsearchop_from_string(op), (query?.ptr ?? 0), (result?.ptr ?? 0));
 	}
 
 	/** MEOS: sptree_create_bigintspan */
@@ -14885,387 +14885,387 @@ export class STBox extends Box {
 
 	/** MEOS: above_stbox_stbox */
 	private _above_stbox_stbox(box2: STBox): boolean {
-		return F.above_stbox_stbox(this.ptr, box2.ptr);
+		return F.above_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: above_stbox_tspatial */
 	private _above_stbox_tspatial(temp: TSpatial): boolean {
-		return F.above_stbox_tspatial(this.ptr, temp.ptr);
+		return F.above_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_stbox_stbox */
 	private _adjacent_stbox_stbox(box2: STBox): boolean {
-		return F.adjacent_stbox_stbox(this.ptr, box2.ptr);
+		return F.adjacent_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_stbox_tspatial */
 	private _adjacent_stbox_tspatial(temp: TSpatial): boolean {
-		return F.adjacent_stbox_tspatial(this.ptr, temp.ptr);
+		return F.adjacent_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_stbox_tstzspan */
 	private _adjacent_stbox_tstzspan(s: TsTzSpan): boolean {
-		return F.adjacent_stbox_tstzspan(this.ptr, s.ptr);
+		return F.adjacent_stbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_stbox_tstzspanset */
 	private _adjacent_stbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.adjacent_stbox_tstzspanset(this.ptr, ss.ptr);
+		return F.adjacent_stbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: after_stbox_stbox */
 	private _after_stbox_stbox(box2: STBox): boolean {
-		return F.after_stbox_stbox(this.ptr, box2.ptr);
+		return F.after_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: after_stbox_tspatial */
 	private _after_stbox_tspatial(temp: TSpatial): boolean {
-		return F.after_stbox_tspatial(this.ptr, temp.ptr);
+		return F.after_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: after_stbox_tstzspan */
 	private _after_stbox_tstzspan(s: TsTzSpan): boolean {
-		return F.after_stbox_tstzspan(this.ptr, s.ptr);
+		return F.after_stbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: after_stbox_tstzspanset */
 	private _after_stbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.after_stbox_tstzspanset(this.ptr, ss.ptr);
+		return F.after_stbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_stbox_tcbuffer */
 	private _always_overlaps_stbox_tcbuffer(temp: TCBuffer): number | null {
-		return F.always_overlaps_stbox_tcbuffer(this.ptr, temp.ptr);
+		return F.always_overlaps_stbox_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_stbox_tcellindex */
 	private _always_overlaps_stbox_tcellindex(temp: TQuadbin): number | null {
-		return F.always_overlaps_stbox_tcellindex(this.ptr, temp.ptr);
+		return F.always_overlaps_stbox_tcellindex(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_stbox_tgeo */
 	private _always_overlaps_stbox_tgeo(temp: TGeo): number | null {
-		return F.always_overlaps_stbox_tgeo(this.ptr, temp.ptr);
+		return F.always_overlaps_stbox_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_stbox_tnpoint */
 	private _always_overlaps_stbox_tnpoint(temp: TNPoint): number | null {
-		return F.always_overlaps_stbox_tnpoint(this.ptr, temp.ptr);
+		return F.always_overlaps_stbox_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_stbox_tpose */
 	private _always_overlaps_stbox_tpose(temp: TPose): number | null {
-		return F.always_overlaps_stbox_tpose(this.ptr, temp.ptr);
+		return F.always_overlaps_stbox_tpose(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_stbox_tposechain */
 	private _always_overlaps_stbox_tposechain(temp: TPoseChain): number | null {
-		return F.always_overlaps_stbox_tposechain(this.ptr, temp.ptr);
+		return F.always_overlaps_stbox_tposechain(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_stbox_trgeometry */
 	private _always_overlaps_stbox_trgeometry(temp: TRGeometry): number | null {
-		return F.always_overlaps_stbox_trgeometry(this.ptr, temp.ptr);
+		return F.always_overlaps_stbox_trgeometry(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: back_stbox_stbox */
 	private _back_stbox_stbox(box2: STBox): boolean {
-		return F.back_stbox_stbox(this.ptr, box2.ptr);
+		return F.back_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: back_stbox_tspatial */
 	private _back_stbox_tspatial(temp: TSpatial): boolean {
-		return F.back_stbox_tspatial(this.ptr, temp.ptr);
+		return F.back_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: before_stbox_stbox */
 	private _before_stbox_stbox(box2: STBox): boolean {
-		return F.before_stbox_stbox(this.ptr, box2.ptr);
+		return F.before_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: before_stbox_tspatial */
 	private _before_stbox_tspatial(temp: TSpatial): boolean {
-		return F.before_stbox_tspatial(this.ptr, temp.ptr);
+		return F.before_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: before_stbox_tstzspan */
 	private _before_stbox_tstzspan(s: TsTzSpan): boolean {
-		return F.before_stbox_tstzspan(this.ptr, s.ptr);
+		return F.before_stbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: before_stbox_tstzspanset */
 	private _before_stbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.before_stbox_tstzspanset(this.ptr, ss.ptr);
+		return F.before_stbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: below_stbox_stbox */
 	private _below_stbox_stbox(box2: STBox): boolean {
-		return F.below_stbox_stbox(this.ptr, box2.ptr);
+		return F.below_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: below_stbox_tspatial */
 	private _below_stbox_tspatial(temp: TSpatial): boolean {
-		return F.below_stbox_tspatial(this.ptr, temp.ptr);
+		return F.below_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_stbox_stbox */
 	private _contained_stbox_stbox(box2: STBox): boolean {
-		return F.contained_stbox_stbox(this.ptr, box2.ptr);
+		return F.contained_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_stbox_tspatial */
 	private _contained_stbox_tspatial(temp: TSpatial): boolean {
-		return F.contained_stbox_tspatial(this.ptr, temp.ptr);
+		return F.contained_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_stbox_tstzspan */
 	private _contained_stbox_tstzspan(s: TsTzSpan): boolean {
-		return F.contained_stbox_tstzspan(this.ptr, s.ptr);
+		return F.contained_stbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_stbox_tstzspanset */
 	private _contained_stbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.contained_stbox_tstzspanset(this.ptr, ss.ptr);
+		return F.contained_stbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_stbox_stbox */
 	private _contains_stbox_stbox(box2: STBox): boolean {
-		return F.contains_stbox_stbox(this.ptr, box2.ptr);
+		return F.contains_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_stbox_tspatial */
 	private _contains_stbox_tspatial(temp: TSpatial): boolean {
-		return F.contains_stbox_tspatial(this.ptr, temp.ptr);
+		return F.contains_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_stbox_tstzspan */
 	private _contains_stbox_tstzspan(s: TsTzSpan): boolean {
-		return F.contains_stbox_tstzspan(this.ptr, s.ptr);
+		return F.contains_stbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_stbox_tstzspanset */
 	private _contains_stbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.contains_stbox_tstzspanset(this.ptr, ss.ptr);
+		return F.contains_stbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_stbox_tcbuffer */
 	private _ever_overlaps_stbox_tcbuffer(temp: TCBuffer): number | null {
-		return F.ever_overlaps_stbox_tcbuffer(this.ptr, temp.ptr);
+		return F.ever_overlaps_stbox_tcbuffer(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_stbox_tcellindex */
 	private _ever_overlaps_stbox_tcellindex(temp: TQuadbin): number | null {
-		return F.ever_overlaps_stbox_tcellindex(this.ptr, temp.ptr);
+		return F.ever_overlaps_stbox_tcellindex(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_stbox_tgeo */
 	private _ever_overlaps_stbox_tgeo(temp: TGeo): number | null {
-		return F.ever_overlaps_stbox_tgeo(this.ptr, temp.ptr);
+		return F.ever_overlaps_stbox_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_stbox_tnpoint */
 	private _ever_overlaps_stbox_tnpoint(temp: TNPoint): number | null {
-		return F.ever_overlaps_stbox_tnpoint(this.ptr, temp.ptr);
+		return F.ever_overlaps_stbox_tnpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_stbox_tpose */
 	private _ever_overlaps_stbox_tpose(temp: TPose): number | null {
-		return F.ever_overlaps_stbox_tpose(this.ptr, temp.ptr);
+		return F.ever_overlaps_stbox_tpose(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_stbox_tposechain */
 	private _ever_overlaps_stbox_tposechain(temp: TPoseChain): number | null {
-		return F.ever_overlaps_stbox_tposechain(this.ptr, temp.ptr);
+		return F.ever_overlaps_stbox_tposechain(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_stbox_trgeometry */
 	private _ever_overlaps_stbox_trgeometry(temp: TRGeometry): number | null {
-		return F.ever_overlaps_stbox_trgeometry(this.ptr, temp.ptr);
+		return F.ever_overlaps_stbox_trgeometry(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: front_stbox_stbox */
 	private _front_stbox_stbox(box2: STBox): boolean {
-		return F.front_stbox_stbox(this.ptr, box2.ptr);
+		return F.front_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: front_stbox_tspatial */
 	private _front_stbox_tspatial(temp: TSpatial): boolean {
-		return F.front_stbox_tspatial(this.ptr, temp.ptr);
+		return F.front_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: left_stbox_stbox */
 	private _left_stbox_stbox(box2: STBox): boolean {
-		return F.left_stbox_stbox(this.ptr, box2.ptr);
+		return F.left_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: left_stbox_tspatial */
 	private _left_stbox_tspatial(temp: TSpatial): boolean {
-		return F.left_stbox_tspatial(this.ptr, temp.ptr);
+		return F.left_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_stbox_geo */
 	private _nad_stbox_geo(gs: Geo, spheroid: boolean): number | null {
-		return F.nad_stbox_geo(this.ptr, gs.ptr, spheroid);
+		return F.nad_stbox_geo(this.ptr, (gs?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: nad_stbox_stbox */
 	private _nad_stbox_stbox(box2: STBox, spheroid: boolean = true): number | null {
-		return F.nad_stbox_stbox(this.ptr, box2.ptr, spheroid);
+		return F.nad_stbox_stbox(this.ptr, (box2?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: nad_stbox_trgeometry */
 	private _nad_stbox_trgeometry(temp: TRGeometry): number {
-		return F.nad_stbox_trgeometry(this.ptr, temp.ptr);
+		return F.nad_stbox_trgeometry(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overabove_stbox_stbox */
 	private _overabove_stbox_stbox(box2: STBox): boolean {
-		return F.overabove_stbox_stbox(this.ptr, box2.ptr);
+		return F.overabove_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overabove_stbox_tspatial */
 	private _overabove_stbox_tspatial(temp: TSpatial): boolean {
-		return F.overabove_stbox_tspatial(this.ptr, temp.ptr);
+		return F.overabove_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_stbox_stbox */
 	private _overafter_stbox_stbox(box2: STBox): boolean {
-		return F.overafter_stbox_stbox(this.ptr, box2.ptr);
+		return F.overafter_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_stbox_tspatial */
 	private _overafter_stbox_tspatial(temp: TSpatial): boolean {
-		return F.overafter_stbox_tspatial(this.ptr, temp.ptr);
+		return F.overafter_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_stbox_tstzspan */
 	private _overafter_stbox_tstzspan(s: TsTzSpan): boolean {
-		return F.overafter_stbox_tstzspan(this.ptr, s.ptr);
+		return F.overafter_stbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_stbox_tstzspanset */
 	private _overafter_stbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.overafter_stbox_tstzspanset(this.ptr, ss.ptr);
+		return F.overafter_stbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overback_stbox_stbox */
 	private _overback_stbox_stbox(box2: STBox): boolean {
-		return F.overback_stbox_stbox(this.ptr, box2.ptr);
+		return F.overback_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overback_stbox_tspatial */
 	private _overback_stbox_tspatial(temp: TSpatial): boolean {
-		return F.overback_stbox_tspatial(this.ptr, temp.ptr);
+		return F.overback_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_stbox_stbox */
 	private _overbefore_stbox_stbox(box2: STBox): boolean {
-		return F.overbefore_stbox_stbox(this.ptr, box2.ptr);
+		return F.overbefore_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_stbox_tspatial */
 	private _overbefore_stbox_tspatial(temp: TSpatial): boolean {
-		return F.overbefore_stbox_tspatial(this.ptr, temp.ptr);
+		return F.overbefore_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_stbox_tstzspan */
 	private _overbefore_stbox_tstzspan(s: TsTzSpan): boolean {
-		return F.overbefore_stbox_tstzspan(this.ptr, s.ptr);
+		return F.overbefore_stbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_stbox_tstzspanset */
 	private _overbefore_stbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.overbefore_stbox_tstzspanset(this.ptr, ss.ptr);
+		return F.overbefore_stbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overbelow_stbox_stbox */
 	private _overbelow_stbox_stbox(box2: STBox): boolean {
-		return F.overbelow_stbox_stbox(this.ptr, box2.ptr);
+		return F.overbelow_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overbelow_stbox_tspatial */
 	private _overbelow_stbox_tspatial(temp: TSpatial): boolean {
-		return F.overbelow_stbox_tspatial(this.ptr, temp.ptr);
+		return F.overbelow_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overfront_stbox_stbox */
 	private _overfront_stbox_stbox(box2: STBox): boolean {
-		return F.overfront_stbox_stbox(this.ptr, box2.ptr);
+		return F.overfront_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overfront_stbox_tspatial */
 	private _overfront_stbox_tspatial(temp: TSpatial): boolean {
-		return F.overfront_stbox_tspatial(this.ptr, temp.ptr);
+		return F.overfront_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_stbox_stbox */
 	private _overlaps_stbox_stbox(box2: STBox): boolean {
-		return F.overlaps_stbox_stbox(this.ptr, box2.ptr);
+		return F.overlaps_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_stbox_tspatial */
 	private _overlaps_stbox_tspatial(temp: TSpatial): boolean {
-		return F.overlaps_stbox_tspatial(this.ptr, temp.ptr);
+		return F.overlaps_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_stbox_tstzspan */
 	private _overlaps_stbox_tstzspan(s: TsTzSpan): boolean {
-		return F.overlaps_stbox_tstzspan(this.ptr, s.ptr);
+		return F.overlaps_stbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_stbox_tstzspanset */
 	private _overlaps_stbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.overlaps_stbox_tstzspanset(this.ptr, ss.ptr);
+		return F.overlaps_stbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_stbox_stbox */
 	private _overleft_stbox_stbox(box2: STBox): boolean {
-		return F.overleft_stbox_stbox(this.ptr, box2.ptr);
+		return F.overleft_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_stbox_tspatial */
 	private _overleft_stbox_tspatial(temp: TSpatial): boolean {
-		return F.overleft_stbox_tspatial(this.ptr, temp.ptr);
+		return F.overleft_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_stbox_stbox */
 	private _overright_stbox_stbox(box2: STBox): boolean {
-		return F.overright_stbox_stbox(this.ptr, box2.ptr);
+		return F.overright_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_stbox_tspatial */
 	private _overright_stbox_tspatial(temp: TSpatial): boolean {
-		return F.overright_stbox_tspatial(this.ptr, temp.ptr);
+		return F.overright_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: right_stbox_stbox */
 	private _right_stbox_stbox(box2: STBox): boolean {
-		return F.right_stbox_stbox(this.ptr, box2.ptr);
+		return F.right_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: right_stbox_tspatial */
 	private _right_stbox_tspatial(temp: TSpatial): boolean {
-		return F.right_stbox_tspatial(this.ptr, temp.ptr);
+		return F.right_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: same_stbox_stbox */
 	private _same_stbox_stbox(box2: STBox): boolean {
-		return F.same_stbox_stbox(this.ptr, box2.ptr);
+		return F.same_stbox_stbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: same_stbox_tspatial */
 	private _same_stbox_tspatial(temp: TSpatial): boolean {
-		return F.same_stbox_tspatial(this.ptr, temp.ptr);
+		return F.same_stbox_tspatial(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: same_stbox_tstzspan */
 	private _same_stbox_tstzspan(s: TsTzSpan): boolean {
-		return F.same_stbox_tstzspan(this.ptr, s.ptr);
+		return F.same_stbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: same_stbox_tstzspanset */
 	private _same_stbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.same_stbox_tstzspanset(this.ptr, ss.ptr);
+		return F.same_stbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: above_stbox_stbox, above_stbox_tspatial, chosen by the arguments' types */
@@ -15409,7 +15409,7 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_cmp */
 	cmp(box2: STBox): number {
-		return F.stbox_cmp(this.ptr, box2.ptr);
+		return F.stbox_cmp(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_stbox_stbox, contained_stbox_tstzspan, contained_stbox_tstzspanset, contained_stbox_tspatial, chosen by the arguments' types */
@@ -15464,7 +15464,7 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_eq */
 	eq(box2: STBox): boolean {
-		return F.stbox_eq(this.ptr, box2.ptr);
+		return F.stbox_eq(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_stbox_tgeo, ever_overlaps_stbox_tcbuffer, ever_overlaps_stbox_tcellindex, ever_overlaps_stbox_tnpoint, ever_overlaps_stbox_tpose, ever_overlaps_stbox_tposechain, ever_overlaps_stbox_trgeometry, chosen by the arguments' types */
@@ -15493,11 +15493,11 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_expand_time */
 	expandTime(interv: Interval): this | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		try {
 			return wrapSTBoxOrNull(F.stbox_expand_time(this.ptr, _interv)) as this | null;
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 	}
 
@@ -15512,7 +15512,7 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_ge */
 	ge(box2: STBox): boolean {
-		return F.stbox_ge(this.ptr, box2.ptr);
+		return F.stbox_ge(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: stbox_get_space */
@@ -15522,7 +15522,7 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_gt */
 	gt(box2: STBox): boolean {
-		return F.stbox_gt(this.ptr, box2.ptr);
+		return F.stbox_gt(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: stbox_hash */
@@ -15552,7 +15552,7 @@ export class STBox extends Box {
 
 	/** MEOS: intersection_stbox_stbox */
 	intersection(box2: STBox): this | null {
-		return wrapSTBoxOrNull(F.intersection_stbox_stbox(this.ptr, box2.ptr)) as this | null;
+		return wrapSTBoxOrNull(F.intersection_stbox_stbox(this.ptr, (box2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: stbox_isgeodetic */
@@ -15562,7 +15562,7 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_le */
 	le(box2: STBox): boolean {
-		return F.stbox_le(this.ptr, box2.ptr);
+		return F.stbox_le(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: left_stbox_stbox, left_stbox_tspatial, chosen by the arguments' types */
@@ -15576,7 +15576,7 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_lt */
 	lt(box2: STBox): boolean {
-		return F.stbox_lt(this.ptr, box2.ptr);
+		return F.stbox_lt(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_stbox_geo, nad_stbox_stbox, nad_stbox_trgeometry, chosen by the arguments' types */
@@ -15592,7 +15592,7 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_ne */
 	ne(box2: STBox): boolean {
-		return F.stbox_ne(this.ptr, box2.ptr);
+		return F.stbox_ne(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overabove_stbox_stbox, overabove_stbox_tspatial, chosen by the arguments' types */
@@ -15742,11 +15742,11 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_scale_time */
 	scaleTime(duration: Interval): this {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSTBox(F.stbox_scale_time(this.ptr, _duration)) as this;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -15757,23 +15757,23 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_shift_scale_time */
 	shiftScaleTime(shift: Interval, duration: Interval): this {
-		const _shift = _putInterval(shift);
-		const _duration = _putInterval(duration);
+		const _shift = shift ? _putInterval(shift) : 0;
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSTBox(F.stbox_shift_scale_time(this.ptr, _shift, _duration)) as this;
 		} finally {
-			_free(_shift);
-			_free(_duration);
+			if (_shift) _free(_shift);
+			if (_duration) _free(_duration);
 		}
 	}
 
 	/** MEOS: stbox_shift_time */
 	shiftTime(shift: Interval): this {
-		const _shift = _putInterval(shift);
+		const _shift = shift ? _putInterval(shift) : 0;
 		try {
 			return wrapSTBox(F.stbox_shift_time(this.ptr, _shift)) as this;
 		} finally {
-			_free(_shift);
+			if (_shift) _free(_shift);
 		}
 	}
 
@@ -15787,7 +15787,7 @@ export class STBox extends Box {
 		const _answered = ((): STBox[] => {
 			const _count = _alloc(4);
 			try {
-				const _arr = F.stbox_space_tiles(this.ptr, xsize, ysize, zsize, sorigin.ptr, border_inc, _count);
+				const _arr = F.stbox_space_tiles(this.ptr, xsize, ysize, zsize, (sorigin?.ptr ?? 0), border_inc, _count);
 				if (!_arr) return [];
 				try {
 					const _n = _view(_count, 4).getInt32(0, true);
@@ -15808,10 +15808,10 @@ export class STBox extends Box {
 	/** MEOS: stbox_space_time_tiles */
 	spaceTimeTiles(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, border_inc: boolean, zone: string): IndexSTBox[] {
 		const _answered = ((): STBox[] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _count = _alloc(4);
 			try {
-				const _arr = F.stbox_space_time_tiles(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, border_inc, zone, _count);
+				const _arr = F.stbox_space_time_tiles(this.ptr, xsize, ysize, zsize, _duration, (sorigin?.ptr ?? 0), torigin, border_inc, zone, _count);
 				if (!_arr) return [];
 				try {
 					const _n = _view(_count, 4).getInt32(0, true);
@@ -15823,7 +15823,7 @@ export class STBox extends Box {
 					_free(_arr);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_count);
 			}
 		})();
@@ -15832,7 +15832,7 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_spatial_distance */
 	spatialDistance(box2: STBox): number {
-		return F.stbox_spatial_distance(this.ptr, box2.ptr);
+		return F.stbox_spatial_distance(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: stbox_srid */
@@ -15843,7 +15843,7 @@ export class STBox extends Box {
 	/** MEOS: stbox_time_tiles */
 	timeTiles(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): IndexSTBox[] {
 		const _answered = ((): STBox[] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _count = _alloc(4);
 			try {
 				const _arr = F.stbox_time_tiles(this.ptr, _duration, torigin, border_inc, zone, _count);
@@ -15858,7 +15858,7 @@ export class STBox extends Box {
 					_free(_arr);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_count);
 			}
 		})();
@@ -15927,7 +15927,7 @@ export class STBox extends Box {
 
 	/** MEOS: union_stbox_stbox */
 	union(box2: STBox, strict: boolean): this {
-		return wrapSTBox(F.union_stbox_stbox(this.ptr, box2.ptr, strict)) as this;
+		return wrapSTBox(F.union_stbox_stbox(this.ptr, (box2?.ptr ?? 0), strict)) as this;
 	}
 
 	/** MEOS: stbox_volume */
@@ -15968,7 +15968,7 @@ export class STBox extends Box {
 	/** Aggregate extent: MEOS stbox_extent_transfn over the values, its state the answer */
 	static extent(values: STBox[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.stbox_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.stbox_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -15984,22 +15984,22 @@ export class STBox extends Box {
 
 	/** MEOS: box3d_to_stbox */
 	static fromBox3d(bbox: BOX3D): STBox {
-		const _bbox = _putBOX3D(bbox);
+		const _bbox = bbox ? _putBOX3D(bbox) : 0;
 		try {
 			return wrapSTBox(F.box3d_to_stbox(_bbox)) as STBox;
 		} finally {
-			_free(_bbox);
+			if (_bbox) _free(_bbox);
 		}
 	}
 
 	/** MEOS: cbuffer_timestamptz_to_stbox */
 	static fromCbufferTimestamptz(cb: CBuffer, t: TimestampTz): STBox {
-		return wrapSTBox(F.cbuffer_timestamptz_to_stbox(cb.ptr, t)) as STBox;
+		return wrapSTBox(F.cbuffer_timestamptz_to_stbox((cb?.ptr ?? 0), t)) as STBox;
 	}
 
 	/** MEOS: cbuffer_tstzspan_to_stbox */
 	static fromCbufferTstzspan(cb: CBuffer, s: Span): STBox {
-		return wrapSTBox(F.cbuffer_tstzspan_to_stbox(cb.ptr, s.ptr)) as STBox;
+		return wrapSTBox(F.cbuffer_tstzspan_to_stbox((cb?.ptr ?? 0), (s?.ptr ?? 0))) as STBox;
 	}
 
 	/** MEOS: stbox_from_wkb */
@@ -16014,22 +16014,22 @@ export class STBox extends Box {
 
 	/** MEOS: gbox_to_stbox */
 	static fromGbox(bbox: GBOX): STBox {
-		const _bbox = _putGBOX(bbox);
+		const _bbox = bbox ? _putGBOX(bbox) : 0;
 		try {
 			return wrapSTBox(F.gbox_to_stbox(_bbox)) as STBox;
 		} finally {
-			_free(_bbox);
+			if (_bbox) _free(_bbox);
 		}
 	}
 
 	/** MEOS: geo_timestamptz_to_stbox */
 	static fromGeoTimestamptz(gs: Geo, t: TimestampTz): STBox | null {
-		return wrapSTBoxOrNull(F.geo_timestamptz_to_stbox(gs.ptr, t)) as STBox | null;
+		return wrapSTBoxOrNull(F.geo_timestamptz_to_stbox((gs?.ptr ?? 0), t)) as STBox | null;
 	}
 
 	/** MEOS: geo_tstzspan_to_stbox */
 	static fromGeoTstzspan(gs: Geo, s: Span): STBox | null {
-		return wrapSTBoxOrNull(F.geo_tstzspan_to_stbox(gs.ptr, s.ptr)) as STBox | null;
+		return wrapSTBoxOrNull(F.geo_tstzspan_to_stbox((gs?.ptr ?? 0), (s?.ptr ?? 0))) as STBox | null;
 	}
 
 	/** MEOS: h3index_timestamptz_to_stbox */
@@ -16039,7 +16039,7 @@ export class STBox extends Box {
 
 	/** MEOS: h3index_tstzspan_to_stbox */
 	static fromH3indexTstzspan(cell: H3Index, s: Span): STBox {
-		return wrapSTBox(F.h3index_tstzspan_to_stbox(cell.value, s.ptr)) as STBox;
+		return wrapSTBox(F.h3index_tstzspan_to_stbox(cell.value, (s?.ptr ?? 0))) as STBox;
 	}
 
 	/** MEOS: stbox_from_hexwkb */
@@ -16054,32 +16054,32 @@ export class STBox extends Box {
 
 	/** MEOS: npoint_timestamptz_to_stbox */
 	static fromNpointTimestamptz(np: NPoint, t: TimestampTz): STBox {
-		return wrapSTBox(F.npoint_timestamptz_to_stbox(np.ptr, t)) as STBox;
+		return wrapSTBox(F.npoint_timestamptz_to_stbox((np?.ptr ?? 0), t)) as STBox;
 	}
 
 	/** MEOS: npoint_tstzspan_to_stbox */
 	static fromNpointTstzspan(np: NPoint, s: Span): STBox {
-		return wrapSTBox(F.npoint_tstzspan_to_stbox(np.ptr, s.ptr)) as STBox;
+		return wrapSTBox(F.npoint_tstzspan_to_stbox((np?.ptr ?? 0), (s?.ptr ?? 0))) as STBox;
 	}
 
 	/** MEOS: posechain_timestamptz_to_stbox */
 	static fromPosechainTimestamptz(pc: PoseChain, t: TimestampTz): STBox {
-		return wrapSTBox(F.posechain_timestamptz_to_stbox(pc.ptr, t)) as STBox;
+		return wrapSTBox(F.posechain_timestamptz_to_stbox((pc?.ptr ?? 0), t)) as STBox;
 	}
 
 	/** MEOS: posechain_tstzspan_to_stbox */
 	static fromPosechainTstzspan(pc: PoseChain, s: Span): STBox {
-		return wrapSTBox(F.posechain_tstzspan_to_stbox(pc.ptr, s.ptr)) as STBox;
+		return wrapSTBox(F.posechain_tstzspan_to_stbox((pc?.ptr ?? 0), (s?.ptr ?? 0))) as STBox;
 	}
 
 	/** MEOS: pose_timestamptz_to_stbox */
 	static fromPoseTimestamptz(pose: Pose, t: TimestampTz): STBox {
-		return wrapSTBox(F.pose_timestamptz_to_stbox(pose.ptr, t)) as STBox;
+		return wrapSTBox(F.pose_timestamptz_to_stbox((pose?.ptr ?? 0), t)) as STBox;
 	}
 
 	/** MEOS: pose_tstzspan_to_stbox */
 	static fromPoseTstzspan(pose: Pose, s: Span): STBox {
-		return wrapSTBox(F.pose_tstzspan_to_stbox(pose.ptr, s.ptr)) as STBox;
+		return wrapSTBox(F.pose_tstzspan_to_stbox((pose?.ptr ?? 0), (s?.ptr ?? 0))) as STBox;
 	}
 
 	/** MEOS: quadbin_timestamptz_to_stbox */
@@ -16089,7 +16089,7 @@ export class STBox extends Box {
 
 	/** MEOS: quadbin_tstzspan_to_stbox */
 	static fromQuadbinTstzspan(cell: Quadbin, s: Span): STBox {
-		return wrapSTBox(F.quadbin_tstzspan_to_stbox(cell.value, s.ptr)) as STBox;
+		return wrapSTBox(F.quadbin_tstzspan_to_stbox(cell.value, (s?.ptr ?? 0))) as STBox;
 	}
 
 	/** MEOS: s2cell_timestamptz_to_stbox */
@@ -16099,7 +16099,7 @@ export class STBox extends Box {
 
 	/** MEOS: s2cell_tstzspan_to_stbox */
 	static fromS2cellTstzspan(cell: S2Cell, s: Span): STBox {
-		return wrapSTBox(F.s2cell_tstzspan_to_stbox(cell.value, s.ptr)) as STBox;
+		return wrapSTBox(F.s2cell_tstzspan_to_stbox(cell.value, (s?.ptr ?? 0))) as STBox;
 	}
 
 	/** MEOS: stbox_in */
@@ -16114,32 +16114,32 @@ export class STBox extends Box {
 
 	/** MEOS: stbox_get_space_tile */
 	static getSpaceTile(point: Geo, xsize: number, ysize: number, zsize: number, sorigin: Geo): STBox | null {
-		return wrapSTBoxOrNull(F.stbox_get_space_tile(point.ptr, xsize, ysize, zsize, sorigin.ptr)) as STBox | null;
+		return wrapSTBoxOrNull(F.stbox_get_space_tile((point?.ptr ?? 0), xsize, ysize, zsize, (sorigin?.ptr ?? 0))) as STBox | null;
 	}
 
 	/** MEOS: stbox_get_space_time_tile */
 	static getSpaceTimeTile(point: Geo, t: TimestampTz, xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, zone: string): STBox | null {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
-			return wrapSTBoxOrNull(F.stbox_get_space_time_tile(point.ptr, t, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, zone)) as STBox | null;
+			return wrapSTBoxOrNull(F.stbox_get_space_time_tile((point?.ptr ?? 0), t, xsize, ysize, zsize, _duration, (sorigin?.ptr ?? 0), torigin, zone)) as STBox | null;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
 	/** MEOS: stbox_get_time_tile */
 	static getTimeTile(t: TimestampTz, duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): STBox {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSTBox(F.stbox_get_time_tile(t, _duration, torigin, zone)) as STBox;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
 	/** MEOS: stbox_make */
 	static make(hasx: boolean, hasz: boolean, geodetic: boolean, srid: number, xmin: number, xmax: number, ymin: number, ymax: number, zmin: number, zmax: number, s: Span | null): STBox {
-		return wrapSTBox(F.stbox_make(hasx, hasz, geodetic, srid, xmin, xmax, ymin, ymax, zmin, zmax, (s === null ? 0 : s.ptr))) as STBox;
+		return wrapSTBox(F.stbox_make(hasx, hasz, geodetic, srid, xmin, xmax, ymin, ymax, zmin, zmax, (s?.ptr ?? 0))) as STBox;
 	}
 }
 
@@ -16194,7 +16194,7 @@ export class SpanStats extends Value {
 
 	/** MEOS: span_stats_joinsel */
 	joinsel(oper: number, stats2: SpanStats): number {
-		return F.span_stats_joinsel(this.ptr, oper, stats2.ptr);
+		return F.span_stats_joinsel(this.ptr, oper, (stats2?.ptr ?? 0));
 	}
 
 	/** MEOS: span_stats_lengths */
@@ -16219,7 +16219,7 @@ export class SpanStats extends Value {
 
 	/** MEOS: span_stats_sel */
 	sel(oper: number, s: Span): number {
-		return F.span_stats_sel(this.ptr, oper, s.ptr);
+		return F.span_stats_sel(this.ptr, oper, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: span_stats_serialize */
@@ -16259,92 +16259,92 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: adjacent_temporal_tstzspan */
 	private _adjacent_temporal_tstzspan(s: TsTzSpan): boolean {
-		return F.adjacent_temporal_tstzspan(this.ptr, s.ptr);
+		return F.adjacent_temporal_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_temporal_tstzspanset */
 	private _adjacent_temporal_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.adjacent_temporal_tstzspanset(this.ptr, ss.ptr);
+		return F.adjacent_temporal_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: after_temporal_tstzspan */
 	private _after_temporal_tstzspan(s: TsTzSpan): boolean {
-		return F.after_temporal_tstzspan(this.ptr, s.ptr);
+		return F.after_temporal_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: after_temporal_tstzspanset */
 	private _after_temporal_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.after_temporal_tstzspanset(this.ptr, ss.ptr);
+		return F.after_temporal_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: before_temporal_tstzspan */
 	private _before_temporal_tstzspan(s: TsTzSpan): boolean {
-		return F.before_temporal_tstzspan(this.ptr, s.ptr);
+		return F.before_temporal_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: before_temporal_tstzspanset */
 	private _before_temporal_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.before_temporal_tstzspanset(this.ptr, ss.ptr);
+		return F.before_temporal_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_temporal_tstzspan */
 	private _contained_temporal_tstzspan(s: TsTzSpan): boolean {
-		return F.contained_temporal_tstzspan(this.ptr, s.ptr);
+		return F.contained_temporal_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_temporal_tstzspanset */
 	private _contained_temporal_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.contained_temporal_tstzspanset(this.ptr, ss.ptr);
+		return F.contained_temporal_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_temporal_tstzspan */
 	private _contains_temporal_tstzspan(s: TsTzSpan): boolean {
-		return F.contains_temporal_tstzspan(this.ptr, s.ptr);
+		return F.contains_temporal_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_temporal_tstzspanset */
 	private _contains_temporal_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.contains_temporal_tstzspanset(this.ptr, ss.ptr);
+		return F.contains_temporal_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_temporal_tstzspan */
 	private _overafter_temporal_tstzspan(s: TsTzSpan): boolean {
-		return F.overafter_temporal_tstzspan(this.ptr, s.ptr);
+		return F.overafter_temporal_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_temporal_tstzspanset */
 	private _overafter_temporal_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.overafter_temporal_tstzspanset(this.ptr, ss.ptr);
+		return F.overafter_temporal_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_temporal_tstzspan */
 	private _overbefore_temporal_tstzspan(s: TsTzSpan): boolean {
-		return F.overbefore_temporal_tstzspan(this.ptr, s.ptr);
+		return F.overbefore_temporal_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_temporal_tstzspanset */
 	private _overbefore_temporal_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.overbefore_temporal_tstzspanset(this.ptr, ss.ptr);
+		return F.overbefore_temporal_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_temporal_tstzspan */
 	private _overlaps_temporal_tstzspan(s: TsTzSpan): boolean {
-		return F.overlaps_temporal_tstzspan(this.ptr, s.ptr);
+		return F.overlaps_temporal_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_temporal_tstzspanset */
 	private _overlaps_temporal_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.overlaps_temporal_tstzspanset(this.ptr, ss.ptr);
+		return F.overlaps_temporal_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: same_temporal_tstzspan */
 	private _same_temporal_tstzspan(s: TsTzSpan): boolean {
-		return F.same_temporal_tstzspan(this.ptr, s.ptr);
+		return F.same_temporal_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: same_temporal_tstzspanset */
 	private _same_temporal_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.same_temporal_tstzspanset(this.ptr, ss.ptr);
+		return F.same_temporal_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_temporal_tstzspan, adjacent_temporal_tstzspanset, chosen by the arguments' types */
@@ -16358,7 +16358,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: always_eq_temporal_temporal */
 	aEqual(temp2: Temporal): number | null {
-		return F.always_eq_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_eq_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: after_temporal_tstzspan, after_temporal_tstzspanset, chosen by the arguments' types */
@@ -16377,74 +16377,74 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: always_ge_temporal_temporal */
 	aGreaterEqual(temp2: Temporal): number | null {
-		return F.always_ge_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_ge_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_gt_temporal_temporal */
 	aGreaterThan(temp2: Temporal): number | null {
-		return F.always_gt_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_gt_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_le_temporal_temporal */
 	aLessEqual(temp2: Temporal): number | null {
-		return F.always_le_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_le_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_lt_temporal_temporal */
 	aLessThan(temp2: Temporal): number | null {
-		return F.always_lt_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_lt_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_temporal_temporal */
 	alwaysEqual(temp2: Temporal): number | null {
-		return F.always_eq_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_eq_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ge_temporal_temporal */
 	alwaysGreaterEqual(temp2: Temporal): number | null {
-		return F.always_ge_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_ge_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_gt_temporal_temporal */
 	alwaysGreaterThan(temp2: Temporal): number | null {
-		return F.always_gt_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_gt_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_le_temporal_temporal */
 	alwaysLessEqual(temp2: Temporal): number | null {
-		return F.always_le_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_le_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_lt_temporal_temporal */
 	alwaysLessThan(temp2: Temporal): number | null {
-		return F.always_lt_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_lt_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_temporal_temporal */
 	alwaysNotEqual(temp2: Temporal): number | null {
-		return F.always_ne_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_ne_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_temporal_temporal */
 	alwaysOverlaps(temp2: Temporal): number | null {
-		return F.always_overlaps_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_overlaps_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_temporal_temporal */
 	aNotEqual(temp2: Temporal): number | null {
-		return F.always_ne_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_ne_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_temporal_temporal */
 	aOverlaps(temp2: Temporal): number | null {
-		return F.always_overlaps_temporal_temporal(this.ptr, temp2.ptr);
+		return F.always_overlaps_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: temporal_append_tinstant */
 	appendTinstant(inst: Temporal, interp: string, maxdist: number, maxt: Interval | null, expand: boolean): this {
-		const _maxt = maxt === null ? 0 : _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		try {
-			const _raw = F.temporal_append_tinstant(this.ptr, inst.ptr, F.interptype_from_string(interp), maxdist, _maxt, expand);
+			const _raw = F.temporal_append_tinstant(this.ptr, (inst?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt, expand);
 			if (expand) _giveUp(this);
 			const _answer = wrapTemporal(_raw) as this;
 			return _answer;
@@ -16455,7 +16455,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_append_tsequence */
 	appendTsequence(seq: Temporal, expand: boolean): this {
-		const _raw = F.temporal_append_tsequence(this.ptr, seq.ptr, expand);
+		const _raw = F.temporal_append_tsequence(this.ptr, (seq?.ptr ?? 0), expand);
 		if (expand) _giveUp(this);
 		const _answer = wrapTemporal(_raw) as this;
 		return _answer;
@@ -16513,27 +16513,27 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_at_tstzset */
 	atTstzset(s: Set): this | null {
-		return wrapTemporalOrNull(F.temporal_at_tstzset(this.ptr, s.ptr)) as this | null;
+		return wrapTemporalOrNull(F.temporal_at_tstzset(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: temporal_at_tstzspan */
 	atTstzspan(s: Span): this | null {
-		return wrapTemporalOrNull(F.temporal_at_tstzspan(this.ptr, s.ptr)) as this | null;
+		return wrapTemporalOrNull(F.temporal_at_tstzspan(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: temporal_at_tstzspanset */
 	atTstzspanset(ss: SpanSet): this | null {
-		return wrapTemporalOrNull(F.temporal_at_tstzspanset(this.ptr, ss.ptr)) as this | null;
+		return wrapTemporalOrNull(F.temporal_at_tstzspanset(this.ptr, (ss?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: temporal_at_values */
 	atValues(set: Set): this | null {
-		return wrapTemporalOrNull(F.temporal_at_values(this.ptr, set.ptr)) as this | null;
+		return wrapTemporalOrNull(F.temporal_at_values(this.ptr, (set?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: temporal_average_hausdorff_distance */
 	averageHausdorffDistance(temp2: Temporal, spheroid: boolean): number | null {
-		return F.temporal_average_hausdorff_distance(this.ptr, temp2.ptr, spheroid);
+		return F.temporal_average_hausdorff_distance(this.ptr, (temp2?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: temporal_basetype_name */
@@ -16557,7 +16557,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_cmp */
 	cmp(temp2: Temporal): number {
-		return F.temporal_cmp(this.ptr, temp2.ptr);
+		return F.temporal_cmp(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_temporal_tstzspan, contained_temporal_tstzspanset, chosen by the arguments' types */
@@ -16590,17 +16590,17 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_delete_tstzset */
 	deleteTstzset(s: Set, connect: boolean = true): this | null {
-		return wrapTemporalOrNull(F.temporal_delete_tstzset(this.ptr, s.ptr, connect)) as this | null;
+		return wrapTemporalOrNull(F.temporal_delete_tstzset(this.ptr, (s?.ptr ?? 0), connect)) as this | null;
 	}
 
 	/** MEOS: temporal_delete_tstzspan */
 	deleteTstzspan(s: Span, connect: boolean = true): this | null {
-		return wrapTemporalOrNull(F.temporal_delete_tstzspan(this.ptr, s.ptr, connect)) as this | null;
+		return wrapTemporalOrNull(F.temporal_delete_tstzspan(this.ptr, (s?.ptr ?? 0), connect)) as this | null;
 	}
 
 	/** MEOS: temporal_delete_tstzspanset */
 	deleteTstzspanset(ss: SpanSet, connect: boolean = true): this | null {
-		return wrapTemporalOrNull(F.temporal_delete_tstzspanset(this.ptr, ss.ptr, connect)) as this | null;
+		return wrapTemporalOrNull(F.temporal_delete_tstzspanset(this.ptr, (ss?.ptr ?? 0), connect)) as this | null;
 	}
 
 	/** MEOS: temporal_derivative */
@@ -16620,7 +16620,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_dyn_time_warp_distance */
 	dynTimeWarpDistance(temp2: Temporal, spheroid: boolean): number | null {
-		return F.temporal_dyn_time_warp_distance(this.ptr, temp2.ptr, spheroid);
+		return F.temporal_dyn_time_warp_distance(this.ptr, (temp2?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: temporal_dyn_time_warp_path */
@@ -16628,7 +16628,7 @@ export class Temporal extends MeosObject {
 		const _answered = ((): Match[] => {
 			const _count = _alloc(4);
 			try {
-				const _arr = F.temporal_dyn_time_warp_path(this.ptr, temp2.ptr, spheroid, _count);
+				const _arr = F.temporal_dyn_time_warp_path(this.ptr, (temp2?.ptr ?? 0), spheroid, _count);
 				if (!_arr) return [];
 				try {
 					const _n = _view(_count, 4).getInt32(0, true);
@@ -16648,27 +16648,27 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: ever_eq_temporal_temporal */
 	eEqual(temp2: Temporal): number | null {
-		return F.ever_eq_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_eq_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ge_temporal_temporal */
 	eGreaterEqual(temp2: Temporal): number | null {
-		return F.ever_ge_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_ge_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_gt_temporal_temporal */
 	eGreaterThan(temp2: Temporal): number | null {
-		return F.ever_gt_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_gt_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_le_temporal_temporal */
 	eLessEqual(temp2: Temporal): number | null {
-		return F.ever_le_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_le_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_lt_temporal_temporal */
 	eLessThan(temp2: Temporal): number | null {
-		return F.ever_lt_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_lt_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: temporal_end_instant */
@@ -16688,52 +16688,52 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: ever_ne_temporal_temporal */
 	eNotEqual(temp2: Temporal): number | null {
-		return F.ever_ne_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_ne_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_temporal_temporal */
 	eOverlaps(temp2: Temporal): number | null {
-		return F.ever_overlaps_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_overlaps_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: temporal_eq */
 	eq(temp2: Temporal): boolean {
-		return F.temporal_eq(this.ptr, temp2.ptr);
+		return F.temporal_eq(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_temporal_temporal */
 	everEqual(temp2: Temporal): number | null {
-		return F.ever_eq_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_eq_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ge_temporal_temporal */
 	everGreaterEqual(temp2: Temporal): number | null {
-		return F.ever_ge_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_ge_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_gt_temporal_temporal */
 	everGreaterThan(temp2: Temporal): number | null {
-		return F.ever_gt_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_gt_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_le_temporal_temporal */
 	everLessEqual(temp2: Temporal): number | null {
-		return F.ever_le_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_le_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_lt_temporal_temporal */
 	everLessThan(temp2: Temporal): number | null {
-		return F.ever_lt_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_lt_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_temporal_temporal */
 	everNotEqual(temp2: Temporal): number | null {
-		return F.ever_ne_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_ne_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_temporal_temporal */
 	everOverlaps(temp2: Temporal): number | null {
-		return F.ever_overlaps_temporal_temporal(this.ptr, temp2.ptr);
+		return F.ever_overlaps_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: temporal_extended_kalman_filter */
@@ -16743,7 +16743,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_frechet_distance */
 	frechetDistance(temp2: Temporal, spheroid: boolean): number | null {
-		return F.temporal_frechet_distance(this.ptr, temp2.ptr, spheroid);
+		return F.temporal_frechet_distance(this.ptr, (temp2?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: temporal_frechet_distance_path */
@@ -16751,7 +16751,7 @@ export class Temporal extends MeosObject {
 		const _answered = ((): Match[] => {
 			const _count = _alloc(4);
 			try {
-				const _arr = F.temporal_frechet_distance_path(this.ptr, temp2.ptr, spheroid, _count);
+				const _arr = F.temporal_frechet_distance_path(this.ptr, (temp2?.ptr ?? 0), spheroid, _count);
 				if (!_arr) return [];
 				try {
 					const _n = _view(_count, 4).getInt32(0, true);
@@ -16771,12 +16771,12 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_ge */
 	ge(temp2: Temporal): boolean {
-		return F.temporal_ge(this.ptr, temp2.ptr);
+		return F.temporal_ge(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: temporal_gt */
 	gt(temp2: Temporal): boolean {
-		return F.temporal_gt(this.ptr, temp2.ptr);
+		return F.temporal_gt(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: temporal_hash */
@@ -16791,12 +16791,12 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_hausdorff_distance */
 	hausdorffDistance(temp2: Temporal, spheroid: boolean): number | null {
-		return F.temporal_hausdorff_distance(this.ptr, temp2.ptr, spheroid);
+		return F.temporal_hausdorff_distance(this.ptr, (temp2?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: temporal_insert */
 	insert(temp2: Temporal, connect: boolean = true): this {
-		return wrapTemporal(F.temporal_insert(this.ptr, temp2.ptr, connect)) as this;
+		return wrapTemporal(F.temporal_insert(this.ptr, (temp2?.ptr ?? 0), connect)) as this;
 	}
 
 	/** MEOS: temporal_instant_n */
@@ -16831,12 +16831,12 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_lcss_distance */
 	lcssDistance(temp2: Temporal, epsilon: number, spheroid: boolean): number | null {
-		return F.temporal_lcss_distance(this.ptr, temp2.ptr, epsilon, spheroid);
+		return F.temporal_lcss_distance(this.ptr, (temp2?.ptr ?? 0), epsilon, spheroid);
 	}
 
 	/** MEOS: temporal_le */
 	le(temp2: Temporal): boolean {
-		return F.temporal_le(this.ptr, temp2.ptr);
+		return F.temporal_le(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: temporal_lower_inc */
@@ -16846,7 +16846,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_lt */
 	lt(temp2: Temporal): boolean {
-		return F.temporal_lt(this.ptr, temp2.ptr);
+		return F.temporal_lt(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: temporal_max_dist_simplify */
@@ -16866,7 +16866,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_merge */
 	merge(temp2: Temporal | null): this | null {
-		return wrapTemporalOrNull(F.temporal_merge(this.ptr, (temp2 === null ? 0 : temp2.ptr))) as this | null;
+		return wrapTemporalOrNull(F.temporal_merge(this.ptr, (temp2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: temporal_merge_each_n_spans */
@@ -16913,7 +16913,7 @@ export class Temporal extends MeosObject {
 	mergeQuerySpans(query: Span): Span[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.temporal_merge_query_spans(this.ptr, query.ptr, _count);
+			const _arr = F.temporal_merge_query_spans(this.ptr, (query?.ptr ?? 0), _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -16941,11 +16941,11 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_min_time_delta_simplify */
 	minTimeDeltaSimplify(mint: Interval): this {
-		const _mint = _putInterval(mint);
+		const _mint = mint ? _putInterval(mint) : 0;
 		try {
 			return wrapTemporal(F.temporal_min_time_delta_simplify(this.ptr, _mint)) as this;
 		} finally {
-			_free(_mint);
+			if (_mint) _free(_mint);
 		}
 	}
 
@@ -16966,27 +16966,27 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_minus_tstzset */
 	minusTstzset(s: Set): this | null {
-		return wrapTemporalOrNull(F.temporal_minus_tstzset(this.ptr, s.ptr)) as this | null;
+		return wrapTemporalOrNull(F.temporal_minus_tstzset(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: temporal_minus_tstzspan */
 	minusTstzspan(s: Span): this | null {
-		return wrapTemporalOrNull(F.temporal_minus_tstzspan(this.ptr, s.ptr)) as this | null;
+		return wrapTemporalOrNull(F.temporal_minus_tstzspan(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: temporal_minus_tstzspanset */
 	minusTstzspanset(ss: SpanSet): this | null {
-		return wrapTemporalOrNull(F.temporal_minus_tstzspanset(this.ptr, ss.ptr)) as this | null;
+		return wrapTemporalOrNull(F.temporal_minus_tstzspanset(this.ptr, (ss?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: temporal_minus_values */
 	minusValues(set: Set): this | null {
-		return wrapTemporalOrNull(F.temporal_minus_values(this.ptr, set.ptr)) as this | null;
+		return wrapTemporalOrNull(F.temporal_minus_values(this.ptr, (set?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: temporal_ne */
 	ne(temp2: Temporal): boolean {
-		return F.temporal_ne(this.ptr, temp2.ptr);
+		return F.temporal_ne(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: temporal_num_instants */
@@ -17011,7 +17011,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_occurrence_origins */
 	occurrenceOrigins(reference: TimestampTz, origins: Set, s: Span): Set | null {
-		return wrapSetOrNull(F.temporal_occurrence_origins(this.ptr, reference, origins.ptr, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.temporal_occurrence_origins(this.ptr, reference, (origins?.ptr ?? 0), (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: temporal_occurrences */
@@ -17020,7 +17020,7 @@ export class Temporal extends MeosObject {
 			const _occ_origins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.temporal_occurrences(this.ptr, reference, origins.ptr, s.ptr, _occ_origins, _count);
+				const _a0 = F.temporal_occurrences(this.ptr, reference, (origins?.ptr ?? 0), (s?.ptr ?? 0), _occ_origins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_occ_origins, 8).getBigUint64(0, true));
@@ -17090,31 +17090,31 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_scale_time */
 	scaleTime(duration: Interval): this {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapTemporal(F.temporal_scale_time(this.ptr, _duration)) as this;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
 	/** MEOS: temporal_segment_max_duration */
 	segmentMaxDuration(duration: Interval, strict: boolean = true): Temporal | null {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapTemporalOrNull(F.temporal_segment_max_duration(this.ptr, _duration, strict)) as Temporal | null;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
 	/** MEOS: temporal_segment_min_duration */
 	segmentMinDuration(duration: Interval, strict: boolean = true): Temporal | null {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapTemporalOrNull(F.temporal_segment_min_duration(this.ptr, _duration, strict)) as Temporal | null;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -17170,23 +17170,23 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_shift_scale_time */
 	shiftScaleTime(shift: Interval, duration: Interval): this {
-		const _shift = _putInterval(shift);
-		const _duration = _putInterval(duration);
+		const _shift = shift ? _putInterval(shift) : 0;
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapTemporal(F.temporal_shift_scale_time(this.ptr, _shift, _duration)) as this;
 		} finally {
-			_free(_shift);
-			_free(_duration);
+			if (_shift) _free(_shift);
+			if (_duration) _free(_duration);
 		}
 	}
 
 	/** MEOS: temporal_shift_time */
 	shiftTime(shift: Interval): this {
-		const _shift = _putInterval(shift);
+		const _shift = shift ? _putInterval(shift) : 0;
 		try {
 			return wrapTemporal(F.temporal_shift_time(this.ptr, _shift)) as this;
 		} finally {
-			_free(_shift);
+			if (_shift) _free(_shift);
 		}
 	}
 
@@ -17272,11 +17272,11 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_stops */
 	stops(maxdist: number, minduration: Interval): this | null {
-		const _minduration = _putInterval(minduration);
+		const _minduration = minduration ? _putInterval(minduration) : 0;
 		try {
 			return wrapTemporalOrNull(F.temporal_stops(this.ptr, maxdist, _minduration)) as this | null;
 		} finally {
-			_free(_minduration);
+			if (_minduration) _free(_minduration);
 		}
 	}
 
@@ -17287,47 +17287,47 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: teq_temporal_temporal */
 	temporalEqual(temp2: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.teq_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_temporal_temporal(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tge_temporal_temporal */
 	temporalGreaterEqual(temp2: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.tge_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tge_temporal_temporal(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tgt_temporal_temporal */
 	temporalGreaterThan(temp2: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.tgt_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tgt_temporal_temporal(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tle_temporal_temporal */
 	temporalLessEqual(temp2: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.tle_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tle_temporal_temporal(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tlt_temporal_temporal */
 	temporalLessThan(temp2: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.tlt_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tlt_temporal_temporal(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_temporal_temporal */
 	temporalNotEqual(temp2: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.tne_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_temporal_temporal(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: teq_temporal_temporal */
 	tEqual(temp2: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.teq_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_temporal_temporal(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tge_temporal_temporal */
 	tGreaterEqual(temp2: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.tge_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tge_temporal_temporal(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tgt_temporal_temporal */
 	tGreaterThan(temp2: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.tgt_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tgt_temporal_temporal(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: temporal_time */
@@ -17337,7 +17337,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_time_bins */
 	timeBins(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): Span[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.temporal_time_bins(this.ptr, _duration, torigin, border_inc, zone, _count);
@@ -17352,7 +17352,7 @@ export class Temporal extends MeosObject {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -17384,17 +17384,17 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: tle_temporal_temporal */
 	tLessEqual(temp2: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.tle_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tle_temporal_temporal(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tlt_temporal_temporal */
 	tLessThan(temp2: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.tlt_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tlt_temporal_temporal(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_temporal_temporal */
 	tNotEqual(temp2: Temporal): Temporal | null {
-		return wrapTemporalOrNull(F.tne_temporal_temporal(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_temporal_temporal(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: temporal_to_taggstate */
@@ -17409,27 +17409,27 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_tprecision */
 	tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): Temporal {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapTemporal(F.temporal_tprecision(this.ptr, _duration, torigin, zone)) as Temporal;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
 	/** MEOS: temporal_tsample */
 	tsample(duration: Interval, torigin: TimestampTz, interp: string = 'discrete', zone: string = 'UTC'): this | null {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapTemporalOrNull(F.temporal_tsample(this.ptr, _duration, torigin, F.interptype_from_string(interp), zone)) as this | null;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
 	/** MEOS: temporal_update */
 	update(temp2: Temporal, connect: boolean = true): this {
-		return wrapTemporal(F.temporal_update(this.ptr, temp2.ptr, connect)) as this;
+		return wrapTemporal(F.temporal_update(this.ptr, (temp2?.ptr ?? 0), connect)) as this;
 	}
 
 	/** MEOS: temporal_upper_inc */
@@ -17470,7 +17470,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_occurrences_rows */
 	static occurrencesRows(origins: number, origins_length: number, duration: number, s: Span): number {
-		return F.temporal_occurrences_rows(origins, origins_length, duration, s.ptr);
+		return F.temporal_occurrences_rows(origins, origins_length, duration, (s?.ptr ?? 0));
 	}
 }
 
@@ -17481,67 +17481,67 @@ export class TAlpha extends Temporal {
 
 	/** MEOS: adjacent_temporal_temporal */
 	private _adjacent_temporal_temporal(temp2: TAlpha): boolean {
-		return F.adjacent_temporal_temporal(this.ptr, temp2.ptr);
+		return F.adjacent_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: after_temporal_temporal */
 	private _after_temporal_temporal(temp2: TAlpha): boolean {
-		return F.after_temporal_temporal(this.ptr, temp2.ptr);
+		return F.after_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_temporal_tstzspan */
 	private _always_overlaps_temporal_tstzspan(s: TsTzSpan): number | null {
-		return F.always_overlaps_temporal_tstzspan(this.ptr, s.ptr);
+		return F.always_overlaps_temporal_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_temporal_tstzspanset */
 	private _always_overlaps_temporal_tstzspanset(ss: TsTzSpanSet): number | null {
-		return F.always_overlaps_temporal_tstzspanset(this.ptr, ss.ptr);
+		return F.always_overlaps_temporal_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: before_temporal_temporal */
 	private _before_temporal_temporal(temp2: TAlpha): boolean {
-		return F.before_temporal_temporal(this.ptr, temp2.ptr);
+		return F.before_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_temporal_temporal */
 	private _contained_temporal_temporal(temp2: TAlpha): boolean {
-		return F.contained_temporal_temporal(this.ptr, temp2.ptr);
+		return F.contained_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_temporal_temporal */
 	private _contains_temporal_temporal(temp2: TAlpha): boolean {
-		return F.contains_temporal_temporal(this.ptr, temp2.ptr);
+		return F.contains_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_temporal_tstzspan */
 	private _ever_overlaps_temporal_tstzspan(s: TsTzSpan): number | null {
-		return F.ever_overlaps_temporal_tstzspan(this.ptr, s.ptr);
+		return F.ever_overlaps_temporal_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_temporal_tstzspanset */
 	private _ever_overlaps_temporal_tstzspanset(ss: TsTzSpanSet): number | null {
-		return F.ever_overlaps_temporal_tstzspanset(this.ptr, ss.ptr);
+		return F.ever_overlaps_temporal_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_temporal_temporal */
 	private _overafter_temporal_temporal(temp2: TAlpha): boolean {
-		return F.overafter_temporal_temporal(this.ptr, temp2.ptr);
+		return F.overafter_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_temporal_temporal */
 	private _overbefore_temporal_temporal(temp2: TAlpha): boolean {
-		return F.overbefore_temporal_temporal(this.ptr, temp2.ptr);
+		return F.overbefore_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_temporal_temporal */
 	private _overlaps_temporal_temporal(temp2: TAlpha): boolean {
-		return F.overlaps_temporal_temporal(this.ptr, temp2.ptr);
+		return F.overlaps_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: same_temporal_temporal */
 	private _same_temporal_temporal(temp2: TAlpha): boolean {
-		return F.same_temporal_temporal(this.ptr, temp2.ptr);
+		return F.same_temporal_temporal(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_temporal_temporal, chosen by the arguments' types */
@@ -17683,187 +17683,187 @@ export class TNumber extends Temporal {
 
 	/** MEOS: adjacent_tnumber_numspan */
 	private _adjacent_tnumber_numspan(s: Span): boolean {
-		return F.adjacent_tnumber_numspan(this.ptr, s.ptr);
+		return F.adjacent_tnumber_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tnumber_tbox */
 	private _adjacent_tnumber_tbox(bbox: TBox): boolean {
-		return F.adjacent_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.adjacent_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tnumber_tnumber */
 	private _adjacent_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.adjacent_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.adjacent_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tnumber_tbox */
 	private _after_tnumber_tbox(bbox: TBox): boolean {
-		return F.after_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.after_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tnumber_tnumber */
 	private _after_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.after_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.after_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tnumber_tbox */
 	private _always_overlaps_tnumber_tbox(bbox: TBox): number | null {
-		return F.always_overlaps_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.always_overlaps_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tnumber_tbox */
 	private _before_tnumber_tbox(bbox: TBox): boolean {
-		return F.before_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.before_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tnumber_tnumber */
 	private _before_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.before_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.before_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tnumber_numspan */
 	private _contained_tnumber_numspan(s: Span): boolean {
-		return F.contained_tnumber_numspan(this.ptr, s.ptr);
+		return F.contained_tnumber_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tnumber_tbox */
 	private _contained_tnumber_tbox(bbox: TBox): boolean {
-		return F.contained_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.contained_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tnumber_tnumber */
 	private _contained_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.contained_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.contained_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tnumber_numspan */
 	private _contains_tnumber_numspan(s: Span): boolean {
-		return F.contains_tnumber_numspan(this.ptr, s.ptr);
+		return F.contains_tnumber_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tnumber_tbox */
 	private _contains_tnumber_tbox(bbox: TBox): boolean {
-		return F.contains_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.contains_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tnumber_tnumber */
 	private _contains_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.contains_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.contains_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tnumber_tbox */
 	private _ever_overlaps_tnumber_tbox(bbox: TBox): number | null {
-		return F.ever_overlaps_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.ever_overlaps_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: left_tnumber_numspan */
 	private _left_tnumber_numspan(s: Span): boolean {
-		return F.left_tnumber_numspan(this.ptr, s.ptr);
+		return F.left_tnumber_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: left_tnumber_tbox */
 	private _left_tnumber_tbox(bbox: TBox): boolean {
-		return F.left_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.left_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: left_tnumber_tnumber */
 	private _left_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.left_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.left_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tnumber_tbox */
 	private _overafter_tnumber_tbox(bbox: TBox): boolean {
-		return F.overafter_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.overafter_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tnumber_tnumber */
 	private _overafter_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.overafter_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.overafter_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tnumber_tbox */
 	private _overbefore_tnumber_tbox(bbox: TBox): boolean {
-		return F.overbefore_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.overbefore_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tnumber_tnumber */
 	private _overbefore_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.overbefore_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.overbefore_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tnumber_numspan */
 	private _overlaps_tnumber_numspan(s: Span): boolean {
-		return F.overlaps_tnumber_numspan(this.ptr, s.ptr);
+		return F.overlaps_tnumber_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tnumber_tbox */
 	private _overlaps_tnumber_tbox(bbox: TBox): boolean {
-		return F.overlaps_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.overlaps_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tnumber_tnumber */
 	private _overlaps_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.overlaps_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.overlaps_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_tnumber_numspan */
 	private _overleft_tnumber_numspan(s: Span): boolean {
-		return F.overleft_tnumber_numspan(this.ptr, s.ptr);
+		return F.overleft_tnumber_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_tnumber_tbox */
 	private _overleft_tnumber_tbox(bbox: TBox): boolean {
-		return F.overleft_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.overleft_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_tnumber_tnumber */
 	private _overleft_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.overleft_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.overleft_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_tnumber_numspan */
 	private _overright_tnumber_numspan(s: Span): boolean {
-		return F.overright_tnumber_numspan(this.ptr, s.ptr);
+		return F.overright_tnumber_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_tnumber_tbox */
 	private _overright_tnumber_tbox(bbox: TBox): boolean {
-		return F.overright_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.overright_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_tnumber_tnumber */
 	private _overright_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.overright_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.overright_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: right_tnumber_numspan */
 	private _right_tnumber_numspan(s: Span): boolean {
-		return F.right_tnumber_numspan(this.ptr, s.ptr);
+		return F.right_tnumber_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: right_tnumber_tbox */
 	private _right_tnumber_tbox(bbox: TBox): boolean {
-		return F.right_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.right_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: right_tnumber_tnumber */
 	private _right_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.right_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.right_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tnumber_numspan */
 	private _same_tnumber_numspan(s: Span): boolean {
-		return F.same_tnumber_numspan(this.ptr, s.ptr);
+		return F.same_tnumber_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tnumber_tbox */
 	private _same_tnumber_tbox(bbox: TBox): boolean {
-		return F.same_tnumber_tbox(this.ptr, bbox.ptr);
+		return F.same_tnumber_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tnumber_tnumber */
 	private _same_tnumber_tnumber(temp2: TNumber): boolean {
-		return F.same_tnumber_tnumber(this.ptr, temp2.ptr);
+		return F.same_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: tnumber_abs */
@@ -17918,17 +17918,17 @@ export class TNumber extends Temporal {
 
 	/** MEOS: tnumber_at_span */
 	atSpan(span: Span): this | null {
-		return wrapTemporalOrNull(F.tnumber_at_span(this.ptr, span.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tnumber_at_span(this.ptr, (span?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tnumber_at_spanset */
 	atSpanset(ss: SpanSet): this | null {
-		return wrapTemporalOrNull(F.tnumber_at_spanset(this.ptr, ss.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tnumber_at_spanset(this.ptr, (ss?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tnumber_at_tbox */
 	atTbox(bbox: TBox): this | null {
-		return wrapTemporalOrNull(F.tnumber_at_tbox(this.ptr, bbox.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tnumber_at_tbox(this.ptr, (bbox?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tnumber_avg_value */
@@ -18054,7 +18054,7 @@ export class TNumber extends Temporal {
 	mergeQueryTboxes(query: TBox): TBox[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tnumber_merge_query_tboxes(this.ptr, query.ptr, _count);
+			const _arr = F.tnumber_merge_query_tboxes(this.ptr, (query?.ptr ?? 0), _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -18072,17 +18072,17 @@ export class TNumber extends Temporal {
 
 	/** MEOS: tnumber_minus_span */
 	minusSpan(span: Span): this | null {
-		return wrapTemporalOrNull(F.tnumber_minus_span(this.ptr, span.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tnumber_minus_span(this.ptr, (span?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tnumber_minus_spanset */
 	minusSpanset(ss: SpanSet): this | null {
-		return wrapTemporalOrNull(F.tnumber_minus_spanset(this.ptr, ss.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tnumber_minus_spanset(this.ptr, (ss?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tnumber_minus_tbox */
 	minusTbox(bbox: TBox): this | null {
-		return wrapTemporalOrNull(F.tnumber_minus_tbox(this.ptr, bbox.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tnumber_minus_tbox(this.ptr, (bbox?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: overafter_tnumber_tbox, overafter_tnumber_tnumber, chosen by the arguments' types */
@@ -18208,7 +18208,7 @@ export class TNumber extends Temporal {
 
 	/** MEOS: add_tnumber_tnumber */
 	tAdd(tnumber2: TNumber): this | null {
-		return wrapTemporalOrNull(F.add_tnumber_tnumber(this.ptr, tnumber2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.add_tnumber_tnumber(this.ptr, (tnumber2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tnumber_tboxes */
@@ -18233,17 +18233,17 @@ export class TNumber extends Temporal {
 
 	/** MEOS: tdistance_tnumber_tnumber */
 	tDistance(temp2: TNumber): this | null {
-		return wrapTemporalOrNull(F.tdistance_tnumber_tnumber(this.ptr, temp2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tdistance_tnumber_tnumber(this.ptr, (temp2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: div_tnumber_tnumber */
 	tDiv(tnumber2: TNumber): this | null {
-		return wrapTemporalOrNull(F.div_tnumber_tnumber(this.ptr, tnumber2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.div_tnumber_tnumber(this.ptr, (tnumber2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: mul_tnumber_tnumber */
 	tMul(tnumber2: TNumber): this | null {
-		return wrapTemporalOrNull(F.mul_tnumber_tnumber(this.ptr, tnumber2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.mul_tnumber_tnumber(this.ptr, (tnumber2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tnumber_to_span */
@@ -18263,7 +18263,7 @@ export class TNumber extends Temporal {
 
 	/** MEOS: sub_tnumber_tnumber */
 	tSub(tnumber2: TNumber): this | null {
-		return wrapTemporalOrNull(F.sub_tnumber_tnumber(this.ptr, tnumber2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.sub_tnumber_tnumber(this.ptr, (tnumber2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tnumber_twavg */
@@ -18379,17 +18379,17 @@ export class TBigInt extends TNumber {
 
 	/** MEOS: nad_tbigint_bigintspan */
 	private _nad_tbigint_bigintspan(s: BigIntSpan): bigint {
-		return F.nad_tbigint_bigintspan(this.ptr, s.ptr);
+		return F.nad_tbigint_bigintspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tbigint_tbigint */
 	private _nad_tbigint_tbigint(temp2: TBigInt): bigint | null {
-		return F.nad_tbigint_tbigint(this.ptr, temp2.ptr);
+		return F.nad_tbigint_tbigint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tbigint_tbox */
 	private _nad_tbigint_tbox(bbox: TBox): bigint | null {
-		return F.nad_tbigint_tbox(this.ptr, bbox.ptr);
+		return F.nad_tbigint_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: sub_tbigint_bigint */
@@ -18800,7 +18800,7 @@ export class TBigInt extends TNumber {
 
 	/** MEOS: tbigint_time_boxes */
 	timeBoxes(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.tbigint_time_boxes(this.ptr, _duration, torigin, border_inc, zone, _count);
@@ -18815,7 +18815,7 @@ export class TBigInt extends TNumber {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -18823,7 +18823,7 @@ export class TBigInt extends TNumber {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTBigInt[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -18842,7 +18842,7 @@ export class TBigInt extends TNumber {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -19078,7 +19078,7 @@ export class TBigInt extends TNumber {
 
 	/** MEOS: tbigint_value_time_boxes */
 	valueTimeBoxes(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.tbigint_value_time_boxes(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _count);
@@ -19093,7 +19093,7 @@ export class TBigInt extends TNumber {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -19101,7 +19101,7 @@ export class TBigInt extends TNumber {
 	/** MEOS: tbigint_value_time_split */
 	valueTimeSplit(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): NumberTimeTBigInt[] {
 		const _answered = ((): [Temporal[], bigint[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _value_bins = _alloc(8);
 			const _time_bins = _alloc(8);
 			const _count = _alloc(4);
@@ -19125,7 +19125,7 @@ export class TBigInt extends TNumber {
 					if (_a2) _free(_a2);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_value_bins);
 				_free(_time_bins);
 				_free(_count);
@@ -19136,12 +19136,12 @@ export class TBigInt extends TNumber {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TBigInt[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -19149,20 +19149,20 @@ export class TBigInt extends TNumber {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer */
 	static extent(values: TBigInt[]): TBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTBoxOrNull(_state) as TBox | null;
 	}
 
 	/** MEOS: tbigint_from_base_temp */
 	static fromBaseTemp(i: bigint, temp: Temporal): TBigInt {
-		return wrapTemporal(F.tbigint_from_base_temp(i, temp.ptr)) as TBigInt;
+		return wrapTemporal(F.tbigint_from_base_temp(i, (temp?.ptr ?? 0))) as TBigInt;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TBigInt */
@@ -19188,111 +19188,111 @@ export class TBigInt extends TNumber {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tAvg: MEOS tnumber_tavg_transfn over the values, then tnumber_tavg_finalfn */
 	static tAvg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_tavg_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_tavg_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.tnumber_tavg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** MEOS: div_bigint_tbigint */
 	static tDiv(i: bigint, tnumber: Temporal): TBigInt {
-		return wrapTemporal(F.div_bigint_tbigint(i, tnumber.ptr)) as TBigInt;
+		return wrapTemporal(F.div_bigint_tbigint(i, (tnumber?.ptr ?? 0))) as TBigInt;
 	}
 
 	/** Aggregate tMaxAgg: MEOS tbigint_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_tmax_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_tmax_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tMinAgg: MEOS tbigint_tmin_transfn over the values, then temporal_tagg_finalfn */
 	static tMinAgg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_tmin_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_tmin_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** MEOS: sub_bigint_tbigint */
 	static tSub(i: bigint, tnumber: Temporal): TBigInt {
-		return wrapTemporal(F.sub_bigint_tbigint(i, tnumber.ptr)) as TBigInt;
+		return wrapTemporal(F.sub_bigint_tbigint(i, (tnumber?.ptr ?? 0))) as TBigInt;
 	}
 
 	/** Aggregate tSum: MEOS tbigint_tsum_transfn over the values, then temporal_tagg_finalfn */
 	static tSum(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_tsum_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_tsum_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wAvgAgg: MEOS tnumber_wavg_transfn over the values, then tnumber_tavg_finalfn */
 	static wAvgAgg(values: TBigInt[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_wavg_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_wavg_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.tnumber_tavg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TBigInt[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wMax: MEOS tbigint_wmax_transfn over the values, then temporal_tagg_finalfn */
 	static wMax(values: TBigInt[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_wmax_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_wmax_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wMin: MEOS tbigint_wmin_transfn over the values, then temporal_tagg_finalfn */
 	static wMin(values: TBigInt[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_wmin_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_wmin_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wSum: MEOS tbigint_wsum_transfn over the values, then temporal_tagg_finalfn */
 	static wSum(values: TBigInt[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_wsum_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_wsum_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -19341,12 +19341,12 @@ export class TBigIntSeq extends TBigInt {
 
 	/** MEOS: tbigintseq_from_base_tstzset */
 	static fromBaseTstzset(i: bigint, s: Set): TBigIntSeq {
-		return wrapTemporal(F.tbigintseq_from_base_tstzset(i, s.ptr)) as TBigIntSeq;
+		return wrapTemporal(F.tbigintseq_from_base_tstzset(i, (s?.ptr ?? 0))) as TBigIntSeq;
 	}
 
 	/** MEOS: tbigintseq_from_base_tstzspan */
 	static fromBaseTstzspan(i: bigint, s: Span): TBigIntSeq {
-		return wrapTemporal(F.tbigintseq_from_base_tstzspan(i, s.ptr)) as TBigIntSeq;
+		return wrapTemporal(F.tbigintseq_from_base_tstzspan(i, (s?.ptr ?? 0))) as TBigIntSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TBigIntSeq */
@@ -19377,7 +19377,7 @@ export class TBigIntSeqSet extends TBigInt {
 
 	/** MEOS: tbigintseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(i: bigint, ss: SpanSet): TBigIntSeqSet {
-		return wrapTemporal(F.tbigintseqset_from_base_tstzspanset(i, ss.ptr)) as TBigIntSeqSet;
+		return wrapTemporal(F.tbigintseqset_from_base_tstzspanset(i, (ss?.ptr ?? 0))) as TBigIntSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TBigIntSeqSet */
@@ -19438,7 +19438,7 @@ export class TBool extends TAlpha {
 
 	/** MEOS: tand_tbool_tbool */
 	private _tand_tbool_tbool(temp2: TBool): this | null {
-		return wrapTemporalOrNull(F.tand_tbool_tbool(this.ptr, temp2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tand_tbool_tbool(this.ptr, (temp2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: teq_tbool_bool */
@@ -19458,7 +19458,7 @@ export class TBool extends TAlpha {
 
 	/** MEOS: tor_tbool_tbool */
 	private _tor_tbool_tbool(temp2: TBool): this | null {
-		return wrapTemporalOrNull(F.tor_tbool_tbool(this.ptr, temp2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tor_tbool_tbool(this.ptr, (temp2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: always_eq_tbool_bool, chosen by the arguments' types */
@@ -19601,7 +19601,7 @@ export class TBool extends TAlpha {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTBool[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -19620,7 +19620,7 @@ export class TBool extends TAlpha {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -19730,12 +19730,12 @@ export class TBool extends TAlpha {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TBool[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -19743,20 +19743,20 @@ export class TBool extends TAlpha {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TBool[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer */
 	static extent(values: TBool[]): Span | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSpanOrNull(_state) as Span | null;
 	}
 
 	/** MEOS: tbool_from_base_temp */
 	static fromBaseTemp(b: boolean, temp: Temporal): TBool {
-		return wrapTemporal(F.tbool_from_base_temp(b, temp.ptr)) as TBool;
+		return wrapTemporal(F.tbool_from_base_temp(b, (temp?.ptr ?? 0))) as TBool;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TBool */
@@ -19782,28 +19782,28 @@ export class TBool extends TAlpha {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TBool[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tAndAgg: MEOS tbool_tand_transfn over the values, then temporal_tagg_finalfn */
 	static tAndAgg(values: TBool[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbool_tand_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbool_tand_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TBool[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tOrAgg: MEOS tbool_tor_transfn over the values, then temporal_tagg_finalfn */
 	static tOrAgg(values: TBool[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbool_tor_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbool_tor_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 }
@@ -19851,12 +19851,12 @@ export class TBoolSeq extends TBool {
 
 	/** MEOS: tboolseq_from_base_tstzset */
 	static fromBaseTstzset(b: boolean, s: Set): TBoolSeq {
-		return wrapTemporal(F.tboolseq_from_base_tstzset(b, s.ptr)) as TBoolSeq;
+		return wrapTemporal(F.tboolseq_from_base_tstzset(b, (s?.ptr ?? 0))) as TBoolSeq;
 	}
 
 	/** MEOS: tboolseq_from_base_tstzspan */
 	static fromBaseTstzspan(b: boolean, s: Span): TBoolSeq {
-		return wrapTemporal(F.tboolseq_from_base_tstzspan(b, s.ptr)) as TBoolSeq;
+		return wrapTemporal(F.tboolseq_from_base_tstzspan(b, (s?.ptr ?? 0))) as TBoolSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TBoolSeq */
@@ -19887,7 +19887,7 @@ export class TBoolSeqSet extends TBool {
 
 	/** MEOS: tboolseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(b: boolean, ss: SpanSet): TBoolSeqSet {
-		return wrapTemporal(F.tboolseqset_from_base_tstzspanset(b, ss.ptr)) as TBoolSeqSet;
+		return wrapTemporal(F.tboolseqset_from_base_tstzspanset(b, (ss?.ptr ?? 0))) as TBoolSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TBoolSeqSet */
@@ -19923,267 +19923,267 @@ export class TBox extends Box {
 
 	/** MEOS: adjacent_tbox_numspan */
 	private _adjacent_tbox_numspan(s: Span): boolean {
-		return F.adjacent_tbox_numspan(this.ptr, s.ptr);
+		return F.adjacent_tbox_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tbox_tbox */
 	private _adjacent_tbox_tbox(box2: TBox): boolean {
-		return F.adjacent_tbox_tbox(this.ptr, box2.ptr);
+		return F.adjacent_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tbox_tnumber */
 	private _adjacent_tbox_tnumber(temp: TNumber): boolean {
-		return F.adjacent_tbox_tnumber(this.ptr, temp.ptr);
+		return F.adjacent_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tbox_tstzspan */
 	private _adjacent_tbox_tstzspan(s: TsTzSpan): boolean {
-		return F.adjacent_tbox_tstzspan(this.ptr, s.ptr);
+		return F.adjacent_tbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tbox_tstzspanset */
 	private _adjacent_tbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.adjacent_tbox_tstzspanset(this.ptr, ss.ptr);
+		return F.adjacent_tbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tbox_tbox */
 	private _after_tbox_tbox(box2: TBox): boolean {
-		return F.after_tbox_tbox(this.ptr, box2.ptr);
+		return F.after_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tbox_tnumber */
 	private _after_tbox_tnumber(temp: TNumber): boolean {
-		return F.after_tbox_tnumber(this.ptr, temp.ptr);
+		return F.after_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tbox_tstzspan */
 	private _after_tbox_tstzspan(s: TsTzSpan): boolean {
-		return F.after_tbox_tstzspan(this.ptr, s.ptr);
+		return F.after_tbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tbox_tstzspanset */
 	private _after_tbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.after_tbox_tstzspanset(this.ptr, ss.ptr);
+		return F.after_tbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tbox_tbox */
 	private _before_tbox_tbox(box2: TBox): boolean {
-		return F.before_tbox_tbox(this.ptr, box2.ptr);
+		return F.before_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tbox_tnumber */
 	private _before_tbox_tnumber(temp: TNumber): boolean {
-		return F.before_tbox_tnumber(this.ptr, temp.ptr);
+		return F.before_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tbox_tstzspan */
 	private _before_tbox_tstzspan(s: TsTzSpan): boolean {
-		return F.before_tbox_tstzspan(this.ptr, s.ptr);
+		return F.before_tbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tbox_tstzspanset */
 	private _before_tbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.before_tbox_tstzspanset(this.ptr, ss.ptr);
+		return F.before_tbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tbox_numspan */
 	private _contained_tbox_numspan(s: Span): boolean {
-		return F.contained_tbox_numspan(this.ptr, s.ptr);
+		return F.contained_tbox_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tbox_tbox */
 	private _contained_tbox_tbox(box2: TBox): boolean {
-		return F.contained_tbox_tbox(this.ptr, box2.ptr);
+		return F.contained_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tbox_tnumber */
 	private _contained_tbox_tnumber(temp: TNumber): boolean {
-		return F.contained_tbox_tnumber(this.ptr, temp.ptr);
+		return F.contained_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tbox_tstzspan */
 	private _contained_tbox_tstzspan(s: TsTzSpan): boolean {
-		return F.contained_tbox_tstzspan(this.ptr, s.ptr);
+		return F.contained_tbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tbox_tstzspanset */
 	private _contained_tbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.contained_tbox_tstzspanset(this.ptr, ss.ptr);
+		return F.contained_tbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tbox_numspan */
 	private _contains_tbox_numspan(s: Span): boolean {
-		return F.contains_tbox_numspan(this.ptr, s.ptr);
+		return F.contains_tbox_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tbox_tbox */
 	private _contains_tbox_tbox(box2: TBox): boolean {
-		return F.contains_tbox_tbox(this.ptr, box2.ptr);
+		return F.contains_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tbox_tnumber */
 	private _contains_tbox_tnumber(temp: TNumber): boolean {
-		return F.contains_tbox_tnumber(this.ptr, temp.ptr);
+		return F.contains_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tbox_tstzspan */
 	private _contains_tbox_tstzspan(s: TsTzSpan): boolean {
-		return F.contains_tbox_tstzspan(this.ptr, s.ptr);
+		return F.contains_tbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tbox_tstzspanset */
 	private _contains_tbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.contains_tbox_tstzspanset(this.ptr, ss.ptr);
+		return F.contains_tbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: left_tbox_numspan */
 	private _left_tbox_numspan(s: Span): boolean {
-		return F.left_tbox_numspan(this.ptr, s.ptr);
+		return F.left_tbox_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: left_tbox_tbox */
 	private _left_tbox_tbox(box2: TBox): boolean {
-		return F.left_tbox_tbox(this.ptr, box2.ptr);
+		return F.left_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: left_tbox_tnumber */
 	private _left_tbox_tnumber(temp: TNumber): boolean {
-		return F.left_tbox_tnumber(this.ptr, temp.ptr);
+		return F.left_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tbox_tbox */
 	private _overafter_tbox_tbox(box2: TBox): boolean {
-		return F.overafter_tbox_tbox(this.ptr, box2.ptr);
+		return F.overafter_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tbox_tnumber */
 	private _overafter_tbox_tnumber(temp: TNumber): boolean {
-		return F.overafter_tbox_tnumber(this.ptr, temp.ptr);
+		return F.overafter_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tbox_tstzspan */
 	private _overafter_tbox_tstzspan(s: TsTzSpan): boolean {
-		return F.overafter_tbox_tstzspan(this.ptr, s.ptr);
+		return F.overafter_tbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tbox_tstzspanset */
 	private _overafter_tbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.overafter_tbox_tstzspanset(this.ptr, ss.ptr);
+		return F.overafter_tbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tbox_tbox */
 	private _overbefore_tbox_tbox(box2: TBox): boolean {
-		return F.overbefore_tbox_tbox(this.ptr, box2.ptr);
+		return F.overbefore_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tbox_tnumber */
 	private _overbefore_tbox_tnumber(temp: TNumber): boolean {
-		return F.overbefore_tbox_tnumber(this.ptr, temp.ptr);
+		return F.overbefore_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tbox_tstzspan */
 	private _overbefore_tbox_tstzspan(s: TsTzSpan): boolean {
-		return F.overbefore_tbox_tstzspan(this.ptr, s.ptr);
+		return F.overbefore_tbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tbox_tstzspanset */
 	private _overbefore_tbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.overbefore_tbox_tstzspanset(this.ptr, ss.ptr);
+		return F.overbefore_tbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tbox_numspan */
 	private _overlaps_tbox_numspan(s: Span): boolean {
-		return F.overlaps_tbox_numspan(this.ptr, s.ptr);
+		return F.overlaps_tbox_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tbox_tbox */
 	private _overlaps_tbox_tbox(box2: TBox): boolean {
-		return F.overlaps_tbox_tbox(this.ptr, box2.ptr);
+		return F.overlaps_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tbox_tnumber */
 	private _overlaps_tbox_tnumber(temp: TNumber): boolean {
-		return F.overlaps_tbox_tnumber(this.ptr, temp.ptr);
+		return F.overlaps_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tbox_tstzspan */
 	private _overlaps_tbox_tstzspan(s: TsTzSpan): boolean {
-		return F.overlaps_tbox_tstzspan(this.ptr, s.ptr);
+		return F.overlaps_tbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tbox_tstzspanset */
 	private _overlaps_tbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.overlaps_tbox_tstzspanset(this.ptr, ss.ptr);
+		return F.overlaps_tbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_tbox_numspan */
 	private _overleft_tbox_numspan(s: Span): boolean {
-		return F.overleft_tbox_numspan(this.ptr, s.ptr);
+		return F.overleft_tbox_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_tbox_tbox */
 	private _overleft_tbox_tbox(box2: TBox): boolean {
-		return F.overleft_tbox_tbox(this.ptr, box2.ptr);
+		return F.overleft_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_tbox_tnumber */
 	private _overleft_tbox_tnumber(temp: TNumber): boolean {
-		return F.overleft_tbox_tnumber(this.ptr, temp.ptr);
+		return F.overleft_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_tbox_numspan */
 	private _overright_tbox_numspan(s: Span): boolean {
-		return F.overright_tbox_numspan(this.ptr, s.ptr);
+		return F.overright_tbox_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_tbox_tbox */
 	private _overright_tbox_tbox(box2: TBox): boolean {
-		return F.overright_tbox_tbox(this.ptr, box2.ptr);
+		return F.overright_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_tbox_tnumber */
 	private _overright_tbox_tnumber(temp: TNumber): boolean {
-		return F.overright_tbox_tnumber(this.ptr, temp.ptr);
+		return F.overright_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: right_tbox_numspan */
 	private _right_tbox_numspan(s: Span): boolean {
-		return F.right_tbox_numspan(this.ptr, s.ptr);
+		return F.right_tbox_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: right_tbox_tbox */
 	private _right_tbox_tbox(box2: TBox): boolean {
-		return F.right_tbox_tbox(this.ptr, box2.ptr);
+		return F.right_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: right_tbox_tnumber */
 	private _right_tbox_tnumber(temp: TNumber): boolean {
-		return F.right_tbox_tnumber(this.ptr, temp.ptr);
+		return F.right_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tbox_numspan */
 	private _same_tbox_numspan(s: Span): boolean {
-		return F.same_tbox_numspan(this.ptr, s.ptr);
+		return F.same_tbox_numspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tbox_tbox */
 	private _same_tbox_tbox(box2: TBox): boolean {
-		return F.same_tbox_tbox(this.ptr, box2.ptr);
+		return F.same_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tbox_tnumber */
 	private _same_tbox_tnumber(temp: TNumber): boolean {
-		return F.same_tbox_tnumber(this.ptr, temp.ptr);
+		return F.same_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tbox_tstzspan */
 	private _same_tbox_tstzspan(s: TsTzSpan): boolean {
-		return F.same_tbox_tstzspan(this.ptr, s.ptr);
+		return F.same_tbox_tstzspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tbox_tstzspanset */
 	private _same_tbox_tstzspanset(ss: TsTzSpanSet): boolean {
-		return F.same_tbox_tstzspanset(this.ptr, ss.ptr);
+		return F.same_tbox_tstzspanset(this.ptr, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tbox_tbox, adjacent_tbox_numspan, adjacent_tbox_tstzspan, adjacent_tbox_tstzspanset, adjacent_tbox_tnumber, chosen by the arguments' types */
@@ -20216,12 +20216,12 @@ export class TBox extends Box {
 
 	/** MEOS: always_overlaps_tbox_tnumber */
 	alwaysOverlaps(temp: TNumber): number | null {
-		return F.always_overlaps_tbox_tnumber(this.ptr, temp.ptr);
+		return F.always_overlaps_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tbox_tnumber */
 	aOverlaps(temp: TNumber): number | null {
-		return F.always_overlaps_tbox_tnumber(this.ptr, temp.ptr);
+		return F.always_overlaps_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: tbox_as_wkb */
@@ -20254,7 +20254,7 @@ export class TBox extends Box {
 
 	/** MEOS: tbox_cmp */
 	cmp(box2: TBox): number {
-		return F.tbox_cmp(this.ptr, box2.ptr);
+		return F.tbox_cmp(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tbox_tbox, contained_tbox_numspan, contained_tbox_tstzspan, contained_tbox_tstzspanset, contained_tbox_tnumber, chosen by the arguments' types */
@@ -20294,17 +20294,17 @@ export class TBox extends Box {
 
 	/** MEOS: ever_overlaps_tbox_tnumber */
 	eOverlaps(temp: TNumber): number | null {
-		return F.ever_overlaps_tbox_tnumber(this.ptr, temp.ptr);
+		return F.ever_overlaps_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: tbox_eq */
 	eq(box2: TBox): boolean {
-		return F.tbox_eq(this.ptr, box2.ptr);
+		return F.tbox_eq(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tbox_tnumber */
 	everOverlaps(temp: TNumber): number | null {
-		return F.ever_overlaps_tbox_tnumber(this.ptr, temp.ptr);
+		return F.ever_overlaps_tbox_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: tbigintbox_expand */
@@ -20324,22 +20324,22 @@ export class TBox extends Box {
 
 	/** MEOS: tbox_expand_time */
 	expandTime(interv: Interval): this | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		try {
 			return wrapTBoxOrNull(F.tbox_expand_time(this.ptr, _interv)) as this | null;
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 	}
 
 	/** MEOS: tbox_ge */
 	ge(box2: TBox): boolean {
-		return F.tbox_ge(this.ptr, box2.ptr);
+		return F.tbox_ge(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: tbox_gt */
 	gt(box2: TBox): boolean {
-		return F.tbox_gt(this.ptr, box2.ptr);
+		return F.tbox_gt(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: tbox_hash */
@@ -20364,12 +20364,12 @@ export class TBox extends Box {
 
 	/** MEOS: intersection_tbox_tbox */
 	intersection(box2: TBox): this | null {
-		return wrapTBoxOrNull(F.intersection_tbox_tbox(this.ptr, box2.ptr)) as this | null;
+		return wrapTBoxOrNull(F.intersection_tbox_tbox(this.ptr, (box2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tbox_le */
 	le(box2: TBox): boolean {
-		return F.tbox_le(this.ptr, box2.ptr);
+		return F.tbox_le(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: left_tbox_tbox, left_tbox_numspan, left_tbox_tnumber, chosen by the arguments' types */
@@ -20385,17 +20385,17 @@ export class TBox extends Box {
 
 	/** MEOS: tbox_lt */
 	lt(box2: TBox): boolean {
-		return F.tbox_lt(this.ptr, box2.ptr);
+		return F.tbox_lt(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tbox_tbox */
 	nad(box2: TBox): number | null {
-		return F.nad_tbox_tbox(this.ptr, box2.ptr);
+		return F.nad_tbox_tbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: tbox_ne */
 	ne(box2: TBox): boolean {
-		return F.tbox_ne(this.ptr, box2.ptr);
+		return F.tbox_ne(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tbox_tbox, overafter_tbox_tstzspan, overafter_tbox_tstzspanset, overafter_tbox_tnumber, chosen by the arguments' types */
@@ -20494,11 +20494,11 @@ export class TBox extends Box {
 
 	/** MEOS: tbox_scale_time */
 	scaleTime(duration: Interval): this {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapTBox(F.tbox_scale_time(this.ptr, _duration)) as this;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -20519,13 +20519,13 @@ export class TBox extends Box {
 
 	/** MEOS: tbox_shift_scale_time */
 	shiftScaleTime(shift: Interval, duration: Interval): this {
-		const _shift = _putInterval(shift);
-		const _duration = _putInterval(duration);
+		const _shift = shift ? _putInterval(shift) : 0;
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapTBox(F.tbox_shift_scale_time(this.ptr, _shift, _duration)) as this;
 		} finally {
-			_free(_shift);
-			_free(_duration);
+			if (_shift) _free(_shift);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -20546,11 +20546,11 @@ export class TBox extends Box {
 
 	/** MEOS: tbox_shift_time */
 	shiftTime(shift: Interval): this {
-		const _shift = _putInterval(shift);
+		const _shift = shift ? _putInterval(shift) : 0;
 		try {
 			return wrapTBox(F.tbox_shift_time(this.ptr, _shift)) as this;
 		} finally {
-			_free(_shift);
+			if (_shift) _free(_shift);
 		}
 	}
 
@@ -20577,7 +20577,7 @@ export class TBox extends Box {
 	/** MEOS: tbox_time_tiles */
 	timeTiles(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): IndexTBox[] {
 		const _answered = ((): TBox[] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _count = _alloc(4);
 			try {
 				const _arr = F.tbox_time_tiles(this.ptr, _duration, torigin, border_inc, zone, _count);
@@ -20592,7 +20592,7 @@ export class TBox extends Box {
 					_free(_arr);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_count);
 			}
 		})();
@@ -20601,7 +20601,7 @@ export class TBox extends Box {
 
 	/** MEOS: tbigintbox_time_tiles */
 	timeTilesBigint(duration: Interval, torigin: TimestampTz, border_inc: boolean, zone: string): TBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.tbigintbox_time_tiles(this.ptr, _duration, torigin, border_inc, zone, _count);
@@ -20616,14 +20616,14 @@ export class TBox extends Box {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
 
 	/** MEOS: tfloatbox_time_tiles */
 	timeTilesFloat(duration: Interval, torigin: TimestampTz, border_inc: boolean, zone: string): TBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.tfloatbox_time_tiles(this.ptr, _duration, torigin, border_inc, zone, _count);
@@ -20638,14 +20638,14 @@ export class TBox extends Box {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
 
 	/** MEOS: tintbox_time_tiles */
 	timeTilesInt(duration: Interval, torigin: TimestampTz, border_inc: boolean, zone: string): TBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.tintbox_time_tiles(this.ptr, _duration, torigin, border_inc, zone, _count);
@@ -20660,7 +20660,7 @@ export class TBox extends Box {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -20712,7 +20712,7 @@ export class TBox extends Box {
 
 	/** MEOS: union_tbox_tbox */
 	union(box2: TBox, strict: boolean): this {
-		return wrapTBox(F.union_tbox_tbox(this.ptr, box2.ptr, strict)) as this;
+		return wrapTBox(F.union_tbox_tbox(this.ptr, (box2?.ptr ?? 0), strict)) as this;
 	}
 
 	/** MEOS: tbigintbox_value_tiles */
@@ -20787,7 +20787,7 @@ export class TBox extends Box {
 	/** MEOS: tbigintbox_value_time_tiles */
 	valueTimeTilesBigint(vsize: bigint, duration: Interval, vorigin: bigint, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): IndexTBox[] {
 		const _answered = ((): TBox[] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _count = _alloc(4);
 			try {
 				const _arr = F.tbigintbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _count);
@@ -20802,7 +20802,7 @@ export class TBox extends Box {
 					_free(_arr);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_count);
 			}
 		})();
@@ -20812,7 +20812,7 @@ export class TBox extends Box {
 	/** MEOS: tfloatbox_value_time_tiles */
 	valueTimeTilesFloat(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): IndexTBox[] {
 		const _answered = ((): TBox[] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _count = _alloc(4);
 			try {
 				const _arr = F.tfloatbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _count);
@@ -20827,7 +20827,7 @@ export class TBox extends Box {
 					_free(_arr);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_count);
 			}
 		})();
@@ -20837,7 +20837,7 @@ export class TBox extends Box {
 	/** MEOS: tintbox_value_time_tiles */
 	valueTimeTilesInt(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): IndexTBox[] {
 		const _answered = ((): TBox[] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _count = _alloc(4);
 			try {
 				const _arr = F.tintbox_value_time_tiles(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _count);
@@ -20852,7 +20852,7 @@ export class TBox extends Box {
 					_free(_arr);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_count);
 			}
 		})();
@@ -20882,7 +20882,7 @@ export class TBox extends Box {
 	/** Aggregate extent: MEOS tbox_extent_transfn over the values, its state the answer */
 	static extent(values: TBox[]): TBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbox_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbox_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTBoxOrNull(_state) as TBox | null;
 	}
 
@@ -20898,7 +20898,7 @@ export class TBox extends Box {
 
 	/** MEOS: bigint_tstzspan_to_tbox */
 	static fromBigintTstzspan(i: bigint, s: Span): TBox {
-		return wrapTBox(F.bigint_tstzspan_to_tbox(i, s.ptr)) as TBox;
+		return wrapTBox(F.bigint_tstzspan_to_tbox(i, (s?.ptr ?? 0))) as TBox;
 	}
 
 	/** MEOS: tbox_from_wkb */
@@ -20923,7 +20923,7 @@ export class TBox extends Box {
 
 	/** MEOS: float_tstzspan_to_tbox */
 	static fromFloatTstzspan(d: number, s: Span): TBox {
-		return wrapTBox(F.float_tstzspan_to_tbox(d, s.ptr)) as TBox;
+		return wrapTBox(F.float_tstzspan_to_tbox(d, (s?.ptr ?? 0))) as TBox;
 	}
 
 	/** MEOS: tbox_from_hexwkb */
@@ -20943,17 +20943,17 @@ export class TBox extends Box {
 
 	/** MEOS: int_tstzspan_to_tbox */
 	static fromIntTstzspan(i: number, s: Span): TBox {
-		return wrapTBox(F.int_tstzspan_to_tbox(i, s.ptr)) as TBox;
+		return wrapTBox(F.int_tstzspan_to_tbox(i, (s?.ptr ?? 0))) as TBox;
 	}
 
 	/** MEOS: numspan_timestamptz_to_tbox */
 	static fromNumspanTimestamptz(span: Span, t: TimestampTz): TBox {
-		return wrapTBox(F.numspan_timestamptz_to_tbox(span.ptr, t)) as TBox;
+		return wrapTBox(F.numspan_timestamptz_to_tbox((span?.ptr ?? 0), t)) as TBox;
 	}
 
 	/** MEOS: numspan_tstzspan_to_tbox */
 	static fromNumspanTstzspan(s: Span, p: Span): TBox {
-		return wrapTBox(F.numspan_tstzspan_to_tbox(s.ptr, p.ptr)) as TBox;
+		return wrapTBox(F.numspan_tstzspan_to_tbox((s?.ptr ?? 0), (p?.ptr ?? 0))) as TBox;
 	}
 
 	/** MEOS: tbox_in */
@@ -20968,11 +20968,11 @@ export class TBox extends Box {
 
 	/** MEOS: tbox_get_time_tile */
 	static getTimeTile(t: TimestampTz, duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TBox {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapTBox(F.tbox_get_time_tile(t, _duration, torigin, zone)) as TBox;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -20983,17 +20983,17 @@ export class TBox extends Box {
 
 	/** MEOS: tbox_get_value_time_tile */
 	static getValueTimeTile(value: number, t: TimestampTz, vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, zone: string = 'UTC'): TBox {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapTBox(F.tbox_get_value_time_tile(value, t, vsize, _duration, vorigin, torigin, zone)) as TBox;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
 	/** MEOS: tbox_make */
 	static make(s: Span | null, p: Span | null): TBox {
-		return wrapTBox(F.tbox_make((s === null ? 0 : s.ptr), (p === null ? 0 : p.ptr))) as TBox;
+		return wrapTBox(F.tbox_make((s?.ptr ?? 0), (p?.ptr ?? 0))) as TBox;
 	}
 }
 
@@ -21004,212 +21004,212 @@ export class TSpatial extends Temporal {
 
 	/** MEOS: above_tspatial_stbox */
 	private _above_tspatial_stbox(bbox: STBox): boolean {
-		return F.above_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.above_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: above_tspatial_tspatial */
 	private _above_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.above_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.above_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tspatial_stbox */
 	private _adjacent_tspatial_stbox(bbox: STBox): boolean {
-		return F.adjacent_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.adjacent_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tspatial_tspatial */
 	private _adjacent_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.adjacent_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.adjacent_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tspatial_stbox */
 	private _after_tspatial_stbox(bbox: STBox): boolean {
-		return F.after_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.after_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tspatial_tspatial */
 	private _after_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.after_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.after_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: back_tspatial_stbox */
 	private _back_tspatial_stbox(bbox: STBox): boolean {
-		return F.back_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.back_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: back_tspatial_tspatial */
 	private _back_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.back_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.back_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tspatial_stbox */
 	private _before_tspatial_stbox(bbox: STBox): boolean {
-		return F.before_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.before_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tspatial_tspatial */
 	private _before_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.before_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.before_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: below_tspatial_stbox */
 	private _below_tspatial_stbox(bbox: STBox): boolean {
-		return F.below_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.below_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: below_tspatial_tspatial */
 	private _below_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.below_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.below_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tspatial_stbox */
 	private _contained_tspatial_stbox(bbox: STBox): boolean {
-		return F.contained_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.contained_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tspatial_tspatial */
 	private _contained_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.contained_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.contained_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tspatial_stbox */
 	private _contains_tspatial_stbox(bbox: STBox): boolean {
-		return F.contains_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.contains_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tspatial_tspatial */
 	private _contains_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.contains_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.contains_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: front_tspatial_stbox */
 	private _front_tspatial_stbox(bbox: STBox): boolean {
-		return F.front_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.front_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: front_tspatial_tspatial */
 	private _front_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.front_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.front_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: left_tspatial_stbox */
 	private _left_tspatial_stbox(bbox: STBox): boolean {
-		return F.left_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.left_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: left_tspatial_tspatial */
 	private _left_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.left_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.left_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overabove_tspatial_stbox */
 	private _overabove_tspatial_stbox(bbox: STBox): boolean {
-		return F.overabove_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.overabove_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overabove_tspatial_tspatial */
 	private _overabove_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.overabove_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.overabove_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tspatial_stbox */
 	private _overafter_tspatial_stbox(bbox: STBox): boolean {
-		return F.overafter_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.overafter_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tspatial_tspatial */
 	private _overafter_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.overafter_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.overafter_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overback_tspatial_stbox */
 	private _overback_tspatial_stbox(bbox: STBox): boolean {
-		return F.overback_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.overback_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overback_tspatial_tspatial */
 	private _overback_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.overback_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.overback_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tspatial_stbox */
 	private _overbefore_tspatial_stbox(bbox: STBox): boolean {
-		return F.overbefore_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.overbefore_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tspatial_tspatial */
 	private _overbefore_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.overbefore_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.overbefore_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overbelow_tspatial_stbox */
 	private _overbelow_tspatial_stbox(bbox: STBox): boolean {
-		return F.overbelow_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.overbelow_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overbelow_tspatial_tspatial */
 	private _overbelow_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.overbelow_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.overbelow_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overfront_tspatial_stbox */
 	private _overfront_tspatial_stbox(bbox: STBox): boolean {
-		return F.overfront_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.overfront_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overfront_tspatial_tspatial */
 	private _overfront_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.overfront_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.overfront_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tspatial_stbox */
 	private _overlaps_tspatial_stbox(bbox: STBox): boolean {
-		return F.overlaps_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.overlaps_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tspatial_tspatial */
 	private _overlaps_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.overlaps_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.overlaps_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_tspatial_stbox */
 	private _overleft_tspatial_stbox(bbox: STBox): boolean {
-		return F.overleft_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.overleft_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_tspatial_tspatial */
 	private _overleft_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.overleft_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.overleft_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_tspatial_stbox */
 	private _overright_tspatial_stbox(bbox: STBox): boolean {
-		return F.overright_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.overright_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_tspatial_tspatial */
 	private _overright_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.overright_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.overright_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: right_tspatial_stbox */
 	private _right_tspatial_stbox(bbox: STBox): boolean {
-		return F.right_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.right_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: right_tspatial_tspatial */
 	private _right_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.right_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.right_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tspatial_stbox */
 	private _same_tspatial_stbox(bbox: STBox): boolean {
-		return F.same_tspatial_stbox(this.ptr, bbox.ptr);
+		return F.same_tspatial_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tspatial_tspatial */
 	private _same_tspatial_tspatial(temp2: TSpatial): boolean {
-		return F.same_tspatial_tspatial(this.ptr, temp2.ptr);
+		return F.same_tspatial_tspatial(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: above_tspatial_stbox, above_tspatial_tspatial, chosen by the arguments' types */
@@ -21487,407 +21487,407 @@ export class TCBuffer extends TSpatial {
 
 	/** MEOS: acontains_tcbuffer_cbuffer */
 	private _acontains_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.acontains_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.acontains_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: acontains_tcbuffer_geo */
 	private _acontains_tcbuffer_geo(gs: Geometry): number | null {
-		return F.acontains_tcbuffer_geo(this.ptr, gs.ptr);
+		return F.acontains_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: acontains_tcbuffer_tcbuffer */
 	private _acontains_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.acontains_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.acontains_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: acovers_tcbuffer_cbuffer */
 	private _acovers_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.acovers_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.acovers_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: acovers_tcbuffer_geo */
 	private _acovers_tcbuffer_geo(gs: Geometry): number | null {
-		return F.acovers_tcbuffer_geo(this.ptr, gs.ptr);
+		return F.acovers_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: acovers_tcbuffer_tcbuffer */
 	private _acovers_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.acovers_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.acovers_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: adisjoint_tcbuffer_cbuffer */
 	private _adisjoint_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.adisjoint_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.adisjoint_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: adisjoint_tcbuffer_geo */
 	private _adisjoint_tcbuffer_geo(gs: Geometry): number | null {
-		return F.adisjoint_tcbuffer_geo(this.ptr, gs.ptr);
+		return F.adisjoint_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: adisjoint_tcbuffer_tcbuffer */
 	private _adisjoint_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.adisjoint_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.adisjoint_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: adwithin_tcbuffer_cbuffer */
 	private _adwithin_tcbuffer_cbuffer(cb: CBuffer, dist: number): number | null {
-		return F.adwithin_tcbuffer_cbuffer(this.ptr, cb.ptr, dist);
+		return F.adwithin_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: adwithin_tcbuffer_geo */
 	private _adwithin_tcbuffer_geo(gs: Geometry, dist: number): number | null {
-		return F.adwithin_tcbuffer_geo(this.ptr, gs.ptr, dist);
+		return F.adwithin_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: adwithin_tcbuffer_tcbuffer */
 	private _adwithin_tcbuffer_tcbuffer(temp2: TCBuffer, dist: number): number | null {
-		return F.adwithin_tcbuffer_tcbuffer(this.ptr, temp2.ptr, dist);
+		return F.adwithin_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: aintersects_tcbuffer_cbuffer */
 	private _aintersects_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.aintersects_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.aintersects_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: aintersects_tcbuffer_geo */
 	private _aintersects_tcbuffer_geo(gs: Geometry): number | null {
-		return F.aintersects_tcbuffer_geo(this.ptr, gs.ptr);
+		return F.aintersects_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: aintersects_tcbuffer_tcbuffer */
 	private _aintersects_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.aintersects_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.aintersects_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_tcbuffer_cbuffer */
 	private _always_eq_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.always_eq_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.always_eq_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_tcbuffer_tcbuffer */
 	private _always_eq_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.always_eq_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.always_eq_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tcbuffer_cbuffer */
 	private _always_ne_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.always_ne_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.always_ne_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tcbuffer_tcbuffer */
 	private _always_ne_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.always_ne_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.always_ne_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tcbuffer_stbox */
 	private _always_overlaps_tcbuffer_stbox(bbox: STBox): number | null {
-		return F.always_overlaps_tcbuffer_stbox(this.ptr, bbox.ptr);
+		return F.always_overlaps_tcbuffer_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tcbuffer_tcbuffer */
 	private _always_overlaps_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.always_overlaps_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.always_overlaps_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: atouches_tcbuffer_cbuffer */
 	private _atouches_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.atouches_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.atouches_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: atouches_tcbuffer_geo */
 	private _atouches_tcbuffer_geo(gs: Geometry): number | null {
-		return F.atouches_tcbuffer_geo(this.ptr, gs.ptr);
+		return F.atouches_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: atouches_tcbuffer_tcbuffer */
 	private _atouches_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.atouches_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.atouches_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: econtains_tcbuffer_cbuffer */
 	private _econtains_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.econtains_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.econtains_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: econtains_tcbuffer_geo */
 	private _econtains_tcbuffer_geo(gs: Geometry): number | null {
-		return F.econtains_tcbuffer_geo(this.ptr, gs.ptr);
+		return F.econtains_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: econtains_tcbuffer_tcbuffer */
 	private _econtains_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.econtains_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.econtains_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ecovers_tcbuffer_cbuffer */
 	private _ecovers_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.ecovers_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.ecovers_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: ecovers_tcbuffer_geo */
 	private _ecovers_tcbuffer_geo(gs: Geometry): number | null {
-		return F.ecovers_tcbuffer_geo(this.ptr, gs.ptr);
+		return F.ecovers_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: ecovers_tcbuffer_tcbuffer */
 	private _ecovers_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.ecovers_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.ecovers_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_tcbuffer_cbuffer */
 	private _edisjoint_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.edisjoint_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.edisjoint_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_tcbuffer_geo */
 	private _edisjoint_tcbuffer_geo(gs: Geometry): number | null {
-		return F.edisjoint_tcbuffer_geo(this.ptr, gs.ptr);
+		return F.edisjoint_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_tcbuffer_tcbuffer */
 	private _edisjoint_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.edisjoint_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.edisjoint_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: edwithin_tcbuffer_cbuffer */
 	private _edwithin_tcbuffer_cbuffer(cb: CBuffer, dist: number): number | null {
-		return F.edwithin_tcbuffer_cbuffer(this.ptr, cb.ptr, dist);
+		return F.edwithin_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: edwithin_tcbuffer_geo */
 	private _edwithin_tcbuffer_geo(gs: Geometry, dist: number): number | null {
-		return F.edwithin_tcbuffer_geo(this.ptr, gs.ptr, dist);
+		return F.edwithin_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: edwithin_tcbuffer_tcbuffer */
 	private _edwithin_tcbuffer_tcbuffer(temp2: TCBuffer, dist: number): number | null {
-		return F.edwithin_tcbuffer_tcbuffer(this.ptr, temp2.ptr, dist);
+		return F.edwithin_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: eintersects_tcbuffer_cbuffer */
 	private _eintersects_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.eintersects_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.eintersects_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: eintersects_tcbuffer_geo */
 	private _eintersects_tcbuffer_geo(gs: Geometry): number | null {
-		return F.eintersects_tcbuffer_geo(this.ptr, gs.ptr);
+		return F.eintersects_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: eintersects_tcbuffer_tcbuffer */
 	private _eintersects_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.eintersects_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.eintersects_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: etouches_tcbuffer_cbuffer */
 	private _etouches_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.etouches_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.etouches_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: etouches_tcbuffer_geo */
 	private _etouches_tcbuffer_geo(gs: Geometry): number | null {
-		return F.etouches_tcbuffer_geo(this.ptr, gs.ptr);
+		return F.etouches_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: etouches_tcbuffer_tcbuffer */
 	private _etouches_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.etouches_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.etouches_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tcbuffer_cbuffer */
 	private _ever_eq_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.ever_eq_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.ever_eq_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tcbuffer_tcbuffer */
 	private _ever_eq_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.ever_eq_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.ever_eq_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tcbuffer_cbuffer */
 	private _ever_ne_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.ever_ne_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.ever_ne_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tcbuffer_tcbuffer */
 	private _ever_ne_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.ever_ne_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.ever_ne_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tcbuffer_stbox */
 	private _ever_overlaps_tcbuffer_stbox(bbox: STBox): number | null {
-		return F.ever_overlaps_tcbuffer_stbox(this.ptr, bbox.ptr);
+		return F.ever_overlaps_tcbuffer_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tcbuffer_tcbuffer */
 	private _ever_overlaps_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.ever_overlaps_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.ever_overlaps_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tcbuffer_cbuffer */
 	private _nad_tcbuffer_cbuffer(cb: CBuffer): number | null {
-		return F.nad_tcbuffer_cbuffer(this.ptr, cb.ptr);
+		return F.nad_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tcbuffer_geo */
 	private _nad_tcbuffer_geo(gs: Geometry): number | null {
-		return F.nad_tcbuffer_geo(this.ptr, gs.ptr);
+		return F.nad_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tcbuffer_stbox */
 	private _nad_tcbuffer_stbox(bbox: STBox): number | null {
-		return F.nad_tcbuffer_stbox(this.ptr, bbox.ptr);
+		return F.nad_tcbuffer_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tcbuffer_tcbuffer */
 	private _nad_tcbuffer_tcbuffer(temp2: TCBuffer): number | null {
-		return F.nad_tcbuffer_tcbuffer(this.ptr, temp2.ptr);
+		return F.nad_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: nai_tcbuffer_cbuffer */
 	private _nai_tcbuffer_cbuffer(cb: CBuffer): this | null {
-		return wrapTemporalOrNull(F.nai_tcbuffer_cbuffer(this.ptr, cb.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nai_tcbuffer_geo */
 	private _nai_tcbuffer_geo(gs: Geometry): this | null {
-		return wrapTemporalOrNull(F.nai_tcbuffer_geo(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nai_tcbuffer_tcbuffer */
 	private _nai_tcbuffer_tcbuffer(temp2: TCBuffer): this | null {
-		return wrapTemporalOrNull(F.nai_tcbuffer_tcbuffer(this.ptr, temp2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: shortestline_tcbuffer_cbuffer */
 	private _shortestline_tcbuffer_cbuffer(cb: CBuffer): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tcbuffer_cbuffer(this.ptr, cb.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: shortestline_tcbuffer_geo */
 	private _shortestline_tcbuffer_geo(gs: Geometry): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tcbuffer_geo(this.ptr, gs.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: shortestline_tcbuffer_tcbuffer */
 	private _shortestline_tcbuffer_tcbuffer(temp2: TCBuffer): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tcbuffer_tcbuffer(this.ptr, temp2.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: tcontains_tcbuffer_cbuffer */
 	private _tcontains_tcbuffer_cbuffer(cb: CBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tcontains_tcbuffer_cbuffer(this.ptr, cb.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcontains_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcontains_tcbuffer_geo */
 	private _tcontains_tcbuffer_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.tcontains_tcbuffer_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcontains_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcontains_tcbuffer_tcbuffer */
 	private _tcontains_tcbuffer_tcbuffer(temp2: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tcontains_tcbuffer_tcbuffer(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcontains_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcovers_tcbuffer_cbuffer */
 	private _tcovers_tcbuffer_cbuffer(cb: CBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tcovers_tcbuffer_cbuffer(this.ptr, cb.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcovers_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcovers_tcbuffer_geo */
 	private _tcovers_tcbuffer_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.tcovers_tcbuffer_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcovers_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcovers_tcbuffer_tcbuffer */
 	private _tcovers_tcbuffer_tcbuffer(temp2: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tcovers_tcbuffer_tcbuffer(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcovers_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdisjoint_tcbuffer_cbuffer */
 	private _tdisjoint_tcbuffer_cbuffer(cb: CBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_tcbuffer_cbuffer(this.ptr, cb.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdisjoint_tcbuffer_geo */
 	private _tdisjoint_tcbuffer_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_tcbuffer_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdisjoint_tcbuffer_tcbuffer */
 	private _tdisjoint_tcbuffer_tcbuffer(temp2: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_tcbuffer_tcbuffer(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_tcbuffer_cbuffer */
 	private _tdistance_tcbuffer_cbuffer(cb: CBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tcbuffer_cbuffer(this.ptr, cb.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_tcbuffer_geo */
 	private _tdistance_tcbuffer_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tcbuffer_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_tcbuffer_tcbuffer */
 	private _tdistance_tcbuffer_tcbuffer(temp2: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tcbuffer_tcbuffer(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_tcbuffer_cbuffer */
 	private _tdwithin_tcbuffer_cbuffer(cb: CBuffer, dist: number): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_tcbuffer_cbuffer(this.ptr, cb.ptr, dist)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0), dist)) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_tcbuffer_geo */
 	private _tdwithin_tcbuffer_geo(gs: Geometry, dist: number): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_tcbuffer_geo(this.ptr, gs.ptr, dist)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0), dist)) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_tcbuffer_tcbuffer */
 	private _tdwithin_tcbuffer_tcbuffer(temp2: TCBuffer, dist: number): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_tcbuffer_tcbuffer(this.ptr, temp2.ptr, dist)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0), dist)) as Temporal | null;
 	}
 
 	/** MEOS: teq_tcbuffer_cbuffer */
 	private _teq_tcbuffer_cbuffer(cb: CBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.teq_tcbuffer_cbuffer(this.ptr, cb.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_tcbuffer_cbuffer */
 	private _tintersects_tcbuffer_cbuffer(cb: CBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_tcbuffer_cbuffer(this.ptr, cb.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_tcbuffer_geo */
 	private _tintersects_tcbuffer_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_tcbuffer_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_tcbuffer_tcbuffer */
 	private _tintersects_tcbuffer_tcbuffer(temp2: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_tcbuffer_tcbuffer(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_tcbuffer_cbuffer */
 	private _tne_tcbuffer_cbuffer(cb: CBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.tne_tcbuffer_cbuffer(this.ptr, cb.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: ttouches_tcbuffer_cbuffer */
 	private _ttouches_tcbuffer_cbuffer(cb: CBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.ttouches_tcbuffer_cbuffer(this.ptr, cb.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.ttouches_tcbuffer_cbuffer(this.ptr, (cb?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: ttouches_tcbuffer_geo */
 	private _ttouches_tcbuffer_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.ttouches_tcbuffer_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.ttouches_tcbuffer_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: ttouches_tcbuffer_tcbuffer */
 	private _ttouches_tcbuffer_tcbuffer(temp2: TCBuffer): Temporal | null {
-		return wrapTemporalOrNull(F.ttouches_tcbuffer_tcbuffer(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.ttouches_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: acontains_tcbuffer_cbuffer, acontains_tcbuffer_geo, acontains_tcbuffer_tcbuffer, chosen by the arguments' types */
@@ -22073,7 +22073,7 @@ export class TCBuffer extends TSpatial {
 
 	/** MEOS: tcbuffer_at_geom */
 	atGeometry(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.tcbuffer_at_geom(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tcbuffer_at_geom(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: atouches_tcbuffer_geo, atouches_tcbuffer_cbuffer, atouches_tcbuffer_tcbuffer, chosen by the arguments' types */
@@ -22089,12 +22089,12 @@ export class TCBuffer extends TSpatial {
 
 	/** MEOS: tcbuffer_at_stbox */
 	atStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tcbuffer_at_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tcbuffer_at_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tcbuffer_at_cbuffer */
 	atValue(cb: CBuffer): this | null {
-		return wrapTemporalOrNull(F.tcbuffer_at_cbuffer(this.ptr, cb.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tcbuffer_at_cbuffer(this.ptr, (cb?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tcbuffer_convex_hull */
@@ -22306,22 +22306,22 @@ export class TCBuffer extends TSpatial {
 
 	/** MEOS: mindistance_tcbuffer_tcbuffer */
 	mindistance(temp2: TCBuffer, threshold: number): number {
-		return F.mindistance_tcbuffer_tcbuffer(this.ptr, temp2.ptr, threshold);
+		return F.mindistance_tcbuffer_tcbuffer(this.ptr, (temp2?.ptr ?? 0), threshold);
 	}
 
 	/** MEOS: tcbuffer_minus_geom */
 	minusGeometry(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.tcbuffer_minus_geom(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tcbuffer_minus_geom(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tcbuffer_minus_stbox */
 	minusStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tcbuffer_minus_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tcbuffer_minus_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tcbuffer_minus_cbuffer */
 	minusValue(cb: CBuffer): this | null {
-		return wrapTemporalOrNull(F.tcbuffer_minus_cbuffer(this.ptr, cb.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tcbuffer_minus_cbuffer(this.ptr, (cb?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nad_tcbuffer_cbuffer, nad_tcbuffer_geo, nad_tcbuffer_stbox, nad_tcbuffer_tcbuffer, chosen by the arguments' types */
@@ -22547,7 +22547,7 @@ export class TCBuffer extends TSpatial {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTCBuffer[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -22566,7 +22566,7 @@ export class TCBuffer extends TSpatial {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -22709,12 +22709,12 @@ export class TCBuffer extends TSpatial {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TCBuffer[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -22722,20 +22722,20 @@ export class TCBuffer extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TCBuffer[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TCBuffer[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: tcbuffer_from_base_temp */
 	static fromBaseTemp(cb: CBuffer, temp: Temporal): TCBuffer {
-		return wrapTemporal(F.tcbuffer_from_base_temp(cb.ptr, temp.ptr)) as TCBuffer;
+		return wrapTemporal(F.tcbuffer_from_base_temp((cb?.ptr ?? 0), (temp?.ptr ?? 0))) as TCBuffer;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBuffer */
@@ -22775,31 +22775,31 @@ export class TCBuffer extends TSpatial {
 
 	/** MEOS: tcbuffer_make */
 	static make(tpoint: Temporal, tfloat: Temporal): TCBuffer | null {
-		return wrapTemporalOrNull(F.tcbuffer_make(tpoint.ptr, tfloat.ptr)) as TCBuffer | null;
+		return wrapTemporalOrNull(F.tcbuffer_make((tpoint?.ptr ?? 0), (tfloat?.ptr ?? 0))) as TCBuffer | null;
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TCBuffer[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TCBuffer[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TCBuffer[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -22817,7 +22817,7 @@ export class TCBufferInst extends TCBuffer {
 
 	/** MEOS: tcbufferinst_make */
 	private static _tcbufferinst_make(cb: CBuffer, t: TimestampTz): TCBufferInst {
-		return wrapTemporal(F.tcbufferinst_make(cb.ptr, t)) as TCBufferInst;
+		return wrapTemporal(F.tcbufferinst_make((cb?.ptr ?? 0), t)) as TCBufferInst;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBufferInst */
@@ -22871,12 +22871,12 @@ export class TCBufferSeq extends TCBuffer {
 
 	/** MEOS: tcbufferseq_from_base_tstzset */
 	static fromBaseTstzset(cb: CBuffer, s: Set): TCBufferSeq {
-		return wrapTemporal(F.tcbufferseq_from_base_tstzset(cb.ptr, s.ptr)) as TCBufferSeq;
+		return wrapTemporal(F.tcbufferseq_from_base_tstzset((cb?.ptr ?? 0), (s?.ptr ?? 0))) as TCBufferSeq;
 	}
 
 	/** MEOS: tcbufferseq_from_base_tstzspan */
 	static fromBaseTstzspan(cb: CBuffer, s: Span, interp: string = 'linear'): TCBufferSeq {
-		return wrapTemporal(F.tcbufferseq_from_base_tstzspan(cb.ptr, s.ptr, F.interptype_from_string(interp))) as TCBufferSeq;
+		return wrapTemporal(F.tcbufferseq_from_base_tstzspan((cb?.ptr ?? 0), (s?.ptr ?? 0), F.interptype_from_string(interp))) as TCBufferSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBufferSeq */
@@ -22922,7 +22922,7 @@ export class TCBufferSeqSet extends TCBuffer {
 
 	/** MEOS: tcbufferseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(cb: CBuffer, ss: SpanSet, interp: string = 'linear'): TCBufferSeqSet {
-		return wrapTemporal(F.tcbufferseqset_from_base_tstzspanset(cb.ptr, ss.ptr, F.interptype_from_string(interp))) as TCBufferSeqSet;
+		return wrapTemporal(F.tcbufferseqset_from_base_tstzspanset((cb?.ptr ?? 0), (ss?.ptr ?? 0), F.interptype_from_string(interp))) as TCBufferSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TCBufferSeqSet */
@@ -22968,7 +22968,7 @@ export class TCellIndex extends TSpatial {
 
 	/** MEOS: tcellindex_at_stbox */
 	atStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tcellindex_at_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tcellindex_at_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tcellindex_cell_area */
@@ -23003,7 +23003,7 @@ export class TCellIndex extends TSpatial {
 
 	/** MEOS: tcellindex_minus_stbox */
 	minusStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tcellindex_minus_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tcellindex_minus_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TCellIndex */
@@ -23109,17 +23109,17 @@ export class TFloat extends TNumber {
 
 	/** MEOS: nad_tfloat_floatspan */
 	private _nad_tfloat_floatspan(s: FloatSpan): number {
-		return F.nad_tfloat_floatspan(this.ptr, s.ptr);
+		return F.nad_tfloat_floatspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tfloat_tbox */
 	private _nad_tfloat_tbox(bbox: TBox): number | null {
-		return F.nad_tfloat_tbox(this.ptr, bbox.ptr);
+		return F.nad_tfloat_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tfloat_tfloat */
 	private _nad_tfloat_tfloat(temp2: TFloat): number | null {
-		return F.nad_tfloat_tfloat(this.ptr, temp2.ptr);
+		return F.nad_tfloat_tfloat(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: sub_tfloat_float */
@@ -23260,7 +23260,7 @@ export class TFloat extends TNumber {
 
 	/** MEOS: tfloat_as_coveragejson */
 	asCoverageJSON(traj: Temporal): string {
-		return F.tfloat_as_coveragejson(this.ptr, traj.ptr);
+		return F.tfloat_as_coveragejson(this.ptr, (traj?.ptr ?? 0));
 	}
 
 	/** MEOS: tfloat_at_value */
@@ -23585,7 +23585,7 @@ export class TFloat extends TNumber {
 
 	/** MEOS: tfloat_time_boxes */
 	timeBoxes(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.tfloat_time_boxes(this.ptr, _duration, torigin, border_inc, zone, _count);
@@ -23600,7 +23600,7 @@ export class TFloat extends TNumber {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -23608,7 +23608,7 @@ export class TFloat extends TNumber {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTFloat[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -23627,7 +23627,7 @@ export class TFloat extends TNumber {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -23848,7 +23848,7 @@ export class TFloat extends TNumber {
 
 	/** MEOS: tfloat_value_time_boxes */
 	valueTimeBoxes(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.tfloat_value_time_boxes(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _count);
@@ -23863,7 +23863,7 @@ export class TFloat extends TNumber {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -23871,7 +23871,7 @@ export class TFloat extends TNumber {
 	/** MEOS: tfloat_value_time_split */
 	valueTimeSplit(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): NumberTimeTFloat[] {
 		const _answered = ((): [Temporal[], number[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _value_bins = _alloc(8);
 			const _time_bins = _alloc(8);
 			const _count = _alloc(4);
@@ -23895,7 +23895,7 @@ export class TFloat extends TNumber {
 					if (_a2) _free(_a2);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_value_bins);
 				_free(_time_bins);
 				_free(_count);
@@ -23906,12 +23906,12 @@ export class TFloat extends TNumber {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TFloat[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -23919,20 +23919,20 @@ export class TFloat extends TNumber {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer */
 	static extent(values: TFloat[]): TBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTBoxOrNull(_state) as TBox | null;
 	}
 
 	/** MEOS: tfloat_from_base_temp */
 	static fromBaseTemp(d: number, temp: Temporal): TFloat {
-		return wrapTemporal(F.tfloat_from_base_temp(d, temp.ptr)) as TFloat;
+		return wrapTemporal(F.tfloat_from_base_temp(d, (temp?.ptr ?? 0))) as TFloat;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TFloat */
@@ -23958,118 +23958,118 @@ export class TFloat extends TNumber {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate reachabilityFilterAgg: MEOS temporal_reachability_filter_transfn over the values, then temporal_reachability_filter_finalfn */
 	static reachabilityFilterAgg(values: TFloat[], maxspeed: number): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_reachability_filter_transfn(_state, _v.ptr, maxspeed);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_reachability_filter_transfn(_state, (_v?.ptr ?? 0), maxspeed);
 		return wrapTemporalOrNull(F.temporal_reachability_filter_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tAvg: MEOS tnumber_tavg_transfn over the values, then tnumber_tavg_finalfn */
 	static tAvg(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_tavg_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_tavg_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.tnumber_tavg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** MEOS: div_float_tfloat */
 	static tDiv(d: number, tnumber: Temporal): TFloat {
-		return wrapTemporal(F.div_float_tfloat(d, tnumber.ptr)) as TFloat;
+		return wrapTemporal(F.div_float_tfloat(d, (tnumber?.ptr ?? 0))) as TFloat;
 	}
 
 	/** Aggregate tMaxAgg: MEOS tfloat_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_tmax_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_tmax_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tMinAgg: MEOS tfloat_tmin_transfn over the values, then temporal_tagg_finalfn */
 	static tMinAgg(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_tmin_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_tmin_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** MEOS: sub_float_tfloat */
 	static tSub(d: number, tnumber: Temporal): TFloat {
-		return wrapTemporal(F.sub_float_tfloat(d, tnumber.ptr)) as TFloat;
+		return wrapTemporal(F.sub_float_tfloat(d, (tnumber?.ptr ?? 0))) as TFloat;
 	}
 
 	/** Aggregate tSum: MEOS tfloat_tsum_transfn over the values, then temporal_tagg_finalfn */
 	static tSum(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_tsum_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_tsum_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wAvgAgg: MEOS tnumber_wavg_transfn over the values, then tnumber_tavg_finalfn */
 	static wAvgAgg(values: TFloat[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_wavg_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_wavg_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.tnumber_tavg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TFloat[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wMax: MEOS tfloat_wmax_transfn over the values, then temporal_tagg_finalfn */
 	static wMax(values: TFloat[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_wmax_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_wmax_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wMin: MEOS tfloat_wmin_transfn over the values, then temporal_tagg_finalfn */
 	static wMin(values: TFloat[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_wmin_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_wmin_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wSum: MEOS tfloat_wsum_transfn over the values, then temporal_tagg_finalfn */
 	static wSum(values: TFloat[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_wsum_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_wsum_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -24118,12 +24118,12 @@ export class TFloatSeq extends TFloat {
 
 	/** MEOS: tfloatseq_from_base_tstzset */
 	static fromBaseTstzset(d: number, s: Set): TFloatSeq {
-		return wrapTemporal(F.tfloatseq_from_base_tstzset(d, s.ptr)) as TFloatSeq;
+		return wrapTemporal(F.tfloatseq_from_base_tstzset(d, (s?.ptr ?? 0))) as TFloatSeq;
 	}
 
 	/** MEOS: tfloatseq_from_base_tstzspan */
 	static fromBaseTstzspan(d: number, s: Span, interp: string = 'linear'): TFloatSeq {
-		return wrapTemporal(F.tfloatseq_from_base_tstzspan(d, s.ptr, F.interptype_from_string(interp))) as TFloatSeq;
+		return wrapTemporal(F.tfloatseq_from_base_tstzspan(d, (s?.ptr ?? 0), F.interptype_from_string(interp))) as TFloatSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TFloatSeq */
@@ -24154,7 +24154,7 @@ export class TFloatSeqSet extends TFloat {
 
 	/** MEOS: tfloatseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(d: number, ss: SpanSet, interp: string = 'linear'): TFloatSeqSet {
-		return wrapTemporal(F.tfloatseqset_from_base_tstzspanset(d, ss.ptr, F.interptype_from_string(interp))) as TFloatSeqSet;
+		return wrapTemporal(F.tfloatseqset_from_base_tstzspanset(d, (ss?.ptr ?? 0), F.interptype_from_string(interp))) as TFloatSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TFloatSeqSet */
@@ -24185,207 +24185,207 @@ export class TGeo extends TSpatial {
 
 	/** MEOS: adisjoint_tgeo_geo */
 	private _adisjoint_tgeo_geo(gs: Geo): number | null {
-		return F.adisjoint_tgeo_geo(this.ptr, gs.ptr);
+		return F.adisjoint_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: adisjoint_tgeo_tgeo */
 	private _adisjoint_tgeo_tgeo(temp2: TGeo): number | null {
-		return F.adisjoint_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.adisjoint_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: adwithin_tgeo_geo */
 	private _adwithin_tgeo_geo(gs: Geo, dist: number, spheroid: boolean): number | null {
-		return F.adwithin_tgeo_geo(this.ptr, gs.ptr, dist, spheroid);
+		return F.adwithin_tgeo_geo(this.ptr, (gs?.ptr ?? 0), dist, spheroid);
 	}
 
 	/** MEOS: adwithin_tgeo_tgeo */
 	private _adwithin_tgeo_tgeo(temp2: TGeo, dist: number, spheroid: boolean): number | null {
-		return F.adwithin_tgeo_tgeo(this.ptr, temp2.ptr, dist, spheroid);
+		return F.adwithin_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0), dist, spheroid);
 	}
 
 	/** MEOS: aintersects_tgeo_geo */
 	private _aintersects_tgeo_geo(gs: Geo): number | null {
-		return F.aintersects_tgeo_geo(this.ptr, gs.ptr);
+		return F.aintersects_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: aintersects_tgeo_tgeo */
 	private _aintersects_tgeo_tgeo(temp2: TGeo): number | null {
-		return F.aintersects_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.aintersects_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_tgeo_geo */
 	private _always_eq_tgeo_geo(gs: Geo): number | null {
-		return F.always_eq_tgeo_geo(this.ptr, gs.ptr);
+		return F.always_eq_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_tgeo_tgeo */
 	private _always_eq_tgeo_tgeo(temp2: TGeo): number | null {
-		return F.always_eq_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.always_eq_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tgeo_geo */
 	private _always_ne_tgeo_geo(gs: Geo): number | null {
-		return F.always_ne_tgeo_geo(this.ptr, gs.ptr);
+		return F.always_ne_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tgeo_tgeo */
 	private _always_ne_tgeo_tgeo(temp2: TGeo): number | null {
-		return F.always_ne_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.always_ne_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tgeo_stbox */
 	private _always_overlaps_tgeo_stbox(bbox: STBox): number | null {
-		return F.always_overlaps_tgeo_stbox(this.ptr, bbox.ptr);
+		return F.always_overlaps_tgeo_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tgeo_tgeo */
 	private _always_overlaps_tgeo_tgeo(temp2: TGeo): number | null {
-		return F.always_overlaps_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.always_overlaps_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_tgeo_geo */
 	private _edisjoint_tgeo_geo(gs: Geo): number | null {
-		return F.edisjoint_tgeo_geo(this.ptr, gs.ptr);
+		return F.edisjoint_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_tgeo_tgeo */
 	private _edisjoint_tgeo_tgeo(temp2: TGeo): number | null {
-		return F.edisjoint_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.edisjoint_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: edwithin_tgeo_geo */
 	private _edwithin_tgeo_geo(gs: Geo, dist: number, spheroid: boolean): number | null {
-		return F.edwithin_tgeo_geo(this.ptr, gs.ptr, dist, spheroid);
+		return F.edwithin_tgeo_geo(this.ptr, (gs?.ptr ?? 0), dist, spheroid);
 	}
 
 	/** MEOS: edwithin_tgeo_tgeo */
 	private _edwithin_tgeo_tgeo(temp2: TSpatial, dist: number, spheroid: boolean): number | null {
-		return F.edwithin_tgeo_tgeo(this.ptr, temp2.ptr, dist, spheroid);
+		return F.edwithin_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0), dist, spheroid);
 	}
 
 	/** MEOS: eintersects_tgeo_geo */
 	private _eintersects_tgeo_geo(gs: Geo): number | null {
-		return F.eintersects_tgeo_geo(this.ptr, gs.ptr);
+		return F.eintersects_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: eintersects_tgeo_tgeo */
 	private _eintersects_tgeo_tgeo(temp2: TSpatial): number | null {
-		return F.eintersects_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.eintersects_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tgeo_geo */
 	private _ever_eq_tgeo_geo(gs: Geo): number | null {
-		return F.ever_eq_tgeo_geo(this.ptr, gs.ptr);
+		return F.ever_eq_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tgeo_tgeo */
 	private _ever_eq_tgeo_tgeo(temp2: TGeo): number | null {
-		return F.ever_eq_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.ever_eq_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tgeo_geo */
 	private _ever_ne_tgeo_geo(gs: Geo): number | null {
-		return F.ever_ne_tgeo_geo(this.ptr, gs.ptr);
+		return F.ever_ne_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tgeo_tgeo */
 	private _ever_ne_tgeo_tgeo(temp2: TGeo): number | null {
-		return F.ever_ne_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.ever_ne_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tgeo_stbox */
 	private _ever_overlaps_tgeo_stbox(bbox: STBox): number | null {
-		return F.ever_overlaps_tgeo_stbox(this.ptr, bbox.ptr);
+		return F.ever_overlaps_tgeo_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tgeo_tgeo */
 	private _ever_overlaps_tgeo_tgeo(temp2: TGeo): number | null {
-		return F.ever_overlaps_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.ever_overlaps_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tgeo_geo */
 	private _nad_tgeo_geo(gs: Geo, spheroid: boolean): number | null {
-		return F.nad_tgeo_geo(this.ptr, gs.ptr, spheroid);
+		return F.nad_tgeo_geo(this.ptr, (gs?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: nad_tgeo_stbox */
 	private _nad_tgeo_stbox(bbox: STBox, spheroid: boolean): number | null {
-		return F.nad_tgeo_stbox(this.ptr, bbox.ptr, spheroid);
+		return F.nad_tgeo_stbox(this.ptr, (bbox?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: nad_tgeo_tgeo */
 	private _nad_tgeo_tgeo(temp2: TGeo, spheroid: boolean): number | null {
-		return F.nad_tgeo_tgeo(this.ptr, temp2.ptr, spheroid);
+		return F.nad_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0), spheroid);
 	}
 
 	/** MEOS: nai_tgeo_geo */
 	private _nai_tgeo_geo(gs: Geo, spheroid: boolean): this | null {
-		return wrapTemporalOrNull(F.nai_tgeo_geo(this.ptr, gs.ptr, spheroid)) as this | null;
+		return wrapTemporalOrNull(F.nai_tgeo_geo(this.ptr, (gs?.ptr ?? 0), spheroid)) as this | null;
 	}
 
 	/** MEOS: nai_tgeo_tgeo */
 	private _nai_tgeo_tgeo(temp2: TGeo, spheroid: boolean): this | null {
-		return wrapTemporalOrNull(F.nai_tgeo_tgeo(this.ptr, temp2.ptr, spheroid)) as this | null;
+		return wrapTemporalOrNull(F.nai_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0), spheroid)) as this | null;
 	}
 
 	/** MEOS: shortestline_tgeo_geo */
 	private _shortestline_tgeo_geo(gs: Geo, spheroid: boolean): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tgeo_geo(this.ptr, gs.ptr, spheroid)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tgeo_geo(this.ptr, (gs?.ptr ?? 0), spheroid)) as Geo | null;
 	}
 
 	/** MEOS: shortestline_tgeo_tgeo */
 	private _shortestline_tgeo_tgeo(temp2: TGeo, spheroid: boolean): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tgeo_tgeo(this.ptr, temp2.ptr, spheroid)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0), spheroid)) as Geo | null;
 	}
 
 	/** MEOS: tdisjoint_tgeo_geo */
 	private _tdisjoint_tgeo_geo(gs: Geo): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_tgeo_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_tgeo_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdisjoint_tgeo_tgeo */
 	private _tdisjoint_tgeo_tgeo(temp2: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_tgeo_tgeo(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_tgeo_geo */
 	private _tdistance_tgeo_geo(gs: Geo, spheroid: boolean): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tgeo_geo(this.ptr, gs.ptr, spheroid)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tgeo_geo(this.ptr, (gs?.ptr ?? 0), spheroid)) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_tgeo_tgeo */
 	private _tdistance_tgeo_tgeo(temp2: TGeo, spheroid: boolean): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tgeo_tgeo(this.ptr, temp2.ptr, spheroid)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0), spheroid)) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_tgeo_geo */
 	private _tdwithin_tgeo_geo(gs: Geo, dist: number, spheroid: boolean): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_tgeo_geo(this.ptr, gs.ptr, dist, spheroid)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_tgeo_geo(this.ptr, (gs?.ptr ?? 0), dist, spheroid)) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_tgeo_tgeo */
 	private _tdwithin_tgeo_tgeo(temp2: TGeo, dist: number, spheroid: boolean): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_tgeo_tgeo(this.ptr, temp2.ptr, dist, spheroid)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0), dist, spheroid)) as Temporal | null;
 	}
 
 	/** MEOS: teq_tgeo_geo */
 	private _teq_tgeo_geo(gs: Geo): Temporal | null {
-		return wrapTemporalOrNull(F.teq_tgeo_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_tgeo_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_tgeo_geo */
 	private _tintersects_tgeo_geo(gs: Geo): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_tgeo_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_tgeo_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_tgeo_tgeo */
 	private _tintersects_tgeo_tgeo(temp2: TGeo): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_tgeo_tgeo(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_tgeo_geo */
 	private _tne_tgeo_geo(gs: Geo): Temporal | null {
-		return wrapTemporalOrNull(F.tne_tgeo_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_tgeo_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: adisjoint_tgeo_geo, adisjoint_tgeo_tgeo, chosen by the arguments' types */
@@ -24509,17 +24509,17 @@ export class TGeo extends TSpatial {
 
 	/** MEOS: tgeo_at_geom */
 	atGeometry(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.tgeo_at_geom(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tgeo_at_geom(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tgeo_at_stbox */
 	atStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tgeo_at_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tgeo_at_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tgeo_at_value */
 	atValue(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.tgeo_at_value(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tgeo_at_value(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tgeo_centroid */
@@ -24705,7 +24705,7 @@ export class TGeo extends TSpatial {
 	mergeQueryStboxes(query: STBox): STBox[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tgeo_merge_query_stboxes(this.ptr, query.ptr, _count);
+			const _arr = F.tgeo_merge_query_stboxes(this.ptr, (query?.ptr ?? 0), _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -24723,17 +24723,17 @@ export class TGeo extends TSpatial {
 
 	/** MEOS: tgeo_minus_geom */
 	minusGeometry(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.tgeo_minus_geom(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tgeo_minus_geom(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tgeo_minus_stbox */
 	minusStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tgeo_minus_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tgeo_minus_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tgeo_minus_value */
 	minusValue(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.tgeo_minus_value(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tgeo_minus_value(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nad_tgeo_geo, nad_tgeo_stbox, nad_tgeo_tgeo, chosen by the arguments' types */
@@ -24763,7 +24763,7 @@ export class TGeo extends TSpatial {
 
 	/** MEOS: tgeo_rotate_origin */
 	rotateOrigin(angle: number, origin: Geo): this {
-		return wrapTemporal(F.tgeo_rotate_origin(this.ptr, angle, origin.ptr)) as this;
+		return wrapTemporal(F.tgeo_rotate_origin(this.ptr, angle, (origin?.ptr ?? 0))) as this;
 	}
 
 	/** MEOS: tgeo_rotate_x */
@@ -24788,12 +24788,12 @@ export class TGeo extends TSpatial {
 
 	/** MEOS: tgeo_scale_geo */
 	scaleGeo(scale: Geo): this | null {
-		return wrapTemporalOrNull(F.tgeo_scale_geo(this.ptr, scale.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tgeo_scale_geo(this.ptr, (scale?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tgeo_scale_geo_origin */
 	scaleGeoOrigin(scale: Geo, sorigin: Geo): this | null {
-		return wrapTemporalOrNull(F.tgeo_scale_geo_origin(this.ptr, scale.ptr, sorigin.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tgeo_scale_geo_origin(this.ptr, (scale?.ptr ?? 0), (sorigin?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: shortestline_tgeo_geo, shortestline_tgeo_tgeo, chosen by the arguments' types */
@@ -24809,7 +24809,7 @@ export class TGeo extends TSpatial {
 	spaceBoxes(xsize: number, ysize: number, zsize: number, sorigin: Geo, bitmatrix: boolean, border_inc: boolean): STBox[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tgeo_space_boxes(this.ptr, xsize, ysize, zsize, sorigin.ptr, bitmatrix, border_inc, _count);
+			const _arr = F.tgeo_space_boxes(this.ptr, xsize, ysize, zsize, (sorigin?.ptr ?? 0), bitmatrix, border_inc, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -24827,10 +24827,10 @@ export class TGeo extends TSpatial {
 
 	/** MEOS: tgeo_space_time_boxes */
 	spaceTimeBoxes(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string): STBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
-			const _arr = F.tgeo_space_time_boxes(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, zone, _count);
+			const _arr = F.tgeo_space_time_boxes(this.ptr, xsize, ysize, zsize, _duration, (sorigin?.ptr ?? 0), torigin, bitmatrix, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -24842,7 +24842,7 @@ export class TGeo extends TSpatial {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -24989,7 +24989,7 @@ export class TGeo extends TSpatial {
 
 	/** MEOS: ttouches_tgeo_geo */
 	temporalTouches(gs: Geo): Temporal | null {
-		return wrapTemporalOrNull(F.ttouches_tgeo_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.ttouches_tgeo_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: teq_tgeo_geo, chosen by the arguments' types */
@@ -25002,7 +25002,7 @@ export class TGeo extends TSpatial {
 
 	/** MEOS: tgeo_time_boxes */
 	timeBoxes(duration: Interval, torigin: TimestampTz, bitmatrix: boolean = true, border_inc: boolean = true, zone: string = 'UTC'): STBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.tgeo_time_boxes(this.ptr, _duration, torigin, bitmatrix, border_inc, zone, _count);
@@ -25017,7 +25017,7 @@ export class TGeo extends TSpatial {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -25056,7 +25056,7 @@ export class TGeo extends TSpatial {
 
 	/** MEOS: ttouches_tgeo_geo */
 	tTouches(gs: Geo): Temporal | null {
-		return wrapTemporalOrNull(F.ttouches_tgeo_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.ttouches_tgeo_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tgeo_value */
@@ -25096,22 +25096,22 @@ export class TGeo extends TSpatial {
 
 	/** MEOS: tgeo_from_base_temp */
 	static fromBaseTemp(gs: Geo, temp: Temporal): TGeo {
-		return wrapTemporal(F.tgeo_from_base_temp(gs.ptr, temp.ptr)) as TGeo;
+		return wrapTemporal(F.tgeo_from_base_temp((gs?.ptr ?? 0), (temp?.ptr ?? 0))) as TGeo;
 	}
 
 	/** MEOS: tgeoseq_from_base_tstzset */
 	static fromBaseTstzset(gs: Geo, s: Set): TGeo {
-		return wrapTemporal(F.tgeoseq_from_base_tstzset(gs.ptr, s.ptr)) as TGeo;
+		return wrapTemporal(F.tgeoseq_from_base_tstzset((gs?.ptr ?? 0), (s?.ptr ?? 0))) as TGeo;
 	}
 
 	/** MEOS: tgeoseq_from_base_tstzspan */
 	static fromBaseTstzspan(gs: Geo, s: Span, interp: string = 'step'): TGeo {
-		return wrapTemporal(F.tgeoseq_from_base_tstzspan(gs.ptr, s.ptr, F.interptype_from_string(interp))) as TGeo;
+		return wrapTemporal(F.tgeoseq_from_base_tstzspan((gs?.ptr ?? 0), (s?.ptr ?? 0), F.interptype_from_string(interp))) as TGeo;
 	}
 
 	/** MEOS: tgeoseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(gs: Geo, ss: SpanSet, interp: string = 'step'): TGeo {
-		return wrapTemporal(F.tgeoseqset_from_base_tstzspanset(gs.ptr, ss.ptr, F.interptype_from_string(interp))) as TGeo;
+		return wrapTemporal(F.tgeoseqset_from_base_tstzspanset((gs?.ptr ?? 0), (ss?.ptr ?? 0), F.interptype_from_string(interp))) as TGeo;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TGeo */
@@ -25126,7 +25126,7 @@ export class TGeo extends TSpatial {
 
 	/** MEOS: tgeoinst_make */
 	static make(gs: Geo, t: TimestampTz): TGeo {
-		return wrapTemporal(F.tgeoinst_make(gs.ptr, t)) as TGeo;
+		return wrapTemporal(F.tgeoinst_make((gs?.ptr ?? 0), t)) as TGeo;
 	}
 }
 
@@ -25137,7 +25137,7 @@ export class TPoint extends TGeo {
 
 	/** MEOS: atouches_tpoint_geo */
 	alwaysTouches(gs: Geo): number | null {
-		return F.atouches_tpoint_geo(this.ptr, gs.ptr);
+		return F.atouches_tpoint_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: tpoint_angular_difference */
@@ -25151,7 +25151,7 @@ export class TPoint extends TGeo {
 			const _timesarr = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _r = F.tpoint_as_mvtgeom(this.ptr, bounds.ptr, extent, buffer, clip_geom, syncdist, _timesarr, _count);
+				const _r = F.tpoint_as_mvtgeom(this.ptr, (bounds?.ptr ?? 0), extent, buffer, clip_geom, syncdist, _timesarr, _count);
 				if (!_r) return null;
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a0 = Number(_view(_timesarr, 8).getBigUint64(0, true));
@@ -25173,12 +25173,12 @@ export class TPoint extends TGeo {
 
 	/** MEOS: tpoint_at_elevation */
 	atElevation(s: Span): this | null {
-		return wrapTemporalOrNull(F.tpoint_at_elevation(this.ptr, s.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpoint_at_elevation(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: atouches_tpoint_geo */
 	aTouches(gs: Geo): number | null {
-		return F.atouches_tpoint_geo(this.ptr, gs.ptr);
+		return F.atouches_tpoint_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: tpoint_azimuth */
@@ -25188,7 +25188,7 @@ export class TPoint extends TGeo {
 
 	/** MEOS: bearing_tpoint_point */
 	bearing(gs: Geo): Temporal | null {
-		return wrapTemporalOrNull(F.bearing_tpoint_point(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.bearing_tpoint_point(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tpoint_coords */
@@ -25240,12 +25240,12 @@ export class TPoint extends TGeo {
 
 	/** MEOS: etouches_tpoint_geo */
 	eTouches(gs: Geo): number | null {
-		return F.etouches_tpoint_geo(this.ptr, gs.ptr);
+		return F.etouches_tpoint_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: etouches_tpoint_geo */
 	everTouches(gs: Geo): number | null {
-		return F.etouches_tpoint_geo(this.ptr, gs.ptr);
+		return F.etouches_tpoint_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: tpoint_get_x */
@@ -25295,7 +25295,7 @@ export class TPoint extends TGeo {
 
 	/** MEOS: tpoint_minus_elevation */
 	minusElevation(s: Span): this | null {
-		return wrapTemporalOrNull(F.tpoint_minus_elevation(this.ptr, s.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpoint_minus_elevation(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tpoint_speed */
@@ -25305,7 +25305,7 @@ export class TPoint extends TGeo {
 
 	/** MEOS: tpoint_tfloat_to_geomeas */
 	tfloatToGeomeas(measure: Temporal, segmentize: boolean = false): Geo | null {
-		return wrapGeoOrNull(F.tpoint_tfloat_to_geomeas(this.ptr, measure.ptr, segmentize)) as Geo | null;
+		return wrapGeoOrNull(F.tpoint_tfloat_to_geomeas(this.ptr, (measure?.ptr ?? 0), segmentize)) as Geo | null;
 	}
 
 	/** MEOS: tpoint_to_geomeas */
@@ -25325,22 +25325,22 @@ export class TPoint extends TGeo {
 
 	/** MEOS: tpoint_from_base_temp */
 	static fromBaseTemp(gs: Geo, temp: Temporal): TPoint {
-		return wrapTemporal(F.tpoint_from_base_temp(gs.ptr, temp.ptr)) as TPoint;
+		return wrapTemporal(F.tpoint_from_base_temp((gs?.ptr ?? 0), (temp?.ptr ?? 0))) as TPoint;
 	}
 
 	/** MEOS: tpointseq_from_base_tstzset */
 	static fromBaseTstzset(gs: Geo, s: Set): TPoint {
-		return wrapTemporal(F.tpointseq_from_base_tstzset(gs.ptr, s.ptr)) as TPoint;
+		return wrapTemporal(F.tpointseq_from_base_tstzset((gs?.ptr ?? 0), (s?.ptr ?? 0))) as TPoint;
 	}
 
 	/** MEOS: tpointseq_from_base_tstzspan */
 	static fromBaseTstzspan(gs: Geo, s: Span, interp: string = 'linear'): TPoint {
-		return wrapTemporal(F.tpointseq_from_base_tstzspan(gs.ptr, s.ptr, F.interptype_from_string(interp))) as TPoint;
+		return wrapTemporal(F.tpointseq_from_base_tstzspan((gs?.ptr ?? 0), (s?.ptr ?? 0), F.interptype_from_string(interp))) as TPoint;
 	}
 
 	/** MEOS: tpointseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(gs: Geo, ss: SpanSet, interp: string = 'linear'): TPoint {
-		return wrapTemporal(F.tpointseqset_from_base_tstzspanset(gs.ptr, ss.ptr, F.interptype_from_string(interp))) as TPoint;
+		return wrapTemporal(F.tpointseqset_from_base_tstzspanset((gs?.ptr ?? 0), (ss?.ptr ?? 0), F.interptype_from_string(interp))) as TPoint;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoint */
@@ -25350,7 +25350,7 @@ export class TPoint extends TGeo {
 
 	/** MEOS: geomeas_to_tpoint */
 	static fromGeomeas(gs: Geo): TPoint {
-		return wrapTemporal(F.geomeas_to_tpoint(gs.ptr)) as TPoint;
+		return wrapTemporal(F.geomeas_to_tpoint((gs?.ptr ?? 0))) as TPoint;
 	}
 
 	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TPoint */
@@ -25360,7 +25360,7 @@ export class TPoint extends TGeo {
 
 	/** MEOS: tpointinst_make */
 	static make(gs: Geo, t: TimestampTz): TPoint {
-		return wrapTemporal(F.tpointinst_make(gs.ptr, t)) as TPoint;
+		return wrapTemporal(F.tpointinst_make((gs?.ptr ?? 0), t)) as TPoint;
 	}
 
 	/** MEOS: tpointseq_make_coords */
@@ -25441,7 +25441,7 @@ export class TGeogPoint extends TPoint {
 
 	/** MEOS: tgeogpoint_great_circle_distance */
 	greatCircleDistance(b: Temporal): Temporal {
-		return wrapTemporal(F.tgeogpoint_great_circle_distance(this.ptr, b.ptr)) as Temporal;
+		return wrapTemporal(F.tgeogpoint_great_circle_distance(this.ptr, (b?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tgeogpoint_h3index_split */
@@ -25544,7 +25544,7 @@ export class TGeogPoint extends TPoint {
 			const _space_bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.tgeo_space_split(this.ptr, xsize, ysize, zsize, sorigin.ptr, bitmatrix, border_inc, _space_bins, _count);
+				const _a0 = F.tgeo_space_split(this.ptr, xsize, ysize, zsize, (sorigin?.ptr ?? 0), bitmatrix, border_inc, _space_bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
@@ -25569,12 +25569,12 @@ export class TGeogPoint extends TPoint {
 	/** MEOS: tgeo_space_time_split */
 	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string): PointTimeTGeogPoint[] {
 		const _answered = ((): [Temporal[], Geo[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _space_bins = _alloc(8);
 			const _time_bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, zone, _space_bins, _time_bins, _count);
+				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, (sorigin?.ptr ?? 0), torigin, bitmatrix, border_inc, zone, _space_bins, _time_bins, _count);
 				if (!_a0) return [[], [], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
@@ -25593,7 +25593,7 @@ export class TGeogPoint extends TPoint {
 					if (_a2) _free(_a2);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_space_bins);
 				_free(_time_bins);
 				_free(_count);
@@ -25675,7 +25675,7 @@ export class TGeogPoint extends TPoint {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTGeogPoint[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -25694,7 +25694,7 @@ export class TGeogPoint extends TPoint {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -25812,12 +25812,12 @@ export class TGeogPoint extends TPoint {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TGeogPoint[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -25825,14 +25825,14 @@ export class TGeogPoint extends TPoint {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TGeogPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TGeogPoint[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -25874,32 +25874,32 @@ export class TGeogPoint extends TPoint {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TGeogPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate reachabilityFilterAgg: MEOS temporal_reachability_filter_transfn over the values, then temporal_reachability_filter_finalfn */
 	static reachabilityFilterAgg(values: TGeogPoint[], maxspeed: number): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_reachability_filter_transfn(_state, _v.ptr, maxspeed);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_reachability_filter_transfn(_state, (_v?.ptr ?? 0), maxspeed);
 		return wrapTemporalOrNull(F.temporal_reachability_filter_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TGeogPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TGeogPoint[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -26121,7 +26121,7 @@ export class TGeography extends TGeo {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTgeog[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -26140,7 +26140,7 @@ export class TGeography extends TGeo {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -26233,12 +26233,12 @@ export class TGeography extends TGeo {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TGeography[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -26246,14 +26246,14 @@ export class TGeography extends TGeo {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TGeography[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TGeography[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -26295,25 +26295,25 @@ export class TGeography extends TGeo {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TGeography[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TGeography[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TGeography[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -26459,7 +26459,7 @@ export class TGeomPoint extends TPoint {
 
 	/** MEOS: bearing_tpoint_tpoint */
 	private _bearing_tpoint_tpoint(temp2: TGeomPoint): Temporal | null {
-		return wrapTemporalOrNull(F.bearing_tpoint_tpoint(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.bearing_tpoint_tpoint(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tpoint_angular_difference, which answers a TFloat for a TGeomPoint */
@@ -26610,7 +26610,7 @@ export class TGeomPoint extends TPoint {
 			const _space_bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.tgeo_space_split(this.ptr, xsize, ysize, zsize, sorigin.ptr, bitmatrix, border_inc, _space_bins, _count);
+				const _a0 = F.tgeo_space_split(this.ptr, xsize, ysize, zsize, (sorigin?.ptr ?? 0), bitmatrix, border_inc, _space_bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
@@ -26635,12 +26635,12 @@ export class TGeomPoint extends TPoint {
 	/** MEOS: tgeo_space_time_split */
 	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string): PointTimeTPoint[] {
 		const _answered = ((): [Temporal[], Geo[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _space_bins = _alloc(8);
 			const _time_bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, zone, _space_bins, _time_bins, _count);
+				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, (sorigin?.ptr ?? 0), torigin, bitmatrix, border_inc, zone, _space_bins, _time_bins, _count);
 				if (!_a0) return [[], [], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
@@ -26659,7 +26659,7 @@ export class TGeomPoint extends TPoint {
 					if (_a2) _free(_a2);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_space_bins);
 				_free(_time_bins);
 				_free(_count);
@@ -26741,7 +26741,7 @@ export class TGeomPoint extends TPoint {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTGeomPoint[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -26760,7 +26760,7 @@ export class TGeomPoint extends TPoint {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -26888,12 +26888,12 @@ export class TGeomPoint extends TPoint {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TGeomPoint[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -26901,14 +26901,14 @@ export class TGeomPoint extends TPoint {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TGeomPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TGeomPoint[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -26950,39 +26950,39 @@ export class TGeomPoint extends TPoint {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TGeomPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate reachabilityFilterAgg: MEOS temporal_reachability_filter_transfn over the values, then temporal_reachability_filter_finalfn */
 	static reachabilityFilterAgg(values: TGeomPoint[], maxspeed: number): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_reachability_filter_transfn(_state, _v.ptr, maxspeed);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_reachability_filter_transfn(_state, (_v?.ptr ?? 0), maxspeed);
 		return wrapTemporalOrNull(F.temporal_reachability_filter_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCentroid: MEOS tpoint_tcentroid_transfn over the values, then tpoint_tcentroid_finalfn */
 	static tCentroid(values: TGeomPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpoint_tcentroid_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpoint_tcentroid_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.tpoint_tcentroid_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TGeomPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TGeomPoint[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -27128,87 +27128,87 @@ export class TGeometry extends TGeo {
 
 	/** MEOS: acontains_tgeo_geo */
 	private _acontains_tgeo_geo(gs: Geometry): number | null {
-		return F.acontains_tgeo_geo(this.ptr, gs.ptr);
+		return F.acontains_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: acontains_tgeo_tgeo */
 	private _acontains_tgeo_tgeo(temp2: TGeometry): number | null {
-		return F.acontains_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.acontains_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: acovers_tgeo_geo */
 	private _acovers_tgeo_geo(gs: Geometry): number | null {
-		return F.acovers_tgeo_geo(this.ptr, gs.ptr);
+		return F.acovers_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: acovers_tgeo_tgeo */
 	private _acovers_tgeo_tgeo(temp2: TGeometry): number | null {
-		return F.acovers_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.acovers_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: atouches_tgeo_geo */
 	private _atouches_tgeo_geo(gs: Geometry): number | null {
-		return F.atouches_tgeo_geo(this.ptr, gs.ptr);
+		return F.atouches_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: atouches_tgeo_tgeo */
 	private _atouches_tgeo_tgeo(temp2: TGeometry): number | null {
-		return F.atouches_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.atouches_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: econtains_tgeo_geo */
 	private _econtains_tgeo_geo(gs: Geometry): number | null {
-		return F.econtains_tgeo_geo(this.ptr, gs.ptr);
+		return F.econtains_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: econtains_tgeo_tgeo */
 	private _econtains_tgeo_tgeo(temp2: TGeometry): number | null {
-		return F.econtains_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.econtains_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ecovers_tgeo_geo */
 	private _ecovers_tgeo_geo(gs: Geometry): number | null {
-		return F.ecovers_tgeo_geo(this.ptr, gs.ptr);
+		return F.ecovers_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: ecovers_tgeo_tgeo */
 	private _ecovers_tgeo_tgeo(temp2: TGeometry): number | null {
-		return F.ecovers_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.ecovers_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: etouches_tgeo_geo */
 	private _etouches_tgeo_geo(gs: Geometry): number | null {
-		return F.etouches_tgeo_geo(this.ptr, gs.ptr);
+		return F.etouches_tgeo_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: etouches_tgeo_tgeo */
 	private _etouches_tgeo_tgeo(temp2: TGeometry): number | null {
-		return F.etouches_tgeo_tgeo(this.ptr, temp2.ptr);
+		return F.etouches_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: tcontains_tgeo_geo */
 	private _tcontains_tgeo_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.tcontains_tgeo_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcontains_tgeo_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcontains_tgeo_tgeo */
 	private _tcontains_tgeo_tgeo(temp2: TGeometry): Temporal | null {
-		return wrapTemporalOrNull(F.tcontains_tgeo_tgeo(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcontains_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcovers_tgeo_geo */
 	private _tcovers_tgeo_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.tcovers_tgeo_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcovers_tgeo_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tcovers_tgeo_tgeo */
 	private _tcovers_tgeo_tgeo(temp2: TGeometry): Temporal | null {
-		return wrapTemporalOrNull(F.tcovers_tgeo_tgeo(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tcovers_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: ttouches_tgeo_tgeo */
 	private _ttouches_tgeo_tgeo(temp2: TGeometry): Temporal | null {
-		return wrapTemporalOrNull(F.ttouches_tgeo_tgeo(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.ttouches_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: acontains_tgeo_geo, acontains_tgeo_tgeo, chosen by the arguments' types */
@@ -27350,7 +27350,7 @@ export class TGeometry extends TGeo {
 			const _space_bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.tgeo_space_split(this.ptr, xsize, ysize, zsize, sorigin.ptr, bitmatrix, border_inc, _space_bins, _count);
+				const _a0 = F.tgeo_space_split(this.ptr, xsize, ysize, zsize, (sorigin?.ptr ?? 0), bitmatrix, border_inc, _space_bins, _count);
 				if (!_a0) return [[], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
@@ -27375,12 +27375,12 @@ export class TGeometry extends TGeo {
 	/** MEOS: tgeo_space_time_split */
 	spaceTimeSplit(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string): PointTimeTGeo[] {
 		const _answered = ((): [Temporal[], Geo[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _space_bins = _alloc(8);
 			const _time_bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
-				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, zone, _space_bins, _time_bins, _count);
+				const _a0 = F.tgeo_space_time_split(this.ptr, xsize, ysize, zsize, _duration, (sorigin?.ptr ?? 0), torigin, bitmatrix, border_inc, zone, _space_bins, _time_bins, _count);
 				if (!_a0) return [[], [], []];
 				const _n = _view(_count, 4).getInt32(0, true);
 				const _a1 = Number(_view(_space_bins, 8).getBigUint64(0, true));
@@ -27399,7 +27399,7 @@ export class TGeometry extends TGeo {
 					if (_a2) _free(_a2);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_space_bins);
 				_free(_time_bins);
 				_free(_count);
@@ -27510,7 +27510,7 @@ export class TGeometry extends TGeo {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTgeom[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -27529,7 +27529,7 @@ export class TGeometry extends TGeo {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -27635,12 +27635,12 @@ export class TGeometry extends TGeo {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TGeometry[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -27648,14 +27648,14 @@ export class TGeometry extends TGeo {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TGeometry[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TGeometry[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -27697,25 +27697,25 @@ export class TGeometry extends TGeo {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TGeometry[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TGeometry[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TGeometry[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -27866,12 +27866,12 @@ export class TH3Index extends TCellIndex {
 
 	/** MEOS: always_eq_th3index_h3indexset */
 	private _always_eq_th3index_h3indexset(cells: H3IndexSet): number | null {
-		return F.always_eq_th3index_h3indexset(this.ptr, cells.ptr);
+		return F.always_eq_th3index_h3indexset(this.ptr, (cells?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_th3index_th3index */
 	private _always_eq_th3index_th3index(temp2: TH3Index): number {
-		return F.always_eq_th3index_th3index(this.ptr, temp2.ptr);
+		return F.always_eq_th3index_th3index(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_th3index_h3index */
@@ -27881,7 +27881,7 @@ export class TH3Index extends TCellIndex {
 
 	/** MEOS: always_ne_th3index_th3index */
 	private _always_ne_th3index_th3index(temp2: TH3Index): number {
-		return F.always_ne_th3index_th3index(this.ptr, temp2.ptr);
+		return F.always_ne_th3index_th3index(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_th3index_h3index */
@@ -27891,12 +27891,12 @@ export class TH3Index extends TCellIndex {
 
 	/** MEOS: ever_eq_th3index_h3indexset */
 	private _ever_eq_th3index_h3indexset(cells: H3IndexSet): number | null {
-		return F.ever_eq_th3index_h3indexset(this.ptr, cells.ptr);
+		return F.ever_eq_th3index_h3indexset(this.ptr, (cells?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_th3index_th3index */
 	private _ever_eq_th3index_th3index(temp2: TH3Index): number {
-		return F.ever_eq_th3index_th3index(this.ptr, temp2.ptr);
+		return F.ever_eq_th3index_th3index(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_th3index_h3index */
@@ -27906,7 +27906,7 @@ export class TH3Index extends TCellIndex {
 
 	/** MEOS: ever_ne_th3index_th3index */
 	private _ever_ne_th3index_th3index(temp2: TH3Index): number {
-		return F.ever_ne_th3index_th3index(this.ptr, temp2.ptr);
+		return F.ever_ne_th3index_th3index(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: teq_th3index_h3index */
@@ -27965,7 +27965,7 @@ export class TH3Index extends TCellIndex {
 
 	/** MEOS: th3index_are_neighbor_cells */
 	areNeighborCells(dest: Temporal): Temporal {
-		return wrapTemporal(F.th3index_are_neighbor_cells(this.ptr, dest.ptr)) as Temporal;
+		return wrapTemporal(F.th3index_are_neighbor_cells(this.ptr, (dest?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: th3index_at_value */
@@ -27980,7 +27980,7 @@ export class TH3Index extends TCellIndex {
 
 	/** MEOS: th3index_cells_to_directed_edge */
 	cellsToDirectedEdge(dest: Temporal): this {
-		return wrapTemporal(F.th3index_cells_to_directed_edge(this.ptr, dest.ptr)) as this;
+		return wrapTemporal(F.th3index_cells_to_directed_edge(this.ptr, (dest?.ptr ?? 0))) as this;
 	}
 
 	/** MEOS: tcellindex_cell_to_boundary, which answers a TGeography for a TH3Index */
@@ -28005,7 +28005,7 @@ export class TH3Index extends TCellIndex {
 
 	/** MEOS: th3index_cell_to_local_ij */
 	cellToLocalIj(cell: Temporal): Temporal {
-		return wrapTemporal(F.th3index_cell_to_local_ij(this.ptr, cell.ptr)) as Temporal;
+		return wrapTemporal(F.th3index_cell_to_local_ij(this.ptr, (cell?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: th3index_cell_to_parent_next */
@@ -28020,7 +28020,7 @@ export class TH3Index extends TCellIndex {
 
 	/** MEOS: th3index_child_pos_to_cell */
 	childPosToCell(parent: Temporal, resolution: number): Temporal {
-		return wrapTemporal(F.th3index_child_pos_to_cell(this.ptr, parent.ptr, resolution)) as Temporal;
+		return wrapTemporal(F.th3index_child_pos_to_cell(this.ptr, (parent?.ptr ?? 0), resolution)) as Temporal;
 	}
 
 	/** MEOS: th3index_directed_edge_to_boundary */
@@ -28104,7 +28104,7 @@ export class TH3Index extends TCellIndex {
 
 	/** MEOS: th3index_grid_distance */
 	gridDistance(dest: Temporal): Temporal {
-		return wrapTemporal(F.th3index_grid_distance(this.ptr, dest.ptr)) as Temporal;
+		return wrapTemporal(F.th3index_grid_distance(this.ptr, (dest?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: th3index_is_pentagon */
@@ -28134,7 +28134,7 @@ export class TH3Index extends TCellIndex {
 
 	/** MEOS: th3index_local_ij_to_cell */
 	localIjToCell(coord: Temporal): this {
-		return wrapTemporal(F.th3index_local_ij_to_cell(this.ptr, coord.ptr)) as this;
+		return wrapTemporal(F.th3index_local_ij_to_cell(this.ptr, (coord?.ptr ?? 0))) as this;
 	}
 
 	/** MEOS: th3index_minus_value */
@@ -28184,7 +28184,7 @@ export class TH3Index extends TCellIndex {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTH3Index[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -28203,7 +28203,7 @@ export class TH3Index extends TCellIndex {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -28319,12 +28319,12 @@ export class TH3Index extends TCellIndex {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TH3Index[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -28332,20 +28332,20 @@ export class TH3Index extends TCellIndex {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TH3Index[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TH3Index[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: th3index_from_base_temp */
 	static fromBaseTemp(value: H3Index, temp: Temporal): TH3Index {
-		return wrapTemporal(F.th3index_from_base_temp(value.value, temp.ptr)) as TH3Index;
+		return wrapTemporal(F.th3index_from_base_temp(value.value, (temp?.ptr ?? 0))) as TH3Index;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TH3Index */
@@ -28386,25 +28386,25 @@ export class TH3Index extends TCellIndex {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TH3Index[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TH3Index[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TH3Index[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -28468,12 +28468,12 @@ export class TH3IndexSeq extends TH3Index {
 
 	/** MEOS: th3indexseq_from_base_tstzset */
 	static fromBaseTstzset(value: H3Index, s: Set): TH3IndexSeq {
-		return wrapTemporal(F.th3indexseq_from_base_tstzset(value.value, s.ptr)) as TH3IndexSeq;
+		return wrapTemporal(F.th3indexseq_from_base_tstzset(value.value, (s?.ptr ?? 0))) as TH3IndexSeq;
 	}
 
 	/** MEOS: th3indexseq_from_base_tstzspan */
 	static fromBaseTstzspan(value: H3Index, s: Span): TH3IndexSeq {
-		return wrapTemporal(F.th3indexseq_from_base_tstzspan(value.value, s.ptr)) as TH3IndexSeq;
+		return wrapTemporal(F.th3indexseq_from_base_tstzspan(value.value, (s?.ptr ?? 0))) as TH3IndexSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TH3IndexSeq */
@@ -28536,7 +28536,7 @@ export class TH3IndexSeqSet extends TH3Index {
 
 	/** MEOS: th3indexseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(value: H3Index, ss: SpanSet): TH3IndexSeqSet {
-		return wrapTemporal(F.th3indexseqset_from_base_tstzspanset(value.value, ss.ptr)) as TH3IndexSeqSet;
+		return wrapTemporal(F.th3indexseqset_from_base_tstzspanset(value.value, (ss?.ptr ?? 0))) as TH3IndexSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TH3IndexSeqSet */
@@ -28699,17 +28699,17 @@ export class TInt extends TNumber {
 
 	/** MEOS: nad_tint_intspan */
 	private _nad_tint_intspan(s: IntSpan): number {
-		return F.nad_tint_intspan(this.ptr, s.ptr);
+		return F.nad_tint_intspan(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tint_tbox */
 	private _nad_tint_tbox(bbox: TBox): number | null {
-		return F.nad_tint_tbox(this.ptr, bbox.ptr);
+		return F.nad_tint_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tint_tint */
 	private _nad_tint_tint(temp2: TInt): number | null {
-		return F.nad_tint_tint(this.ptr, temp2.ptr);
+		return F.nad_tint_tint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: sub_tint_int */
@@ -29120,7 +29120,7 @@ export class TInt extends TNumber {
 
 	/** MEOS: tint_time_boxes */
 	timeBoxes(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.tint_time_boxes(this.ptr, _duration, torigin, border_inc, zone, _count);
@@ -29135,7 +29135,7 @@ export class TInt extends TNumber {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -29143,7 +29143,7 @@ export class TInt extends TNumber {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTInt[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -29162,7 +29162,7 @@ export class TInt extends TNumber {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -29383,7 +29383,7 @@ export class TInt extends TNumber {
 
 	/** MEOS: tint_value_time_boxes */
 	valueTimeBoxes(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.tint_value_time_boxes(this.ptr, vsize, _duration, vorigin, torigin, border_inc, zone, _count);
@@ -29398,7 +29398,7 @@ export class TInt extends TNumber {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -29406,7 +29406,7 @@ export class TInt extends TNumber {
 	/** MEOS: tint_value_time_split */
 	valueTimeSplit(vsize: number, duration: Interval, vorigin: number, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): NumberTimeTInt[] {
 		const _answered = ((): [Temporal[], number[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _value_bins = _alloc(8);
 			const _time_bins = _alloc(8);
 			const _count = _alloc(4);
@@ -29430,7 +29430,7 @@ export class TInt extends TNumber {
 					if (_a2) _free(_a2);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_value_bins);
 				_free(_time_bins);
 				_free(_count);
@@ -29441,12 +29441,12 @@ export class TInt extends TNumber {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TInt[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -29454,20 +29454,20 @@ export class TInt extends TNumber {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer */
 	static extent(values: TInt[]): TBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTBoxOrNull(_state) as TBox | null;
 	}
 
 	/** MEOS: tint_from_base_temp */
 	static fromBaseTemp(i: number, temp: Temporal): TInt {
-		return wrapTemporal(F.tint_from_base_temp(i, temp.ptr)) as TInt;
+		return wrapTemporal(F.tint_from_base_temp(i, (temp?.ptr ?? 0))) as TInt;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TInt */
@@ -29493,111 +29493,111 @@ export class TInt extends TNumber {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tAvg: MEOS tnumber_tavg_transfn over the values, then tnumber_tavg_finalfn */
 	static tAvg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_tavg_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_tavg_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.tnumber_tavg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** MEOS: div_int_tint */
 	static tDiv(i: number, tnumber: Temporal): TInt {
-		return wrapTemporal(F.div_int_tint(i, tnumber.ptr)) as TInt;
+		return wrapTemporal(F.div_int_tint(i, (tnumber?.ptr ?? 0))) as TInt;
 	}
 
 	/** Aggregate tMaxAgg: MEOS tint_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_tmax_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_tmax_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tMinAgg: MEOS tint_tmin_transfn over the values, then temporal_tagg_finalfn */
 	static tMinAgg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_tmin_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_tmin_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** MEOS: sub_int_tint */
 	static tSub(i: number, tnumber: Temporal): TInt {
-		return wrapTemporal(F.sub_int_tint(i, tnumber.ptr)) as TInt;
+		return wrapTemporal(F.sub_int_tint(i, (tnumber?.ptr ?? 0))) as TInt;
 	}
 
 	/** Aggregate tSum: MEOS tint_tsum_transfn over the values, then temporal_tagg_finalfn */
 	static tSum(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_tsum_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_tsum_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wAvgAgg: MEOS tnumber_wavg_transfn over the values, then tnumber_tavg_finalfn */
 	static wAvgAgg(values: TInt[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_wavg_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_wavg_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.tnumber_tavg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TInt[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wMax: MEOS tint_wmax_transfn over the values, then temporal_tagg_finalfn */
 	static wMax(values: TInt[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_wmax_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_wmax_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wMin: MEOS tint_wmin_transfn over the values, then temporal_tagg_finalfn */
 	static wMin(values: TInt[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_wmin_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_wmin_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wSum: MEOS tint_wsum_transfn over the values, then temporal_tagg_finalfn */
 	static wSum(values: TInt[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_wsum_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_wsum_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -29646,12 +29646,12 @@ export class TIntSeq extends TInt {
 
 	/** MEOS: tintseq_from_base_tstzset */
 	static fromBaseTstzset(i: number, s: Set): TIntSeq {
-		return wrapTemporal(F.tintseq_from_base_tstzset(i, s.ptr)) as TIntSeq;
+		return wrapTemporal(F.tintseq_from_base_tstzset(i, (s?.ptr ?? 0))) as TIntSeq;
 	}
 
 	/** MEOS: tintseq_from_base_tstzspan */
 	static fromBaseTstzspan(i: number, s: Span): TIntSeq {
-		return wrapTemporal(F.tintseq_from_base_tstzspan(i, s.ptr)) as TIntSeq;
+		return wrapTemporal(F.tintseq_from_base_tstzspan(i, (s?.ptr ?? 0))) as TIntSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TIntSeq */
@@ -29682,7 +29682,7 @@ export class TIntSeqSet extends TInt {
 
 	/** MEOS: tintseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(i: number, ss: SpanSet): TIntSeqSet {
-		return wrapTemporal(F.tintseqset_from_base_tstzspanset(i, ss.ptr)) as TIntSeqSet;
+		return wrapTemporal(F.tintseqset_from_base_tstzspanset(i, (ss?.ptr ?? 0))) as TIntSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TIntSeqSet */
@@ -29718,82 +29718,82 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: always_eq_tjsonb_jsonb */
 	private _always_eq_tjsonb_jsonb(jb: Jsonb): number | null {
-		return F.always_eq_tjsonb_jsonb(this.ptr, jb.ptr);
+		return F.always_eq_tjsonb_jsonb(this.ptr, (jb?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_tjsonb_tjsonb */
 	private _always_eq_tjsonb_tjsonb(temp2: TJsonb): number | null {
-		return F.always_eq_tjsonb_tjsonb(this.ptr, temp2.ptr);
+		return F.always_eq_tjsonb_tjsonb(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tjsonb_jsonb */
 	private _always_ne_tjsonb_jsonb(jb: Jsonb): number | null {
-		return F.always_ne_tjsonb_jsonb(this.ptr, jb.ptr);
+		return F.always_ne_tjsonb_jsonb(this.ptr, (jb?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tjsonb_tjsonb */
 	private _always_ne_tjsonb_tjsonb(temp2: TJsonb): number | null {
-		return F.always_ne_tjsonb_tjsonb(this.ptr, temp2.ptr);
+		return F.always_ne_tjsonb_tjsonb(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: concat_tjsonb_jsonb */
 	private _concat_tjsonb_jsonb(jb: Jsonb): this {
-		return wrapTemporal(F.concat_tjsonb_jsonb(this.ptr, jb.ptr)) as this;
+		return wrapTemporal(F.concat_tjsonb_jsonb(this.ptr, (jb?.ptr ?? 0))) as this;
 	}
 
 	/** MEOS: concat_tjsonb_tjsonb */
 	private _concat_tjsonb_tjsonb(temp2: TJsonb): this | null {
-		return wrapTemporalOrNull(F.concat_tjsonb_tjsonb(this.ptr, temp2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.concat_tjsonb_tjsonb(this.ptr, (temp2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: contained_tjsonb_jsonb */
 	private _contained_tjsonb_jsonb(jb: Jsonb): Temporal {
-		return wrapTemporal(F.contained_tjsonb_jsonb(this.ptr, jb.ptr)) as Temporal;
+		return wrapTemporal(F.contained_tjsonb_jsonb(this.ptr, (jb?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: contained_tjsonb_tjsonb */
 	private _contained_tjsonb_tjsonb(temp2: TJsonb): Temporal {
-		return wrapTemporal(F.contained_tjsonb_tjsonb(this.ptr, temp2.ptr)) as Temporal;
+		return wrapTemporal(F.contained_tjsonb_tjsonb(this.ptr, (temp2?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: contains_tjsonb_jsonb */
 	private _contains_tjsonb_jsonb(jb: Jsonb): Temporal {
-		return wrapTemporal(F.contains_tjsonb_jsonb(this.ptr, jb.ptr)) as Temporal;
+		return wrapTemporal(F.contains_tjsonb_jsonb(this.ptr, (jb?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: contains_tjsonb_tjsonb */
 	private _contains_tjsonb_tjsonb(temp2: TJsonb): Temporal {
-		return wrapTemporal(F.contains_tjsonb_tjsonb(this.ptr, temp2.ptr)) as Temporal;
+		return wrapTemporal(F.contains_tjsonb_tjsonb(this.ptr, (temp2?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: ever_eq_tjsonb_jsonb */
 	private _ever_eq_tjsonb_jsonb(jb: Jsonb): number | null {
-		return F.ever_eq_tjsonb_jsonb(this.ptr, jb.ptr);
+		return F.ever_eq_tjsonb_jsonb(this.ptr, (jb?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tjsonb_tjsonb */
 	private _ever_eq_tjsonb_tjsonb(temp2: TJsonb): number | null {
-		return F.ever_eq_tjsonb_tjsonb(this.ptr, temp2.ptr);
+		return F.ever_eq_tjsonb_tjsonb(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tjsonb_jsonb */
 	private _ever_ne_tjsonb_jsonb(jb: Jsonb): number | null {
-		return F.ever_ne_tjsonb_jsonb(this.ptr, jb.ptr);
+		return F.ever_ne_tjsonb_jsonb(this.ptr, (jb?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tjsonb_tjsonb */
 	private _ever_ne_tjsonb_tjsonb(temp2: TJsonb): number | null {
-		return F.ever_ne_tjsonb_tjsonb(this.ptr, temp2.ptr);
+		return F.ever_ne_tjsonb_tjsonb(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: teq_tjsonb_jsonb */
 	private _teq_tjsonb_jsonb(jb: Jsonb): Temporal | null {
-		return wrapTemporalOrNull(F.teq_tjsonb_jsonb(this.ptr, jb.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_tjsonb_jsonb(this.ptr, (jb?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_tjsonb_jsonb */
 	private _tne_tjsonb_jsonb(jb: Jsonb): Temporal | null {
-		return wrapTemporalOrNull(F.tne_tjsonb_jsonb(this.ptr, jb.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_tjsonb_jsonb(this.ptr, (jb?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: always_eq_tjsonb_jsonb, always_eq_tjsonb_tjsonb, chosen by the arguments' types */
@@ -29853,7 +29853,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_at_value */
 	atValue(jsb: Jsonb): this | null {
-		return wrapTemporalOrNull(F.tjsonb_at_value(this.ptr, jsb.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tjsonb_at_value(this.ptr, (jsb?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tjsonb_delete */
@@ -30002,7 +30002,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_minus_value */
 	minusValue(jsb: Jsonb): this | null {
-		return wrapTemporalOrNull(F.tjsonb_minus_value(this.ptr, jsb.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tjsonb_minus_value(this.ptr, (jsb?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tjsonb_object_field */
@@ -30022,22 +30022,22 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_path_exists */
 	pathExists(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): Temporal | null {
-		return wrapTemporalOrNull(F.tjsonb_path_exists(this.ptr, jp.ptr, vars.ptr, silent, tz)) as Temporal | null;
+		return wrapTemporalOrNull(F.tjsonb_path_exists(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz)) as Temporal | null;
 	}
 
 	/** MEOS: tjsonb_path_match */
 	pathMatch(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): Temporal | null {
-		return wrapTemporalOrNull(F.tjsonb_path_match(this.ptr, jp.ptr, vars.ptr, silent, tz)) as Temporal | null;
+		return wrapTemporalOrNull(F.tjsonb_path_match(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz)) as Temporal | null;
 	}
 
 	/** MEOS: tjsonb_path_query_array */
 	pathQueryArray(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): this | null {
-		return wrapTemporalOrNull(F.tjsonb_path_query_array(this.ptr, jp.ptr, vars.ptr, silent, tz)) as this | null;
+		return wrapTemporalOrNull(F.tjsonb_path_query_array(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz)) as this | null;
 	}
 
 	/** MEOS: tjsonb_path_query_first */
 	pathQueryFirst(jp: JsonPath, vars: Jsonb, silent: boolean, tz: boolean): this | null {
-		return wrapTemporalOrNull(F.tjsonb_path_query_first(this.ptr, jp.ptr, vars.ptr, silent, tz)) as this | null;
+		return wrapTemporalOrNull(F.tjsonb_path_query_first(this.ptr, (jp?.ptr ?? 0), (vars?.ptr ?? 0), silent, tz)) as this | null;
 	}
 
 	/** MEOS: tjsonb_pretty */
@@ -30050,7 +30050,7 @@ export class TJsonb extends TAlpha {
 		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
-			return wrapTemporalOrNull(F.tjsonb_set(this.ptr, _keys, keys.length, newjb.ptr, create)) as this | null;
+			return wrapTemporalOrNull(F.tjsonb_set(this.ptr, _keys, keys.length, (newjb?.ptr ?? 0), create)) as this | null;
 		} finally {
 			_free(_keys);
 			_keys_t.forEach(x => { if (x) _free(x); });
@@ -30062,7 +30062,7 @@ export class TJsonb extends TAlpha {
 		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
-			return wrapTemporalOrNull(F.tjsonb_set_lax(this.ptr, _keys, keys.length, (newjb === null ? 0 : newjb.ptr), create, null_handle)) as this | null;
+			return wrapTemporalOrNull(F.tjsonb_set_lax(this.ptr, _keys, keys.length, (newjb?.ptr ?? 0), create, null_handle)) as this | null;
 		} finally {
 			_free(_keys);
 			_keys_t.forEach(x => { if (x) _free(x); });
@@ -30120,7 +30120,7 @@ export class TJsonb extends TAlpha {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTJsonb[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -30139,7 +30139,7 @@ export class TJsonb extends TAlpha {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -30170,7 +30170,7 @@ export class TJsonb extends TAlpha {
 		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
-			return wrapTemporalOrNull(F.tjsonb_insert(this.ptr, _keys, keys.length, newjb.ptr, after)) as this | null;
+			return wrapTemporalOrNull(F.tjsonb_insert(this.ptr, _keys, keys.length, (newjb?.ptr ?? 0), after)) as this | null;
 		} finally {
 			_free(_keys);
 			_keys_t.forEach(x => { if (x) _free(x); });
@@ -30310,12 +30310,12 @@ export class TJsonb extends TAlpha {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TJsonb[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -30323,20 +30323,20 @@ export class TJsonb extends TAlpha {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TJsonb[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer */
 	static extent(values: TJsonb[]): Span | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSpanOrNull(_state) as Span | null;
 	}
 
 	/** MEOS: tjsonb_from_base_temp */
 	static fromBaseTemp(jsonb: Jsonb, temp: Temporal): TJsonb {
-		return wrapTemporal(F.tjsonb_from_base_temp(jsonb.ptr, temp.ptr)) as TJsonb;
+		return wrapTemporal(F.tjsonb_from_base_temp((jsonb?.ptr ?? 0), (temp?.ptr ?? 0))) as TJsonb;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TJsonb */
@@ -30362,25 +30362,25 @@ export class TJsonb extends TAlpha {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TJsonb[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TJsonb[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TJsonb[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -30418,7 +30418,7 @@ export class TJsonbInst extends TJsonb {
 
 	/** MEOS: tjsonbinst_make */
 	static make(jsonb: Jsonb, t: TimestampTz): TJsonbInst {
-		return wrapTemporal(F.tjsonbinst_make(jsonb.ptr, t)) as TJsonbInst;
+		return wrapTemporal(F.tjsonbinst_make((jsonb?.ptr ?? 0), t)) as TJsonbInst;
 	}
 }
 
@@ -30429,12 +30429,12 @@ export class TJsonbSeq extends TJsonb {
 
 	/** MEOS: tjsonbseq_from_base_tstzset */
 	static fromBaseTstzset(jsonb: Jsonb, s: Set): TJsonbSeq {
-		return wrapTemporal(F.tjsonbseq_from_base_tstzset(jsonb.ptr, s.ptr)) as TJsonbSeq;
+		return wrapTemporal(F.tjsonbseq_from_base_tstzset((jsonb?.ptr ?? 0), (s?.ptr ?? 0))) as TJsonbSeq;
 	}
 
 	/** MEOS: tjsonbseq_from_base_tstzspan */
 	static fromBaseTstzspan(jsonb: Jsonb, sp: Span): TJsonbSeq {
-		return wrapTemporal(F.tjsonbseq_from_base_tstzspan(jsonb.ptr, sp.ptr)) as TJsonbSeq;
+		return wrapTemporal(F.tjsonbseq_from_base_tstzspan((jsonb?.ptr ?? 0), (sp?.ptr ?? 0))) as TJsonbSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TJsonbSeq */
@@ -30465,7 +30465,7 @@ export class TJsonbSeqSet extends TJsonb {
 
 	/** MEOS: tjsonbseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(jsonb: Jsonb, ss: SpanSet): TJsonbSeqSet {
-		return wrapTemporal(F.tjsonbseqset_from_base_tstzspanset(jsonb.ptr, ss.ptr)) as TJsonbSeqSet;
+		return wrapTemporal(F.tjsonbseqset_from_base_tstzspanset((jsonb?.ptr ?? 0), (ss?.ptr ?? 0))) as TJsonbSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TJsonbSeqSet */
@@ -30501,42 +30501,42 @@ export class TNPoint extends TSpatial {
 
 	/** MEOS: always_eq_tnpoint_npoint */
 	private _always_eq_tnpoint_npoint(np: NPoint): number {
-		return F.always_eq_tnpoint_npoint(this.ptr, np.ptr);
+		return F.always_eq_tnpoint_npoint(this.ptr, (np?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_tnpoint_tnpoint */
 	private _always_eq_tnpoint_tnpoint(temp2: TNPoint): number | null {
-		return F.always_eq_tnpoint_tnpoint(this.ptr, temp2.ptr);
+		return F.always_eq_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tnpoint_npoint */
 	private _always_ne_tnpoint_npoint(np: NPoint): number {
-		return F.always_ne_tnpoint_npoint(this.ptr, np.ptr);
+		return F.always_ne_tnpoint_npoint(this.ptr, (np?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tnpoint_tnpoint */
 	private _always_ne_tnpoint_tnpoint(temp2: TNPoint): number | null {
-		return F.always_ne_tnpoint_tnpoint(this.ptr, temp2.ptr);
+		return F.always_ne_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tnpoint_stbox */
 	private _always_overlaps_tnpoint_stbox(bbox: STBox): number | null {
-		return F.always_overlaps_tnpoint_stbox(this.ptr, bbox.ptr);
+		return F.always_overlaps_tnpoint_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tnpoint_tnpoint */
 	private _always_overlaps_tnpoint_tnpoint(temp2: TNPoint): number | null {
-		return F.always_overlaps_tnpoint_tnpoint(this.ptr, temp2.ptr);
+		return F.always_overlaps_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_rid_tnpoint_bigintset */
 	private _contained_rid_tnpoint_bigintset(s: BigIntSet): boolean {
-		return F.contained_rid_tnpoint_bigintset(this.ptr, s.ptr);
+		return F.contained_rid_tnpoint_bigintset(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_rid_tnpoint_tnpoint */
 	private _contained_rid_tnpoint_tnpoint(temp2: TNPoint): boolean {
-		return F.contained_rid_tnpoint_tnpoint(this.ptr, temp2.ptr);
+		return F.contained_rid_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_rid_tnpoint_bigint */
@@ -30546,92 +30546,92 @@ export class TNPoint extends TSpatial {
 
 	/** MEOS: contains_rid_tnpoint_bigintset */
 	private _contains_rid_tnpoint_bigintset(s: BigIntSet): boolean {
-		return F.contains_rid_tnpoint_bigintset(this.ptr, s.ptr);
+		return F.contains_rid_tnpoint_bigintset(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_rid_tnpoint_npoint */
 	private _contains_rid_tnpoint_npoint(np: NPoint): boolean {
-		return F.contains_rid_tnpoint_npoint(this.ptr, np.ptr);
+		return F.contains_rid_tnpoint_npoint(this.ptr, (np?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_rid_tnpoint_tnpoint */
 	private _contains_rid_tnpoint_tnpoint(temp2: TNPoint): boolean {
-		return F.contains_rid_tnpoint_tnpoint(this.ptr, temp2.ptr);
+		return F.contains_rid_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tnpoint_npoint */
 	private _ever_eq_tnpoint_npoint(np: NPoint): number {
-		return F.ever_eq_tnpoint_npoint(this.ptr, np.ptr);
+		return F.ever_eq_tnpoint_npoint(this.ptr, (np?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tnpoint_tnpoint */
 	private _ever_eq_tnpoint_tnpoint(temp2: TNPoint): number | null {
-		return F.ever_eq_tnpoint_tnpoint(this.ptr, temp2.ptr);
+		return F.ever_eq_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tnpoint_npoint */
 	private _ever_ne_tnpoint_npoint(np: NPoint): number {
-		return F.ever_ne_tnpoint_npoint(this.ptr, np.ptr);
+		return F.ever_ne_tnpoint_npoint(this.ptr, (np?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tnpoint_tnpoint */
 	private _ever_ne_tnpoint_tnpoint(temp2: TNPoint): number | null {
-		return F.ever_ne_tnpoint_tnpoint(this.ptr, temp2.ptr);
+		return F.ever_ne_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tnpoint_stbox */
 	private _ever_overlaps_tnpoint_stbox(bbox: STBox): number | null {
-		return F.ever_overlaps_tnpoint_stbox(this.ptr, bbox.ptr);
+		return F.ever_overlaps_tnpoint_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tnpoint_tnpoint */
 	private _ever_overlaps_tnpoint_tnpoint(temp2: TNPoint): number | null {
-		return F.ever_overlaps_tnpoint_tnpoint(this.ptr, temp2.ptr);
+		return F.ever_overlaps_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tnpoint_geo */
 	private _nad_tnpoint_geo(gs: Geometry): number | null {
-		return F.nad_tnpoint_geo(this.ptr, gs.ptr);
+		return F.nad_tnpoint_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tnpoint_npoint */
 	private _nad_tnpoint_npoint(np: NPoint): number | null {
-		return F.nad_tnpoint_npoint(this.ptr, np.ptr);
+		return F.nad_tnpoint_npoint(this.ptr, (np?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tnpoint_stbox */
 	private _nad_tnpoint_stbox(bbox: STBox): number | null {
-		return F.nad_tnpoint_stbox(this.ptr, bbox.ptr);
+		return F.nad_tnpoint_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tnpoint_tnpoint */
 	private _nad_tnpoint_tnpoint(temp2: TNPoint): number | null {
-		return F.nad_tnpoint_tnpoint(this.ptr, temp2.ptr);
+		return F.nad_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: nai_tnpoint_geo */
 	private _nai_tnpoint_geo(gs: Geometry): this | null {
-		return wrapTemporalOrNull(F.nai_tnpoint_geo(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_tnpoint_geo(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nai_tnpoint_npoint */
 	private _nai_tnpoint_npoint(np: NPoint): this | null {
-		return wrapTemporalOrNull(F.nai_tnpoint_npoint(this.ptr, np.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_tnpoint_npoint(this.ptr, (np?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nai_tnpoint_tnpoint */
 	private _nai_tnpoint_tnpoint(temp2: TNPoint): this | null {
-		return wrapTemporalOrNull(F.nai_tnpoint_tnpoint(this.ptr, temp2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: overlaps_rid_tnpoint_bigintset */
 	private _overlaps_rid_tnpoint_bigintset(s: BigIntSet): boolean {
-		return F.overlaps_rid_tnpoint_bigintset(this.ptr, s.ptr);
+		return F.overlaps_rid_tnpoint_bigintset(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_rid_tnpoint_tnpoint */
 	private _overlaps_rid_tnpoint_tnpoint(temp2: TNPoint): boolean {
-		return F.overlaps_rid_tnpoint_tnpoint(this.ptr, temp2.ptr);
+		return F.overlaps_rid_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: same_rid_tnpoint_bigint */
@@ -30641,57 +30641,57 @@ export class TNPoint extends TSpatial {
 
 	/** MEOS: same_rid_tnpoint_bigintset */
 	private _same_rid_tnpoint_bigintset(s: BigIntSet): boolean {
-		return F.same_rid_tnpoint_bigintset(this.ptr, s.ptr);
+		return F.same_rid_tnpoint_bigintset(this.ptr, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: same_rid_tnpoint_npoint */
 	private _same_rid_tnpoint_npoint(np: NPoint): boolean {
-		return F.same_rid_tnpoint_npoint(this.ptr, np.ptr);
+		return F.same_rid_tnpoint_npoint(this.ptr, (np?.ptr ?? 0));
 	}
 
 	/** MEOS: same_rid_tnpoint_tnpoint */
 	private _same_rid_tnpoint_tnpoint(temp2: TNPoint): boolean {
-		return F.same_rid_tnpoint_tnpoint(this.ptr, temp2.ptr);
+		return F.same_rid_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: shortestline_tnpoint_geo */
 	private _shortestline_tnpoint_geo(gs: Geometry): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tnpoint_geo(this.ptr, gs.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tnpoint_geo(this.ptr, (gs?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: shortestline_tnpoint_npoint */
 	private _shortestline_tnpoint_npoint(np: NPoint): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tnpoint_npoint(this.ptr, np.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tnpoint_npoint(this.ptr, (np?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: shortestline_tnpoint_tnpoint */
 	private _shortestline_tnpoint_tnpoint(temp2: TNPoint): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tnpoint_tnpoint(this.ptr, temp2.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: tdistance_tnpoint_geo */
 	private _tdistance_tnpoint_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tnpoint_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tnpoint_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_tnpoint_npoint */
 	private _tdistance_tnpoint_npoint(np: NPoint): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tnpoint_npoint(this.ptr, np.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tnpoint_npoint(this.ptr, (np?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_tnpoint_tnpoint */
 	private _tdistance_tnpoint_tnpoint(temp2: TNPoint): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tnpoint_tnpoint(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tnpoint_tnpoint(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: teq_tnpoint_npoint */
 	private _teq_tnpoint_npoint(np: NPoint): Temporal | null {
-		return wrapTemporalOrNull(F.teq_tnpoint_npoint(this.ptr, np.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_tnpoint_npoint(this.ptr, (np?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_tnpoint_npoint */
 	private _tne_tnpoint_npoint(np: NPoint): Temporal | null {
-		return wrapTemporalOrNull(F.tne_tnpoint_npoint(this.ptr, np.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_tnpoint_npoint(this.ptr, (np?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: always_eq_tnpoint_npoint, always_eq_tnpoint_tnpoint, chosen by the arguments' types */
@@ -30756,22 +30756,22 @@ export class TNPoint extends TSpatial {
 
 	/** MEOS: tnpoint_at_geom */
 	atGeometry(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.tnpoint_at_geom(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tnpoint_at_geom(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tnpoint_at_stbox */
 	atStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tnpoint_at_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tnpoint_at_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tnpoint_at_npoint */
 	atValue(np: NPoint): this | null {
-		return wrapTemporalOrNull(F.tnpoint_at_npoint(this.ptr, np.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tnpoint_at_npoint(this.ptr, (np?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tnpoint_at_npointset */
 	override atValues(s: Set): this | null {
-		return wrapTemporalOrNull(F.tnpoint_at_npointset(this.ptr, s.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tnpoint_at_npointset(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: contained_rid_tnpoint_bigintset, contained_rid_tnpoint_tnpoint, chosen by the arguments' types */
@@ -30873,22 +30873,22 @@ export class TNPoint extends TSpatial {
 
 	/** MEOS: tnpoint_minus_geom */
 	minusGeometry(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.tnpoint_minus_geom(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tnpoint_minus_geom(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tnpoint_minus_stbox */
 	minusStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tnpoint_minus_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tnpoint_minus_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tnpoint_minus_npoint */
 	minusValue(np: NPoint): this | null {
-		return wrapTemporalOrNull(F.tnpoint_minus_npoint(this.ptr, np.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tnpoint_minus_npoint(this.ptr, (np?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tnpoint_minus_npointset */
 	override minusValues(s: Set): this | null {
-		return wrapTemporalOrNull(F.tnpoint_minus_npointset(this.ptr, s.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tnpoint_minus_npointset(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nad_tnpoint_geo, nad_tnpoint_npoint, nad_tnpoint_stbox, nad_tnpoint_tnpoint, chosen by the arguments' types */
@@ -31036,7 +31036,7 @@ export class TNPoint extends TSpatial {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTNPoint[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -31055,7 +31055,7 @@ export class TNPoint extends TSpatial {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -31166,12 +31166,12 @@ export class TNPoint extends TSpatial {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TNPoint[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -31179,20 +31179,20 @@ export class TNPoint extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TNPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TNPoint[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: tnpoint_from_base_temp */
 	static fromBaseTemp(np: NPoint, temp: Temporal): TNPoint {
-		return wrapTemporal(F.tnpoint_from_base_temp(np.ptr, temp.ptr)) as TNPoint;
+		return wrapTemporal(F.tnpoint_from_base_temp((np?.ptr ?? 0), (temp?.ptr ?? 0))) as TNPoint;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TNPoint */
@@ -31233,32 +31233,32 @@ export class TNPoint extends TSpatial {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TNPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCentroid: MEOS tnpoint_tcentroid_transfn over the values, then tpoint_tcentroid_finalfn */
 	static tCentroid(values: TNPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnpoint_tcentroid_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnpoint_tcentroid_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.tpoint_tcentroid_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TNPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TNPoint[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -31311,7 +31311,7 @@ export class TNPointInst extends TNPoint {
 
 	/** MEOS: tnpointinst_make */
 	static make(np: NPoint, t: TimestampTz): TNPointInst {
-		return wrapTemporal(F.tnpointinst_make(np.ptr, t)) as TNPointInst;
+		return wrapTemporal(F.tnpointinst_make((np?.ptr ?? 0), t)) as TNPointInst;
 	}
 }
 
@@ -31322,12 +31322,12 @@ export class TNPointSeq extends TNPoint {
 
 	/** MEOS: tnpointseq_from_base_tstzset */
 	static fromBaseTstzset(np: NPoint, s: Set): TNPointSeq {
-		return wrapTemporal(F.tnpointseq_from_base_tstzset(np.ptr, s.ptr)) as TNPointSeq;
+		return wrapTemporal(F.tnpointseq_from_base_tstzset((np?.ptr ?? 0), (s?.ptr ?? 0))) as TNPointSeq;
 	}
 
 	/** MEOS: tnpointseq_from_base_tstzspan */
 	static fromBaseTstzspan(np: NPoint, s: Span, interp: string = 'linear'): TNPointSeq {
-		return wrapTemporal(F.tnpointseq_from_base_tstzspan(np.ptr, s.ptr, F.interptype_from_string(interp))) as TNPointSeq;
+		return wrapTemporal(F.tnpointseq_from_base_tstzspan((np?.ptr ?? 0), (s?.ptr ?? 0), F.interptype_from_string(interp))) as TNPointSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TNPointSeq */
@@ -31373,7 +31373,7 @@ export class TNPointSeqSet extends TNPoint {
 
 	/** MEOS: tnpointseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(np: NPoint, ss: SpanSet, interp: string = 'linear'): TNPointSeqSet {
-		return wrapTemporal(F.tnpointseqset_from_base_tstzspanset(np.ptr, ss.ptr, F.interptype_from_string(interp))) as TNPointSeqSet;
+		return wrapTemporal(F.tnpointseqset_from_base_tstzspanset((np?.ptr ?? 0), (ss?.ptr ?? 0), F.interptype_from_string(interp))) as TNPointSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TNPointSeqSet */
@@ -31424,232 +31424,232 @@ export class TPCBox extends Box {
 
 	/** MEOS: above_tpcbox_tpcbox */
 	private _above_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.above_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.above_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: above_tpcbox_tpointcloud */
 	private _above_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.above_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.above_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tpcbox_tpcbox */
 	private _adjacent_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.adjacent_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.adjacent_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tpcbox_tpointcloud */
 	private _adjacent_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.adjacent_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.adjacent_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tpcbox_tpcbox */
 	private _after_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.after_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.after_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tpcbox_tpointcloud */
 	private _after_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.after_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.after_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tpcbox_tpcpatch */
 	private _always_overlaps_tpcbox_tpcpatch(temp: TPCPatch): number | null {
-		return F.always_overlaps_tpcbox_tpcpatch(this.ptr, temp.ptr);
+		return F.always_overlaps_tpcbox_tpcpatch(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tpcbox_tpcpoint */
 	private _always_overlaps_tpcbox_tpcpoint(temp: TPCPoint): number | null {
-		return F.always_overlaps_tpcbox_tpcpoint(this.ptr, temp.ptr);
+		return F.always_overlaps_tpcbox_tpcpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: back_tpcbox_tpcbox */
 	private _back_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.back_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.back_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: back_tpcbox_tpointcloud */
 	private _back_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.back_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.back_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tpcbox_tpcbox */
 	private _before_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.before_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.before_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tpcbox_tpointcloud */
 	private _before_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.before_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.before_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: below_tpcbox_tpcbox */
 	private _below_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.below_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.below_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: below_tpcbox_tpointcloud */
 	private _below_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.below_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.below_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tpcbox_tpcbox */
 	private _contained_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.contained_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.contained_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tpcbox_tpointcloud */
 	private _contained_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.contained_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.contained_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tpcbox_tpcbox */
 	private _contains_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.contains_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.contains_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tpcbox_tpointcloud */
 	private _contains_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.contains_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.contains_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tpcbox_tpcpatch */
 	private _ever_overlaps_tpcbox_tpcpatch(temp: TPCPatch): number | null {
-		return F.ever_overlaps_tpcbox_tpcpatch(this.ptr, temp.ptr);
+		return F.ever_overlaps_tpcbox_tpcpatch(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tpcbox_tpcpoint */
 	private _ever_overlaps_tpcbox_tpcpoint(temp: TPCPoint): number | null {
-		return F.ever_overlaps_tpcbox_tpcpoint(this.ptr, temp.ptr);
+		return F.ever_overlaps_tpcbox_tpcpoint(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: front_tpcbox_tpcbox */
 	private _front_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.front_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.front_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: front_tpcbox_tpointcloud */
 	private _front_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.front_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.front_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: left_tpcbox_tpcbox */
 	private _left_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.left_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.left_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: left_tpcbox_tpointcloud */
 	private _left_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.left_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.left_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overabove_tpcbox_tpcbox */
 	private _overabove_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.overabove_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.overabove_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overabove_tpcbox_tpointcloud */
 	private _overabove_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.overabove_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.overabove_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tpcbox_tpcbox */
 	private _overafter_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.overafter_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.overafter_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tpcbox_tpointcloud */
 	private _overafter_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.overafter_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.overafter_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overback_tpcbox_tpcbox */
 	private _overback_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.overback_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.overback_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overback_tpcbox_tpointcloud */
 	private _overback_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.overback_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.overback_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tpcbox_tpcbox */
 	private _overbefore_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.overbefore_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.overbefore_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tpcbox_tpointcloud */
 	private _overbefore_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.overbefore_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.overbefore_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overbelow_tpcbox_tpcbox */
 	private _overbelow_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.overbelow_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.overbelow_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overbelow_tpcbox_tpointcloud */
 	private _overbelow_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.overbelow_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.overbelow_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overfront_tpcbox_tpcbox */
 	private _overfront_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.overfront_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.overfront_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overfront_tpcbox_tpointcloud */
 	private _overfront_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.overfront_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.overfront_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tpcbox_tpcbox */
 	private _overlaps_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.overlaps_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.overlaps_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tpcbox_tpointcloud */
 	private _overlaps_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.overlaps_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.overlaps_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_tpcbox_tpcbox */
 	private _overleft_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.overleft_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.overleft_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overleft_tpcbox_tpointcloud */
 	private _overleft_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.overleft_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.overleft_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_tpcbox_tpcbox */
 	private _overright_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.overright_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.overright_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_tpcbox_tpointcloud */
 	private _overright_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.overright_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.overright_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: right_tpcbox_tpcbox */
 	private _right_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.right_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.right_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: right_tpcbox_tpointcloud */
 	private _right_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.right_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.right_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tpcbox_tpcbox */
 	private _same_tpcbox_tpcbox(box2: TPCBox): boolean {
-		return F.same_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.same_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tpcbox_tpointcloud */
 	private _same_tpcbox_tpointcloud(temp: TSpatial): boolean {
-		return F.same_tpcbox_tpointcloud(this.ptr, temp.ptr);
+		return F.same_tpcbox_tpointcloud(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: above_tpcbox_tpcbox, above_tpcbox_tpointcloud, chosen by the arguments' types */
@@ -31756,7 +31756,7 @@ export class TPCBox extends Box {
 
 	/** MEOS: tpcbox_cmp */
 	cmp(box2: TPCBox): number {
-		return F.tpcbox_cmp(this.ptr, box2.ptr);
+		return F.tpcbox_cmp(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tpcbox_tpcbox, contained_tpcbox_tpointcloud, chosen by the arguments' types */
@@ -31793,7 +31793,7 @@ export class TPCBox extends Box {
 
 	/** MEOS: tpcbox_eq */
 	eq(box2: TPCBox): boolean {
-		return F.tpcbox_eq(this.ptr, box2.ptr);
+		return F.tpcbox_eq(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tpcbox_tpcpoint, ever_overlaps_tpcbox_tpcpatch, chosen by the arguments' types */
@@ -31816,7 +31816,7 @@ export class TPCBox extends Box {
 
 	/** MEOS: tpcbox_ge */
 	ge(box2: TPCBox): boolean {
-		return F.tpcbox_ge(this.ptr, box2.ptr);
+		return F.tpcbox_ge(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: tpcbox_geodetic */
@@ -31826,7 +31826,7 @@ export class TPCBox extends Box {
 
 	/** MEOS: tpcbox_gt */
 	gt(box2: TPCBox): boolean {
-		return F.tpcbox_gt(this.ptr, box2.ptr);
+		return F.tpcbox_gt(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: tpcbox_hast */
@@ -31846,12 +31846,12 @@ export class TPCBox extends Box {
 
 	/** MEOS: intersection_tpcbox_tpcbox */
 	intersection(box2: TPCBox): this | null {
-		return wrapTPCBoxOrNull(F.intersection_tpcbox_tpcbox(this.ptr, box2.ptr)) as this | null;
+		return wrapTPCBoxOrNull(F.intersection_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tpcbox_le */
 	le(box2: TPCBox): boolean {
-		return F.tpcbox_le(this.ptr, box2.ptr);
+		return F.tpcbox_le(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: left_tpcbox_tpcbox, left_tpcbox_tpointcloud, chosen by the arguments' types */
@@ -31865,17 +31865,17 @@ export class TPCBox extends Box {
 
 	/** MEOS: tpcbox_lt */
 	lt(box2: TPCBox): boolean {
-		return F.tpcbox_lt(this.ptr, box2.ptr);
+		return F.tpcbox_lt(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tpcbox_tpcbox */
 	nad(box2: TPCBox): number | null {
-		return F.nad_tpcbox_tpcbox(this.ptr, box2.ptr);
+		return F.nad_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: tpcbox_ne */
 	ne(box2: TPCBox): boolean {
-		return F.tpcbox_ne(this.ptr, box2.ptr);
+		return F.tpcbox_ne(this.ptr, (box2?.ptr ?? 0));
 	}
 
 	/** MEOS: overabove_tpcbox_tpcbox, overabove_tpcbox_tpointcloud, chosen by the arguments' types */
@@ -32029,7 +32029,7 @@ export class TPCBox extends Box {
 
 	/** MEOS: union_tpcbox_tpcbox */
 	union(box2: TPCBox, strict: boolean): this | null {
-		return wrapTPCBoxOrNull(F.union_tpcbox_tpcbox(this.ptr, box2.ptr, strict)) as this | null;
+		return wrapTPCBoxOrNull(F.union_tpcbox_tpcbox(this.ptr, (box2?.ptr ?? 0), strict)) as this | null;
 	}
 
 	/** MEOS: tpcbox_xmax */
@@ -32065,7 +32065,7 @@ export class TPCBox extends Box {
 	/** Aggregate extent: MEOS tpcbox_extent_transfn over the values, its state the answer */
 	static extent(values: TPCBox[]): TPCBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpcbox_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpcbox_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTPCBoxOrNull(_state) as TPCBox | null;
 	}
 
@@ -32106,12 +32106,12 @@ export class TPCBox extends Box {
 
 	/** MEOS: tpointcloud_to_tpcbox */
 	static fromTpointcloud(temp: Temporal): TPCBox {
-		return wrapTPCBox(F.tpointcloud_to_tpcbox(temp.ptr)) as TPCBox;
+		return wrapTPCBox(F.tpointcloud_to_tpcbox((temp?.ptr ?? 0))) as TPCBox;
 	}
 
 	/** MEOS: tpcbox_make */
 	static make(hasx: boolean, hasz: boolean, geodetic: boolean, pcid: number, xmin: number, xmax: number, ymin: number, ymax: number, zmin: number, zmax: number, period: Span | null): TPCBox {
-		return wrapTPCBox(F.tpcbox_make(hasx, hasz, geodetic, pcid, xmin, xmax, ymin, ymax, zmin, zmax, (period === null ? 0 : period.ptr))) as TPCBox;
+		return wrapTPCBox(F.tpcbox_make(hasx, hasz, geodetic, pcid, xmin, xmax, ymin, ymax, zmin, zmax, (period?.ptr ?? 0))) as TPCBox;
 	}
 }
 
@@ -32127,62 +32127,62 @@ export class TPCPatch extends TSpatial {
 
 	/** MEOS: always_eq_tpcpatch_pcpatch */
 	private _always_eq_tpcpatch_pcpatch(pa: PCPatch): number | null {
-		return F.always_eq_tpcpatch_pcpatch(this.ptr, pa.ptr);
+		return F.always_eq_tpcpatch_pcpatch(this.ptr, (pa?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_tpcpatch_tpcpatch */
 	private _always_eq_tpcpatch_tpcpatch(temp2: TPCPatch): number | null {
-		return F.always_eq_tpcpatch_tpcpatch(this.ptr, temp2.ptr);
+		return F.always_eq_tpcpatch_tpcpatch(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tpcpatch_pcpatch */
 	private _always_ne_tpcpatch_pcpatch(pa: PCPatch): number | null {
-		return F.always_ne_tpcpatch_pcpatch(this.ptr, pa.ptr);
+		return F.always_ne_tpcpatch_pcpatch(this.ptr, (pa?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tpcpatch_tpcpatch */
 	private _always_ne_tpcpatch_tpcpatch(temp2: TPCPatch): number | null {
-		return F.always_ne_tpcpatch_tpcpatch(this.ptr, temp2.ptr);
+		return F.always_ne_tpcpatch_tpcpatch(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tpcpatch_tpcbox */
 	private _always_overlaps_tpcpatch_tpcbox(bbox: TPCBox): number | null {
-		return F.always_overlaps_tpcpatch_tpcbox(this.ptr, bbox.ptr);
+		return F.always_overlaps_tpcpatch_tpcbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tpcpatch_pcpatch */
 	private _ever_eq_tpcpatch_pcpatch(pa: PCPatch): number | null {
-		return F.ever_eq_tpcpatch_pcpatch(this.ptr, pa.ptr);
+		return F.ever_eq_tpcpatch_pcpatch(this.ptr, (pa?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tpcpatch_tpcpatch */
 	private _ever_eq_tpcpatch_tpcpatch(temp2: TPCPatch): number | null {
-		return F.ever_eq_tpcpatch_tpcpatch(this.ptr, temp2.ptr);
+		return F.ever_eq_tpcpatch_tpcpatch(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tpcpatch_pcpatch */
 	private _ever_ne_tpcpatch_pcpatch(pa: PCPatch): number | null {
-		return F.ever_ne_tpcpatch_pcpatch(this.ptr, pa.ptr);
+		return F.ever_ne_tpcpatch_pcpatch(this.ptr, (pa?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tpcpatch_tpcpatch */
 	private _ever_ne_tpcpatch_tpcpatch(temp2: TPCPatch): number | null {
-		return F.ever_ne_tpcpatch_tpcpatch(this.ptr, temp2.ptr);
+		return F.ever_ne_tpcpatch_tpcpatch(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tpcpatch_tpcbox */
 	private _ever_overlaps_tpcpatch_tpcbox(bbox: TPCBox): number | null {
-		return F.ever_overlaps_tpcpatch_tpcbox(this.ptr, bbox.ptr);
+		return F.ever_overlaps_tpcpatch_tpcbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: teq_tpcpatch_pcpatch */
 	private _teq_tpcpatch_pcpatch(pa: PCPatch): Temporal | null {
-		return wrapTemporalOrNull(F.teq_tpcpatch_pcpatch(this.ptr, pa.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_tpcpatch_pcpatch(this.ptr, (pa?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_tpcpatch_pcpatch */
 	private _tne_tpcpatch_pcpatch(pa: PCPatch): Temporal | null {
-		return wrapTemporalOrNull(F.tne_tpcpatch_pcpatch(this.ptr, pa.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_tpcpatch_pcpatch(this.ptr, (pa?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: always_eq_tpcpatch_pcpatch, always_eq_tpcpatch_tpcpatch, chosen by the arguments' types */
@@ -32243,17 +32243,17 @@ export class TPCPatch extends TSpatial {
 
 	/** MEOS: tpcpatch_at_tpcbox */
 	atTpcbox(bbox: TPCBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tpcpatch_at_tpcbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tpcpatch_at_tpcbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tpcpatch_at_tpcbox_fine */
 	atTpcboxFine(bbox: TPCBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tpcpatch_at_tpcbox_fine(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tpcpatch_at_tpcbox_fine(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tpcpatch_at_value */
 	atValue(pa: PCPatch): this | null {
-		return wrapTemporalOrNull(F.tpcpatch_at_value(this.ptr, pa.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpcpatch_at_value(this.ptr, (pa?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: ever_eq_tpcpatch_pcpatch, ever_eq_tpcpatch_tpcpatch, chosen by the arguments' types */
@@ -32324,17 +32324,17 @@ export class TPCPatch extends TSpatial {
 
 	/** MEOS: tpcpatch_minus_tpcbox */
 	minusTpcbox(bbox: TPCBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tpcpatch_minus_tpcbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tpcpatch_minus_tpcbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tpcpatch_minus_tpcbox_fine */
 	minusTpcboxFine(bbox: TPCBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tpcpatch_minus_tpcbox_fine(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tpcpatch_minus_tpcbox_fine(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tpcpatch_minus_value */
 	minusValue(pa: PCPatch): this | null {
-		return wrapTemporalOrNull(F.tpcpatch_minus_value(this.ptr, pa.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpcpatch_minus_value(this.ptr, (pa?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tpcpatch_num_points */
@@ -32364,7 +32364,7 @@ export class TPCPatch extends TSpatial {
 
 	/** MEOS: tpcpatch_swath */
 	swath(maxt: Interval | null): Geo | null {
-		const _maxt = maxt === null ? 0 : _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		try {
 			return wrapGeoOrNull(F.tpcpatch_swath(this.ptr, _maxt)) as Geo | null;
 		} finally {
@@ -32404,7 +32404,7 @@ export class TPCPatch extends TSpatial {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTPCPatch[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -32423,7 +32423,7 @@ export class TPCPatch extends TSpatial {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -32524,12 +32524,12 @@ export class TPCPatch extends TSpatial {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TPCPatch[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -32537,20 +32537,20 @@ export class TPCPatch extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tpc_extent_transfn over the values, its state the answer */
 	static extent(values: TPCPatch[]): TPCBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpc_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpc_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTPCBoxOrNull(_state) as TPCBox | null;
 	}
 
 	/** MEOS: tpcpatch_from_base_temp */
 	static fromBaseTemp(pa: PCPatch, temp: Temporal): TPCPatch {
-		return wrapTemporal(F.tpcpatch_from_base_temp(pa.ptr, temp.ptr)) as TPCPatch;
+		return wrapTemporal(F.tpcpatch_from_base_temp((pa?.ptr ?? 0), (temp?.ptr ?? 0))) as TPCPatch;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPatch */
@@ -32591,39 +32591,39 @@ export class TPCPatch extends TSpatial {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tDensity: MEOS tpcpatch_tdensity_transfn over the values, then temporal_tagg_finalfn */
 	static tDensity(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpcpatch_tdensity_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpcpatch_tdensity_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tNumPoints: MEOS tpcpatch_tnum_points_transfn over the values, then temporal_tagg_finalfn */
 	static tNumPoints(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpcpatch_tnum_points_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpcpatch_tnum_points_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TPCPatch[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -32676,7 +32676,7 @@ export class TPCPatchInst extends TPCPatch {
 
 	/** MEOS: tpcpatchinst_make */
 	static make(pa: PCPatch, t: TimestampTz): TPCPatchInst {
-		return wrapTemporal(F.tpcpatchinst_make(pa.ptr, t)) as TPCPatchInst;
+		return wrapTemporal(F.tpcpatchinst_make((pa?.ptr ?? 0), t)) as TPCPatchInst;
 	}
 }
 
@@ -32687,12 +32687,12 @@ export class TPCPatchSeq extends TPCPatch {
 
 	/** MEOS: tpcpatchseq_from_base_tstzset */
 	static fromBaseTstzset(pa: PCPatch, s: Set): TPCPatchSeq {
-		return wrapTemporal(F.tpcpatchseq_from_base_tstzset(pa.ptr, s.ptr)) as TPCPatchSeq;
+		return wrapTemporal(F.tpcpatchseq_from_base_tstzset((pa?.ptr ?? 0), (s?.ptr ?? 0))) as TPCPatchSeq;
 	}
 
 	/** MEOS: tpcpatchseq_from_base_tstzspan */
 	static fromBaseTstzspan(pa: PCPatch, sp: Span): TPCPatchSeq {
-		return wrapTemporal(F.tpcpatchseq_from_base_tstzspan(pa.ptr, sp.ptr)) as TPCPatchSeq;
+		return wrapTemporal(F.tpcpatchseq_from_base_tstzspan((pa?.ptr ?? 0), (sp?.ptr ?? 0))) as TPCPatchSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPatchSeq */
@@ -32738,7 +32738,7 @@ export class TPCPatchSeqSet extends TPCPatch {
 
 	/** MEOS: tpcpatchseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(pa: PCPatch, ss: SpanSet): TPCPatchSeqSet {
-		return wrapTemporal(F.tpcpatchseqset_from_base_tstzspanset(pa.ptr, ss.ptr)) as TPCPatchSeqSet;
+		return wrapTemporal(F.tpcpatchseqset_from_base_tstzspanset((pa?.ptr ?? 0), (ss?.ptr ?? 0))) as TPCPatchSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPatchSeqSet */
@@ -32789,62 +32789,62 @@ export class TPCPoint extends TSpatial {
 
 	/** MEOS: always_eq_tpcpoint_pcpoint */
 	private _always_eq_tpcpoint_pcpoint(pt: PCPoint): number | null {
-		return F.always_eq_tpcpoint_pcpoint(this.ptr, pt.ptr);
+		return F.always_eq_tpcpoint_pcpoint(this.ptr, (pt?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_tpcpoint_tpcpoint */
 	private _always_eq_tpcpoint_tpcpoint(temp2: TPCPoint): number | null {
-		return F.always_eq_tpcpoint_tpcpoint(this.ptr, temp2.ptr);
+		return F.always_eq_tpcpoint_tpcpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tpcpoint_pcpoint */
 	private _always_ne_tpcpoint_pcpoint(pt: PCPoint): number | null {
-		return F.always_ne_tpcpoint_pcpoint(this.ptr, pt.ptr);
+		return F.always_ne_tpcpoint_pcpoint(this.ptr, (pt?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tpcpoint_tpcpoint */
 	private _always_ne_tpcpoint_tpcpoint(temp2: TPCPoint): number | null {
-		return F.always_ne_tpcpoint_tpcpoint(this.ptr, temp2.ptr);
+		return F.always_ne_tpcpoint_tpcpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tpcpoint_tpcbox */
 	private _always_overlaps_tpcpoint_tpcbox(bbox: TPCBox): number | null {
-		return F.always_overlaps_tpcpoint_tpcbox(this.ptr, bbox.ptr);
+		return F.always_overlaps_tpcpoint_tpcbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tpcpoint_pcpoint */
 	private _ever_eq_tpcpoint_pcpoint(pt: PCPoint): number | null {
-		return F.ever_eq_tpcpoint_pcpoint(this.ptr, pt.ptr);
+		return F.ever_eq_tpcpoint_pcpoint(this.ptr, (pt?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tpcpoint_tpcpoint */
 	private _ever_eq_tpcpoint_tpcpoint(temp2: TPCPoint): number | null {
-		return F.ever_eq_tpcpoint_tpcpoint(this.ptr, temp2.ptr);
+		return F.ever_eq_tpcpoint_tpcpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tpcpoint_pcpoint */
 	private _ever_ne_tpcpoint_pcpoint(pt: PCPoint): number | null {
-		return F.ever_ne_tpcpoint_pcpoint(this.ptr, pt.ptr);
+		return F.ever_ne_tpcpoint_pcpoint(this.ptr, (pt?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tpcpoint_tpcpoint */
 	private _ever_ne_tpcpoint_tpcpoint(temp2: TPCPoint): number | null {
-		return F.ever_ne_tpcpoint_tpcpoint(this.ptr, temp2.ptr);
+		return F.ever_ne_tpcpoint_tpcpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tpcpoint_tpcbox */
 	private _ever_overlaps_tpcpoint_tpcbox(bbox: TPCBox): number | null {
-		return F.ever_overlaps_tpcpoint_tpcbox(this.ptr, bbox.ptr);
+		return F.ever_overlaps_tpcpoint_tpcbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: teq_tpcpoint_pcpoint */
 	private _teq_tpcpoint_pcpoint(pt: PCPoint): Temporal | null {
-		return wrapTemporalOrNull(F.teq_tpcpoint_pcpoint(this.ptr, pt.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_tpcpoint_pcpoint(this.ptr, (pt?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_tpcpoint_pcpoint */
 	private _tne_tpcpoint_pcpoint(pt: PCPoint): Temporal | null {
-		return wrapTemporalOrNull(F.tne_tpcpoint_pcpoint(this.ptr, pt.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_tpcpoint_pcpoint(this.ptr, (pt?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: always_eq_tpcpoint_pcpoint, always_eq_tpcpoint_tpcpoint, chosen by the arguments' types */
@@ -32905,12 +32905,12 @@ export class TPCPoint extends TSpatial {
 
 	/** MEOS: tpcpoint_at_tpcbox */
 	atTpcbox(bbox: TPCBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tpcpoint_at_tpcbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tpcpoint_at_tpcbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tpcpoint_at_value */
 	atValue(pt: PCPoint): this | null {
-		return wrapTemporalOrNull(F.tpcpoint_at_value(this.ptr, pt.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpcpoint_at_value(this.ptr, (pt?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: ever_eq_tpcpoint_pcpoint, ever_eq_tpcpoint_tpcpoint, chosen by the arguments' types */
@@ -32925,7 +32925,7 @@ export class TPCPoint extends TSpatial {
 
 	/** MEOS: eintersects_tpcpoint_geo */
 	eIntersects(gs: Geometry): boolean {
-		return F.eintersects_tpcpoint_geo(this.ptr, gs.ptr);
+		return F.eintersects_tpcpoint_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: tpcpoint_end_value */
@@ -32963,7 +32963,7 @@ export class TPCPoint extends TSpatial {
 
 	/** MEOS: eintersects_tpcpoint_geo */
 	everIntersects(gs: Geometry): boolean {
-		return F.eintersects_tpcpoint_geo(this.ptr, gs.ptr);
+		return F.eintersects_tpcpoint_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tpcpoint_pcpoint, ever_ne_tpcpoint_tpcpoint, chosen by the arguments' types */
@@ -33006,17 +33006,17 @@ export class TPCPoint extends TSpatial {
 
 	/** MEOS: tpcpoint_minus_tpcbox */
 	minusTpcbox(bbox: TPCBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tpcpoint_minus_tpcbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tpcpoint_minus_tpcbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tpcpoint_minus_value */
 	minusValue(pt: PCPoint): this | null {
-		return wrapTemporalOrNull(F.tpcpoint_minus_value(this.ptr, pt.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpcpoint_minus_value(this.ptr, (pt?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nad_tpcpoint_geo */
 	nad(gs: Geometry): number | null {
-		return F.nad_tpcpoint_geo(this.ptr, gs.ptr);
+		return F.nad_tpcpoint_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: temporal_occurrence_origins, which answers a TsTzSet for a TPCPoint */
@@ -33066,7 +33066,7 @@ export class TPCPoint extends TSpatial {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTPCPoint[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -33085,7 +33085,7 @@ export class TPCPoint extends TSpatial {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -33186,12 +33186,12 @@ export class TPCPoint extends TSpatial {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TPCPoint[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -33199,20 +33199,20 @@ export class TPCPoint extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TPCPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tpc_extent_transfn over the values, its state the answer */
 	static extent(values: TPCPoint[]): TPCBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpc_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpc_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTPCBoxOrNull(_state) as TPCBox | null;
 	}
 
 	/** MEOS: tpcpoint_from_base_temp */
 	static fromBaseTemp(pt: PCPoint, temp: Temporal): TPCPoint {
-		return wrapTemporal(F.tpcpoint_from_base_temp(pt.ptr, temp.ptr)) as TPCPoint;
+		return wrapTemporal(F.tpcpoint_from_base_temp((pt?.ptr ?? 0), (temp?.ptr ?? 0))) as TPCPoint;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPoint */
@@ -33253,25 +33253,25 @@ export class TPCPoint extends TSpatial {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TPCPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TPCPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TPCPoint[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -33324,7 +33324,7 @@ export class TPCPointInst extends TPCPoint {
 
 	/** MEOS: tpcpointinst_make */
 	static make(pt: PCPoint, t: TimestampTz): TPCPointInst {
-		return wrapTemporal(F.tpcpointinst_make(pt.ptr, t)) as TPCPointInst;
+		return wrapTemporal(F.tpcpointinst_make((pt?.ptr ?? 0), t)) as TPCPointInst;
 	}
 }
 
@@ -33335,12 +33335,12 @@ export class TPCPointSeq extends TPCPoint {
 
 	/** MEOS: tpcpointseq_from_base_tstzset */
 	static fromBaseTstzset(pt: PCPoint, s: Set): TPCPointSeq {
-		return wrapTemporal(F.tpcpointseq_from_base_tstzset(pt.ptr, s.ptr)) as TPCPointSeq;
+		return wrapTemporal(F.tpcpointseq_from_base_tstzset((pt?.ptr ?? 0), (s?.ptr ?? 0))) as TPCPointSeq;
 	}
 
 	/** MEOS: tpcpointseq_from_base_tstzspan */
 	static fromBaseTstzspan(pt: PCPoint, sp: Span, interp: string = 'linear'): TPCPointSeq {
-		return wrapTemporal(F.tpcpointseq_from_base_tstzspan(pt.ptr, sp.ptr, F.interptype_from_string(interp))) as TPCPointSeq;
+		return wrapTemporal(F.tpcpointseq_from_base_tstzspan((pt?.ptr ?? 0), (sp?.ptr ?? 0), F.interptype_from_string(interp))) as TPCPointSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPointSeq */
@@ -33386,7 +33386,7 @@ export class TPCPointSeqSet extends TPCPoint {
 
 	/** MEOS: tpcpointseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(pt: PCPoint, ss: SpanSet, interp: string = 'linear'): TPCPointSeqSet {
-		return wrapTemporal(F.tpcpointseqset_from_base_tstzspanset(pt.ptr, ss.ptr, F.interptype_from_string(interp))) as TPCPointSeqSet;
+		return wrapTemporal(F.tpcpointseqset_from_base_tstzspanset((pt?.ptr ?? 0), (ss?.ptr ?? 0), F.interptype_from_string(interp))) as TPCPointSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPCPointSeqSet */
@@ -33437,137 +33437,137 @@ export class TPose extends TSpatial {
 
 	/** MEOS: always_eq_tpose_pose */
 	private _always_eq_tpose_pose(pose: Pose): number | null {
-		return F.always_eq_tpose_pose(this.ptr, pose.ptr);
+		return F.always_eq_tpose_pose(this.ptr, (pose?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_tpose_tpose */
 	private _always_eq_tpose_tpose(temp2: TPose): number | null {
-		return F.always_eq_tpose_tpose(this.ptr, temp2.ptr);
+		return F.always_eq_tpose_tpose(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tpose_pose */
 	private _always_ne_tpose_pose(pose: Pose): number | null {
-		return F.always_ne_tpose_pose(this.ptr, pose.ptr);
+		return F.always_ne_tpose_pose(this.ptr, (pose?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tpose_tpose */
 	private _always_ne_tpose_tpose(temp2: TPose): number | null {
-		return F.always_ne_tpose_tpose(this.ptr, temp2.ptr);
+		return F.always_ne_tpose_tpose(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tpose_stbox */
 	private _always_overlaps_tpose_stbox(bbox: STBox): number | null {
-		return F.always_overlaps_tpose_stbox(this.ptr, bbox.ptr);
+		return F.always_overlaps_tpose_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tpose_tpose */
 	private _always_overlaps_tpose_tpose(temp2: TPose): number | null {
-		return F.always_overlaps_tpose_tpose(this.ptr, temp2.ptr);
+		return F.always_overlaps_tpose_tpose(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tpose_pose */
 	private _ever_eq_tpose_pose(pose: Pose): number | null {
-		return F.ever_eq_tpose_pose(this.ptr, pose.ptr);
+		return F.ever_eq_tpose_pose(this.ptr, (pose?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tpose_tpose */
 	private _ever_eq_tpose_tpose(temp2: TPose): number | null {
-		return F.ever_eq_tpose_tpose(this.ptr, temp2.ptr);
+		return F.ever_eq_tpose_tpose(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tpose_pose */
 	private _ever_ne_tpose_pose(pose: Pose): number | null {
-		return F.ever_ne_tpose_pose(this.ptr, pose.ptr);
+		return F.ever_ne_tpose_pose(this.ptr, (pose?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tpose_tpose */
 	private _ever_ne_tpose_tpose(temp2: TPose): number | null {
-		return F.ever_ne_tpose_tpose(this.ptr, temp2.ptr);
+		return F.ever_ne_tpose_tpose(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tpose_stbox */
 	private _ever_overlaps_tpose_stbox(bbox: STBox): number | null {
-		return F.ever_overlaps_tpose_stbox(this.ptr, bbox.ptr);
+		return F.ever_overlaps_tpose_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tpose_tpose */
 	private _ever_overlaps_tpose_tpose(temp2: TPose): number | null {
-		return F.ever_overlaps_tpose_tpose(this.ptr, temp2.ptr);
+		return F.ever_overlaps_tpose_tpose(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tpose_geo */
 	private _nad_tpose_geo(gs: Geo): number | null {
-		return F.nad_tpose_geo(this.ptr, gs.ptr);
+		return F.nad_tpose_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tpose_pose */
 	private _nad_tpose_pose(pose: Pose): number | null {
-		return F.nad_tpose_pose(this.ptr, pose.ptr);
+		return F.nad_tpose_pose(this.ptr, (pose?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tpose_stbox */
 	private _nad_tpose_stbox(bbox: STBox): number | null {
-		return F.nad_tpose_stbox(this.ptr, bbox.ptr);
+		return F.nad_tpose_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tpose_tpose */
 	private _nad_tpose_tpose(temp2: TPose): number | null {
-		return F.nad_tpose_tpose(this.ptr, temp2.ptr);
+		return F.nad_tpose_tpose(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: nai_tpose_geo */
 	private _nai_tpose_geo(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.nai_tpose_geo(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_tpose_geo(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nai_tpose_pose */
 	private _nai_tpose_pose(pose: Pose): this | null {
-		return wrapTemporalOrNull(F.nai_tpose_pose(this.ptr, pose.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_tpose_pose(this.ptr, (pose?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nai_tpose_tpose */
 	private _nai_tpose_tpose(temp2: TPose): this | null {
-		return wrapTemporalOrNull(F.nai_tpose_tpose(this.ptr, temp2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_tpose_tpose(this.ptr, (temp2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: shortestline_tpose_geo */
 	private _shortestline_tpose_geo(gs: Geo): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tpose_geo(this.ptr, gs.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tpose_geo(this.ptr, (gs?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: shortestline_tpose_pose */
 	private _shortestline_tpose_pose(pose: Pose): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tpose_pose(this.ptr, pose.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tpose_pose(this.ptr, (pose?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: shortestline_tpose_tpose */
 	private _shortestline_tpose_tpose(temp2: TPose): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tpose_tpose(this.ptr, temp2.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tpose_tpose(this.ptr, (temp2?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: tdistance_tpose_geo */
 	private _tdistance_tpose_geo(gs: Geo): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tpose_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tpose_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_tpose_pose */
 	private _tdistance_tpose_pose(pose: Pose): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tpose_pose(this.ptr, pose.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tpose_pose(this.ptr, (pose?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_tpose_tpose */
 	private _tdistance_tpose_tpose(temp2: TPose): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tpose_tpose(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tpose_tpose(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: teq_tpose_pose */
 	private _teq_tpose_pose(pose: Pose): Temporal | null {
-		return wrapTemporalOrNull(F.teq_tpose_pose(this.ptr, pose.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_tpose_pose(this.ptr, (pose?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_tpose_pose */
 	private _tne_tpose_pose(pose: Pose): Temporal | null {
-		return wrapTemporalOrNull(F.tne_tpose_pose(this.ptr, pose.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_tpose_pose(this.ptr, (pose?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: always_eq_tpose_pose, always_eq_tpose_tpose, chosen by the arguments' types */
@@ -33637,7 +33637,7 @@ export class TPose extends TSpatial {
 
 	/** MEOS: tpose_apply_geo */
 	applyGeo(body: Geo): Temporal | null {
-		return wrapTemporalOrNull(F.tpose_apply_geo(this.ptr, body.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tpose_apply_geo(this.ptr, (body?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tpose_as_geopose */
@@ -33652,7 +33652,7 @@ export class TPose extends TSpatial {
 
 	/** MEOS: tpose_as_geopose_stream_element */
 	asGeoPoseStreamElement(inst: Temporal, maxdd: number = 15): string {
-		return F.tpose_as_geopose_stream_element(this.ptr, inst.ptr, maxdd);
+		return F.tpose_as_geopose_stream_element(this.ptr, (inst?.ptr ?? 0), maxdd);
 	}
 
 	/** MEOS: tpose_as_geopose_stream_header */
@@ -33662,32 +33662,32 @@ export class TPose extends TSpatial {
 
 	/** MEOS: tpose_at_elevation */
 	atElevation(s: Span): this | null {
-		return wrapTemporalOrNull(F.tpose_at_elevation(this.ptr, s.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpose_at_elevation(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tpose_at_geom */
 	atGeometry(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.tpose_at_geom(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpose_at_geom(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tpose_at_stbox */
 	atStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tpose_at_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tpose_at_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tpose_at_pose */
 	atValue(pose: Pose): this | null {
-		return wrapTemporalOrNull(F.tpose_at_pose(this.ptr, pose.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpose_at_pose(this.ptr, (pose?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tpose_compose_pose */
 	composePose(frame: Pose): this | null {
-		return wrapTemporalOrNull(F.tpose_compose_pose(this.ptr, frame.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpose_compose_pose(this.ptr, (frame?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tpose_compose_tpose */
 	composeTpose(frame: Temporal): this | null {
-		return wrapTemporalOrNull(F.tpose_compose_tpose(this.ptr, frame.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpose_compose_tpose(this.ptr, (frame?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: ever_eq_tpose_pose, ever_eq_tpose_tpose, chosen by the arguments' types */
@@ -33767,22 +33767,22 @@ export class TPose extends TSpatial {
 
 	/** MEOS: tpose_minus_elevation */
 	minusElevation(s: Span): this | null {
-		return wrapTemporalOrNull(F.tpose_minus_elevation(this.ptr, s.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpose_minus_elevation(this.ptr, (s?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tpose_minus_geom */
 	minusGeometry(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.tpose_minus_geom(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpose_minus_geom(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tpose_minus_stbox */
 	minusStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tpose_minus_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tpose_minus_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tpose_minus_pose */
 	minusValue(pose: Pose): this | null {
-		return wrapTemporalOrNull(F.tpose_minus_pose(this.ptr, pose.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tpose_minus_pose(this.ptr, (pose?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nad_tpose_geo, nad_tpose_pose, nad_tpose_stbox, nad_tpose_tpose, chosen by the arguments' types */
@@ -33913,7 +33913,7 @@ export class TPose extends TSpatial {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTPose[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -33932,7 +33932,7 @@ export class TPose extends TSpatial {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -34058,12 +34058,12 @@ export class TPose extends TSpatial {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TPose[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -34071,20 +34071,20 @@ export class TPose extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TPose[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TPose[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: tpose_from_base_temp */
 	static fromBaseTemp(pose: Pose, temp: Temporal): TPose {
-		return wrapTemporal(F.tpose_from_base_temp(pose.ptr, temp.ptr)) as TPose;
+		return wrapTemporal(F.tpose_from_base_temp((pose?.ptr ?? 0), (temp?.ptr ?? 0))) as TPose;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPose */
@@ -34129,31 +34129,31 @@ export class TPose extends TSpatial {
 
 	/** MEOS: tpose_make */
 	static make(tpoint: Temporal, ttheta: Temporal): TPose | null {
-		return wrapTemporalOrNull(F.tpose_make(tpoint.ptr, ttheta.ptr)) as TPose | null;
+		return wrapTemporalOrNull(F.tpose_make((tpoint?.ptr ?? 0), (ttheta?.ptr ?? 0))) as TPose | null;
 	}
 
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TPose[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TPose[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TPose[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -34171,127 +34171,127 @@ export class TPoseChain extends TSpatial {
 
 	/** MEOS: always_eq_tposechain_posechain */
 	private _always_eq_tposechain_posechain(posechain: PoseChain): number | null {
-		return F.always_eq_tposechain_posechain(this.ptr, posechain.ptr);
+		return F.always_eq_tposechain_posechain(this.ptr, (posechain?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_tposechain_tposechain */
 	private _always_eq_tposechain_tposechain(temp2: TPoseChain): number | null {
-		return F.always_eq_tposechain_tposechain(this.ptr, temp2.ptr);
+		return F.always_eq_tposechain_tposechain(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tposechain_posechain */
 	private _always_ne_tposechain_posechain(posechain: PoseChain): number | null {
-		return F.always_ne_tposechain_posechain(this.ptr, posechain.ptr);
+		return F.always_ne_tposechain_posechain(this.ptr, (posechain?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tposechain_tposechain */
 	private _always_ne_tposechain_tposechain(temp2: TPoseChain): number | null {
-		return F.always_ne_tposechain_tposechain(this.ptr, temp2.ptr);
+		return F.always_ne_tposechain_tposechain(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tposechain_stbox */
 	private _always_overlaps_tposechain_stbox(bbox: STBox): number | null {
-		return F.always_overlaps_tposechain_stbox(this.ptr, bbox.ptr);
+		return F.always_overlaps_tposechain_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tposechain_posechain */
 	private _ever_eq_tposechain_posechain(posechain: PoseChain): number | null {
-		return F.ever_eq_tposechain_posechain(this.ptr, posechain.ptr);
+		return F.ever_eq_tposechain_posechain(this.ptr, (posechain?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tposechain_tposechain */
 	private _ever_eq_tposechain_tposechain(temp2: TPoseChain): number | null {
-		return F.ever_eq_tposechain_tposechain(this.ptr, temp2.ptr);
+		return F.ever_eq_tposechain_tposechain(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tposechain_posechain */
 	private _ever_ne_tposechain_posechain(posechain: PoseChain): number | null {
-		return F.ever_ne_tposechain_posechain(this.ptr, posechain.ptr);
+		return F.ever_ne_tposechain_posechain(this.ptr, (posechain?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tposechain_tposechain */
 	private _ever_ne_tposechain_tposechain(temp2: TPoseChain): number | null {
-		return F.ever_ne_tposechain_tposechain(this.ptr, temp2.ptr);
+		return F.ever_ne_tposechain_tposechain(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tposechain_stbox */
 	private _ever_overlaps_tposechain_stbox(bbox: STBox): number | null {
-		return F.ever_overlaps_tposechain_stbox(this.ptr, bbox.ptr);
+		return F.ever_overlaps_tposechain_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tposechain_geo */
 	private _nad_tposechain_geo(gs: Geo): number | null {
-		return F.nad_tposechain_geo(this.ptr, gs.ptr);
+		return F.nad_tposechain_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tposechain_posechain */
 	private _nad_tposechain_posechain(pc: PoseChain): number | null {
-		return F.nad_tposechain_posechain(this.ptr, pc.ptr);
+		return F.nad_tposechain_posechain(this.ptr, (pc?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tposechain_stbox */
 	private _nad_tposechain_stbox(bbox: STBox): number | null {
-		return F.nad_tposechain_stbox(this.ptr, bbox.ptr);
+		return F.nad_tposechain_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_tposechain_tposechain */
 	private _nad_tposechain_tposechain(temp2: TPoseChain): number | null {
-		return F.nad_tposechain_tposechain(this.ptr, temp2.ptr);
+		return F.nad_tposechain_tposechain(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: nai_tposechain_geo */
 	private _nai_tposechain_geo(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.nai_tposechain_geo(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_tposechain_geo(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nai_tposechain_posechain */
 	private _nai_tposechain_posechain(pc: PoseChain): this | null {
-		return wrapTemporalOrNull(F.nai_tposechain_posechain(this.ptr, pc.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_tposechain_posechain(this.ptr, (pc?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nai_tposechain_tposechain */
 	private _nai_tposechain_tposechain(temp2: TPoseChain): this | null {
-		return wrapTemporalOrNull(F.nai_tposechain_tposechain(this.ptr, temp2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_tposechain_tposechain(this.ptr, (temp2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: shortestline_tposechain_geo */
 	private _shortestline_tposechain_geo(gs: Geo): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tposechain_geo(this.ptr, gs.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tposechain_geo(this.ptr, (gs?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: shortestline_tposechain_posechain */
 	private _shortestline_tposechain_posechain(pc: PoseChain): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tposechain_posechain(this.ptr, pc.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tposechain_posechain(this.ptr, (pc?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: shortestline_tposechain_tposechain */
 	private _shortestline_tposechain_tposechain(temp2: TPoseChain): Geo | null {
-		return wrapGeoOrNull(F.shortestline_tposechain_tposechain(this.ptr, temp2.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_tposechain_tposechain(this.ptr, (temp2?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: tdistance_tposechain_geo */
 	private _tdistance_tposechain_geo(gs: Geo): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tposechain_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tposechain_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_tposechain_posechain */
 	private _tdistance_tposechain_posechain(pc: PoseChain): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tposechain_posechain(this.ptr, pc.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tposechain_posechain(this.ptr, (pc?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_tposechain_tposechain */
 	private _tdistance_tposechain_tposechain(temp2: TPoseChain): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_tposechain_tposechain(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_tposechain_tposechain(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: teq_tposechain_posechain */
 	private _teq_tposechain_posechain(posechain: PoseChain): Temporal | null {
-		return wrapTemporalOrNull(F.teq_tposechain_posechain(this.ptr, posechain.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_tposechain_posechain(this.ptr, (posechain?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_tposechain_posechain */
 	private _tne_tposechain_posechain(posechain: PoseChain): Temporal | null {
-		return wrapTemporalOrNull(F.tne_tposechain_posechain(this.ptr, posechain.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_tposechain_posechain(this.ptr, (posechain?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: always_eq_tposechain_posechain, always_eq_tposechain_tposechain, chosen by the arguments' types */
@@ -34357,12 +34357,12 @@ export class TPoseChain extends TSpatial {
 
 	/** MEOS: tposechain_at_stbox */
 	atStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tposechain_at_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tposechain_at_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tposechain_at_value */
 	atValue(pc: PoseChain): this | null {
-		return wrapTemporalOrNull(F.tposechain_at_value(this.ptr, pc.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tposechain_at_value(this.ptr, (pc?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: ever_eq_tposechain_posechain, ever_eq_tposechain_tposechain, chosen by the arguments' types */
@@ -34428,12 +34428,12 @@ export class TPoseChain extends TSpatial {
 
 	/** MEOS: tposechain_minus_stbox */
 	minusStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.tposechain_minus_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.tposechain_minus_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: tposechain_minus_value */
 	minusValue(pc: PoseChain): this | null {
-		return wrapTemporalOrNull(F.tposechain_minus_value(this.ptr, pc.ptr)) as this | null;
+		return wrapTemporalOrNull(F.tposechain_minus_value(this.ptr, (pc?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nad_tposechain_geo, nad_tposechain_posechain, nad_tposechain_stbox, nad_tposechain_tposechain, chosen by the arguments' types */
@@ -34549,7 +34549,7 @@ export class TPoseChain extends TSpatial {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTPoseChain[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -34568,7 +34568,7 @@ export class TPoseChain extends TSpatial {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -34684,12 +34684,12 @@ export class TPoseChain extends TSpatial {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TPoseChain[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -34697,20 +34697,20 @@ export class TPoseChain extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TPoseChain[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TPoseChain[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: tposechain_from_base_temp */
 	static fromBaseTemp(pc: PoseChain, temp: Temporal): TPoseChain {
-		return wrapTemporal(F.tposechain_from_base_temp(pc.ptr, temp.ptr)) as TPoseChain;
+		return wrapTemporal(F.tposechain_from_base_temp((pc?.ptr ?? 0), (temp?.ptr ?? 0))) as TPoseChain;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseChain */
@@ -34756,25 +34756,25 @@ export class TPoseChain extends TSpatial {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TPoseChain[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TPoseChain[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TPoseChain[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -34827,7 +34827,7 @@ export class TPoseChainInst extends TPoseChain {
 
 	/** MEOS: tposechaininst_make */
 	static make(pc: PoseChain, t: TimestampTz): TPoseChainInst {
-		return wrapTemporal(F.tposechaininst_make(pc.ptr, t)) as TPoseChainInst;
+		return wrapTemporal(F.tposechaininst_make((pc?.ptr ?? 0), t)) as TPoseChainInst;
 	}
 }
 
@@ -34838,12 +34838,12 @@ export class TPoseChainSeq extends TPoseChain {
 
 	/** MEOS: tposechainseq_from_base_tstzset */
 	static fromBaseTstzset(pc: PoseChain, s: Set): TPoseChainSeq {
-		return wrapTemporal(F.tposechainseq_from_base_tstzset(pc.ptr, s.ptr)) as TPoseChainSeq;
+		return wrapTemporal(F.tposechainseq_from_base_tstzset((pc?.ptr ?? 0), (s?.ptr ?? 0))) as TPoseChainSeq;
 	}
 
 	/** MEOS: tposechainseq_from_base_tstzspan */
 	static fromBaseTstzspan(pc: PoseChain, s: Span, interp: string = 'linear'): TPoseChainSeq {
-		return wrapTemporal(F.tposechainseq_from_base_tstzspan(pc.ptr, s.ptr, F.interptype_from_string(interp))) as TPoseChainSeq;
+		return wrapTemporal(F.tposechainseq_from_base_tstzspan((pc?.ptr ?? 0), (s?.ptr ?? 0), F.interptype_from_string(interp))) as TPoseChainSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseChainSeq */
@@ -34889,7 +34889,7 @@ export class TPoseChainSeqSet extends TPoseChain {
 
 	/** MEOS: tposechainseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(pc: PoseChain, ss: SpanSet, interp: string = 'linear'): TPoseChainSeqSet {
-		return wrapTemporal(F.tposechainseqset_from_base_tstzspanset(pc.ptr, ss.ptr, F.interptype_from_string(interp))) as TPoseChainSeqSet;
+		return wrapTemporal(F.tposechainseqset_from_base_tstzspanset((pc?.ptr ?? 0), (ss?.ptr ?? 0), F.interptype_from_string(interp))) as TPoseChainSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseChainSeqSet */
@@ -34940,7 +34940,7 @@ export class TPoseInst extends TPose {
 
 	/** MEOS: tposeinst_make */
 	private static _tposeinst_make(pose: Pose, t: TimestampTz): TPoseInst {
-		return wrapTemporal(F.tposeinst_make(pose.ptr, t)) as TPoseInst;
+		return wrapTemporal(F.tposeinst_make((pose?.ptr ?? 0), t)) as TPoseInst;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseInst */
@@ -34994,12 +34994,12 @@ export class TPoseSeq extends TPose {
 
 	/** MEOS: tposeseq_from_base_tstzset */
 	static fromBaseTstzset(pose: Pose, s: Set): TPoseSeq {
-		return wrapTemporal(F.tposeseq_from_base_tstzset(pose.ptr, s.ptr)) as TPoseSeq;
+		return wrapTemporal(F.tposeseq_from_base_tstzset((pose?.ptr ?? 0), (s?.ptr ?? 0))) as TPoseSeq;
 	}
 
 	/** MEOS: tposeseq_from_base_tstzspan */
 	static fromBaseTstzspan(pose: Pose, s: Span, interp: string = 'linear'): TPoseSeq {
-		return wrapTemporal(F.tposeseq_from_base_tstzspan(pose.ptr, s.ptr, F.interptype_from_string(interp))) as TPoseSeq;
+		return wrapTemporal(F.tposeseq_from_base_tstzspan((pose?.ptr ?? 0), (s?.ptr ?? 0), F.interptype_from_string(interp))) as TPoseSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseSeq */
@@ -35045,7 +35045,7 @@ export class TPoseSeqSet extends TPose {
 
 	/** MEOS: tposeseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(pose: Pose, ss: SpanSet, interp: string = 'linear'): TPoseSeqSet {
-		return wrapTemporal(F.tposeseqset_from_base_tstzspanset(pose.ptr, ss.ptr, F.interptype_from_string(interp))) as TPoseSeqSet;
+		return wrapTemporal(F.tposeseqset_from_base_tstzspanset((pose?.ptr ?? 0), (ss?.ptr ?? 0), F.interptype_from_string(interp))) as TPoseSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TPoseSeqSet */
@@ -35101,12 +35101,12 @@ export class TQuadbin extends TCellIndex {
 
 	/** MEOS: always_eq_tquadbin_quadbinset */
 	private _always_eq_tquadbin_quadbinset(cells: QuadbinSet): number | null {
-		return F.always_eq_tquadbin_quadbinset(this.ptr, cells.ptr);
+		return F.always_eq_tquadbin_quadbinset(this.ptr, (cells?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_tquadbin_tquadbin */
 	private _always_eq_tquadbin_tquadbin(temp2: TQuadbin): number {
-		return F.always_eq_tquadbin_tquadbin(this.ptr, temp2.ptr);
+		return F.always_eq_tquadbin_tquadbin(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_tquadbin_quadbin */
@@ -35116,12 +35116,12 @@ export class TQuadbin extends TCellIndex {
 
 	/** MEOS: always_ne_tquadbin_tquadbin */
 	private _always_ne_tquadbin_tquadbin(temp2: TQuadbin): number {
-		return F.always_ne_tquadbin_tquadbin(this.ptr, temp2.ptr);
+		return F.always_ne_tquadbin_tquadbin(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tcellindex_stbox */
 	private _always_overlaps_tcellindex_stbox(bbox: STBox): number | null {
-		return F.always_overlaps_tcellindex_stbox(this.ptr, bbox.ptr);
+		return F.always_overlaps_tcellindex_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tquadbin_quadbin */
@@ -35131,12 +35131,12 @@ export class TQuadbin extends TCellIndex {
 
 	/** MEOS: ever_eq_tquadbin_quadbinset */
 	private _ever_eq_tquadbin_quadbinset(cells: QuadbinSet): number | null {
-		return F.ever_eq_tquadbin_quadbinset(this.ptr, cells.ptr);
+		return F.ever_eq_tquadbin_quadbinset(this.ptr, (cells?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tquadbin_tquadbin */
 	private _ever_eq_tquadbin_tquadbin(temp2: TQuadbin): number {
-		return F.ever_eq_tquadbin_tquadbin(this.ptr, temp2.ptr);
+		return F.ever_eq_tquadbin_tquadbin(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_tquadbin_quadbin */
@@ -35146,12 +35146,12 @@ export class TQuadbin extends TCellIndex {
 
 	/** MEOS: ever_ne_tquadbin_tquadbin */
 	private _ever_ne_tquadbin_tquadbin(temp2: TQuadbin): number {
-		return F.ever_ne_tquadbin_tquadbin(this.ptr, temp2.ptr);
+		return F.ever_ne_tquadbin_tquadbin(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tcellindex_stbox */
 	private _ever_overlaps_tcellindex_stbox(bbox: STBox): number | null {
-		return F.ever_overlaps_tcellindex_stbox(this.ptr, bbox.ptr);
+		return F.ever_overlaps_tcellindex_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: teq_tquadbin_quadbin */
@@ -35321,7 +35321,7 @@ export class TQuadbin extends TCellIndex {
 
 	/** MEOS: tquadbin_grid_distance */
 	gridDistance(dest: Temporal): Temporal {
-		return wrapTemporal(F.tquadbin_grid_distance(this.ptr, dest.ptr)) as Temporal;
+		return wrapTemporal(F.tquadbin_grid_distance(this.ptr, (dest?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tcellindex_is_valid_cell, which answers a TBool for a TQuadbin */
@@ -35376,7 +35376,7 @@ export class TQuadbin extends TCellIndex {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTQuadbin[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -35395,7 +35395,7 @@ export class TQuadbin extends TCellIndex {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -35501,12 +35501,12 @@ export class TQuadbin extends TCellIndex {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TQuadbin[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -35514,20 +35514,20 @@ export class TQuadbin extends TCellIndex {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TQuadbin[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TQuadbin[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: tquadbin_from_base_temp */
 	static fromBaseTemp(value: Quadbin, temp: Temporal): TQuadbin {
-		return wrapTemporal(F.tquadbin_from_base_temp(value.value, temp.ptr)) as TQuadbin;
+		return wrapTemporal(F.tquadbin_from_base_temp(value.value, (temp?.ptr ?? 0))) as TQuadbin;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TQuadbin */
@@ -35568,25 +35568,25 @@ export class TQuadbin extends TCellIndex {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TQuadbin[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TQuadbin[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TQuadbin[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -35650,12 +35650,12 @@ export class TQuadbinSeq extends TQuadbin {
 
 	/** MEOS: tquadbinseq_from_base_tstzset */
 	static fromBaseTstzset(value: Quadbin, s: Set): TQuadbinSeq {
-		return wrapTemporal(F.tquadbinseq_from_base_tstzset(value.value, s.ptr)) as TQuadbinSeq;
+		return wrapTemporal(F.tquadbinseq_from_base_tstzset(value.value, (s?.ptr ?? 0))) as TQuadbinSeq;
 	}
 
 	/** MEOS: tquadbinseq_from_base_tstzspan */
 	static fromBaseTstzspan(value: Quadbin, s: Span): TQuadbinSeq {
-		return wrapTemporal(F.tquadbinseq_from_base_tstzspan(value.value, s.ptr)) as TQuadbinSeq;
+		return wrapTemporal(F.tquadbinseq_from_base_tstzspan(value.value, (s?.ptr ?? 0))) as TQuadbinSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TQuadbinSeq */
@@ -35718,7 +35718,7 @@ export class TQuadbinSeqSet extends TQuadbin {
 
 	/** MEOS: tquadbinseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(value: Quadbin, ss: SpanSet): TQuadbinSeqSet {
-		return wrapTemporal(F.tquadbinseqset_from_base_tstzspanset(value.value, ss.ptr)) as TQuadbinSeqSet;
+		return wrapTemporal(F.tquadbinseqset_from_base_tstzspanset(value.value, (ss?.ptr ?? 0))) as TQuadbinSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TQuadbinSeqSet */
@@ -35780,222 +35780,222 @@ export class TRGeometry extends TSpatial {
 
 	/** MEOS: adisjoint_trgeometry_geo */
 	private _adisjoint_trgeometry_geo(gs: Geometry): number | null {
-		return F.adisjoint_trgeometry_geo(this.ptr, gs.ptr);
+		return F.adisjoint_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: adisjoint_trgeometry_trgeometry */
 	private _adisjoint_trgeometry_trgeometry(temp2: TRGeometry): number | null {
-		return F.adisjoint_trgeometry_trgeometry(this.ptr, temp2.ptr);
+		return F.adisjoint_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: adwithin_trgeometry_geo */
 	private _adwithin_trgeometry_geo(gs: Geometry, dist: number): number | null {
-		return F.adwithin_trgeometry_geo(this.ptr, gs.ptr, dist);
+		return F.adwithin_trgeometry_geo(this.ptr, (gs?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: adwithin_trgeometry_trgeometry */
 	private _adwithin_trgeometry_trgeometry(temp2: TRGeometry, dist: number): number | null {
-		return F.adwithin_trgeometry_trgeometry(this.ptr, temp2.ptr, dist);
+		return F.adwithin_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: aintersects_trgeometry_geo */
 	private _aintersects_trgeometry_geo(gs: Geometry): number | null {
-		return F.aintersects_trgeometry_geo(this.ptr, gs.ptr);
+		return F.aintersects_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: aintersects_trgeometry_trgeometry */
 	private _aintersects_trgeometry_trgeometry(temp2: TRGeometry): number | null {
-		return F.aintersects_trgeometry_trgeometry(this.ptr, temp2.ptr);
+		return F.aintersects_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_trgeometry_geo */
 	private _always_eq_trgeometry_geo(gs: Geometry): number | null {
-		return F.always_eq_trgeometry_geo(this.ptr, gs.ptr);
+		return F.always_eq_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_trgeometry_trgeometry */
 	private _always_eq_trgeometry_trgeometry(temp2: TRGeometry): number | null {
-		return F.always_eq_trgeometry_trgeometry(this.ptr, temp2.ptr);
+		return F.always_eq_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_trgeometry_geo */
 	private _always_ne_trgeometry_geo(gs: Geometry): number | null {
-		return F.always_ne_trgeometry_geo(this.ptr, gs.ptr);
+		return F.always_ne_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_trgeometry_trgeometry */
 	private _always_ne_trgeometry_trgeometry(temp2: TRGeometry): number | null {
-		return F.always_ne_trgeometry_trgeometry(this.ptr, temp2.ptr);
+		return F.always_ne_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_trgeometry_stbox */
 	private _always_overlaps_trgeometry_stbox(bbox: STBox): number | null {
-		return F.always_overlaps_trgeometry_stbox(this.ptr, bbox.ptr);
+		return F.always_overlaps_trgeometry_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_trgeometry_geo */
 	private _edisjoint_trgeometry_geo(gs: Geometry): number | null {
-		return F.edisjoint_trgeometry_geo(this.ptr, gs.ptr);
+		return F.edisjoint_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_trgeometry_trgeometry */
 	private _edisjoint_trgeometry_trgeometry(temp2: TRGeometry): number | null {
-		return F.edisjoint_trgeometry_trgeometry(this.ptr, temp2.ptr);
+		return F.edisjoint_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: edwithin_trgeometry_geo */
 	private _edwithin_trgeometry_geo(gs: Geometry, dist: number): number | null {
-		return F.edwithin_trgeometry_geo(this.ptr, gs.ptr, dist);
+		return F.edwithin_trgeometry_geo(this.ptr, (gs?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: edwithin_trgeometry_trgeometry */
 	private _edwithin_trgeometry_trgeometry(temp2: TRGeometry, dist: number): number | null {
-		return F.edwithin_trgeometry_trgeometry(this.ptr, temp2.ptr, dist);
+		return F.edwithin_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0), dist);
 	}
 
 	/** MEOS: eintersects_trgeometry_geo */
 	private _eintersects_trgeometry_geo(gs: Geometry): number | null {
-		return F.eintersects_trgeometry_geo(this.ptr, gs.ptr);
+		return F.eintersects_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: eintersects_trgeometry_trgeometry */
 	private _eintersects_trgeometry_trgeometry(temp2: TRGeometry): number | null {
-		return F.eintersects_trgeometry_trgeometry(this.ptr, temp2.ptr);
+		return F.eintersects_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_trgeometry_geo */
 	private _ever_eq_trgeometry_geo(gs: Geometry): number | null {
-		return F.ever_eq_trgeometry_geo(this.ptr, gs.ptr);
+		return F.ever_eq_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_trgeometry_trgeometry */
 	private _ever_eq_trgeometry_trgeometry(temp2: TRGeometry): number | null {
-		return F.ever_eq_trgeometry_trgeometry(this.ptr, temp2.ptr);
+		return F.ever_eq_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_trgeometry_geo */
 	private _ever_ne_trgeometry_geo(gs: Geometry): number | null {
-		return F.ever_ne_trgeometry_geo(this.ptr, gs.ptr);
+		return F.ever_ne_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_trgeometry_trgeometry */
 	private _ever_ne_trgeometry_trgeometry(temp2: TRGeometry): number | null {
-		return F.ever_ne_trgeometry_trgeometry(this.ptr, temp2.ptr);
+		return F.ever_ne_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_trgeometry_stbox */
 	private _ever_overlaps_trgeometry_stbox(bbox: STBox): number | null {
-		return F.ever_overlaps_trgeometry_stbox(this.ptr, bbox.ptr);
+		return F.ever_overlaps_trgeometry_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_trgeometry_geo */
 	private _nad_trgeometry_geo(gs: Geometry): number | null {
-		return F.nad_trgeometry_geo(this.ptr, gs.ptr);
+		return F.nad_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_trgeometry_stbox */
 	private _nad_trgeometry_stbox(bbox: STBox): number | null {
-		return F.nad_trgeometry_stbox(this.ptr, bbox.ptr);
+		return F.nad_trgeometry_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_trgeometry_tpoint */
 	private _nad_trgeometry_tpoint(temp2: TGeomPoint): number | null {
-		return F.nad_trgeometry_tpoint(this.ptr, temp2.ptr);
+		return F.nad_trgeometry_tpoint(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: nad_trgeometry_trgeometry */
 	private _nad_trgeometry_trgeometry(temp2: TRGeometry): number | null {
-		return F.nad_trgeometry_trgeometry(this.ptr, temp2.ptr);
+		return F.nad_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: nai_trgeometry_geo */
 	private _nai_trgeometry_geo(gs: Geometry): this | null {
-		return wrapTemporalOrNull(F.nai_trgeometry_geo(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_trgeometry_geo(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nai_trgeometry_tpoint */
 	private _nai_trgeometry_tpoint(temp2: TGeomPoint): this | null {
-		return wrapTemporalOrNull(F.nai_trgeometry_tpoint(this.ptr, temp2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_trgeometry_tpoint(this.ptr, (temp2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nai_trgeometry_trgeometry */
 	private _nai_trgeometry_trgeometry(temp2: TRGeometry): this | null {
-		return wrapTemporalOrNull(F.nai_trgeometry_trgeometry(this.ptr, temp2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.nai_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: shortestline_trgeometry_geo */
 	private _shortestline_trgeometry_geo(gs: Geometry): Geo | null {
-		return wrapGeoOrNull(F.shortestline_trgeometry_geo(this.ptr, gs.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_trgeometry_geo(this.ptr, (gs?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: shortestline_trgeometry_tpoint */
 	private _shortestline_trgeometry_tpoint(temp2: TGeomPoint): Geo | null {
-		return wrapGeoOrNull(F.shortestline_trgeometry_tpoint(this.ptr, temp2.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_trgeometry_tpoint(this.ptr, (temp2?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: shortestline_trgeometry_trgeometry */
 	private _shortestline_trgeometry_trgeometry(temp2: TRGeometry): Geo | null {
-		return wrapGeoOrNull(F.shortestline_trgeometry_trgeometry(this.ptr, temp2.ptr)) as Geo | null;
+		return wrapGeoOrNull(F.shortestline_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0))) as Geo | null;
 	}
 
 	/** MEOS: tdisjoint_trgeometry_geo */
 	private _tdisjoint_trgeometry_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_trgeometry_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_trgeometry_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdisjoint_trgeometry_trgeometry */
 	private _tdisjoint_trgeometry_trgeometry(temp2: TRGeometry): Temporal | null {
-		return wrapTemporalOrNull(F.tdisjoint_trgeometry_trgeometry(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdisjoint_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_trgeometry_geo */
 	private _tdistance_trgeometry_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_trgeometry_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_trgeometry_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_trgeometry_tpoint */
 	private _tdistance_trgeometry_tpoint(temp2: TGeomPoint): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_trgeometry_tpoint(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_trgeometry_tpoint(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdistance_trgeometry_trgeometry */
 	private _tdistance_trgeometry_trgeometry(temp2: TRGeometry): Temporal | null {
-		return wrapTemporalOrNull(F.tdistance_trgeometry_trgeometry(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdistance_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_trgeometry_geo */
 	private _tdwithin_trgeometry_geo(gs: Geometry, dist: number): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_trgeometry_geo(this.ptr, gs.ptr, dist)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_trgeometry_geo(this.ptr, (gs?.ptr ?? 0), dist)) as Temporal | null;
 	}
 
 	/** MEOS: tdwithin_trgeometry_trgeometry */
 	private _tdwithin_trgeometry_trgeometry(temp2: TRGeometry, dist: number): Temporal | null {
-		return wrapTemporalOrNull(F.tdwithin_trgeometry_trgeometry(this.ptr, temp2.ptr, dist)) as Temporal | null;
+		return wrapTemporalOrNull(F.tdwithin_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0), dist)) as Temporal | null;
 	}
 
 	/** MEOS: teq_trgeometry_geo */
 	private _teq_trgeometry_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.teq_trgeometry_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.teq_trgeometry_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_trgeometry_geo */
 	private _tintersects_trgeometry_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_trgeometry_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_trgeometry_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tintersects_trgeometry_trgeometry */
 	private _tintersects_trgeometry_trgeometry(temp2: TRGeometry): Temporal | null {
-		return wrapTemporalOrNull(F.tintersects_trgeometry_trgeometry(this.ptr, temp2.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tintersects_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tne_trgeometry_geo */
 	private _tne_trgeometry_geo(gs: Geometry): Temporal | null {
-		return wrapTemporalOrNull(F.tne_trgeometry_geo(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.tne_trgeometry_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: acovers_trgeometry_geo */
 	aCovers(gs: Geometry): number | null {
-		return F.acovers_trgeometry_geo(this.ptr, gs.ptr);
+		return F.acovers_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: adisjoint_trgeometry_geo, adisjoint_trgeometry_trgeometry, chosen by the arguments' types */
@@ -36037,7 +36037,7 @@ export class TRGeometry extends TSpatial {
 
 	/** MEOS: acovers_trgeometry_geo */
 	alwaysCovers(gs: Geometry): number | null {
-		return F.acovers_trgeometry_geo(this.ptr, gs.ptr);
+		return F.acovers_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: adisjoint_trgeometry_geo, adisjoint_trgeometry_trgeometry, chosen by the arguments' types */
@@ -36097,7 +36097,7 @@ export class TRGeometry extends TSpatial {
 
 	/** MEOS: atouches_trgeometry_geo */
 	alwaysTouches(gs: Geometry): number | null {
-		return F.atouches_trgeometry_geo(this.ptr, gs.ptr);
+		return F.atouches_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: trgeometry_angular_speed */
@@ -36150,27 +36150,27 @@ export class TRGeometry extends TSpatial {
 
 	/** MEOS: trgeometry_at_geom */
 	atGeometry(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.trgeometry_at_geom(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.trgeometry_at_geom(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: atouches_trgeometry_geo */
 	aTouches(gs: Geometry): number | null {
-		return F.atouches_trgeometry_geo(this.ptr, gs.ptr);
+		return F.atouches_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: trgeometry_at_stbox */
 	atStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.trgeometry_at_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.trgeometry_at_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: trgeometry_at_value */
 	atValue(pose: Pose): this | null {
-		return wrapTemporalOrNull(F.trgeometry_at_value(this.ptr, pose.ptr)) as this | null;
+		return wrapTemporalOrNull(F.trgeometry_at_value(this.ptr, (pose?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: trgeometry_body_point_trajectory */
 	bodyPointTrajectory(gs: Geo): Temporal | null {
-		return wrapTemporalOrNull(F.trgeometry_body_point_trajectory(this.ptr, gs.ptr)) as Temporal | null;
+		return wrapTemporalOrNull(F.trgeometry_body_point_trajectory(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: trgeometry_centroid */
@@ -36190,7 +36190,7 @@ export class TRGeometry extends TSpatial {
 
 	/** MEOS: ecovers_trgeometry_geo */
 	eCovers(gs: Geometry): number | null {
-		return F.ecovers_trgeometry_geo(this.ptr, gs.ptr);
+		return F.ecovers_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_trgeometry_geo, edisjoint_trgeometry_trgeometry, chosen by the arguments' types */
@@ -36255,12 +36255,12 @@ export class TRGeometry extends TSpatial {
 
 	/** MEOS: etouches_trgeometry_geo */
 	eTouches(gs: Geometry): number | null {
-		return F.etouches_trgeometry_geo(this.ptr, gs.ptr);
+		return F.etouches_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: ecovers_trgeometry_geo */
 	everCovers(gs: Geometry): number | null {
-		return F.ecovers_trgeometry_geo(this.ptr, gs.ptr);
+		return F.ecovers_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: edisjoint_trgeometry_geo, edisjoint_trgeometry_trgeometry, chosen by the arguments' types */
@@ -36320,7 +36320,7 @@ export class TRGeometry extends TSpatial {
 
 	/** MEOS: etouches_trgeometry_geo */
 	everTouches(gs: Geometry): number | null {
-		return F.etouches_trgeometry_geo(this.ptr, gs.ptr);
+		return F.etouches_trgeometry_geo(this.ptr, (gs?.ptr ?? 0));
 	}
 
 	/** MEOS: trgeometry_force2d */
@@ -36382,7 +36382,7 @@ export class TRGeometry extends TSpatial {
 	mergeQueryStboxes(query: STBox): STBox[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.trgeometry_merge_query_stboxes(this.ptr, query.ptr, _count);
+			const _arr = F.trgeometry_merge_query_stboxes(this.ptr, (query?.ptr ?? 0), _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -36400,17 +36400,17 @@ export class TRGeometry extends TSpatial {
 
 	/** MEOS: trgeometry_minus_geom */
 	minusGeometry(gs: Geo): this | null {
-		return wrapTemporalOrNull(F.trgeometry_minus_geom(this.ptr, gs.ptr)) as this | null;
+		return wrapTemporalOrNull(F.trgeometry_minus_geom(this.ptr, (gs?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: trgeometry_minus_stbox */
 	minusStbox(bbox: STBox, border_inc: boolean = true): this | null {
-		return wrapTemporalOrNull(F.trgeometry_minus_stbox(this.ptr, bbox.ptr, border_inc)) as this | null;
+		return wrapTemporalOrNull(F.trgeometry_minus_stbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
 	}
 
 	/** MEOS: trgeometry_minus_value */
 	minusValue(pose: Pose): this | null {
-		return wrapTemporalOrNull(F.trgeometry_minus_value(this.ptr, pose.ptr)) as this | null;
+		return wrapTemporalOrNull(F.trgeometry_minus_value(this.ptr, (pose?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: nad_trgeometry_geo, nad_trgeometry_stbox, nad_trgeometry_tpoint, nad_trgeometry_trgeometry, chosen by the arguments' types */
@@ -36492,7 +36492,7 @@ export class TRGeometry extends TSpatial {
 	spaceBoxes(xsize: number, ysize: number, zsize: number, sorigin: Geo, bitmatrix: boolean, border_inc: boolean): STBox[] {
 		const _count = _alloc(4);
 		try {
-			const _arr = F.trgeometry_space_boxes(this.ptr, xsize, ysize, zsize, sorigin.ptr, bitmatrix, border_inc, _count);
+			const _arr = F.trgeometry_space_boxes(this.ptr, xsize, ysize, zsize, (sorigin?.ptr ?? 0), bitmatrix, border_inc, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -36510,10 +36510,10 @@ export class TRGeometry extends TSpatial {
 
 	/** MEOS: trgeometry_space_time_boxes */
 	spaceTimeBoxes(xsize: number, ysize: number, zsize: number, duration: Interval, sorigin: Geo, torigin: TimestampTz, bitmatrix: boolean, border_inc: boolean, zone: string): STBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
-			const _arr = F.trgeometry_space_time_boxes(this.ptr, xsize, ysize, zsize, _duration, sorigin.ptr, torigin, bitmatrix, border_inc, zone, _count);
+			const _arr = F.trgeometry_space_time_boxes(this.ptr, xsize, ysize, zsize, _duration, (sorigin?.ptr ?? 0), torigin, bitmatrix, border_inc, zone, _count);
 			if (!_arr) return [];
 			try {
 				const _n = _view(_count, 4).getInt32(0, true);
@@ -36525,7 +36525,7 @@ export class TRGeometry extends TSpatial {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -36692,7 +36692,7 @@ export class TRGeometry extends TSpatial {
 
 	/** MEOS: trgeometry_time_boxes */
 	timeBoxes(duration: Interval, torigin: TimestampTz, bitmatrix: boolean = true, border_inc: boolean = true, zone: string = 'UTC'): STBox[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.trgeometry_time_boxes(this.ptr, _duration, torigin, bitmatrix, border_inc, zone, _count);
@@ -36707,7 +36707,7 @@ export class TRGeometry extends TSpatial {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -36715,7 +36715,7 @@ export class TRGeometry extends TSpatial {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTRGeometry[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -36734,7 +36734,7 @@ export class TRGeometry extends TSpatial {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -36884,12 +36884,12 @@ export class TRGeometry extends TSpatial {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TRGeometry[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -36897,14 +36897,14 @@ export class TRGeometry extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TRGeometry[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TRGeometry[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -36925,7 +36925,7 @@ export class TRGeometry extends TSpatial {
 
 	/** MEOS: geometry_tpose_to_trgeometry */
 	static fromGeometryTpose(gs: Geo, temp: Temporal): TRGeometry | null {
-		return wrapTemporalOrNull(F.geometry_tpose_to_trgeometry(gs.ptr, temp.ptr)) as TRGeometry | null;
+		return wrapTemporalOrNull(F.geometry_tpose_to_trgeometry((gs?.ptr ?? 0), (temp?.ptr ?? 0))) as TRGeometry | null;
 	}
 
 	/** MEOS: temporal_from_hexwkb, refusing a value of another class than TRGeometry */
@@ -36951,25 +36951,25 @@ export class TRGeometry extends TSpatial {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TRGeometry[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TRGeometry[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TRGeometry[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -37022,7 +37022,7 @@ export class TRGeometryInst extends TRGeometry {
 
 	/** MEOS: trgeometryinst_make */
 	static make(geom: Geo, pose: Pose, t: TimestampTz): TRGeometryInst {
-		return wrapTemporal(F.trgeometryinst_make(geom.ptr, pose.ptr, t)) as TRGeometryInst;
+		return wrapTemporal(F.trgeometryinst_make((geom?.ptr ?? 0), (pose?.ptr ?? 0), t)) as TRGeometryInst;
 	}
 }
 
@@ -37071,7 +37071,7 @@ export class TRGeometrySeq extends TRGeometry {
 		_refuseNull(instants);
 		const _instants = _ptrArray(instants.map(x => x.ptr));
 		try {
-			return wrapTemporal(F.trgeometryseq_make(geom.ptr, _instants, instants.length, lower_inc, upper_inc, F.interptype_from_string(interp), normalize)) as TRGeometrySeq;
+			return wrapTemporal(F.trgeometryseq_make((geom?.ptr ?? 0), _instants, instants.length, lower_inc, upper_inc, F.interptype_from_string(interp), normalize)) as TRGeometrySeq;
 		} finally {
 			_free(_instants);
 		}
@@ -37123,7 +37123,7 @@ export class TRGeometrySeqSet extends TRGeometry {
 		_refuseNull(sequences);
 		const _sequences = _ptrArray(sequences.map(x => x.ptr));
 		try {
-			return wrapTemporal(F.trgeometryseqset_make(geom.ptr, _sequences, sequences.length, normalize)) as TRGeometrySeqSet;
+			return wrapTemporal(F.trgeometryseqset_make((geom?.ptr ?? 0), _sequences, sequences.length, normalize)) as TRGeometrySeqSet;
 		} finally {
 			_free(_sequences);
 		}
@@ -37133,9 +37133,9 @@ export class TRGeometrySeqSet extends TRGeometry {
 	static makeGaps(geom: Geo, instants: Temporal[], interp: string, maxt: Interval | null, maxdist: number): Temporal {
 		_refuseNull(instants);
 		const _instants = _ptrArray(instants.map(x => x.ptr));
-		const _maxt = maxt === null ? 0 : _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		try {
-			return wrapTemporal(F.trgeometryseqset_make_gaps(geom.ptr, _instants, instants.length, F.interptype_from_string(interp), _maxt, maxdist)) as Temporal;
+			return wrapTemporal(F.trgeometryseqset_make_gaps((geom?.ptr ?? 0), _instants, instants.length, F.interptype_from_string(interp), _maxt, maxdist)) as Temporal;
 		} finally {
 			_free(_instants);
 			if (_maxt) _free(_maxt);
@@ -37160,12 +37160,12 @@ export class TS2Cell extends TCellIndex {
 
 	/** MEOS: always_eq_ts2cell_s2cellset */
 	private _always_eq_ts2cell_s2cellset(cells: S2CellSet): number | null {
-		return F.always_eq_ts2cell_s2cellset(this.ptr, cells.ptr);
+		return F.always_eq_ts2cell_s2cellset(this.ptr, (cells?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_ts2cell_ts2cell */
 	private _always_eq_ts2cell_ts2cell(temp2: TS2Cell): number {
-		return F.always_eq_ts2cell_ts2cell(this.ptr, temp2.ptr);
+		return F.always_eq_ts2cell_ts2cell(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_ts2cell_s2cell */
@@ -37175,7 +37175,7 @@ export class TS2Cell extends TCellIndex {
 
 	/** MEOS: always_ne_ts2cell_ts2cell */
 	private _always_ne_ts2cell_ts2cell(temp2: TS2Cell): number {
-		return F.always_ne_ts2cell_ts2cell(this.ptr, temp2.ptr);
+		return F.always_ne_ts2cell_ts2cell(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_ts2cell_s2cell */
@@ -37185,12 +37185,12 @@ export class TS2Cell extends TCellIndex {
 
 	/** MEOS: ever_eq_ts2cell_s2cellset */
 	private _ever_eq_ts2cell_s2cellset(cells: S2CellSet): number | null {
-		return F.ever_eq_ts2cell_s2cellset(this.ptr, cells.ptr);
+		return F.ever_eq_ts2cell_s2cellset(this.ptr, (cells?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_ts2cell_ts2cell */
 	private _ever_eq_ts2cell_ts2cell(temp2: TS2Cell): number {
-		return F.ever_eq_ts2cell_ts2cell(this.ptr, temp2.ptr);
+		return F.ever_eq_ts2cell_ts2cell(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_ts2cell_s2cell */
@@ -37200,7 +37200,7 @@ export class TS2Cell extends TCellIndex {
 
 	/** MEOS: ever_ne_ts2cell_ts2cell */
 	private _ever_ne_ts2cell_ts2cell(temp2: TS2Cell): number {
-		return F.ever_ne_ts2cell_ts2cell(this.ptr, temp2.ptr);
+		return F.ever_ne_ts2cell_ts2cell(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: teq_ts2cell_s2cell */
@@ -37338,7 +37338,7 @@ export class TS2Cell extends TCellIndex {
 
 	/** MEOS: ts2cell_grid_distance */
 	gridDistance(dest: Temporal): Temporal {
-		return wrapTemporal(F.ts2cell_grid_distance(this.ptr, dest.ptr)) as Temporal;
+		return wrapTemporal(F.ts2cell_grid_distance(this.ptr, (dest?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tcellindex_is_valid_cell, which answers a TBool for a TS2Cell */
@@ -37393,7 +37393,7 @@ export class TS2Cell extends TCellIndex {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTS2Cell[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -37412,7 +37412,7 @@ export class TS2Cell extends TCellIndex {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -37518,12 +37518,12 @@ export class TS2Cell extends TCellIndex {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TS2Cell[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -37531,20 +37531,20 @@ export class TS2Cell extends TCellIndex {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TS2Cell[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TS2Cell[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
 	/** MEOS: ts2cell_from_base_temp */
 	static fromBaseTemp(value: S2Cell, temp: Temporal): TS2Cell {
-		return wrapTemporal(F.ts2cell_from_base_temp(value.value, temp.ptr)) as TS2Cell;
+		return wrapTemporal(F.ts2cell_from_base_temp(value.value, (temp?.ptr ?? 0))) as TS2Cell;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TS2Cell */
@@ -37585,25 +37585,25 @@ export class TS2Cell extends TCellIndex {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TS2Cell[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TS2Cell[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TS2Cell[], interv: Interval): Temporal | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, (_v?.ptr ?? 0), _interv);
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
@@ -37667,12 +37667,12 @@ export class TS2CellSeq extends TS2Cell {
 
 	/** MEOS: ts2cellseq_from_base_tstzset */
 	static fromBaseTstzset(value: S2Cell, s: Set): TS2CellSeq {
-		return wrapTemporal(F.ts2cellseq_from_base_tstzset(value.value, s.ptr)) as TS2CellSeq;
+		return wrapTemporal(F.ts2cellseq_from_base_tstzset(value.value, (s?.ptr ?? 0))) as TS2CellSeq;
 	}
 
 	/** MEOS: ts2cellseq_from_base_tstzspan */
 	static fromBaseTstzspan(value: S2Cell, s: Span): TS2CellSeq {
-		return wrapTemporal(F.ts2cellseq_from_base_tstzspan(value.value, s.ptr)) as TS2CellSeq;
+		return wrapTemporal(F.ts2cellseq_from_base_tstzspan(value.value, (s?.ptr ?? 0))) as TS2CellSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TS2CellSeq */
@@ -37735,7 +37735,7 @@ export class TS2CellSeqSet extends TS2Cell {
 
 	/** MEOS: ts2cellseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(value: S2Cell, ss: SpanSet): TS2CellSeqSet {
-		return wrapTemporal(F.ts2cellseqset_from_base_tstzspanset(value.value, ss.ptr)) as TS2CellSeqSet;
+		return wrapTemporal(F.ts2cellseqset_from_base_tstzspanset(value.value, (ss?.ptr ?? 0))) as TS2CellSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TS2CellSeqSet */
@@ -37842,7 +37842,7 @@ export class TSequenceSet extends Temporal {
 	static makeGaps(instants: Temporal[], interp: string, maxt: Interval | null, maxdist: number): Temporal {
 		_refuseNull(instants);
 		const _instants = _ptrArray(instants.map(x => x.ptr));
-		const _maxt = maxt === null ? 0 : _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		try {
 			return wrapTemporal(F.tsequenceset_make_gaps(_instants, instants.length, F.interptype_from_string(interp), _maxt, maxdist)) as Temporal;
 		} finally {
@@ -37934,7 +37934,7 @@ export class TText extends TAlpha {
 
 	/** MEOS: textcat_ttext_ttext */
 	private _textcat_ttext_ttext(temp2: TText): this | null {
-		return wrapTemporalOrNull(F.textcat_ttext_ttext(this.ptr, temp2.ptr)) as this | null;
+		return wrapTemporalOrNull(F.textcat_ttext_ttext(this.ptr, (temp2?.ptr ?? 0))) as this | null;
 	}
 
 	/** MEOS: tge_ttext_text */
@@ -38298,7 +38298,7 @@ export class TText extends TAlpha {
 	/** MEOS: temporal_time_split */
 	timeSplit(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): TimeTText[] {
 		const _answered = ((): [Temporal[], TimestampTz[]] => {
-			const _duration = _putInterval(duration);
+			const _duration = duration ? _putInterval(duration) : 0;
 			const _bins = _alloc(8);
 			const _count = _alloc(4);
 			try {
@@ -38317,7 +38317,7 @@ export class TText extends TAlpha {
 					if (_a1) _free(_a1);
 				}
 			} finally {
-				_free(_duration);
+				if (_duration) _free(_duration);
 				_free(_bins);
 				_free(_count);
 			}
@@ -38434,12 +38434,12 @@ export class TText extends TAlpha {
 
 	/** Aggregate appendInstantAgg: MEOS temporal_app_tinst_transfn over the values, then temporal_append_finalfn */
 	static appendInstantAgg(values: TText[], interp: string, maxdist: number, maxt: Interval): Temporal | null {
-		const _maxt = _putInterval(maxt);
+		const _maxt = maxt ? _putInterval(maxt) : 0;
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, (_v?.ptr ?? 0), F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
-			_free(_maxt);
+			if (_maxt) _free(_maxt);
 		}
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
@@ -38447,20 +38447,20 @@ export class TText extends TAlpha {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TText[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer */
 	static extent(values: TText[]): Span | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_extent_transfn(_state, (_v?.ptr ?? 0));
 		return wrapSpanOrNull(_state) as Span | null;
 	}
 
 	/** MEOS: ttext_from_base_temp */
 	static fromBaseTemp(txt: string, temp: Temporal): TText {
-		return wrapTemporal(F.ttext_from_base_temp(txt, temp.ptr)) as TText;
+		return wrapTemporal(F.ttext_from_base_temp(txt, (temp?.ptr ?? 0))) as TText;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TText */
@@ -38486,28 +38486,28 @@ export class TText extends TAlpha {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TText[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TText[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tMaxAgg: MEOS ttext_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TText[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.ttext_tmax_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.ttext_tmax_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tMinAgg: MEOS ttext_tmin_transfn over the values, then temporal_tagg_finalfn */
 	static tMinAgg(values: TText[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.ttext_tmin_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.ttext_tmin_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 }
@@ -38555,12 +38555,12 @@ export class TTextSeq extends TText {
 
 	/** MEOS: ttextseq_from_base_tstzset */
 	static fromBaseTstzset(txt: string, s: Set): TTextSeq {
-		return wrapTemporal(F.ttextseq_from_base_tstzset(txt, s.ptr)) as TTextSeq;
+		return wrapTemporal(F.ttextseq_from_base_tstzset(txt, (s?.ptr ?? 0))) as TTextSeq;
 	}
 
 	/** MEOS: ttextseq_from_base_tstzspan */
 	static fromBaseTstzspan(txt: string, s: Span): TTextSeq {
-		return wrapTemporal(F.ttextseq_from_base_tstzspan(txt, s.ptr)) as TTextSeq;
+		return wrapTemporal(F.ttextseq_from_base_tstzspan(txt, (s?.ptr ?? 0))) as TTextSeq;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TTextSeq */
@@ -38591,7 +38591,7 @@ export class TTextSeqSet extends TText {
 
 	/** MEOS: ttextseqset_from_base_tstzspanset */
 	static fromBaseTstzspanset(txt: string, ss: SpanSet): TTextSeqSet {
-		return wrapTemporal(F.ttextseqset_from_base_tstzspanset(txt, ss.ptr)) as TTextSeqSet;
+		return wrapTemporal(F.ttextseqset_from_base_tstzspanset(txt, (ss?.ptr ?? 0))) as TTextSeqSet;
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TTextSeqSet */
@@ -38622,12 +38622,12 @@ export class TemporalStats extends Value {
 
 	/** MEOS: temporal_stats_joinsel */
 	joinsel(oper: number, stats2: TemporalStats): number {
-		return F.temporal_stats_joinsel(this.ptr, oper, stats2.ptr);
+		return F.temporal_stats_joinsel(this.ptr, oper, (stats2?.ptr ?? 0));
 	}
 
 	/** MEOS: temporal_stats_sel */
 	sel(oper: number, bbox: TBox): number {
-		return F.temporal_stats_sel(this.ptr, oper, bbox.ptr);
+		return F.temporal_stats_sel(this.ptr, oper, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: temporal_stats_serialize */
@@ -38677,132 +38677,132 @@ export class Text extends Value {
 
 	/** MEOS: always_eq_text_ttext */
 	static aEqual(txt: string, temp: TText): number {
-		return F.always_eq_text_ttext(txt, temp.ptr);
+		return F.always_eq_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ge_text_ttext */
 	static aGreaterEqual(txt: string, temp: TText): number {
-		return F.always_ge_text_ttext(txt, temp.ptr);
+		return F.always_ge_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_gt_text_ttext */
 	static aGreaterThan(txt: string, temp: TText): number {
-		return F.always_gt_text_ttext(txt, temp.ptr);
+		return F.always_gt_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_le_text_ttext */
 	static aLessEqual(txt: string, temp: TText): number {
-		return F.always_le_text_ttext(txt, temp.ptr);
+		return F.always_le_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_lt_text_ttext */
 	static aLessThan(txt: string, temp: TText): number {
-		return F.always_lt_text_ttext(txt, temp.ptr);
+		return F.always_lt_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_eq_text_ttext */
 	static alwaysEqual(txt: string, temp: TText): number {
-		return F.always_eq_text_ttext(txt, temp.ptr);
+		return F.always_eq_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ge_text_ttext */
 	static alwaysGreaterEqual(txt: string, temp: TText): number {
-		return F.always_ge_text_ttext(txt, temp.ptr);
+		return F.always_ge_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_gt_text_ttext */
 	static alwaysGreaterThan(txt: string, temp: TText): number {
-		return F.always_gt_text_ttext(txt, temp.ptr);
+		return F.always_gt_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_le_text_ttext */
 	static alwaysLessEqual(txt: string, temp: TText): number {
-		return F.always_le_text_ttext(txt, temp.ptr);
+		return F.always_le_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_lt_text_ttext */
 	static alwaysLessThan(txt: string, temp: TText): number {
-		return F.always_lt_text_ttext(txt, temp.ptr);
+		return F.always_lt_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_text_ttext */
 	static alwaysNotEqual(txt: string, temp: TText): number {
-		return F.always_ne_text_ttext(txt, temp.ptr);
+		return F.always_ne_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_ne_text_ttext */
 	static aNotEqual(txt: string, temp: TText): number {
-		return F.always_ne_text_ttext(txt, temp.ptr);
+		return F.always_ne_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: textcat_text_textset */
 	static concat(txt: string, s: TextSet): Set {
-		return wrapSet(F.textcat_text_textset(txt, s.ptr)) as Set;
+		return wrapSet(F.textcat_text_textset(txt, (s?.ptr ?? 0))) as Set;
 	}
 
 	/** MEOS: contained_text_set */
 	static contained(txt: string, s: TextSet): boolean {
-		return F.contained_text_set(txt, s.ptr);
+		return F.contained_text_set(txt, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_text_ttext */
 	static eEqual(txt: string, temp: TText): number {
-		return F.ever_eq_text_ttext(txt, temp.ptr);
+		return F.ever_eq_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ge_text_ttext */
 	static eGreaterEqual(txt: string, temp: TText): number {
-		return F.ever_ge_text_ttext(txt, temp.ptr);
+		return F.ever_ge_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_gt_text_ttext */
 	static eGreaterThan(txt: string, temp: TText): number {
-		return F.ever_gt_text_ttext(txt, temp.ptr);
+		return F.ever_gt_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_le_text_ttext */
 	static eLessEqual(txt: string, temp: TText): number {
-		return F.ever_le_text_ttext(txt, temp.ptr);
+		return F.ever_le_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_lt_text_ttext */
 	static eLessThan(txt: string, temp: TText): number {
-		return F.ever_lt_text_ttext(txt, temp.ptr);
+		return F.ever_lt_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_text_ttext */
 	static eNotEqual(txt: string, temp: TText): number {
-		return F.ever_ne_text_ttext(txt, temp.ptr);
+		return F.ever_ne_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_text_ttext */
 	static everEqual(txt: string, temp: TText): number {
-		return F.ever_eq_text_ttext(txt, temp.ptr);
+		return F.ever_eq_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ge_text_ttext */
 	static everGreaterEqual(txt: string, temp: TText): number {
-		return F.ever_ge_text_ttext(txt, temp.ptr);
+		return F.ever_ge_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_gt_text_ttext */
 	static everGreaterThan(txt: string, temp: TText): number {
-		return F.ever_gt_text_ttext(txt, temp.ptr);
+		return F.ever_gt_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_le_text_ttext */
 	static everLessEqual(txt: string, temp: TText): number {
-		return F.ever_le_text_ttext(txt, temp.ptr);
+		return F.ever_le_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_lt_text_ttext */
 	static everLessThan(txt: string, temp: TText): number {
-		return F.ever_lt_text_ttext(txt, temp.ptr);
+		return F.ever_lt_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_ne_text_ttext */
 	static everNotEqual(txt: string, temp: TText): number {
-		return F.ever_ne_text_ttext(txt, temp.ptr);
+		return F.ever_ne_text_ttext(txt, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: bool_to_text */
@@ -38832,12 +38832,12 @@ export class Text extends Value {
 
 	/** MEOS: intersection_text_set */
 	static intersection(txt: string, s: TextSet): Set | null {
-		return wrapSetOrNull(F.intersection_text_set(txt, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.intersection_text_set(txt, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: left_text_set */
 	static left(txt: string, s: TextSet): boolean {
-		return F.left_text_set(txt, s.ptr);
+		return F.left_text_set(txt, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: text_lower */
@@ -38847,22 +38847,22 @@ export class Text extends Value {
 
 	/** MEOS: minus_text_set */
 	static minus(txt: string, s: TextSet): Set | null {
-		return wrapSetOrNull(F.minus_text_set(txt, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.minus_text_set(txt, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: overleft_text_set */
 	static overleft(txt: string, s: TextSet): boolean {
-		return F.overleft_text_set(txt, s.ptr);
+		return F.overleft_text_set(txt, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_text_set */
 	static overright(txt: string, s: TextSet): boolean {
-		return F.overright_text_set(txt, s.ptr);
+		return F.overright_text_set(txt, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: right_text_set */
 	static right(txt: string, s: TextSet): boolean {
-		return F.right_text_set(txt, s.ptr);
+		return F.right_text_set(txt, (s?.ptr ?? 0));
 	}
 
 	/** Aggregate setUnionAgg: MEOS text_union_transfn over the values, then set_union_finalfn */
@@ -38874,42 +38874,42 @@ export class Text extends Value {
 
 	/** MEOS: textcat_text_ttext */
 	static tConcat(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.textcat_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.textcat_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: teq_text_ttext */
 	static temporalEqual(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.teq_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.teq_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tge_text_ttext */
 	static temporalGreaterEqual(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.tge_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.tge_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tgt_text_ttext */
 	static temporalGreaterThan(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.tgt_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.tgt_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tle_text_ttext */
 	static temporalLessEqual(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.tle_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.tle_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tlt_text_ttext */
 	static temporalLessThan(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.tlt_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.tlt_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tne_text_ttext */
 	static temporalNotEqual(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.tne_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.tne_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: teq_text_ttext */
 	static tEqual(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.teq_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.teq_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: textcat_text_text */
@@ -38919,27 +38919,27 @@ export class Text extends Value {
 
 	/** MEOS: tge_text_ttext */
 	static tGreaterEqual(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.tge_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.tge_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tgt_text_ttext */
 	static tGreaterThan(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.tgt_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.tgt_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tle_text_ttext */
 	static tLessEqual(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.tle_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.tle_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tlt_text_ttext */
 	static tLessThan(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.tlt_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.tlt_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: tne_text_ttext */
 	static tNotEqual(txt: string, temp: TText): Temporal {
-		return wrapTemporal(F.tne_text_ttext(txt, temp.ptr)) as Temporal;
+		return wrapTemporal(F.tne_text_ttext(txt, (temp?.ptr ?? 0))) as Temporal;
 	}
 
 	/** MEOS: text_to_set */
@@ -38949,7 +38949,7 @@ export class Text extends Value {
 
 	/** MEOS: union_text_set */
 	static union(txt: string, s: TextSet): Set | null {
-		return wrapSetOrNull(F.union_text_set(txt, s.ptr)) as Set | null;
+		return wrapSetOrNull(F.union_text_set(txt, (s?.ptr ?? 0))) as Set | null;
 	}
 
 	/** MEOS: text_upper */
@@ -39189,17 +39189,17 @@ export class TsTzSet extends Set {
 
 	/** MEOS: distance_tstzset_tstzset */
 	private _distance_tstzset_tstzset(s2: TsTzSet): Interval {
-		return _takeInterval(F.distance_tstzset_tstzset(this.ptr, s2.ptr))!;
+		return _takeInterval(F.distance_tstzset_tstzset(this.ptr, (s2?.ptr ?? 0)))!;
 	}
 
 	/** MEOS: distance_tstzset_tstzspan */
 	private _distance_tstzset_tstzspan(s: TsTzSpan): Interval {
-		return _takeInterval(F.distance_tstzset_tstzspan(this.ptr, s.ptr))!;
+		return _takeInterval(F.distance_tstzset_tstzspan(this.ptr, (s?.ptr ?? 0)))!;
 	}
 
 	/** MEOS: distance_tstzset_tstzspanset */
 	private _distance_tstzset_tstzspanset(ss: TsTzSpanSet): Interval {
-		return _takeInterval(F.distance_tstzset_tstzspanset(this.ptr, ss.ptr))!;
+		return _takeInterval(F.distance_tstzset_tstzspanset(this.ptr, (ss?.ptr ?? 0)))!;
 	}
 
 	/** MEOS: intersection_set_timestamptz */
@@ -39285,33 +39285,33 @@ export class TsTzSet extends Set {
 
 	/** MEOS: tstzset_scale */
 	scale(duration: Interval): this {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSet(F.tstzset_scale(this.ptr, _duration)) as this;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
 	/** MEOS: tstzset_shift */
 	shift(shift: Interval): this {
-		const _shift = _putInterval(shift);
+		const _shift = shift ? _putInterval(shift) : 0;
 		try {
 			return wrapSet(F.tstzset_shift(this.ptr, _shift)) as this;
 		} finally {
-			_free(_shift);
+			if (_shift) _free(_shift);
 		}
 	}
 
 	/** MEOS: tstzset_shift_scale */
 	shiftScale(shift: Interval, duration: Interval): this {
-		const _shift = _putInterval(shift);
-		const _duration = _putInterval(duration);
+		const _shift = shift ? _putInterval(shift) : 0;
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSet(F.tstzset_shift_scale(this.ptr, _shift, _duration)) as this;
 		} finally {
-			_free(_shift);
-			_free(_duration);
+			if (_shift) _free(_shift);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -39342,11 +39342,11 @@ export class TsTzSet extends Set {
 
 	/** MEOS: tstzset_tprecision */
 	tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): this {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSet(F.tstzset_tprecision(this.ptr, _duration, torigin, zone)) as this;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -39419,17 +39419,17 @@ export class TsTzSet extends Set {
 
 	/** MEOS: minus_timestamptz_set */
 	static minus(t: TimestampTz, s: Set): TsTzSet | null {
-		return wrapSetOrNull(F.minus_timestamptz_set(t, s.ptr)) as TsTzSet | null;
+		return wrapSetOrNull(F.minus_timestamptz_set(t, (s?.ptr ?? 0))) as TsTzSet | null;
 	}
 
 	/** MEOS: overafter_timestamptz_set */
 	static overafter(t: TimestampTz, s: Set): boolean {
-		return F.overafter_timestamptz_set(t, s.ptr);
+		return F.overafter_timestamptz_set(t, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_timestamptz_set */
 	static overbefore(t: TimestampTz, s: Set): boolean {
-		return F.overbefore_timestamptz_set(t, s.ptr);
+		return F.overbefore_timestamptz_set(t, (s?.ptr ?? 0));
 	}
 }
 
@@ -39445,17 +39445,17 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: adjacent_tstzspan_stbox */
 	private _adjacent_tstzspan_stbox(bbox: STBox): boolean {
-		return F.adjacent_tstzspan_stbox(this.ptr, bbox.ptr);
+		return F.adjacent_tstzspan_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tstzspan_tbox */
 	private _adjacent_tstzspan_tbox(bbox: TBox): boolean {
-		return F.adjacent_tstzspan_tbox(this.ptr, bbox.ptr);
+		return F.adjacent_tstzspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tstzspan_temporal */
 	private _adjacent_tstzspan_temporal(temp: Temporal): boolean {
-		return F.adjacent_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.adjacent_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: after_span_timestamptz */
@@ -39465,17 +39465,17 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: after_tstzspan_stbox */
 	private _after_tstzspan_stbox(bbox: STBox): boolean {
-		return F.after_tstzspan_stbox(this.ptr, bbox.ptr);
+		return F.after_tstzspan_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tstzspan_tbox */
 	private _after_tstzspan_tbox(bbox: TBox): boolean {
-		return F.after_tstzspan_tbox(this.ptr, bbox.ptr);
+		return F.after_tstzspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tstzspan_temporal */
 	private _after_tstzspan_temporal(temp: Temporal): boolean {
-		return F.after_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.after_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: before_span_timestamptz */
@@ -39485,32 +39485,32 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: before_tstzspan_stbox */
 	private _before_tstzspan_stbox(bbox: STBox): boolean {
-		return F.before_tstzspan_stbox(this.ptr, bbox.ptr);
+		return F.before_tstzspan_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tstzspan_tbox */
 	private _before_tstzspan_tbox(bbox: TBox): boolean {
-		return F.before_tstzspan_tbox(this.ptr, bbox.ptr);
+		return F.before_tstzspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tstzspan_temporal */
 	private _before_tstzspan_temporal(temp: Temporal): boolean {
-		return F.before_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.before_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tstzspan_stbox */
 	private _contained_tstzspan_stbox(bbox: STBox): boolean {
-		return F.contained_tstzspan_stbox(this.ptr, bbox.ptr);
+		return F.contained_tstzspan_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tstzspan_tbox */
 	private _contained_tstzspan_tbox(bbox: TBox): boolean {
-		return F.contained_tstzspan_tbox(this.ptr, bbox.ptr);
+		return F.contained_tstzspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tstzspan_temporal */
 	private _contained_tstzspan_temporal(temp: Temporal): boolean {
-		return F.contained_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.contained_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_span_timestamptz */
@@ -39520,17 +39520,17 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: contains_tstzspan_stbox */
 	private _contains_tstzspan_stbox(bbox: STBox): boolean {
-		return F.contains_tstzspan_stbox(this.ptr, bbox.ptr);
+		return F.contains_tstzspan_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tstzspan_tbox */
 	private _contains_tstzspan_tbox(bbox: TBox): boolean {
-		return F.contains_tstzspan_tbox(this.ptr, bbox.ptr);
+		return F.contains_tstzspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tstzspan_temporal */
 	private _contains_tstzspan_temporal(temp: Temporal): boolean {
-		return F.contains_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.contains_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_span_timestamptz */
@@ -39540,22 +39540,22 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: distance_tstzspan_stbox */
 	private _distance_tstzspan_stbox(bbox: STBox): Interval {
-		return _takeInterval(F.distance_tstzspan_stbox(this.ptr, bbox.ptr))!;
+		return _takeInterval(F.distance_tstzspan_stbox(this.ptr, (bbox?.ptr ?? 0)))!;
 	}
 
 	/** MEOS: distance_tstzspan_tbox */
 	private _distance_tstzspan_tbox(bbox: TBox): Interval {
-		return _takeInterval(F.distance_tstzspan_tbox(this.ptr, bbox.ptr))!;
+		return _takeInterval(F.distance_tstzspan_tbox(this.ptr, (bbox?.ptr ?? 0)))!;
 	}
 
 	/** MEOS: distance_tstzspan_temporal */
 	private _distance_tstzspan_temporal(temp: Temporal): Interval {
-		return _takeInterval(F.distance_tstzspan_temporal(this.ptr, temp.ptr))!;
+		return _takeInterval(F.distance_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0)))!;
 	}
 
 	/** MEOS: distance_tstzspan_tstzspan */
 	private _distance_tstzspan_tstzspan(s2: TsTzSpan): Interval {
-		return _takeInterval(F.distance_tstzspan_tstzspan(this.ptr, s2.ptr))!;
+		return _takeInterval(F.distance_tstzspan_tstzspan(this.ptr, (s2?.ptr ?? 0)))!;
 	}
 
 	/** MEOS: intersection_span_timestamptz */
@@ -39575,17 +39575,17 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: overafter_tstzspan_stbox */
 	private _overafter_tstzspan_stbox(bbox: STBox): boolean {
-		return F.overafter_tstzspan_stbox(this.ptr, bbox.ptr);
+		return F.overafter_tstzspan_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tstzspan_tbox */
 	private _overafter_tstzspan_tbox(bbox: TBox): boolean {
-		return F.overafter_tstzspan_tbox(this.ptr, bbox.ptr);
+		return F.overafter_tstzspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tstzspan_temporal */
 	private _overafter_tstzspan_temporal(temp: Temporal): boolean {
-		return F.overafter_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.overafter_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_span_timestamptz */
@@ -39595,47 +39595,47 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: overbefore_tstzspan_stbox */
 	private _overbefore_tstzspan_stbox(bbox: STBox): boolean {
-		return F.overbefore_tstzspan_stbox(this.ptr, bbox.ptr);
+		return F.overbefore_tstzspan_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tstzspan_tbox */
 	private _overbefore_tstzspan_tbox(bbox: TBox): boolean {
-		return F.overbefore_tstzspan_tbox(this.ptr, bbox.ptr);
+		return F.overbefore_tstzspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tstzspan_temporal */
 	private _overbefore_tstzspan_temporal(temp: Temporal): boolean {
-		return F.overbefore_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.overbefore_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tstzspan_stbox */
 	private _overlaps_tstzspan_stbox(bbox: STBox): boolean {
-		return F.overlaps_tstzspan_stbox(this.ptr, bbox.ptr);
+		return F.overlaps_tstzspan_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tstzspan_tbox */
 	private _overlaps_tstzspan_tbox(bbox: TBox): boolean {
-		return F.overlaps_tstzspan_tbox(this.ptr, bbox.ptr);
+		return F.overlaps_tstzspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tstzspan_temporal */
 	private _overlaps_tstzspan_temporal(temp: Temporal): boolean {
-		return F.overlaps_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.overlaps_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tstzspan_stbox */
 	private _same_tstzspan_stbox(bbox: STBox): boolean {
-		return F.same_tstzspan_stbox(this.ptr, bbox.ptr);
+		return F.same_tstzspan_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tstzspan_tbox */
 	private _same_tstzspan_tbox(bbox: TBox): boolean {
-		return F.same_tstzspan_tbox(this.ptr, bbox.ptr);
+		return F.same_tstzspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tstzspan_temporal */
 	private _same_tstzspan_temporal(temp: Temporal): boolean {
-		return F.same_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.same_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: union_span_timestamptz */
@@ -39673,12 +39673,12 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: always_overlaps_tstzspan_temporal */
 	alwaysOverlaps(temp: TAlpha): number | null {
-		return F.always_overlaps_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.always_overlaps_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tstzspan_temporal */
 	aOverlaps(temp: TAlpha): number | null {
-		return F.always_overlaps_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.always_overlaps_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: before_span_timestamptz, before_tstzspan_tbox, before_tstzspan_temporal, before_tstzspan_stbox, chosen by the arguments' types */
@@ -39696,7 +39696,7 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: tstzspan_bins */
 	bins(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): Span[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.tstzspan_bins(this.ptr, _duration, torigin, border_inc, zone, _count);
@@ -39711,7 +39711,7 @@ export class TsTzSpan extends Span {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -39766,21 +39766,21 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: ever_overlaps_tstzspan_temporal */
 	eOverlaps(temp: TAlpha): number | null {
-		return F.ever_overlaps_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.ever_overlaps_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tstzspan_temporal */
 	everOverlaps(temp: TAlpha): number | null {
-		return F.ever_overlaps_tstzspan_temporal(this.ptr, temp.ptr);
+		return F.ever_overlaps_tstzspan_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: tstzspan_expand */
 	expand(interv: Interval): this | null {
-		const _interv = _putInterval(interv);
+		const _interv = interv ? _putInterval(interv) : 0;
 		try {
 			return wrapSpanOrNull(F.tstzspan_expand(this.ptr, _interv)) as this | null;
 		} finally {
-			_free(_interv);
+			if (_interv) _free(_interv);
 		}
 	}
 
@@ -39862,33 +39862,33 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: tstzspan_scale */
 	scale(duration: Interval): this {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSpan(F.tstzspan_scale(this.ptr, _duration)) as this;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
 	/** MEOS: tstzspan_shift */
 	shift(shift: Interval): this {
-		const _shift = _putInterval(shift);
+		const _shift = shift ? _putInterval(shift) : 0;
 		try {
 			return wrapSpan(F.tstzspan_shift(this.ptr, _shift)) as this;
 		} finally {
-			_free(_shift);
+			if (_shift) _free(_shift);
 		}
 	}
 
 	/** MEOS: tstzspan_shift_scale */
 	shiftScale(shift: Interval, duration: Interval): this {
-		const _shift = _putInterval(shift);
-		const _duration = _putInterval(duration);
+		const _shift = shift ? _putInterval(shift) : 0;
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSpan(F.tstzspan_shift_scale(this.ptr, _shift, _duration)) as this;
 		} finally {
-			_free(_shift);
-			_free(_duration);
+			if (_shift) _free(_shift);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -39909,11 +39909,11 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: tstzspan_tprecision */
 	tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): this {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSpan(F.tstzspan_tprecision(this.ptr, _duration, torigin, zone)) as this;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -39954,11 +39954,11 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: tstzspan_get_bin */
 	static getBin(t: TimestampTz, duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): TsTzSpan {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSpan(F.tstzspan_get_bin(t, _duration, torigin, zone)) as TsTzSpan;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -39969,17 +39969,17 @@ export class TsTzSpan extends Span {
 
 	/** MEOS: minus_timestamptz_span */
 	static minus(t: TimestampTz, s: Span): SpanSet | null {
-		return wrapSpanSetOrNull(F.minus_timestamptz_span(t, s.ptr)) as SpanSet | null;
+		return wrapSpanSetOrNull(F.minus_timestamptz_span(t, (s?.ptr ?? 0))) as SpanSet | null;
 	}
 
 	/** MEOS: overafter_timestamptz_span */
 	static overafter(t: TimestampTz, s: Span): boolean {
-		return F.overafter_timestamptz_span(t, s.ptr);
+		return F.overafter_timestamptz_span(t, (s?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_timestamptz_span */
 	static overbefore(t: TimestampTz, s: Span): boolean {
-		return F.overbefore_timestamptz_span(t, s.ptr);
+		return F.overbefore_timestamptz_span(t, (s?.ptr ?? 0));
 	}
 }
 
@@ -39995,17 +39995,17 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: adjacent_tstzspanset_stbox */
 	private _adjacent_tstzspanset_stbox(bbox: STBox): boolean {
-		return F.adjacent_tstzspanset_stbox(this.ptr, bbox.ptr);
+		return F.adjacent_tstzspanset_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tstzspanset_tbox */
 	private _adjacent_tstzspanset_tbox(bbox: TBox): boolean {
-		return F.adjacent_tstzspanset_tbox(this.ptr, bbox.ptr);
+		return F.adjacent_tstzspanset_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: adjacent_tstzspanset_temporal */
 	private _adjacent_tstzspanset_temporal(temp: Temporal): boolean {
-		return F.adjacent_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.adjacent_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: after_spanset_timestamptz */
@@ -40015,17 +40015,17 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: after_tstzspanset_stbox */
 	private _after_tstzspanset_stbox(bbox: STBox): boolean {
-		return F.after_tstzspanset_stbox(this.ptr, bbox.ptr);
+		return F.after_tstzspanset_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tstzspanset_tbox */
 	private _after_tstzspanset_tbox(bbox: TBox): boolean {
-		return F.after_tstzspanset_tbox(this.ptr, bbox.ptr);
+		return F.after_tstzspanset_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: after_tstzspanset_temporal */
 	private _after_tstzspanset_temporal(temp: Temporal): boolean {
-		return F.after_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.after_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: before_spanset_timestamptz */
@@ -40035,32 +40035,32 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: before_tstzspanset_stbox */
 	private _before_tstzspanset_stbox(bbox: STBox): boolean {
-		return F.before_tstzspanset_stbox(this.ptr, bbox.ptr);
+		return F.before_tstzspanset_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tstzspanset_tbox */
 	private _before_tstzspanset_tbox(bbox: TBox): boolean {
-		return F.before_tstzspanset_tbox(this.ptr, bbox.ptr);
+		return F.before_tstzspanset_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: before_tstzspanset_temporal */
 	private _before_tstzspanset_temporal(temp: Temporal): boolean {
-		return F.before_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.before_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tstzspanset_stbox */
 	private _contained_tstzspanset_stbox(bbox: STBox): boolean {
-		return F.contained_tstzspanset_stbox(this.ptr, bbox.ptr);
+		return F.contained_tstzspanset_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tstzspanset_tbox */
 	private _contained_tstzspanset_tbox(bbox: TBox): boolean {
-		return F.contained_tstzspanset_tbox(this.ptr, bbox.ptr);
+		return F.contained_tstzspanset_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: contained_tstzspanset_temporal */
 	private _contained_tstzspanset_temporal(temp: Temporal): boolean {
-		return F.contained_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.contained_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_spanset_timestamptz */
@@ -40070,17 +40070,17 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: contains_tstzspanset_stbox */
 	private _contains_tstzspanset_stbox(bbox: STBox): boolean {
-		return F.contains_tstzspanset_stbox(this.ptr, bbox.ptr);
+		return F.contains_tstzspanset_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tstzspanset_tbox */
 	private _contains_tstzspanset_tbox(bbox: TBox): boolean {
-		return F.contains_tstzspanset_tbox(this.ptr, bbox.ptr);
+		return F.contains_tstzspanset_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_tstzspanset_temporal */
 	private _contains_tstzspanset_temporal(temp: Temporal): boolean {
-		return F.contains_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.contains_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: distance_spanset_timestamptz */
@@ -40090,27 +40090,27 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: distance_tstzspanset_stbox */
 	private _distance_tstzspanset_stbox(bbox: STBox): Interval {
-		return _takeInterval(F.distance_tstzspanset_stbox(this.ptr, bbox.ptr))!;
+		return _takeInterval(F.distance_tstzspanset_stbox(this.ptr, (bbox?.ptr ?? 0)))!;
 	}
 
 	/** MEOS: distance_tstzspanset_tbox */
 	private _distance_tstzspanset_tbox(bbox: TBox): Interval {
-		return _takeInterval(F.distance_tstzspanset_tbox(this.ptr, bbox.ptr))!;
+		return _takeInterval(F.distance_tstzspanset_tbox(this.ptr, (bbox?.ptr ?? 0)))!;
 	}
 
 	/** MEOS: distance_tstzspanset_temporal */
 	private _distance_tstzspanset_temporal(temp: Temporal): Interval {
-		return _takeInterval(F.distance_tstzspanset_temporal(this.ptr, temp.ptr))!;
+		return _takeInterval(F.distance_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0)))!;
 	}
 
 	/** MEOS: distance_tstzspanset_tstzspan */
 	private _distance_tstzspanset_tstzspan(s: TsTzSpan): Interval {
-		return _takeInterval(F.distance_tstzspanset_tstzspan(this.ptr, s.ptr))!;
+		return _takeInterval(F.distance_tstzspanset_tstzspan(this.ptr, (s?.ptr ?? 0)))!;
 	}
 
 	/** MEOS: distance_tstzspanset_tstzspanset */
 	private _distance_tstzspanset_tstzspanset(ss2: TsTzSpanSet): Interval {
-		return _takeInterval(F.distance_tstzspanset_tstzspanset(this.ptr, ss2.ptr))!;
+		return _takeInterval(F.distance_tstzspanset_tstzspanset(this.ptr, (ss2?.ptr ?? 0)))!;
 	}
 
 	/** MEOS: intersection_spanset_timestamptz */
@@ -40130,17 +40130,17 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: overafter_tstzspanset_stbox */
 	private _overafter_tstzspanset_stbox(bbox: STBox): boolean {
-		return F.overafter_tstzspanset_stbox(this.ptr, bbox.ptr);
+		return F.overafter_tstzspanset_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tstzspanset_tbox */
 	private _overafter_tstzspanset_tbox(bbox: TBox): boolean {
-		return F.overafter_tstzspanset_tbox(this.ptr, bbox.ptr);
+		return F.overafter_tstzspanset_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overafter_tstzspanset_temporal */
 	private _overafter_tstzspanset_temporal(temp: Temporal): boolean {
-		return F.overafter_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.overafter_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_spanset_timestamptz */
@@ -40150,47 +40150,47 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: overbefore_tstzspanset_stbox */
 	private _overbefore_tstzspanset_stbox(bbox: STBox): boolean {
-		return F.overbefore_tstzspanset_stbox(this.ptr, bbox.ptr);
+		return F.overbefore_tstzspanset_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tstzspanset_tbox */
 	private _overbefore_tstzspanset_tbox(bbox: TBox): boolean {
-		return F.overbefore_tstzspanset_tbox(this.ptr, bbox.ptr);
+		return F.overbefore_tstzspanset_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_tstzspanset_temporal */
 	private _overbefore_tstzspanset_temporal(temp: Temporal): boolean {
-		return F.overbefore_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.overbefore_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tstzspanset_stbox */
 	private _overlaps_tstzspanset_stbox(bbox: STBox): boolean {
-		return F.overlaps_tstzspanset_stbox(this.ptr, bbox.ptr);
+		return F.overlaps_tstzspanset_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tstzspanset_tbox */
 	private _overlaps_tstzspanset_tbox(bbox: TBox): boolean {
-		return F.overlaps_tstzspanset_tbox(this.ptr, bbox.ptr);
+		return F.overlaps_tstzspanset_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: overlaps_tstzspanset_temporal */
 	private _overlaps_tstzspanset_temporal(temp: Temporal): boolean {
-		return F.overlaps_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.overlaps_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tstzspanset_stbox */
 	private _same_tstzspanset_stbox(bbox: STBox): boolean {
-		return F.same_tstzspanset_stbox(this.ptr, bbox.ptr);
+		return F.same_tstzspanset_stbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tstzspanset_tbox */
 	private _same_tstzspanset_tbox(bbox: TBox): boolean {
-		return F.same_tstzspanset_tbox(this.ptr, bbox.ptr);
+		return F.same_tstzspanset_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
 	/** MEOS: same_tstzspanset_temporal */
 	private _same_tstzspanset_temporal(temp: Temporal): boolean {
-		return F.same_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.same_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: union_spanset_timestamptz */
@@ -40228,12 +40228,12 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: always_overlaps_tstzspanset_temporal */
 	alwaysOverlaps(temp: TAlpha): number | null {
-		return F.always_overlaps_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.always_overlaps_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: always_overlaps_tstzspanset_temporal */
 	aOverlaps(temp: TAlpha): number | null {
-		return F.always_overlaps_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.always_overlaps_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: before_spanset_timestamptz, before_tstzspanset_tbox, before_tstzspanset_temporal, before_tstzspanset_stbox, chosen by the arguments' types */
@@ -40251,7 +40251,7 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: tstzspanset_bins */
 	bins(duration: Interval, torigin: TimestampTz, border_inc: boolean = true, zone: string = 'UTC'): Span[] {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		const _count = _alloc(4);
 		try {
 			const _arr = F.tstzspanset_bins(this.ptr, _duration, torigin, border_inc, zone, _count);
@@ -40266,7 +40266,7 @@ export class TsTzSpanSet extends SpanSet {
 				_free(_arr);
 			}
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 			_free(_count);
 		}
 	}
@@ -40333,12 +40333,12 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: ever_overlaps_tstzspanset_temporal */
 	eOverlaps(temp: TAlpha): number | null {
-		return F.ever_overlaps_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.ever_overlaps_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_overlaps_tstzspanset_temporal */
 	everOverlaps(temp: TAlpha): number | null {
-		return F.ever_overlaps_tstzspanset_temporal(this.ptr, temp.ptr);
+		return F.ever_overlaps_tstzspanset_temporal(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: intersection_spanset_timestamptz, chosen by the arguments' types */
@@ -40423,33 +40423,33 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: tstzspanset_scale */
 	scale(duration: Interval): this {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSpanSet(F.tstzspanset_scale(this.ptr, _duration)) as this;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
 	/** MEOS: tstzspanset_shift */
 	shift(shift: Interval): this {
-		const _shift = _putInterval(shift);
+		const _shift = shift ? _putInterval(shift) : 0;
 		try {
 			return wrapSpanSet(F.tstzspanset_shift(this.ptr, _shift)) as this;
 		} finally {
-			_free(_shift);
+			if (_shift) _free(_shift);
 		}
 	}
 
 	/** MEOS: tstzspanset_shift_scale */
 	shiftScale(shift: Interval, duration: Interval): this {
-		const _shift = _putInterval(shift);
-		const _duration = _putInterval(duration);
+		const _shift = shift ? _putInterval(shift) : 0;
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSpanSet(F.tstzspanset_shift_scale(this.ptr, _shift, _duration)) as this;
 		} finally {
-			_free(_shift);
-			_free(_duration);
+			if (_shift) _free(_shift);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -40495,11 +40495,11 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: tstzspanset_tprecision */
 	tprecision(duration: Interval, torigin: TimestampTz, zone: string = 'UTC'): this {
-		const _duration = _putInterval(duration);
+		const _duration = duration ? _putInterval(duration) : 0;
 		try {
 			return wrapSpanSet(F.tstzspanset_tprecision(this.ptr, _duration, torigin, zone)) as this;
 		} finally {
-			_free(_duration);
+			if (_duration) _free(_duration);
 		}
 	}
 
@@ -40540,17 +40540,17 @@ export class TsTzSpanSet extends SpanSet {
 
 	/** MEOS: minus_timestamptz_spanset */
 	static minus(t: TimestampTz, ss: SpanSet): TsTzSpanSet | null {
-		return wrapSpanSetOrNull(F.minus_timestamptz_spanset(t, ss.ptr)) as TsTzSpanSet | null;
+		return wrapSpanSetOrNull(F.minus_timestamptz_spanset(t, (ss?.ptr ?? 0))) as TsTzSpanSet | null;
 	}
 
 	/** MEOS: overafter_timestamptz_spanset */
 	static overafter(t: TimestampTz, ss: SpanSet): boolean {
-		return F.overafter_timestamptz_spanset(t, ss.ptr);
+		return F.overafter_timestamptz_spanset(t, (ss?.ptr ?? 0));
 	}
 
 	/** MEOS: overbefore_timestamptz_spanset */
 	static overbefore(t: TimestampTz, ss: SpanSet): boolean {
-		return F.overbefore_timestamptz_spanset(t, ss.ptr);
+		return F.overbefore_timestamptz_spanset(t, (ss?.ptr ?? 0));
 	}
 }
 
