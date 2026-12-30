@@ -13638,6 +13638,82 @@ export function tspatial_extent_transfn(state: Ptr, temp: Ptr): Ptr {
 	return _r;
 }
 
+export function geo_stats_deserialize(bytes: Ptr, size: bigint): Ptr {
+	const _r = callPtr('geo_stats_deserialize_w', [ptrArgType(), 'bigint'], [ptrArgVal(bytes), size]);
+	checkMeosError();
+	return _r;
+}
+
+export function geo_stats_free(stats: Ptr): void {
+	call<void>('geo_stats_free_w', null, [ptrArgType()], [ptrArgVal(stats)]);
+	checkMeosError();
+}
+
+export function geo_stats_joinsel(stats1: Ptr, oper: number, stats2: Ptr): number {
+	const _r = call<number>('geo_stats_joinsel_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(stats1), oper, ptrArgVal(stats2)]);
+	checkMeosError();
+	return _r;
+}
+
+export function geo_stats_make(geoarr: Ptr, count: number, nbins: number): Ptr {
+	const _r = callPtr('geo_stats_make_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(geoarr), count, nbins]);
+	checkMeosError();
+	return _r;
+}
+
+export function geo_stats_sel(stats: Ptr, oper: number, bbox: Ptr): number {
+	const _r = call<number>('geo_stats_sel_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(stats), oper, ptrArgVal(bbox)]);
+	checkMeosError();
+	return _r;
+}
+
+export function geo_stats_serialize(stats: Ptr, size_out: Ptr): Ptr {
+	const _r = callPtr('geo_stats_serialize_w', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(size_out)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tspatial_stats_deserialize(bytes: Ptr, size: bigint): Ptr {
+	const _r = callPtr('tspatial_stats_deserialize_w', [ptrArgType(), 'bigint'], [ptrArgVal(bytes), size]);
+	checkMeosError();
+	return _r;
+}
+
+export function tspatial_stats_free(stats: Ptr): void {
+	call<void>('tspatial_stats_free_w', null, [ptrArgType()], [ptrArgVal(stats)]);
+	checkMeosError();
+}
+
+export function tspatial_stats_histogram(stats: Ptr, values: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('tspatial_stats_histogram_w', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(values), ptrArgVal(count)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tspatial_stats_joinsel(space1: Ptr, time1: Ptr, oper: number, space2: Ptr, time2: Ptr): number {
+	const _r = call<number>('tspatial_stats_joinsel_w', 'number', [ptrArgType(), ptrArgType(), 'number', ptrArgType(), ptrArgType()], [ptrArgVal(space1), ptrArgVal(time1), oper, ptrArgVal(space2), ptrArgVal(time2)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tspatial_stats_make(temparr: Ptr, count: number, nbins: number): Ptr {
+	const _r = callPtr('tspatial_stats_make_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temparr), count, nbins]);
+	checkMeosError();
+	return _r;
+}
+
+export function tspatial_stats_sel(space: Ptr, time: Ptr, oper: number, bbox: Ptr): number {
+	const _r = call<number>('tspatial_stats_sel_w', 'number', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(space), ptrArgVal(time), oper, ptrArgVal(bbox)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tspatial_stats_serialize(stats: Ptr, size_out: Ptr): Ptr {
+	const _r = callPtr('tspatial_stats_serialize_w', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(size_out)]);
+	checkMeosError();
+	return _r;
+}
+
 export function stbox_get_space_tile(point: Ptr, xsize: number, ysize: number, zsize: number, sorigin: Ptr): Ptr {
 	const _r = callPtr('stbox_get_space_tile_w', [ptrArgType(), 'number', 'number', 'number', ptrArgType()], [ptrArgVal(point), xsize, ysize, zsize, ptrArgVal(sorigin)]);
 	checkMeosError();

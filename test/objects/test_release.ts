@@ -156,6 +156,21 @@ describe('generated object layer: who releases a value', () => {
 		assert.equal(await released(from), 2);
 	});
 
+	it('keeps the sequence an append with expand false leaves to its caller', async () => {
+		const from = await settled();
+		(() => {
+			const seq = TInt.fromText('[1@2001-01-01, 2@2001-01-02]');
+			const inst = TInt.fromText('3@2001-01-03');
+			const appended = seq.appendTinstant(inst, 'Step', 0, null, false);
+			// `params[].ownershipWhen` expand: MEOS takes the sequence only where it
+			// is true, so here the sequence stays usable and its owner releases it.
+			assert.equal(appended.numInstants(), 3);
+			assert.equal(seq.numInstants(), 2);
+		})();
+		// The sequence, the instant and the answer, each once.
+		assert.equal(await released(from), 3);
+	});
+
 	it('appends to a sequence with room for the instant, which MEOS answers in place', async () => {
 		const from = await settled();
 		(() => {
