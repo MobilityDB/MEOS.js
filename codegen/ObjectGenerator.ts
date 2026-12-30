@@ -1201,6 +1201,14 @@ class Generator {
 			setup.unshift(`if (${test}) throw new RangeError('${named} are read in step, so they hold the same number of elements');`);
 		}
 
+		// MobilityDB refuses a NULL element of an array, so the call refuses a null
+		// one before anything is allocated, as #call_body of MEOS.NET's
+		// tools/objectgen.py does. The bytes of a Uint8Array are never null.
+		for (const a of [...inputArrays.values()].reverse()) {
+			const taken = decl.find(d => d.name === sig.params.find(q => q.name === a.param)?.tsName);
+			if (taken && !taken.ts.startsWith('Uint8Array')) setup.unshift(`_refuseNull(${taken.name});`);
+		}
+
 		if (teardown.length)
 			body = [...setup, 'try {', ...body.map(l => `\t${l}`), '} finally {', ...teardown.map(l => `\t${l}`), '}'];
 		else
@@ -2065,7 +2073,8 @@ class Generator {
 					`${transition} / ${final}`);
 				continue;
 			}
-			const loop = `for (const _v of values) _state = F.${transition}(${args.join(', ')});`;
+			// A null value is a NULL row, which an aggregate of MobilityDB skips
+			const loop = `for (const _v of values) if (_v !== null && _v !== undefined) _state = F.${transition}(${args.join(', ')});`;
 			const body = [
 				...setup,
 				'let _state: Ptr = 0;',
@@ -2835,6 +2844,11 @@ function _ofClass<T>(value: MeosObject, cls: abstract new (...args: never[]) => 
 	const read = value.constructor.name;
 	value.free();
 	throw new TypeError(\`the value read is a \${read}, not a \${cls.name}\`);
+}
+
+/** Refuses a null element of an array, a NULL element, with the error MobilityDB raises for one. */
+function _refuseNull(values: readonly unknown[] | null): void {
+	if (values?.some(v => v === null || v === undefined)) throw new TypeError('null array element not allowed in this context');
 }
 
 /** A C array of the given pointers (8 bytes each in wasm64); freed with _free. */
