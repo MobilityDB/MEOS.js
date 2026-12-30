@@ -9157,6 +9157,11 @@ char * geo_as_hexwkb_w(const GSERIALIZED * gs, uint8 variant, size_t * size_out)
 }
 
 EMSCRIPTEN_KEEPALIVE
+char * geo_as_svg_w(const GSERIALIZED * gs, int relative, int maxdd, size_t * size_out) {
+  return geo_as_svg(gs, (bool) relative, maxdd, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
 char * geo_as_text_w(const GSERIALIZED * gs, int maxdd, size_t * size_out) {
   return geo_as_text(gs, maxdd, size_out);
 }

@@ -62,6 +62,11 @@ function _ofClass<T>(value: MeosObject, cls: abstract new (...args: never[]) => 
 	throw new TypeError(`the value read is a ${read}, not a ${cls.name}`);
 }
 
+/** Refuses a null element of an array, a NULL element, with the error MobilityDB raises for one. */
+function _refuseNull(values: readonly unknown[] | null): void {
+	if (values?.some(v => v === null || v === undefined)) throw new TypeError('null array element not allowed in this context');
+}
+
 /** A C array of the given pointers (8 bytes each in wasm64); freed with _free. */
 function _ptrArray(ptrs: Ptr[]): Ptr {
 	const bytes = new Uint8Array(Math.max(ptrs.length, 1) * 8);
@@ -1346,7 +1351,7 @@ export class Set extends Collection {
 	/** Aggregate extent: MEOS set_extent_transfn over the values, its state the answer */
 	static extent(values: Set[]): Span | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.set_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.set_extent_transfn(_state, _v.ptr);
 		return wrapSpanOrNull(_state) as Span | null;
 	}
 
@@ -1368,14 +1373,14 @@ export class Set extends Collection {
 	/** Aggregate setUnionAgg: MEOS set_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: Set[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.set_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.set_union_transfn(_state, _v.ptr);
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 
 	/** Aggregate tCount: MEOS tstzset_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: Set[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tstzset_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tstzset_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 }
@@ -1635,6 +1640,7 @@ export class BigIntSet extends Set {
 
 	/** MEOS: bigintset_make */
 	static make(values: bigint[]): BigIntSet {
+		_refuseNull(values);
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
 		try {
@@ -1998,7 +2004,7 @@ export class Span extends Collection {
 	/** Aggregate extent: MEOS span_extent_transfn over the values, its state the answer */
 	static extent(values: Span[]): Span | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.span_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.span_extent_transfn(_state, _v.ptr);
 		return wrapSpanOrNull(_state) as Span | null;
 	}
 
@@ -2020,14 +2026,14 @@ export class Span extends Collection {
 	/** Aggregate spanUnionAgg: MEOS span_union_transfn over the values, then spanset_union_finalfn */
 	static spanUnionAgg(values: Span[]): SpanSet | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.span_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.span_union_transfn(_state, _v.ptr);
 		return wrapSpanSetOrNull(F.spanset_union_finalfn(_state)) as SpanSet | null;
 	}
 
 	/** Aggregate tCount: MEOS tstzspan_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: Span[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tstzspan_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tstzspan_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 }
@@ -2804,7 +2810,7 @@ export class SpanSet extends Collection {
 	/** Aggregate extent: MEOS spanset_extent_transfn over the values, its state the answer */
 	static extent(values: SpanSet[]): Span | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.spanset_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.spanset_extent_transfn(_state, _v.ptr);
 		return wrapSpanOrNull(_state) as Span | null;
 	}
 
@@ -2825,6 +2831,7 @@ export class SpanSet extends Collection {
 
 	/** MEOS: spanset_make */
 	static make(spans: Span[]): SpanSet {
+		_refuseNull(spans);
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
 			return wrapSpanSet(F.spanset_make(_spans, spans.length)) as SpanSet;
@@ -2836,14 +2843,14 @@ export class SpanSet extends Collection {
 	/** Aggregate spansetUnionAgg: MEOS spanset_union_transfn over the values, then spanset_union_finalfn */
 	static spansetUnionAgg(values: SpanSet[]): SpanSet | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.spanset_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.spanset_union_transfn(_state, _v.ptr);
 		return wrapSpanSetOrNull(F.spanset_union_finalfn(_state)) as SpanSet | null;
 	}
 
 	/** Aggregate tCount: MEOS tstzspanset_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: SpanSet[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tstzspanset_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tstzspanset_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 }
@@ -3629,7 +3636,7 @@ export class CBuffer extends Value {
 	/** Aggregate setUnionAgg: MEOS cbuffer_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: CBuffer[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.cbuffer_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.cbuffer_union_transfn(_state, _v.ptr);
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -3835,6 +3842,7 @@ export class CBufferSet extends SpatialSet {
 
 	/** MEOS: cbufferset_make */
 	static make(values: CBuffer[]): CBufferSet {
+		_refuseNull(values);
 		const _values = _structArray(values.map(x => x.ptr), 32);
 		try {
 			return wrapSet(F.cbufferset_make(_values, values.length)) as CBufferSet;
@@ -4067,6 +4075,7 @@ export class DateSet extends Set {
 
 	/** MEOS: dateset_make */
 	static make(values: number[]): DateSet {
+		_refuseNull(values);
 		const _values = _alloc(Math.max(values.length, 1) * 4);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 4); values.forEach((_x, _i) => _v.setInt32(_i * 4, _x, true)); }
 		try {
@@ -4849,6 +4858,7 @@ export class FloatSet extends Set {
 
 	/** MEOS: floatset_make */
 	static make(values: number[]): FloatSet {
+		_refuseNull(values);
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
 		try {
@@ -5604,6 +5614,11 @@ export class Geo extends Value {
 		return F.geo_as_hexwkb(this.ptr, variant);
 	}
 
+	/** MEOS: geo_as_svg */
+	asSvg(relative: boolean, maxdd: number): string {
+		return F.geo_as_svg(this.ptr, relative, maxdd);
+	}
+
 	/** MEOS: geo_as_text */
 	asText(maxdd: number = 15): string {
 		return F.geo_as_text(this.ptr, maxdd);
@@ -6190,6 +6205,7 @@ export class Geo extends Value {
 
 	/** MEOS: geo_cluster_dbscan */
 	static clusterDBSCAN(geoms: Geo[], tolerance: number, minpoints: number): number[] {
+		_refuseNull(geoms);
 		const _geoms = _ptrArray(geoms.map(x => x.ptr));
 		const _count = _alloc(4);
 		try {
@@ -6212,6 +6228,7 @@ export class Geo extends Value {
 
 	/** MEOS: geo_cluster_intersecting */
 	static clusterIntersecting(geoms: Geo[]): Geo[] {
+		_refuseNull(geoms);
 		const _geoms = _ptrArray(geoms.map(x => x.ptr));
 		const _count = _alloc(4);
 		try {
@@ -6234,6 +6251,7 @@ export class Geo extends Value {
 
 	/** MEOS: geo_cluster_kmeans */
 	static clusterKMeans(geoms: Geo[], k: number): number[] {
+		_refuseNull(geoms);
 		const _geoms = _ptrArray(geoms.map(x => x.ptr));
 		const _count = _alloc(4);
 		try {
@@ -6256,6 +6274,7 @@ export class Geo extends Value {
 
 	/** MEOS: geo_cluster_within */
 	static clusterWithin(geoms: Geo[], tolerance: number): Geo[] {
+		_refuseNull(geoms);
 		const _geoms = _ptrArray(geoms.map(x => x.ptr));
 		const _count = _alloc(4);
 		try {
@@ -6278,6 +6297,7 @@ export class Geo extends Value {
 
 	/** MEOS: geo_collect_garray */
 	static collectGarray(gsarr: Geo[]): Geo | null {
+		_refuseNull(gsarr);
 		const _gsarr = _ptrArray(gsarr.map(x => x.ptr));
 		try {
 			return wrapGeoOrNull(F.geo_collect_garray(_gsarr, gsarr.length)) as Geo | null;
@@ -6308,6 +6328,7 @@ export class Geo extends Value {
 
 	/** MEOS: geo_makeline_garray */
 	static makelineGarray(gsarr: Geo[]): Geo | null {
+		_refuseNull(gsarr);
 		const _gsarr = _ptrArray(gsarr.map(x => x.ptr));
 		try {
 			return wrapGeoOrNull(F.geo_makeline_garray(_gsarr, gsarr.length)) as Geo | null;
@@ -6319,7 +6340,7 @@ export class Geo extends Value {
 	/** Aggregate setUnionAgg: MEOS geo_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: Geo[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.geo_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.geo_union_transfn(_state, _v.ptr);
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 
@@ -6463,6 +6484,7 @@ export class GeoSet extends SpatialSet {
 
 	/** MEOS: geoset_make */
 	static make(values: Geo[]): GeoSet {
+		_refuseNull(values);
 		const _values = _ptrArray(values.map(x => x.ptr));
 		try {
 			return wrapSet(F.geoset_make(_values, values.length)) as GeoSet;
@@ -6660,6 +6682,7 @@ export class Geography extends Geo {
 
 	/** MEOS: geog_array_union */
 	static arrayUnion(gsarr: Geo[]): Geography | null {
+		_refuseNull(gsarr);
 		const _gsarr = _ptrArray(gsarr.map(x => x.ptr));
 		try {
 			return wrapGeoOrNull(F.geog_array_union(_gsarr, gsarr.length)) as Geography | null;
@@ -7488,6 +7511,7 @@ export class Geometry extends Geo {
 
 	/** MEOS: geom_array_union */
 	static arrayUnion(gsarr: Geo[]): Geometry | null {
+		_refuseNull(gsarr);
 		const _gsarr = _ptrArray(gsarr.map(x => x.ptr));
 		try {
 			return wrapGeoOrNull(F.geom_array_union(_gsarr, gsarr.length)) as Geometry | null;
@@ -7503,6 +7527,7 @@ export class Geometry extends Geo {
 
 	/** MEOS: cbufferarr_to_geom */
 	static fromCbufferarr(cbarr: CBuffer[]): Geometry {
+		_refuseNull(cbarr);
 		const _cbarr = _ptrArray(cbarr.map(x => x.ptr));
 		try {
 			return wrapGeo(F.cbufferarr_to_geom(_cbarr, cbarr.length)) as Geometry;
@@ -7841,6 +7866,7 @@ export class H3IndexSet extends SpatialSet {
 
 	/** MEOS: h3indexset_make */
 	static make(values: H3Index[]): H3IndexSet {
+		_refuseNull(values);
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setBigUint64(_i * 8, _x.value, true)); }
 		try {
@@ -8096,6 +8122,7 @@ export class IntSet extends Set {
 
 	/** MEOS: intset_make */
 	static make(values: number[]): IntSet {
+		_refuseNull(values);
 		const _values = _alloc(Math.max(values.length, 1) * 4);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 4); values.forEach((_x, _i) => _v.setInt32(_i * 4, _x, true)); }
 		try {
@@ -8833,6 +8860,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_delete_array */
 	deleteArray(keys_elems: string[]): this {
+		_refuseNull(keys_elems);
 		const _keys_elems_t = keys_elems.map(x => F.makeText(x));
 		const _keys_elems = _ptrArray(_keys_elems_t);
 		try {
@@ -8850,6 +8878,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_delete_path */
 	deletePath(path_elems: string[]): this {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -8948,6 +8977,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_exists_array */
 	existsArray(keys_elems: string[], any: boolean): boolean {
+		_refuseNull(keys_elems);
 		const _keys_elems_t = keys_elems.map(x => F.makeText(x));
 		const _keys_elems = _ptrArray(_keys_elems_t);
 		try {
@@ -8960,6 +8990,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_extract_path */
 	extractPath(path_elems: string[]): this | null {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -8972,6 +9003,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_extract_path_text */
 	extractPathText(path_elems: string[]): string {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -9004,6 +9036,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_insert */
 	insert(path_elems: string[], newjb: Jsonb, after: boolean): this {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -9121,6 +9154,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_set */
 	set(path_elems: string[], newjb: Jsonb, create: boolean): this {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -9138,6 +9172,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_set_lax */
 	setLax(path_elems: string[], newjb: Jsonb | null, create: boolean, handle_null: string): this | null {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -9245,6 +9280,7 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_make */
 	static make(keys_vals: string[]): Jsonb {
+		_refuseNull(keys_vals);
 		const _keys_vals_t = keys_vals.map(x => F.makeText(x));
 		const _keys_vals = _ptrArray(_keys_vals_t);
 		try {
@@ -9257,6 +9293,8 @@ export class Jsonb extends Value {
 
 	/** MEOS: jsonb_make_two_arg */
 	static makeTwoArg(keys: string[], values: string[]): Jsonb {
+		_refuseNull(keys);
+		_refuseNull(values);
 		if (keys.length !== values.length) throw new RangeError('keys and values are read in step, so they hold the same number of elements');
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
@@ -9275,7 +9313,7 @@ export class Jsonb extends Value {
 	/** Aggregate setUnionAgg: MEOS jsonb_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: Jsonb[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.jsonb_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.jsonb_union_transfn(_state, _v.ptr);
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -9345,6 +9383,7 @@ export class JsonbSet extends Set {
 
 	/** MEOS: jsonbset_delete_array */
 	deleteArray(keys: string[]): this | null {
+		_refuseNull(keys);
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
@@ -9362,6 +9401,7 @@ export class JsonbSet extends Set {
 
 	/** MEOS: jsonbset_delete_path */
 	deletePath(path_elems: string[]): this | null {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -9399,6 +9439,7 @@ export class JsonbSet extends Set {
 
 	/** MEOS: jsonbset_exists_array */
 	existsArray(keys: string[], any: boolean): boolean[] {
+		_refuseNull(keys);
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
 		const _count = _alloc(4);
@@ -9423,6 +9464,7 @@ export class JsonbSet extends Set {
 
 	/** MEOS: jsonbset_extract_path */
 	extractPath(path_elems: string[], null_handle: string): this | null {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -9435,6 +9477,7 @@ export class JsonbSet extends Set {
 
 	/** MEOS: jsonbset_extract_path_text */
 	extractPathText(path_elems: string[], null_handle: string): Set | null {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -9447,6 +9490,7 @@ export class JsonbSet extends Set {
 
 	/** MEOS: jsonbset_insert */
 	insert(path_elems: string[], newjb: Jsonb, after: boolean): this | null {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -9544,6 +9588,7 @@ export class JsonbSet extends Set {
 
 	/** MEOS: jsonbset_set */
 	set(keys: string[], newjb: Jsonb, create: boolean): this | null {
+		_refuseNull(keys);
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
@@ -9556,6 +9601,7 @@ export class JsonbSet extends Set {
 
 	/** MEOS: jsonbset_set_lax */
 	setLax(keys: string[], newjb: Jsonb | null, create: boolean, null_handle: string): this | null {
+		_refuseNull(keys);
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
@@ -9658,6 +9704,7 @@ export class JsonbSet extends Set {
 
 	/** MEOS: jsonbset_make */
 	static make(values: Jsonb[]): JsonbSet {
+		_refuseNull(values);
 		const _values = _ptrArray(values.map(x => x.ptr));
 		try {
 			return wrapSet(F.jsonbset_make(_values, values.length)) as JsonbSet;
@@ -9982,7 +10029,7 @@ export class NPoint extends Value {
 	/** Aggregate setUnionAgg: MEOS npoint_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: NPoint[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.npoint_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.npoint_union_transfn(_state, _v.ptr);
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -10132,6 +10179,7 @@ export class NPointSet extends SpatialSet {
 
 	/** MEOS: npointset_make */
 	static make(values: NPoint[]): NPointSet {
+		_refuseNull(values);
 		const _values = _structArray(values.map(x => x.ptr), 16);
 		try {
 			return wrapSet(F.npointset_make(_values, values.length)) as NPointSet;
@@ -10559,6 +10607,7 @@ export class PCPatch extends Value {
 
 	/** MEOS: pcpatch_make */
 	static make(points: PCPoint[]): PCPatch {
+		_refuseNull(points);
 		const _points = _ptrArray(points.map(x => x.ptr));
 		try {
 			return wrapPCPatch(F.pcpatch_make(_points, points.length)) as PCPatch;
@@ -10569,6 +10618,7 @@ export class PCPatch extends Value {
 
 	/** MEOS: pcpatch_make_coords */
 	static makeCoords(pcid: number, values: number[]): PCPatch {
+		_refuseNull(values);
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
 		try {
@@ -10581,7 +10631,7 @@ export class PCPatch extends Value {
 	/** Aggregate setUnionAgg: MEOS pcpatch_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: PCPatch[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.pcpatch_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.pcpatch_union_transfn(_state, _v.ptr);
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -10721,6 +10771,7 @@ export class PCPatchSet extends SpatialSet {
 
 	/** MEOS: pcpatchset_make */
 	static make(values: PCPatch[]): PCPatchSet {
+		_refuseNull(values);
 		const _values = _ptrArray(values.map(x => x.ptr));
 		try {
 			return wrapSet(F.pcpatchset_make(_values, values.length)) as PCPatchSet;
@@ -10952,6 +11003,7 @@ export class PCPoint extends Value {
 
 	/** MEOS: pcpoint_make */
 	static make(pcid: number, values: number[]): PCPoint {
+		_refuseNull(values);
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
 		try {
@@ -10964,7 +11016,7 @@ export class PCPoint extends Value {
 	/** Aggregate setUnionAgg: MEOS pcpoint_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: PCPoint[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.pcpoint_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.pcpoint_union_transfn(_state, _v.ptr);
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -11104,6 +11156,7 @@ export class PCPointSet extends SpatialSet {
 
 	/** MEOS: pcpointset_make */
 	static make(values: PCPoint[]): PCPointSet {
+		_refuseNull(values);
 		const _values = _ptrArray(values.map(x => x.ptr));
 		try {
 			return wrapSet(F.pcpointset_make(_values, values.length)) as PCPointSet;
@@ -11130,6 +11183,7 @@ export class PCSchema extends Value {
 
 	/** MEOS: meos_pc_schema_from_dims */
 	static fromDims(pcid: number, srid: number, compression: string | null, dims: PCDimensionSpec[]): PCSchema {
+		_refuseNull(dims);
 		const _dimsStrs: Ptr[] = [];
 		const _dims = _writePCDimensionSpecArray(dims, _dimsStrs);
 		try {
@@ -11152,6 +11206,7 @@ export class PCSchema extends Value {
 
 	/** MEOS: meos_pc_schema_register_dims */
 	static registerDims(pcid: number, srid: number, compression: string, dims: PCDimensionSpec[]): boolean {
+		_refuseNull(dims);
 		const _dimsStrs: Ptr[] = [];
 		const _dims = _writePCDimensionSpecArray(dims, _dimsStrs);
 		try {
@@ -11598,7 +11653,7 @@ export class Pose extends Value {
 	/** Aggregate setUnionAgg: MEOS pose_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: Pose[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.pose_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.pose_union_transfn(_state, _v.ptr);
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -11941,6 +11996,7 @@ export class PoseChain extends Value {
 
 	/** MEOS: posechain_make */
 	static make(poses: Pose[]): PoseChain {
+		_refuseNull(poses);
 		const _poses = _ptrArray(poses.map(x => x.ptr));
 		try {
 			return wrapPoseChain(F.posechain_make(_poses, poses.length)) as PoseChain;
@@ -11952,7 +12008,7 @@ export class PoseChain extends Value {
 	/** Aggregate setUnionAgg: MEOS posechain_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: PoseChain[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.posechain_union_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.posechain_union_transfn(_state, _v.ptr);
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 }
@@ -12097,6 +12153,7 @@ export class PoseChainSet extends SpatialSet {
 
 	/** MEOS: posechainset_make */
 	static make(values: PoseChain[]): PoseChainSet {
+		_refuseNull(values);
 		const _values = _ptrArray(values.map(x => x.ptr));
 		try {
 			return wrapSet(F.posechainset_make(_values, values.length)) as PoseChainSet;
@@ -12246,6 +12303,7 @@ export class PoseSet extends SpatialSet {
 
 	/** MEOS: poseset_make */
 	static make(values: Pose[]): PoseSet {
+		_refuseNull(values);
 		const _values = _ptrArray(values.map(x => x.ptr));
 		try {
 			return wrapSet(F.poseset_make(_values, values.length)) as PoseSet;
@@ -12674,6 +12732,7 @@ export class QuadbinSet extends SpatialSet {
 
 	/** MEOS: quadbinset_make */
 	static make(values: Quadbin[]): QuadbinSet {
+		_refuseNull(values);
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setBigUint64(_i * 8, _x.value, true)); }
 		try {
@@ -12736,6 +12795,8 @@ export class RTree extends Value {
 
 	/** MEOS: rtree_load_span */
 	loadSpan(boxes: Span[], ids: bigint[]): boolean {
+		_refuseNull(ids);
+		_refuseNull(boxes);
 		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 24);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
@@ -12750,6 +12811,8 @@ export class RTree extends Value {
 
 	/** MEOS: rtree_load_stbox */
 	loadStbox(boxes: STBox[], ids: bigint[]): boolean {
+		_refuseNull(ids);
+		_refuseNull(boxes);
 		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 80);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
@@ -12764,6 +12827,8 @@ export class RTree extends Value {
 
 	/** MEOS: rtree_load_tbox */
 	loadTbox(boxes: TBox[], ids: bigint[]): boolean {
+		_refuseNull(ids);
+		_refuseNull(boxes);
 		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 56);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
@@ -12778,6 +12843,8 @@ export class RTree extends Value {
 
 	/** MEOS: rtree_load_tpcbox */
 	loadTpcbox(boxes: TPCBox[], ids: bigint[]): boolean {
+		_refuseNull(ids);
+		_refuseNull(boxes);
 		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 88);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
@@ -13181,6 +13248,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_as_gdal */
 	asGdal(format: string, options: string[] | null, srid: number): Uint8Array {
+		_refuseNull(options);
 		const _options_t = options === null ? [] : options.map(x => F.makeText(x));
 		const _options = options === null ? 0 : _ptrArray(_options_t);
 		try {
@@ -13198,6 +13266,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_as_jpeg */
 	asJPEG(options: string[] | null): Uint8Array {
+		_refuseNull(options);
 		const _options_t = options === null ? [] : options.map(x => F.makeText(x));
 		const _options = options === null ? 0 : _ptrArray(_options_t);
 		try {
@@ -13210,6 +13279,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_as_png */
 	asPNG(options: string[] | null): Uint8Array {
+		_refuseNull(options);
 		const _options_t = options === null ? [] : options.map(x => F.makeText(x));
 		const _options = options === null ? 0 : _ptrArray(_options_t);
 		try {
@@ -13222,6 +13292,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_as_tiff */
 	asTIFF(options: string[] | null, srid: number): Uint8Array {
+		_refuseNull(options);
 		const _options_t = options === null ? [] : options.map(x => F.makeText(x));
 		const _options = options === null ? 0 : _ptrArray(_options_t);
 		try {
@@ -13254,6 +13325,8 @@ export class Raster extends Value {
 
 	/** MEOS: raster_clip */
 	clip(bands: number[] | null, gs: Geo, nodata: number[] | null, crop: boolean, touched: boolean): Raster | null {
+		_refuseNull(bands);
+		_refuseNull(nodata);
 		const _bands = bands === null ? 0 : _alloc(Math.max(bands.length, 1) * 4);
 		if (bands !== null) { const _v = _view(_bands, Math.max(bands.length, 1) * 4); bands.forEach((_x, _i) => _v.setInt32(_i * 4, _x, true)); }
 		const _nodata = nodata === null ? 0 : _alloc(Math.max(nodata.length, 1) * 8);
@@ -13420,6 +13493,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_set_values */
 	setValues(band: number, x: number, y: number, values: (number | null)[][], noset: (boolean | null)[][] | null, keepnodata: boolean): Raster | null {
+		_refuseNull(values);
 		const _valuesRows = values ? values.length : 0;
 		const _valuesCols = _valuesRows ? values![0].length : 0;
 		if (values && (_valuesRows === 0 || _valuesCols === 0)) throw new Error('An array of values of a block of pixels has one or two dimensions, not 0');
@@ -13519,6 +13593,7 @@ export class Raster extends Value {
 	/** MEOS: raster_value_count */
 	valueCount(band: number, exclude_nodata: boolean, searchvalues: number[] | null, roundto: number): ValueCount[] {
 		const _answered = ((): _ValueCount[] => {
+			_refuseNull(searchvalues);
 			const _searchvalues = searchvalues === null ? 0 : _alloc(Math.max(searchvalues.length, 1) * 8);
 			if (searchvalues !== null) { const _v = _view(_searchvalues, Math.max(searchvalues.length, 1) * 8); searchvalues.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
 			const _count = _alloc(4);
@@ -13554,6 +13629,7 @@ export class Raster extends Value {
 
 	/** MEOS: araster_tile_value_array */
 	static alwaysTileValueArray(traj: Temporal, rqarr: RaQuet[], vspan: Span): number | null {
+		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
 			return F.araster_tile_value_array(traj.ptr, _rqarr, rqarr.length, vspan.ptr);
@@ -13564,6 +13640,8 @@ export class Raster extends Value {
 
 	/** MEOS: araster_tile_value_series */
 	static alwaysTileValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[], vspan: Span): number | null {
+		_refuseNull(rqarr);
+		_refuseNull(spans);
 		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13587,6 +13665,8 @@ export class Raster extends Value {
 
 	/** MEOS: araster_value_series */
 	static alwaysValueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number, vspan: Span): number | null {
+		_refuseNull(rasts);
+		_refuseNull(spans);
 		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13605,6 +13685,7 @@ export class Raster extends Value {
 
 	/** MEOS: araster_tile_value_array */
 	static aTileValueArray(traj: Temporal, rqarr: RaQuet[], vspan: Span): number | null {
+		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
 			return F.araster_tile_value_array(traj.ptr, _rqarr, rqarr.length, vspan.ptr);
@@ -13615,6 +13696,8 @@ export class Raster extends Value {
 
 	/** MEOS: araster_tile_value_series */
 	static aTileValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[], vspan: Span): number | null {
+		_refuseNull(rqarr);
+		_refuseNull(spans);
 		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13638,6 +13721,8 @@ export class Raster extends Value {
 
 	/** MEOS: raster_at_value_series */
 	static atValueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number, vspan: Span): Temporal | null {
+		_refuseNull(rasts);
+		_refuseNull(spans);
 		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13661,6 +13746,8 @@ export class Raster extends Value {
 
 	/** MEOS: araster_value_series */
 	static aValueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number, vspan: Span): number | null {
+		_refuseNull(rasts);
+		_refuseNull(spans);
 		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13684,6 +13771,7 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_tile_value_array */
 	static eTileValueArray(traj: Temporal, rqarr: RaQuet[], vspan: Span): number | null {
+		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
 			return F.eraster_tile_value_array(traj.ptr, _rqarr, rqarr.length, vspan.ptr);
@@ -13694,6 +13782,8 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_tile_value_series */
 	static eTileValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[], vspan: Span): number | null {
+		_refuseNull(rqarr);
+		_refuseNull(spans);
 		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13717,6 +13807,8 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_value_series */
 	static eValueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number, vspan: Span): number | null {
+		_refuseNull(rasts);
+		_refuseNull(spans);
 		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13735,6 +13827,7 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_tile_value_array */
 	static everTileValueArray(traj: Temporal, rqarr: RaQuet[], vspan: Span): number | null {
+		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
 			return F.eraster_tile_value_array(traj.ptr, _rqarr, rqarr.length, vspan.ptr);
@@ -13745,6 +13838,8 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_tile_value_series */
 	static everTileValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[], vspan: Span): number | null {
+		_refuseNull(rqarr);
+		_refuseNull(spans);
 		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13768,6 +13863,8 @@ export class Raster extends Value {
 
 	/** MEOS: eraster_value_series */
 	static everValueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number, vspan: Span): number | null {
+		_refuseNull(rasts);
+		_refuseNull(spans);
 		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13831,6 +13928,8 @@ export class Raster extends Value {
 
 	/** MEOS: raster_minus_value_series */
 	static minusValueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number, vspan: Span): Temporal | null {
+		_refuseNull(rasts);
+		_refuseNull(spans);
 		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13845,14 +13944,14 @@ export class Raster extends Value {
 	/** Aggregate rasterUnion: MEOS raster_union_transfn over the values, then raster_union_finalfn */
 	static rasterUnion(values: Raster[], band: number, uniontype: string | null): Raster | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.raster_union_transfn(_state, _v.ptr, band, uniontype);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.raster_union_transfn(_state, _v.ptr, band, uniontype);
 		return wrapRasterOrNull(F.raster_union_finalfn(_state)) as Raster | null;
 	}
 
 	/** Aggregate sameAlignmentAgg: MEOS raster_same_alignment_transfn over the values, then raster_same_alignment_finalfn */
 	static sameAlignmentAgg(values: Raster[]): boolean {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.raster_same_alignment_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.raster_same_alignment_transfn(_state, _v.ptr);
 		return F.raster_same_alignment_finalfn(_state);
 	}
 
@@ -13864,7 +13963,7 @@ export class Raster extends Value {
 	/** Aggregate summaryStatsAgg: MEOS raster_summary_stats_transfn over the values, then raster_summary_stats_finalfn */
 	static summaryStatsAgg(values: Raster[], band: number, exclude_nodata: boolean): BandStats | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.raster_summary_stats_transfn(_state, _v.ptr, band, exclude_nodata);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.raster_summary_stats_transfn(_state, _v.ptr, band, exclude_nodata);
 		return wrapBandStatsOrNull(F.raster_summary_stats_finalfn(_state)) as BandStats | null;
 	}
 
@@ -13875,6 +13974,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_tile_at_value_array */
 	static tileAtValueArray(traj: Temporal, rqarr: RaQuet[], vspan: Span): Temporal | null {
+		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
 			return wrapTemporalOrNull(F.raster_tile_at_value_array(traj.ptr, _rqarr, rqarr.length, vspan.ptr)) as Temporal | null;
@@ -13885,6 +13985,8 @@ export class Raster extends Value {
 
 	/** MEOS: raster_tile_at_value_series */
 	static tileAtValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[], vspan: Span): Temporal | null {
+		_refuseNull(rqarr);
+		_refuseNull(spans);
 		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13903,6 +14005,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_tile_minus_value_array */
 	static tileMinusValueArray(traj: Temporal, rqarr: RaQuet[], vspan: Span): Temporal | null {
+		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
 			return wrapTemporalOrNull(F.raster_tile_minus_value_array(traj.ptr, _rqarr, rqarr.length, vspan.ptr)) as Temporal | null;
@@ -13913,6 +14016,8 @@ export class Raster extends Value {
 
 	/** MEOS: raster_tile_minus_value_series */
 	static tileMinusValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[], vspan: Span): Temporal | null {
+		_refuseNull(rqarr);
+		_refuseNull(spans);
 		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13931,6 +14036,7 @@ export class Raster extends Value {
 
 	/** MEOS: raster_tile_value_array */
 	static tileValueArray(traj: Temporal, rqarr: RaQuet[]): Temporal | null {
+		_refuseNull(rqarr);
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		try {
 			return wrapTemporalOrNull(F.raster_tile_value_array(traj.ptr, _rqarr, rqarr.length)) as Temporal | null;
@@ -13951,6 +14057,8 @@ export class Raster extends Value {
 
 	/** MEOS: raster_tile_value_series */
 	static tileValueSeries(traj: Temporal, rqarr: RaQuet[], spans: Span[]): Temporal | null {
+		_refuseNull(rqarr);
+		_refuseNull(spans);
 		if (rqarr.length !== spans.length) throw new RangeError('rqarr and spans are read in step, so they hold the same number of elements');
 		const _rqarr = _ptrArray(rqarr.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -13974,6 +14082,8 @@ export class Raster extends Value {
 
 	/** MEOS: raster_value_series */
 	static valueSeries(traj: Temporal, rasts: Raster[], spans: Span[], band: number): Temporal | null {
+		_refuseNull(rasts);
+		_refuseNull(spans);
 		if (rasts.length !== spans.length) throw new RangeError('rasts and spans are read in step, so they hold the same number of elements');
 		const _rasts = _ptrArray(rasts.map(x => x.ptr));
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
@@ -14398,6 +14508,7 @@ export class S2CellSet extends SpatialSet {
 
 	/** MEOS: s2cellset_make */
 	static make(values: S2Cell[]): S2CellSet {
+		_refuseNull(values);
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setBigUint64(_i * 8, _x.value, true)); }
 		try {
@@ -14515,6 +14626,8 @@ export class SPTree extends Value {
 
 	/** MEOS: sptree_load_span */
 	loadSpan(boxes: Span[], ids: bigint[]): boolean {
+		_refuseNull(ids);
+		_refuseNull(boxes);
 		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 24);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
@@ -14529,6 +14642,8 @@ export class SPTree extends Value {
 
 	/** MEOS: sptree_load_stbox */
 	loadStbox(boxes: STBox[], ids: bigint[]): boolean {
+		_refuseNull(ids);
+		_refuseNull(boxes);
 		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 80);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
@@ -14543,6 +14658,8 @@ export class SPTree extends Value {
 
 	/** MEOS: sptree_load_tbox */
 	loadTbox(boxes: TBox[], ids: bigint[]): boolean {
+		_refuseNull(ids);
+		_refuseNull(boxes);
 		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 56);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
@@ -14557,6 +14674,8 @@ export class SPTree extends Value {
 
 	/** MEOS: sptree_load_tpcbox */
 	loadTpcbox(boxes: TPCBox[], ids: bigint[]): boolean {
+		_refuseNull(ids);
+		_refuseNull(boxes);
 		if (ids.length !== boxes.length) throw new RangeError('ids and boxes are read in step, so they hold the same number of elements');
 		const _boxes = _structArray(boxes.map(x => x.ptr), 88);
 		const _ids = _alloc(Math.max(ids.length, 1) * 8);
@@ -15748,7 +15867,7 @@ export class STBox extends Box {
 	/** Aggregate extent: MEOS stbox_extent_transfn over the values, its state the answer */
 	static extent(values: STBox[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.stbox_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.stbox_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -16009,6 +16128,7 @@ export class SpanStats extends Value {
 
 	/** MEOS: span_stats_make */
 	static make(spans: Span[], nbins: number): SpanStats {
+		_refuseNull(spans);
 		const _spans = _structArray(spans.map(x => x.ptr), 24);
 		try {
 			return wrapSpanStats(F.span_stats_make(_spans, spans.length, nbins)) as SpanStats;
@@ -17228,6 +17348,7 @@ export class Temporal extends MeosObject {
 
 	/** MEOS: temporal_merge_array */
 	static mergeArray(temparr: Temporal[]): Temporal {
+		_refuseNull(temparr);
 		const _temparr = _ptrArray(temparr.map(x => x.ptr));
 		try {
 			return wrapTemporal(F.temporal_merge_array(_temparr, temparr.length)) as Temporal;
@@ -18907,7 +19028,7 @@ export class TBigInt extends TNumber {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -18917,14 +19038,14 @@ export class TBigInt extends TNumber {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer */
 	static extent(values: TBigInt[]): TBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tnumber_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_extent_transfn(_state, _v.ptr);
 		return wrapTBoxOrNull(_state) as TBox | null;
 	}
 
@@ -18956,21 +19077,21 @@ export class TBigInt extends TNumber {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tAvg: MEOS tnumber_tavg_transfn over the values, then tnumber_tavg_finalfn */
 	static tAvg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tnumber_tavg_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_tavg_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.tnumber_tavg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -18982,14 +19103,14 @@ export class TBigInt extends TNumber {
 	/** Aggregate tMaxAgg: MEOS tbigint_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tbigint_tmax_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_tmax_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tMinAgg: MEOS tbigint_tmin_transfn over the values, then temporal_tagg_finalfn */
 	static tMinAgg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tbigint_tmin_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_tmin_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -19001,7 +19122,7 @@ export class TBigInt extends TNumber {
 	/** Aggregate tSum: MEOS tbigint_tsum_transfn over the values, then temporal_tagg_finalfn */
 	static tSum(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tbigint_tsum_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_tsum_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -19010,7 +19131,7 @@ export class TBigInt extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.tnumber_wavg_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_wavg_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -19022,7 +19143,7 @@ export class TBigInt extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -19034,7 +19155,7 @@ export class TBigInt extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.tbigint_wmax_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_wmax_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -19046,7 +19167,7 @@ export class TBigInt extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.tbigint_wmin_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_wmin_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -19058,7 +19179,7 @@ export class TBigInt extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.tbigint_wsum_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbigint_wsum_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -19501,7 +19622,7 @@ export class TBool extends TAlpha {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -19511,14 +19632,14 @@ export class TBool extends TAlpha {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TBool[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer */
 	static extent(values: TBool[]): Span | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_extent_transfn(_state, _v.ptr);
 		return wrapSpanOrNull(_state) as Span | null;
 	}
 
@@ -19550,28 +19671,28 @@ export class TBool extends TAlpha {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TBool[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tAndAgg: MEOS tbool_tand_transfn over the values, then temporal_tagg_finalfn */
 	static tAndAgg(values: TBool[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tbool_tand_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbool_tand_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TBool[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tOrAgg: MEOS tbool_tor_transfn over the values, then temporal_tagg_finalfn */
 	static tOrAgg(values: TBool[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tbool_tor_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbool_tor_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 }
@@ -20650,7 +20771,7 @@ export class TBox extends Box {
 	/** Aggregate extent: MEOS tbox_extent_transfn over the values, its state the answer */
 	static extent(values: TBox[]): TBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tbox_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tbox_extent_transfn(_state, _v.ptr);
 		return wrapTBoxOrNull(_state) as TBox | null;
 	}
 
@@ -22480,7 +22601,7 @@ export class TCBuffer extends TSpatial {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -22490,14 +22611,14 @@ export class TCBuffer extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TCBuffer[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TCBuffer[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -22549,14 +22670,14 @@ export class TCBuffer extends TSpatial {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TCBuffer[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TCBuffer[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -22565,7 +22686,7 @@ export class TCBuffer extends TSpatial {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -23677,7 +23798,7 @@ export class TFloat extends TNumber {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -23687,14 +23808,14 @@ export class TFloat extends TNumber {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer */
 	static extent(values: TFloat[]): TBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tnumber_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_extent_transfn(_state, _v.ptr);
 		return wrapTBoxOrNull(_state) as TBox | null;
 	}
 
@@ -23726,28 +23847,28 @@ export class TFloat extends TNumber {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate reachabilityFilterAgg: MEOS temporal_reachability_filter_transfn over the values, then temporal_reachability_filter_finalfn */
 	static reachabilityFilterAgg(values: TFloat[], maxspeed: number): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_reachability_filter_transfn(_state, _v.ptr, maxspeed);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_reachability_filter_transfn(_state, _v.ptr, maxspeed);
 		return wrapTemporalOrNull(F.temporal_reachability_filter_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tAvg: MEOS tnumber_tavg_transfn over the values, then tnumber_tavg_finalfn */
 	static tAvg(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tnumber_tavg_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_tavg_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.tnumber_tavg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -23759,14 +23880,14 @@ export class TFloat extends TNumber {
 	/** Aggregate tMaxAgg: MEOS tfloat_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tfloat_tmax_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_tmax_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tMinAgg: MEOS tfloat_tmin_transfn over the values, then temporal_tagg_finalfn */
 	static tMinAgg(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tfloat_tmin_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_tmin_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -23778,7 +23899,7 @@ export class TFloat extends TNumber {
 	/** Aggregate tSum: MEOS tfloat_tsum_transfn over the values, then temporal_tagg_finalfn */
 	static tSum(values: TFloat[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tfloat_tsum_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_tsum_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -23787,7 +23908,7 @@ export class TFloat extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.tnumber_wavg_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_wavg_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -23799,7 +23920,7 @@ export class TFloat extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -23811,7 +23932,7 @@ export class TFloat extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.tfloat_wmax_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_wmax_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -23823,7 +23944,7 @@ export class TFloat extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.tfloat_wmin_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_wmin_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -23835,7 +23956,7 @@ export class TFloat extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.tfloat_wsum_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tfloat_wsum_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -25133,6 +25254,10 @@ export class TPoint extends TGeo {
 
 	/** MEOS: tpointseq_make_coords */
 	static makeCoords(xcoords: number[], ycoords: number[], zcoords: number[] | null, times: bigint[], srid: number, geodetic: boolean, lower_inc: boolean, upper_inc: boolean, interp: string, normalize: boolean): Temporal {
+		_refuseNull(xcoords);
+		_refuseNull(ycoords);
+		_refuseNull(zcoords);
+		_refuseNull(times);
 		if (xcoords.length !== ycoords.length || (zcoords !== null && xcoords.length !== zcoords.length) || xcoords.length !== times.length) throw new RangeError('xcoords, ycoords, zcoords and times are read in step, so they hold the same number of elements');
 		const _xcoords = _alloc(Math.max(xcoords.length, 1) * 8);
 		{ const _v = _view(_xcoords, Math.max(xcoords.length, 1) * 8); xcoords.forEach((_x, _i) => _v.setFloat64(_i * 8, _x, true)); }
@@ -25579,7 +25704,7 @@ export class TGeogPoint extends TPoint {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -25589,14 +25714,14 @@ export class TGeogPoint extends TPoint {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TGeogPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TGeogPoint[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -25638,21 +25763,21 @@ export class TGeogPoint extends TPoint {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TGeogPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate reachabilityFilterAgg: MEOS temporal_reachability_filter_transfn over the values, then temporal_reachability_filter_finalfn */
 	static reachabilityFilterAgg(values: TGeogPoint[], maxspeed: number): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_reachability_filter_transfn(_state, _v.ptr, maxspeed);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_reachability_filter_transfn(_state, _v.ptr, maxspeed);
 		return wrapTemporalOrNull(F.temporal_reachability_filter_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TGeogPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -25661,7 +25786,7 @@ export class TGeogPoint extends TPoint {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -26000,7 +26125,7 @@ export class TGeography extends TGeo {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -26010,14 +26135,14 @@ export class TGeography extends TGeo {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TGeography[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TGeography[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -26059,14 +26184,14 @@ export class TGeography extends TGeo {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TGeography[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TGeography[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -26075,7 +26200,7 @@ export class TGeography extends TGeo {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -26655,7 +26780,7 @@ export class TGeomPoint extends TPoint {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -26665,14 +26790,14 @@ export class TGeomPoint extends TPoint {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TGeomPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TGeomPoint[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -26714,28 +26839,28 @@ export class TGeomPoint extends TPoint {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TGeomPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate reachabilityFilterAgg: MEOS temporal_reachability_filter_transfn over the values, then temporal_reachability_filter_finalfn */
 	static reachabilityFilterAgg(values: TGeomPoint[], maxspeed: number): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_reachability_filter_transfn(_state, _v.ptr, maxspeed);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_reachability_filter_transfn(_state, _v.ptr, maxspeed);
 		return wrapTemporalOrNull(F.temporal_reachability_filter_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCentroid: MEOS tpoint_tcentroid_transfn over the values, then tpoint_tcentroid_finalfn */
 	static tCentroid(values: TGeomPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tpoint_tcentroid_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpoint_tcentroid_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.tpoint_tcentroid_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TGeomPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -26744,7 +26869,7 @@ export class TGeomPoint extends TPoint {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -27402,7 +27527,7 @@ export class TGeometry extends TGeo {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -27412,14 +27537,14 @@ export class TGeometry extends TGeo {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TGeometry[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TGeometry[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -27461,14 +27586,14 @@ export class TGeometry extends TGeo {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TGeometry[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TGeometry[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -27477,7 +27602,7 @@ export class TGeometry extends TGeo {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -28086,7 +28211,7 @@ export class TH3Index extends TCellIndex {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -28096,14 +28221,14 @@ export class TH3Index extends TCellIndex {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TH3Index[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TH3Index[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -28150,14 +28275,14 @@ export class TH3Index extends TCellIndex {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TH3Index[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TH3Index[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -28166,7 +28291,7 @@ export class TH3Index extends TCellIndex {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -28277,6 +28402,8 @@ export class TH3IndexSeq extends TH3Index {
 
 	/** MEOS: th3indexseq_make */
 	static make(values: H3Index[], times: bigint[], lower_inc: boolean, upper_inc: boolean): TH3IndexSeq {
+		_refuseNull(values);
+		_refuseNull(times);
 		if (values.length !== times.length) throw new RangeError('values and times are read in step, so they hold the same number of elements');
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setBigUint64(_i * 8, _x.value, true)); }
@@ -28338,6 +28465,7 @@ export class TH3IndexSeqSet extends TH3Index {
 
 	/** MEOS: th3indexseqset_make */
 	static make(sequences: Temporal[]): TH3IndexSeqSet {
+		_refuseNull(sequences);
 		const _sequences = _ptrArray(sequences.map(x => x.ptr));
 		try {
 			return wrapTemporal(F.th3indexseqset_make(_sequences, sequences.length)) as TH3IndexSeqSet;
@@ -29205,7 +29333,7 @@ export class TInt extends TNumber {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -29215,14 +29343,14 @@ export class TInt extends TNumber {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tnumber_extent_transfn over the values, its state the answer */
 	static extent(values: TInt[]): TBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tnumber_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_extent_transfn(_state, _v.ptr);
 		return wrapTBoxOrNull(_state) as TBox | null;
 	}
 
@@ -29254,21 +29382,21 @@ export class TInt extends TNumber {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tAvg: MEOS tnumber_tavg_transfn over the values, then tnumber_tavg_finalfn */
 	static tAvg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tnumber_tavg_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_tavg_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.tnumber_tavg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -29280,14 +29408,14 @@ export class TInt extends TNumber {
 	/** Aggregate tMaxAgg: MEOS tint_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tint_tmax_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_tmax_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tMinAgg: MEOS tint_tmin_transfn over the values, then temporal_tagg_finalfn */
 	static tMinAgg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tint_tmin_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_tmin_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -29299,7 +29427,7 @@ export class TInt extends TNumber {
 	/** Aggregate tSum: MEOS tint_tsum_transfn over the values, then temporal_tagg_finalfn */
 	static tSum(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tint_tsum_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_tsum_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -29308,7 +29436,7 @@ export class TInt extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.tnumber_wavg_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnumber_wavg_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -29320,7 +29448,7 @@ export class TInt extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -29332,7 +29460,7 @@ export class TInt extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.tint_wmax_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_wmax_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -29344,7 +29472,7 @@ export class TInt extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.tint_wmin_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_wmin_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -29356,7 +29484,7 @@ export class TInt extends TNumber {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.tint_wsum_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tint_wsum_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -29624,6 +29752,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_delete_array */
 	deleteArray(keys: string[]): this | null {
+		_refuseNull(keys);
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
@@ -29641,6 +29770,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_delete_path */
 	deletePath(path_elems: string[]): this | null {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -29703,6 +29833,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_exists_all */
 	existsAll(keys: string[]): Temporal | null {
+		_refuseNull(keys);
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
@@ -29715,6 +29846,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_exists_any */
 	existsAny(keys: string[]): Temporal | null {
+		_refuseNull(keys);
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
@@ -29727,6 +29859,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_exists_array */
 	existsArray(keys: string[], any: boolean): Temporal | null {
+		_refuseNull(keys);
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
@@ -29739,6 +29872,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_extract_path */
 	extractPath(path_elems: string[], null_handle: string): this | null {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -29751,6 +29885,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_extract_path_text */
 	extractPathText(path_elems: string[], null_handle: string): Temporal | null {
+		_refuseNull(path_elems);
 		const _path_elems_t = path_elems.map(x => F.makeText(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
@@ -29808,6 +29943,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_set */
 	set(keys: string[], newjb: Jsonb, create: boolean): this | null {
+		_refuseNull(keys);
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
@@ -29820,6 +29956,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_set_lax */
 	setLax(keys: string[], newjb: Jsonb | null, create: boolean, null_handle: string): this | null {
+		_refuseNull(keys);
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
@@ -29928,6 +30065,7 @@ export class TJsonb extends TAlpha {
 
 	/** MEOS: tjsonb_insert */
 	tjsonbInsert(keys: string[], newjb: Jsonb, after: boolean): this | null {
+		_refuseNull(keys);
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
@@ -30074,7 +30212,7 @@ export class TJsonb extends TAlpha {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -30084,14 +30222,14 @@ export class TJsonb extends TAlpha {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TJsonb[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer */
 	static extent(values: TJsonb[]): Span | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_extent_transfn(_state, _v.ptr);
 		return wrapSpanOrNull(_state) as Span | null;
 	}
 
@@ -30123,14 +30261,14 @@ export class TJsonb extends TAlpha {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TJsonb[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TJsonb[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -30139,7 +30277,7 @@ export class TJsonb extends TAlpha {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -30930,7 +31068,7 @@ export class TNPoint extends TSpatial {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -30940,14 +31078,14 @@ export class TNPoint extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TNPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TNPoint[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -30994,21 +31132,21 @@ export class TNPoint extends TSpatial {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TNPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCentroid: MEOS tnpoint_tcentroid_transfn over the values, then tpoint_tcentroid_finalfn */
 	static tCentroid(values: TNPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tnpoint_tcentroid_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tnpoint_tcentroid_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.tpoint_tcentroid_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TNPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -31017,7 +31155,7 @@ export class TNPoint extends TSpatial {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -31826,7 +31964,7 @@ export class TPCBox extends Box {
 	/** Aggregate extent: MEOS tpcbox_extent_transfn over the values, its state the answer */
 	static extent(values: TPCBox[]): TPCBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tpcbox_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpcbox_extent_transfn(_state, _v.ptr);
 		return wrapTPCBoxOrNull(_state) as TPCBox | null;
 	}
 
@@ -32288,7 +32426,7 @@ export class TPCPatch extends TSpatial {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -32298,14 +32436,14 @@ export class TPCPatch extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tpc_extent_transfn over the values, its state the answer */
 	static extent(values: TPCPatch[]): TPCBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tpc_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpc_extent_transfn(_state, _v.ptr);
 		return wrapTPCBoxOrNull(_state) as TPCBox | null;
 	}
 
@@ -32352,28 +32490,28 @@ export class TPCPatch extends TSpatial {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tDensity: MEOS tpcpatch_tdensity_transfn over the values, then temporal_tagg_finalfn */
 	static tDensity(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tpcpatch_tdensity_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpcpatch_tdensity_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tNumPoints: MEOS tpcpatch_tnum_points_transfn over the values, then temporal_tagg_finalfn */
 	static tNumPoints(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tpcpatch_tnum_points_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpcpatch_tnum_points_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -32382,7 +32520,7 @@ export class TPCPatch extends TSpatial {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -32950,7 +33088,7 @@ export class TPCPoint extends TSpatial {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -32960,14 +33098,14 @@ export class TPCPoint extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TPCPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tpc_extent_transfn over the values, its state the answer */
 	static extent(values: TPCPoint[]): TPCBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tpc_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpc_extent_transfn(_state, _v.ptr);
 		return wrapTPCBoxOrNull(_state) as TPCBox | null;
 	}
 
@@ -33014,14 +33152,14 @@ export class TPCPoint extends TSpatial {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TPCPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TPCPoint[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -33030,7 +33168,7 @@ export class TPCPoint extends TSpatial {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -33822,7 +33960,7 @@ export class TPose extends TSpatial {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -33832,14 +33970,14 @@ export class TPose extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TPose[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TPose[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -33896,14 +34034,14 @@ export class TPose extends TSpatial {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TPose[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TPose[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -33912,7 +34050,7 @@ export class TPose extends TSpatial {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -34448,7 +34586,7 @@ export class TPoseChain extends TSpatial {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -34458,14 +34596,14 @@ export class TPoseChain extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TPoseChain[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TPoseChain[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -34517,14 +34655,14 @@ export class TPoseChain extends TSpatial {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TPoseChain[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TPoseChain[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -34533,7 +34671,7 @@ export class TPoseChain extends TSpatial {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -35265,7 +35403,7 @@ export class TQuadbin extends TCellIndex {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -35275,14 +35413,14 @@ export class TQuadbin extends TCellIndex {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TQuadbin[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TQuadbin[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -35329,14 +35467,14 @@ export class TQuadbin extends TCellIndex {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TQuadbin[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TQuadbin[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -35345,7 +35483,7 @@ export class TQuadbin extends TCellIndex {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -35456,6 +35594,8 @@ export class TQuadbinSeq extends TQuadbin {
 
 	/** MEOS: tquadbinseq_make */
 	static make(values: Quadbin[], times: bigint[], lower_inc: boolean, upper_inc: boolean): TQuadbinSeq {
+		_refuseNull(values);
+		_refuseNull(times);
 		if (values.length !== times.length) throw new RangeError('values and times are read in step, so they hold the same number of elements');
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setBigUint64(_i * 8, _x.value, true)); }
@@ -35517,6 +35657,7 @@ export class TQuadbinSeqSet extends TQuadbin {
 
 	/** MEOS: tquadbinseqset_make */
 	static make(sequences: Temporal[]): TQuadbinSeqSet {
+		_refuseNull(sequences);
 		const _sequences = _ptrArray(sequences.map(x => x.ptr));
 		try {
 			return wrapTemporal(F.tquadbinseqset_make(_sequences, sequences.length)) as TQuadbinSeqSet;
@@ -36645,7 +36786,7 @@ export class TRGeometry extends TSpatial {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -36655,14 +36796,14 @@ export class TRGeometry extends TSpatial {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TRGeometry[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TRGeometry[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -36709,14 +36850,14 @@ export class TRGeometry extends TSpatial {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TRGeometry[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TRGeometry[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -36725,7 +36866,7 @@ export class TRGeometry extends TSpatial {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -36826,6 +36967,7 @@ export class TRGeometrySeq extends TRGeometry {
 
 	/** MEOS: trgeometryseq_make */
 	static make(geom: Geo, instants: Temporal[], lower_inc: boolean, upper_inc: boolean, interp: string, normalize: boolean): TRGeometrySeq {
+		_refuseNull(instants);
 		const _instants = _ptrArray(instants.map(x => x.ptr));
 		try {
 			return wrapTemporal(F.trgeometryseq_make(geom.ptr, _instants, instants.length, lower_inc, upper_inc, F.interptype_from_string(interp), normalize)) as TRGeometrySeq;
@@ -36877,6 +37019,7 @@ export class TRGeometrySeqSet extends TRGeometry {
 
 	/** MEOS: trgeometryseqset_make */
 	static make(geom: Geo, sequences: Temporal[], normalize: boolean): TRGeometrySeqSet {
+		_refuseNull(sequences);
 		const _sequences = _ptrArray(sequences.map(x => x.ptr));
 		try {
 			return wrapTemporal(F.trgeometryseqset_make(geom.ptr, _sequences, sequences.length, normalize)) as TRGeometrySeqSet;
@@ -36887,6 +37030,7 @@ export class TRGeometrySeqSet extends TRGeometry {
 
 	/** MEOS: trgeometryseqset_make_gaps */
 	static makeGaps(geom: Geo, instants: Temporal[], interp: string, maxt: Interval | null, maxdist: number): Temporal {
+		_refuseNull(instants);
 		const _instants = _ptrArray(instants.map(x => x.ptr));
 		const _maxt = maxt === null ? 0 : _putInterval(maxt);
 		try {
@@ -37276,7 +37420,7 @@ export class TS2Cell extends TCellIndex {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -37286,14 +37430,14 @@ export class TS2Cell extends TCellIndex {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TS2Cell[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
 	static extent(values: TS2Cell[]): STBox | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.tspatial_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_extent_transfn(_state, _v.ptr);
 		return wrapSTBoxOrNull(_state) as STBox | null;
 	}
 
@@ -37340,14 +37484,14 @@ export class TS2Cell extends TCellIndex {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TS2Cell[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TS2Cell[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
@@ -37356,7 +37500,7 @@ export class TS2Cell extends TCellIndex {
 		const _interv = _putInterval(interv);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_wcount_transfn(_state, _v.ptr, _interv);
 		} finally {
 			_free(_interv);
 		}
@@ -37467,6 +37611,8 @@ export class TS2CellSeq extends TS2Cell {
 
 	/** MEOS: ts2cellseq_make */
 	static make(values: S2Cell[], times: bigint[], lower_inc: boolean, upper_inc: boolean): TS2CellSeq {
+		_refuseNull(values);
+		_refuseNull(times);
 		if (values.length !== times.length) throw new RangeError('values and times are read in step, so they hold the same number of elements');
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setBigUint64(_i * 8, _x.value, true)); }
@@ -37528,6 +37674,7 @@ export class TS2CellSeqSet extends TS2Cell {
 
 	/** MEOS: ts2cellseqset_make */
 	static make(sequences: Temporal[]): TS2CellSeqSet {
+		_refuseNull(sequences);
 		const _sequences = _ptrArray(sequences.map(x => x.ptr));
 		try {
 			return wrapTemporal(F.ts2cellseqset_make(_sequences, sequences.length)) as TS2CellSeqSet;
@@ -37554,6 +37701,7 @@ export class TSequence extends Temporal {
 
 	/** MEOS: tsequence_make */
 	static make(instants: Temporal[], lower_inc: boolean, upper_inc: boolean, interp: string, normalize: boolean): Temporal {
+		_refuseNull(instants);
 		const _instants = _ptrArray(instants.map(x => x.ptr));
 		try {
 			return wrapTemporal(F.tsequence_make(_instants, instants.length, lower_inc, upper_inc, F.interptype_from_string(interp), normalize)) as Temporal;
@@ -37580,6 +37728,7 @@ export class TSequenceSet extends Temporal {
 
 	/** MEOS: tsequenceset_make */
 	static make(sequences: Temporal[], normalize: boolean): Temporal {
+		_refuseNull(sequences);
 		const _sequences = _ptrArray(sequences.map(x => x.ptr));
 		try {
 			return wrapTemporal(F.tsequenceset_make(_sequences, sequences.length, normalize)) as Temporal;
@@ -37590,6 +37739,7 @@ export class TSequenceSet extends Temporal {
 
 	/** MEOS: tsequenceset_make_gaps */
 	static makeGaps(instants: Temporal[], interp: string, maxt: Interval | null, maxdist: number): Temporal {
+		_refuseNull(instants);
 		const _instants = _ptrArray(instants.map(x => x.ptr));
 		const _maxt = maxt === null ? 0 : _putInterval(maxt);
 		try {
@@ -38186,7 +38336,7 @@ export class TText extends TAlpha {
 		const _maxt = _putInterval(maxt);
 		let _state: Ptr = 0;
 		try {
-			for (const _v of values) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
+			for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tinst_transfn(_state, _v.ptr, F.interptype_from_string(interp), maxdist, _maxt);
 		} finally {
 			_free(_maxt);
 		}
@@ -38196,14 +38346,14 @@ export class TText extends TAlpha {
 	/** Aggregate appendSequenceAgg: MEOS temporal_app_tseq_transfn over the values, then temporal_append_finalfn */
 	static appendSequenceAgg(values: TText[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate extent: MEOS temporal_extent_transfn over the values, its state the answer */
 	static extent(values: TText[]): Span | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_extent_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_extent_transfn(_state, _v.ptr);
 		return wrapSpanOrNull(_state) as Span | null;
 	}
 
@@ -38235,28 +38385,28 @@ export class TText extends TAlpha {
 	/** Aggregate mergeAgg: MEOS temporal_merge_transfn over the values, then temporal_tagg_finalfn */
 	static mergeAgg(values: TText[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_merge_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_merge_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tCount: MEOS temporal_tcount_transfn over the values, then temporal_tagg_finalfn */
 	static tCount(values: TText[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.temporal_tcount_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tMaxAgg: MEOS ttext_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TText[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.ttext_tmax_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.ttext_tmax_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
 	/** Aggregate tMinAgg: MEOS ttext_tmin_transfn over the values, then temporal_tagg_finalfn */
 	static tMinAgg(values: TText[]): Temporal | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.ttext_tmin_transfn(_state, _v.ptr);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.ttext_tmin_transfn(_state, _v.ptr);
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 }
@@ -38562,7 +38712,7 @@ export class Text extends Value {
 	/** Aggregate setUnionAgg: MEOS text_union_transfn over the values, then set_union_finalfn */
 	static setUnionAgg(values: string[]): Set | null {
 		let _state: Ptr = 0;
-		for (const _v of values) _state = F.text_union_transfn(_state, _v);
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.text_union_transfn(_state, _v);
 		return wrapSetOrNull(F.set_union_finalfn(_state)) as Set | null;
 	}
 
@@ -38849,6 +38999,7 @@ export class TextSet extends Set {
 
 	/** MEOS: textset_make */
 	static make(values: string[]): TextSet {
+		_refuseNull(values);
 		const _values_t = values.map(x => F.makeText(x));
 		const _values = _ptrArray(_values_t);
 		try {
@@ -39100,6 +39251,7 @@ export class TsTzSet extends Set {
 
 	/** MEOS: tstzset_make */
 	static make(values: bigint[]): TsTzSet {
+		_refuseNull(values);
 		const _values = _alloc(Math.max(values.length, 1) * 8);
 		{ const _v = _view(_values, Math.max(values.length, 1) * 8); values.forEach((_x, _i) => _v.setBigInt64(_i * 8, _x, true)); }
 		try {

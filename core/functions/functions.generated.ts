@@ -10437,6 +10437,10 @@ export function geo_as_hexwkb(gs: Ptr, variant: number): string {
 	return readString(_sizeOut => callPtr('geo_as_hexwkb_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), variant, ptrArgVal(_sizeOut)]));
 }
 
+export function geo_as_svg(gs: Ptr, relative: boolean, maxdd: number): string {
+	return readString(_sizeOut => callPtr('geo_as_svg_w', [ptrArgType(), 'number', 'number', ptrArgType()], [ptrArgVal(gs), relative ? 1 : 0, maxdd, ptrArgVal(_sizeOut)]));
+}
+
 export function geo_as_text(gs: Ptr, maxdd: number): string {
 	return readString(_sizeOut => callPtr('geo_as_text_w', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(gs), maxdd, ptrArgVal(_sizeOut)]));
 }

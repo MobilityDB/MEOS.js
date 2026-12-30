@@ -58,6 +58,9 @@ This document states the rule every MobilityDB binding follows, as MobilityDB's
    through the two functions of the module that do the same (`makeText` for an array it takes,
    `takeText` for an array MEOS answers, which frees each text), so `TText.values()` answers
    `string[]` and `Jsonb.deleteArray(keys)` takes one.
+   A null element of an array a method takes is a NULL, refused before the call with the error
+   MobilityDB raises for one, `null array element not allowed in this context` (`_refuseNull`),
+   and the method of an aggregate skips a null value, as an aggregate skips a NULL row.
 
 ## Who releases a value
 
