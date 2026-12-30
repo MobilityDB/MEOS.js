@@ -5198,6 +5198,12 @@ export function span_stats_make(spans: Ptr, count: number, nbins: number): Ptr {
 	return _r;
 }
 
+export function span_stats_sel(stats: Ptr, oper: number, s: Ptr): number {
+	const _r = call<number>('span_stats_sel_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(stats), oper, ptrArgVal(s)]);
+	checkMeosError();
+	return _r;
+}
+
 export function span_stats_serialize(stats: Ptr, size_out: Ptr): Ptr {
 	const _r = callPtr('span_stats_serialize_w', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(size_out)]);
 	checkMeosError();

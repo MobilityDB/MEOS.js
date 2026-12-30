@@ -4430,6 +4430,11 @@ SpanStats * span_stats_make_w(const Span * spans, int count, int nbins) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+double span_stats_sel_w(const SpanStats * stats, MeosOper oper, const Span * s) {
+  return span_stats_sel(stats, oper, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
 uint8 * span_stats_serialize_w(const SpanStats * stats, size_t * size_out) {
   return span_stats_serialize(stats, size_out);
 }
