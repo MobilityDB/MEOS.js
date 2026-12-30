@@ -30,7 +30,8 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { initMeos } from '../../core/runtime/meos.js';
-import { FloatSet, Geo, IntSpan, Jsonb, SpanSet, TFloat } from '../../core/objects/objects.generated.js';
+import { temporal_num_instants } from '../../core/functions/functions.generated.js';
+import { FloatSet, Geo, IntSpan, Jsonb, SpanSet, TFloat, TInt } from '../../core/objects/objects.generated.js';
 
 before(async () => {
 	await initMeos();
@@ -38,6 +39,23 @@ before(async () => {
 
 // The type of an array states no null, which a caller in JavaScript may give.
 const NULL = null as never;
+
+describe('a null argument', () => {
+	const refused = { name: 'MeosInvalidArgException', message: /Null pointer not allowed/ };
+
+	it('answers the error of MEOS where MEOS needs the value', () => {
+		using value = TInt.fromText('1@2000-01-01');
+		assert.throws(() => value.eq(NULL), refused);
+		assert.throws(() => value.shiftTime(NULL), refused);
+		assert.throws(() => temporal_num_instants(NULL), refused);
+	});
+
+	it('is read where its NULL has a meaning', () => {
+		using value = TInt.fromText('1@2000-01-01');
+		using merged = value.merge(NULL) as TInt;
+		assert.ok(merged.eq(value));
+	});
+});
 
 describe('generated object layer: a null element of an array', () => {
 	const calls: Record<string, () => unknown> = {

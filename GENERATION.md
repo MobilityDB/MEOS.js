@@ -61,6 +61,8 @@ This document states the rule every MobilityDB binding follows, as MobilityDB's
    A null element of an array a method takes is a NULL, refused before the call with the error
    MobilityDB raises for one, `null array element not allowed in this context` (`_refuseNull`),
    and the method of an aggregate skips a null value, as an aggregate skips a NULL row.
+  A null given for an argument is a NULL as well: MEOS answers its error for an argument it
+  needs, and reads one whose NULL has a meaning (`shape.nullable`).
 
 ## Who releases a value
 

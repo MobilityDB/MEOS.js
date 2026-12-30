@@ -30,7 +30,8 @@ function call<T>(
 export function ptrArgType(): 'bigint' { return 'bigint'; }
 
 /** Converts a Ptr to the BigInt value ccall expects in wasm64. */
-export function ptrArgVal(p: Ptr): bigint { return BigInt(p); }
+// A null given from JavaScript crosses as the null pointer, for which MEOS answers its error.
+export function ptrArgVal(p: Ptr): bigint { return BigInt(p ?? 0); }
 
 /** Calls a MEOS function that returns a Ptr (BigInt from ccall → number). */
 export function callPtr(
