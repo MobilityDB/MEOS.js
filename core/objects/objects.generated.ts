@@ -5604,6 +5604,11 @@ export class Geo extends Value {
 		return F.geo_as_hexwkb(this.ptr, variant);
 	}
 
+	/** MEOS: geo_as_svg */
+	asSvg(relative: boolean, maxdd: number): string {
+		return F.geo_as_svg(this.ptr, relative, maxdd);
+	}
+
 	/** MEOS: geo_as_text */
 	asText(maxdd: number = 15): string {
 		return F.geo_as_text(this.ptr, maxdd);
