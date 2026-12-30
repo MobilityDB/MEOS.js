@@ -9759,6 +9759,124 @@ export class MeosArray extends Value {
 _releases.set(MeosArray, _leave);
 
 /**
+ * The statistics of the space of an array of spatiotemporal values, or of geometries or geographies: the multidimensional histogram of their boxes, whose cells histogram answers. The functions of the two families have the same members, so that those of geometries and geographies carry the suffix Geo: make takes temporal values and makeGeo geometries. MEOS registers it in no enum, so it names no temptype.
+ */
+export class NDStats extends Value {
+
+	/** MEOS: tspatial_stats_free */
+	free(): void {
+		F.tspatial_stats_free(this.ptr);
+		_giveUp(this);
+	}
+
+	/** MEOS: geo_stats_free */
+	freeGeo(): void {
+		F.geo_stats_free(this.ptr);
+		_giveUp(this);
+	}
+
+	/** MEOS: tspatial_stats_histogram */
+	histogram(): [STBox[], number[]] {
+		const _values = _alloc(8);
+		const _count = _alloc(4);
+		try {
+			const _a0 = F.tspatial_stats_histogram(this.ptr, _values, _count);
+			if (!_a0) return [[], []];
+			const _n = _view(_count, 4).getInt32(0, true);
+			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+			try {
+				const _o0: STBox[] = [];
+				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 80); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSTBox(_copy(_arr + _i * 80, 80)) as STBox); }
+				const _o1: number[] = [];
+				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getFloat64(_i * 8, true)); }
+				return [_o0, _o1];
+			} finally {
+				if (_a0) _free(_a0);
+				if (_a1) _free(_a1);
+			}
+		} finally {
+			_free(_values);
+			_free(_count);
+		}
+	}
+
+	/** MEOS: tspatial_stats_joinsel */
+	joinsel(time1: TemporalStats, oper: number, space2: NDStats, time2: TemporalStats): number {
+		return F.tspatial_stats_joinsel(this.ptr, time1.ptr, oper, space2.ptr, time2.ptr);
+	}
+
+	/** MEOS: geo_stats_joinsel */
+	joinselGeo(oper: number, stats2: NDStats): number {
+		return F.geo_stats_joinsel(this.ptr, oper, stats2.ptr);
+	}
+
+	/** MEOS: tspatial_stats_sel */
+	sel(time: TemporalStats, oper: number, bbox: STBox): number {
+		return F.tspatial_stats_sel(this.ptr, time.ptr, oper, bbox.ptr);
+	}
+
+	/** MEOS: geo_stats_sel */
+	selGeo(oper: number, bbox: STBox): number {
+		return F.geo_stats_sel(this.ptr, oper, bbox.ptr);
+	}
+
+	/** MEOS: tspatial_stats_serialize */
+	serialize(): Uint8Array {
+		return F.readWkb(_sizeOut => F.tspatial_stats_serialize(this.ptr, _sizeOut));
+	}
+
+	/** MEOS: geo_stats_serialize */
+	serializeGeo(): Uint8Array {
+		return F.readWkb(_sizeOut => F.geo_stats_serialize(this.ptr, _sizeOut));
+	}
+
+	/** MEOS: tspatial_stats_deserialize */
+	static deserialize(bytes: Uint8Array): NDStats {
+		const _bytes_ = _bytes(bytes);
+		try {
+			return wrapNDStats(F.tspatial_stats_deserialize(_bytes_, BigInt(bytes.length))) as NDStats;
+		} finally {
+			_free(_bytes_);
+		}
+	}
+
+	/** MEOS: geo_stats_deserialize */
+	static deserializeGeo(bytes: Uint8Array): NDStats {
+		const _bytes_ = _bytes(bytes);
+		try {
+			return wrapNDStats(F.geo_stats_deserialize(_bytes_, BigInt(bytes.length))) as NDStats;
+		} finally {
+			_free(_bytes_);
+		}
+	}
+
+	/** MEOS: tspatial_stats_make */
+	static make(temparr: Temporal[], nbins: number): NDStats {
+		_refuseNull(temparr);
+		const _temparr = _ptrArray(temparr.map(x => x.ptr));
+		try {
+			return wrapNDStats(F.tspatial_stats_make(_temparr, temparr.length, nbins)) as NDStats;
+		} finally {
+			_free(_temparr);
+		}
+	}
+
+	/** MEOS: geo_stats_make */
+	static makeGeo(geoarr: Geo[], nbins: number): NDStats {
+		_refuseNull(geoarr);
+		const _geoarr = _ptrArray(geoarr.map(x => x.ptr));
+		try {
+			return wrapNDStats(F.geo_stats_make(_geoarr, geoarr.length, nbins)) as NDStats;
+		} finally {
+			_free(_geoarr);
+		}
+	}
+}
+
+// The catalog states no release of a NDStats: its values are left unreleased.
+_releases.set(NDStats, _leave);
+
+/**
  * The NPoint class of the MEOS object model.
  */
 export class NPoint extends Value {
@@ -16327,7 +16445,7 @@ export class Temporal extends MeosObject {
 		const _maxt = maxt === null ? 0 : _putInterval(maxt);
 		try {
 			const _raw = F.temporal_append_tinstant(this.ptr, inst.ptr, F.interptype_from_string(interp), maxdist, _maxt, expand);
-			_giveUp(this);
+			if (expand) _giveUp(this);
 			const _answer = wrapTemporal(_raw) as this;
 			return _answer;
 		} finally {
@@ -16338,7 +16456,7 @@ export class Temporal extends MeosObject {
 	/** MEOS: temporal_append_tsequence */
 	appendTsequence(seq: Temporal, expand: boolean): this {
 		const _raw = F.temporal_append_tsequence(this.ptr, seq.ptr, expand);
-		_giveUp(this);
+		if (expand) _giveUp(this);
 		const _answer = wrapTemporal(_raw) as this;
 		return _answer;
 	}
@@ -30048,15 +30166,14 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_insert */
-	tjsonbInsert(keys: string[], newjb: Jsonb, after: boolean): this | null {
-		_refuseNull(keys);
-		const _keys_t = keys.map(x => F.makeText(x));
+	tjsonbInsert(keys: (string | null)[], newjb: Jsonb, after: boolean): this | null {
+		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_insert(this.ptr, _keys, keys.length, newjb.ptr, after)) as this | null;
 		} finally {
 			_free(_keys);
-			_keys_t.forEach(x => _free(x));
+			_keys_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -38499,6 +38616,61 @@ export class TTextSeqSet extends TText {
 }
 
 /**
+ * The statistics of an array of temporal values: the SpanStats of their time spans, which time answers, and, for temporal numbers, the one of their value spans, which value answers. MEOS registers it in no enum, so it names no temptype.
+ */
+export class TemporalStats extends Value {
+
+	/** MEOS: temporal_stats_joinsel */
+	joinsel(oper: number, stats2: TemporalStats): number {
+		return F.temporal_stats_joinsel(this.ptr, oper, stats2.ptr);
+	}
+
+	/** MEOS: temporal_stats_sel */
+	sel(oper: number, bbox: TBox): number {
+		return F.temporal_stats_sel(this.ptr, oper, bbox.ptr);
+	}
+
+	/** MEOS: temporal_stats_serialize */
+	serialize(): Uint8Array {
+		return F.readWkb(_sizeOut => F.temporal_stats_serialize(this.ptr, _sizeOut));
+	}
+
+	/** MEOS: temporal_stats_time */
+	time(): SpanStats {
+		return wrapSpanStats(F.temporal_stats_time(this.ptr)) as SpanStats;
+	}
+
+	/** MEOS: temporal_stats_value */
+	value(): SpanStats {
+		return wrapSpanStats(F.temporal_stats_value(this.ptr)) as SpanStats;
+	}
+
+	/** MEOS: temporal_stats_deserialize */
+	static deserialize(bytes: Uint8Array): TemporalStats {
+		const _bytes_ = _bytes(bytes);
+		try {
+			return wrapTemporalStats(F.temporal_stats_deserialize(_bytes_, BigInt(bytes.length))) as TemporalStats;
+		} finally {
+			_free(_bytes_);
+		}
+	}
+
+	/** MEOS: temporal_stats_make */
+	static make(temparr: Temporal[], nbins: number): TemporalStats {
+		_refuseNull(temparr);
+		const _temparr = _ptrArray(temparr.map(x => x.ptr));
+		try {
+			return wrapTemporalStats(F.temporal_stats_make(_temparr, temparr.length, nbins)) as TemporalStats;
+		} finally {
+			_free(_temparr);
+		}
+	}
+}
+
+// A TemporalStats is released with MEOS temporal_stats_free.
+_releases.set(TemporalStats, F.temporal_stats_free);
+
+/**
  * PostgreSQL text, the base type of TText and TextSet.
  */
 export class Text extends Value {
@@ -40443,6 +40615,16 @@ export function wrapMeosArrayOrNull(ptr: Ptr | null): MeosArray | null {
 	return ptr ? wrapMeosArray(ptr) : null;
 }
 
+/** The value at `ptr` as the NDStats class its runtime type names. */
+export function wrapNDStats(ptr: Ptr): NDStats {
+	return new NDStats(ptr);
+}
+
+/** As wrapNDStats, answering null for a null pointer or no answer. */
+export function wrapNDStatsOrNull(ptr: Ptr | null): NDStats | null {
+	return ptr ? wrapNDStats(ptr) : null;
+}
+
 /** The value at `ptr` as the NPoint class its runtime type names. */
 export function wrapNPoint(ptr: Ptr): NPoint {
 	return new NPoint(ptr);
@@ -40721,6 +40903,16 @@ export function wrapTemporal(ptr: Ptr): Temporal {
 /** As wrapTemporal, answering null for a null pointer or no answer. */
 export function wrapTemporalOrNull(ptr: Ptr | null): Temporal | null {
 	return ptr ? wrapTemporal(ptr) : null;
+}
+
+/** The value at `ptr` as the TemporalStats class its runtime type names. */
+export function wrapTemporalStats(ptr: Ptr): TemporalStats {
+	return new TemporalStats(ptr);
+}
+
+/** As wrapTemporalStats, answering null for a null pointer or no answer. */
+export function wrapTemporalStatsOrNull(ptr: Ptr | null): TemporalStats | null {
+	return ptr ? wrapTemporalStats(ptr) : null;
 }
 
 /** The value at `ptr` as the Text class its runtime type names. */

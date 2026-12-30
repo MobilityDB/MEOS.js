@@ -202,7 +202,10 @@ interface RowItem {
 type Owned = IdlFunction & {
 	ownership?: 'caller' | 'borrowed';
 	release?: string;
-	params: (IdlFunction['params'][number] & { ownership?: 'freed' | 'replaced' | 'mutated' | 'borrowed' })[];
+	params: (IdlFunction['params'][number] & {
+		ownership?: 'freed' | 'replaced' | 'mutated' | 'borrowed';
+		ownershipWhen?: string;
+	})[];
 };
 /**
  * The layout of a block of rows a SQL signature takes (`sqlSignatures[].inputShape`):
@@ -664,6 +667,21 @@ class Generator {
 	 */
 	private taken(f: Owned): string[] {
 		return f.params.filter(p => p.ownership === 'freed' || p.ownership === 'replaced').map(p => p.name);
+	}
+
+	/**
+	 * The lines giving the arguments a call takes up (#_giveUp), those it takes
+	 * only where a bool argument is true (`params[].ownershipWhen` names it) where
+	 * it is: elsewhere the caller still holds them.
+	 */
+	private givesUp(f: Owned, objectOf: (n: string) => string): string[] {
+		const by = new Map<string | undefined, string[]>();
+		for (const n of this.taken(f)) {
+			const when = f.params.find(p => p.name === n)?.ownershipWhen;
+			by.set(when, [...(by.get(when) ?? []), objectOf(n)]);
+		}
+		return [...by].map(([when, values]) =>
+			`${when === undefined ? '' : `if (${objectOf(when)}) `}_giveUp(${values.join(', ')});`);
 	}
 
 	/** The arguments the answer reads until it is released (`params[].ownership` borrowed). */
@@ -1170,7 +1188,7 @@ class Generator {
 				// the one #_own makes for the answer. The answer reads the borrowed
 				// arguments until it is released, so its owner holds theirs
 				// (#_keepAlive).
-				const giveUp = taken.length ? [`_giveUp(${taken.map(objectOf).join(', ')});`] : [];
+				const giveUp = this.givesUp(owned, objectOf);
 				if (ret === 'void')
 					body = [`${answer};`, ...giveUp];
 				else if (taken.length && wrap !== '$')

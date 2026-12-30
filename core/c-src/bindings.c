@@ -11934,6 +11934,71 @@ STBox * tspatial_extent_transfn_w(STBox * state, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+NDStats * geo_stats_deserialize_w(const uint8 * bytes, size_t size) {
+  return geo_stats_deserialize(bytes, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void geo_stats_free_w(NDStats * stats) {
+  geo_stats_free(stats);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geo_stats_joinsel_w(const NDStats * stats1, MeosOper oper, const NDStats * stats2) {
+  return geo_stats_joinsel(stats1, oper, stats2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+NDStats * geo_stats_make_w(const GSERIALIZED ** geoarr, int count, int nbins) {
+  return geo_stats_make(geoarr, count, nbins);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geo_stats_sel_w(const NDStats * stats, MeosOper oper, const STBox * bbox) {
+  return geo_stats_sel(stats, oper, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint8 * geo_stats_serialize_w(const NDStats * stats, size_t * size_out) {
+  return geo_stats_serialize(stats, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
+NDStats * tspatial_stats_deserialize_w(const uint8 * bytes, size_t size) {
+  return tspatial_stats_deserialize(bytes, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tspatial_stats_free_w(NDStats * stats) {
+  tspatial_stats_free(stats);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tspatial_stats_histogram_w(const NDStats * stats, double ** values, int * count) {
+  return tspatial_stats_histogram(stats, values, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double tspatial_stats_joinsel_w(const NDStats * space1, const TemporalStats * time1, MeosOper oper, const NDStats * space2, const TemporalStats * time2) {
+  return tspatial_stats_joinsel(space1, time1, oper, space2, time2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+NDStats * tspatial_stats_make_w(Temporal ** temparr, int count, int nbins) {
+  return tspatial_stats_make(temparr, count, nbins);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double tspatial_stats_sel_w(const NDStats * space, const TemporalStats * time, MeosOper oper, const STBox * bbox) {
+  return tspatial_stats_sel(space, time, oper, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint8 * tspatial_stats_serialize_w(const NDStats * stats, size_t * size_out) {
+  return tspatial_stats_serialize(stats, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
 STBox * stbox_get_space_tile_w(const GSERIALIZED * point, double xsize, double ysize, double zsize, const GSERIALIZED * sorigin) {
   return stbox_get_space_tile(point, xsize, ysize, zsize, sorigin);
 }
