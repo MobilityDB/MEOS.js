@@ -5186,6 +5186,12 @@ export function span_stats_free(stats: Ptr): void {
 	checkMeosError();
 }
 
+export function span_stats_joinsel(stats1: Ptr, oper: number, stats2: Ptr): number {
+	const _r = call<number>('span_stats_joinsel_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(stats1), oper, ptrArgVal(stats2)]);
+	checkMeosError();
+	return _r;
+}
+
 export function span_stats_lengths(stats: Ptr, count: Ptr): Ptr {
 	const _r = callPtr('span_stats_lengths_w', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(count)]);
 	checkMeosError();

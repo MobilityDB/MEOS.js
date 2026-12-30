@@ -16091,6 +16091,11 @@ export class SpanStats extends Value {
 		}
 	}
 
+	/** MEOS: span_stats_joinsel */
+	joinsel(oper: number, stats2: SpanStats): number {
+		return F.span_stats_joinsel(this.ptr, oper, stats2.ptr);
+	}
+
 	/** MEOS: span_stats_lengths */
 	lengths(): number[] {
 		const _count = _alloc(4);
