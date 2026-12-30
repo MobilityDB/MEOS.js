@@ -746,6 +746,9 @@ class Generator {
 		// #nullableParam passes a value. The arrays MEOS always reads state the count
 		// first, a null one counting no elements.
 		const nullArrays = new Set((shape.nullable ?? []).filter(n => inputArrays.has(n)));
+		// The arrays MEOS reads a NULL element of (`params[].nullableElements`), as
+		// #call_body of MEOS.NET's tools/objectgen.py takes them.
+		const nullElements = new Set(f.params.filter(q => q.nullableElements).map(q => q.name));
 		const countedFirst = [...(shape.inputArrays ?? [])]
 			.sort((a, b) => Number(nullArrays.has(a.param)) - Number(nullArrays.has(b.param)));
 		for (const a of countedFirst)
@@ -894,10 +897,11 @@ class Generator {
 				// layer takes alone is a string: each is made a text (F.makeText)
 				// for the call and freed after it.
 				const tmp = temp(p.name);
-				decl.push({ name: p.tsName, ts: `string[]${orNull}` });
-				setup.push(`const ${tmp}_t = ${isNull ? `${isNull} ? [] : ` : ''}${p.tsName}.map(x => F.makeText(x));`,
+				const someNull = nullElements.has(p.name);
+				decl.push({ name: p.tsName, ts: `${someNull ? '(string | null)' : 'string'}[]${orNull}` });
+				setup.push(`const ${tmp}_t = ${isNull ? `${isNull} ? [] : ` : ''}${p.tsName}.map(x => ${someNull ? '_textOrNull(x)' : 'F.makeText(x)'});`,
 					`const ${tmp} = ${unlessNull}_ptrArray(${tmp}_t);`);
-				teardown.push(freed(tmp), `${tmp}_t.forEach(x => _free(x));`);
+				teardown.push(freed(tmp), `${tmp}_t.forEach(x => ${someNull ? '{ if (x) _free(x); }' : '_free(x)'});`);
 				args.set(p.name, tmp);
 				continue;
 			}
@@ -1203,8 +1207,10 @@ class Generator {
 
 		// MobilityDB refuses a NULL element of an array, so the call refuses a null
 		// one before anything is allocated, as #call_body of MEOS.NET's
-		// tools/objectgen.py does. The bytes of a Uint8Array are never null.
+		// tools/objectgen.py does. The bytes of a Uint8Array are never null, and MEOS
+		// reads the NULL elements of the arrays in `nullElements`.
 		for (const a of [...inputArrays.values()].reverse()) {
+			if (nullElements.has(a.param)) continue;
 			const taken = decl.find(d => d.name === sig.params.find(q => q.name === a.param)?.tsName);
 			if (taken && !taken.ts.startsWith('Uint8Array')) setup.unshift(`_refuseNull(${taken.name});`);
 		}
@@ -2849,6 +2855,11 @@ function _ofClass<T>(value: MeosObject, cls: abstract new (...args: never[]) => 
 /** Refuses a null element of an array, a NULL element, with the error MobilityDB raises for one. */
 function _refuseNull(values: readonly unknown[] | null): void {
 	if (values?.some(v => v === null || v === undefined)) throw new TypeError('null array element not allowed in this context');
+}
+
+/** A string made a text for the call, a null one the NULL element MEOS reads. */
+function _textOrNull(value: string | null | undefined): Ptr {
+	return value === null || value === undefined ? 0 : F.makeText(value);
 }
 
 /** A C array of the given pointers (8 bytes each in wasm64); freed with _free. */

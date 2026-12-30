@@ -10033,6 +10033,53 @@ export function ttext_tmin_transfn(state: Ptr, temp: Ptr): Ptr {
 	return _r;
 }
 
+export function temporal_stats_deserialize(bytes: Ptr, size: bigint): Ptr {
+	const _r = callPtr('temporal_stats_deserialize_w', [ptrArgType(), 'bigint'], [ptrArgVal(bytes), size]);
+	checkMeosError();
+	return _r;
+}
+
+export function temporal_stats_free(stats: Ptr): void {
+	call<void>('temporal_stats_free_w', null, [ptrArgType()], [ptrArgVal(stats)]);
+	checkMeosError();
+}
+
+export function temporal_stats_joinsel(stats1: Ptr, oper: number, stats2: Ptr): number {
+	const _r = call<number>('temporal_stats_joinsel_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(stats1), oper, ptrArgVal(stats2)]);
+	checkMeosError();
+	return _r;
+}
+
+export function temporal_stats_make(temparr: Ptr, count: number, nbins: number): Ptr {
+	const _r = callPtr('temporal_stats_make_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temparr), count, nbins]);
+	checkMeosError();
+	return _r;
+}
+
+export function temporal_stats_sel(stats: Ptr, oper: number, bbox: Ptr): number {
+	const _r = call<number>('temporal_stats_sel_w', 'number', [ptrArgType(), 'number', ptrArgType()], [ptrArgVal(stats), oper, ptrArgVal(bbox)]);
+	checkMeosError();
+	return _r;
+}
+
+export function temporal_stats_serialize(stats: Ptr, size_out: Ptr): Ptr {
+	const _r = callPtr('temporal_stats_serialize_w', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(size_out)]);
+	checkMeosError();
+	return _r;
+}
+
+export function temporal_stats_time(stats: Ptr): Ptr {
+	const _r = callPtr('temporal_stats_time_w', [ptrArgType()], [ptrArgVal(stats)]);
+	checkMeosError();
+	return _r;
+}
+
+export function temporal_stats_value(stats: Ptr): Ptr {
+	const _r = callPtr('temporal_stats_value_w', [ptrArgType()], [ptrArgVal(stats)]);
+	checkMeosError();
+	return _r;
+}
+
 export function temporal_douglas_peucker_simplify(temp: Ptr, dist: number, syncdist: boolean): Ptr {
 	const _r = callPtr('temporal_douglas_peucker_simplify_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(temp), dist, syncdist ? 1 : 0]);
 	checkMeosError();

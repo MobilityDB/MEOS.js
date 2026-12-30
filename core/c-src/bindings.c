@@ -8743,6 +8743,46 @@ SkipList * ttext_tmin_transfn_w(SkipList * state, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+TemporalStats * temporal_stats_deserialize_w(const uint8 * bytes, size_t size) {
+  return temporal_stats_deserialize(bytes, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void temporal_stats_free_w(TemporalStats * stats) {
+  temporal_stats_free(stats);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double temporal_stats_joinsel_w(const TemporalStats * stats1, MeosOper oper, const TemporalStats * stats2) {
+  return temporal_stats_joinsel(stats1, oper, stats2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TemporalStats * temporal_stats_make_w(Temporal ** temparr, int count, int nbins) {
+  return temporal_stats_make(temparr, count, nbins);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double temporal_stats_sel_w(const TemporalStats * stats, MeosOper oper, const TBox * bbox) {
+  return temporal_stats_sel(stats, oper, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint8 * temporal_stats_serialize_w(const TemporalStats * stats, size_t * size_out) {
+  return temporal_stats_serialize(stats, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanStats * temporal_stats_time_w(const TemporalStats * stats) {
+  return temporal_stats_time(stats);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanStats * temporal_stats_value_w(const TemporalStats * stats) {
+  return temporal_stats_value(stats);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Temporal * temporal_douglas_peucker_simplify_w(const Temporal * temp, double dist, int syncdist) {
   return temporal_douglas_peucker_simplify(temp, dist, (bool) syncdist);
 }
