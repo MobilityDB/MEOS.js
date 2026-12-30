@@ -4420,6 +4420,11 @@ void span_stats_free_w(SpanStats * stats) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+double span_stats_joinsel_w(const SpanStats * stats1, MeosOper oper, const SpanStats * stats2) {
+  return span_stats_joinsel(stats1, oper, stats2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 double * span_stats_lengths_w(const SpanStats * stats, int * count) {
   return span_stats_lengths(stats, count);
 }
