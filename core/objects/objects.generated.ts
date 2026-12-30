@@ -16111,6 +16111,11 @@ export class SpanStats extends Value {
 		}
 	}
 
+	/** MEOS: span_stats_sel */
+	sel(oper: number, s: Span): number {
+		return F.span_stats_sel(this.ptr, oper, s.ptr);
+	}
+
 	/** MEOS: span_stats_serialize */
 	serialize(): Uint8Array {
 		return F.readWkb(_sizeOut => F.span_stats_serialize(this.ptr, _sizeOut));
