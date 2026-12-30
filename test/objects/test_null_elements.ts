@@ -42,7 +42,7 @@ const NULL = null as never;
 describe('generated object layer: a null element of an array', () => {
 	const calls: Record<string, () => unknown> = {
 		numbers: () => FloatSet.make([1.5, NULL, 4]),
-		texts: () => Jsonb.makeTwoArg(['a', 'b'], ['1', NULL]),
+		texts: () => Jsonb.makeTwoArg(['a', NULL], ['1', '2']),
 		spans: () => SpanSet.make([IntSpan.fromText('[0, 1)'), NULL]),
 		geometries: () => Geo.collectGarray([Geo.fromText('POINT(1 1)', 0), NULL]),
 	};
@@ -50,6 +50,12 @@ describe('generated object layer: a null element of an array', () => {
 		it(`is refused among ${name}`, () => {
 			assert.throws(call, { name: 'TypeError', message: 'null array element not allowed in this context' });
 		});
+
+	it('is the JSON null among the values of an object', () => {
+		using object = Jsonb.makeTwoArg(['a', 'b'], ['1', null]);
+		using same = Jsonb.fromText('{"a": "1", "b": null}', false);
+		assert.equal(object.toString(), same.toString());
+	});
 
 	it('is a row an aggregate skips', () => {
 		const values = [TFloat.fromText('1@2000-01-01'), NULL, TFloat.fromText('3@2000-01-01')];

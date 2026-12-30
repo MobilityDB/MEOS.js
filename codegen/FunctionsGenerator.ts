@@ -90,6 +90,8 @@ interface Param {
 	cType: string;
 	canonical: string;
 	typedef?: string;
+	/** Whether MEOS reads a NULL element of the array. */
+	nullableElements?: boolean;
 }
 interface IdlFunction {
 	name: string;

@@ -67,6 +67,11 @@ function _refuseNull(values: readonly unknown[] | null): void {
 	if (values?.some(v => v === null || v === undefined)) throw new TypeError('null array element not allowed in this context');
 }
 
+/** A string made a text for the call, a null one the NULL element MEOS reads. */
+function _textOrNull(value: string | null | undefined): Ptr {
+	return value === null || value === undefined ? 0 : F.makeText(value);
+}
+
 /** A C array of the given pointers (8 bytes each in wasm64); freed with _free. */
 function _ptrArray(ptrs: Ptr[]): Ptr {
 	const bytes = new Uint8Array(Math.max(ptrs.length, 1) * 8);
@@ -8859,15 +8864,14 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_delete_array */
-	deleteArray(keys_elems: string[]): this {
-		_refuseNull(keys_elems);
-		const _keys_elems_t = keys_elems.map(x => F.makeText(x));
+	deleteArray(keys_elems: (string | null)[]): this {
+		const _keys_elems_t = keys_elems.map(x => _textOrNull(x));
 		const _keys_elems = _ptrArray(_keys_elems_t);
 		try {
 			return wrapJsonb(F.jsonb_delete_array(this.ptr, _keys_elems, keys_elems.length)) as this;
 		} finally {
 			_free(_keys_elems);
-			_keys_elems_t.forEach(x => _free(x));
+			_keys_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -8877,15 +8881,14 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_delete_path */
-	deletePath(path_elems: string[]): this {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	deletePath(path_elems: (string | null)[]): this {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapJsonb(F.jsonb_delete_path(this.ptr, _path_elems, path_elems.length)) as this;
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -8976,41 +8979,38 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_exists_array */
-	existsArray(keys_elems: string[], any: boolean): boolean {
-		_refuseNull(keys_elems);
-		const _keys_elems_t = keys_elems.map(x => F.makeText(x));
+	existsArray(keys_elems: (string | null)[], any: boolean): boolean {
+		const _keys_elems_t = keys_elems.map(x => _textOrNull(x));
 		const _keys_elems = _ptrArray(_keys_elems_t);
 		try {
 			return F.jsonb_exists_array(this.ptr, _keys_elems, keys_elems.length, any);
 		} finally {
 			_free(_keys_elems);
-			_keys_elems_t.forEach(x => _free(x));
+			_keys_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: jsonb_extract_path */
-	extractPath(path_elems: string[]): this | null {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	extractPath(path_elems: (string | null)[]): this | null {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapJsonbOrNull(F.jsonb_extract_path(this.ptr, _path_elems, path_elems.length)) as this | null;
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: jsonb_extract_path_text */
-	extractPathText(path_elems: string[]): string {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	extractPathText(path_elems: (string | null)[]): string {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return F.jsonb_extract_path_text(this.ptr, _path_elems, path_elems.length);
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -9035,15 +9035,14 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_insert */
-	insert(path_elems: string[], newjb: Jsonb, after: boolean): this {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	insert(path_elems: (string | null)[], newjb: Jsonb, after: boolean): this {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapJsonb(F.jsonb_insert(this.ptr, _path_elems, path_elems.length, newjb.ptr, after)) as this;
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -9153,15 +9152,14 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_set */
-	set(path_elems: string[], newjb: Jsonb, create: boolean): this {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	set(path_elems: (string | null)[], newjb: Jsonb, create: boolean): this {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapJsonb(F.jsonb_set(this.ptr, _path_elems, path_elems.length, newjb.ptr, create)) as this;
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -9171,15 +9169,14 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_set_lax */
-	setLax(path_elems: string[], newjb: Jsonb | null, create: boolean, handle_null: string): this | null {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	setLax(path_elems: (string | null)[], newjb: Jsonb | null, create: boolean, handle_null: string): this | null {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapJsonbOrNull(F.jsonb_set_lax(this.ptr, _path_elems, path_elems.length, (newjb === null ? 0 : newjb.ptr), create, handle_null)) as this | null;
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -9279,26 +9276,24 @@ export class Jsonb extends Value {
 	}
 
 	/** MEOS: jsonb_make */
-	static make(keys_vals: string[]): Jsonb {
-		_refuseNull(keys_vals);
-		const _keys_vals_t = keys_vals.map(x => F.makeText(x));
+	static make(keys_vals: (string | null)[]): Jsonb {
+		const _keys_vals_t = keys_vals.map(x => _textOrNull(x));
 		const _keys_vals = _ptrArray(_keys_vals_t);
 		try {
 			return wrapJsonb(F.jsonb_make(_keys_vals, keys_vals.length)) as Jsonb;
 		} finally {
 			_free(_keys_vals);
-			_keys_vals_t.forEach(x => _free(x));
+			_keys_vals_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: jsonb_make_two_arg */
-	static makeTwoArg(keys: string[], values: string[]): Jsonb {
+	static makeTwoArg(keys: string[], values: (string | null)[]): Jsonb {
 		_refuseNull(keys);
-		_refuseNull(values);
 		if (keys.length !== values.length) throw new RangeError('keys and values are read in step, so they hold the same number of elements');
 		const _keys_t = keys.map(x => F.makeText(x));
 		const _keys = _ptrArray(_keys_t);
-		const _values_t = values.map(x => F.makeText(x));
+		const _values_t = values.map(x => _textOrNull(x));
 		const _values = _ptrArray(_values_t);
 		try {
 			return wrapJsonb(F.jsonb_make_two_arg(_keys, _values, keys.length)) as Jsonb;
@@ -9306,7 +9301,7 @@ export class Jsonb extends Value {
 			_free(_keys);
 			_keys_t.forEach(x => _free(x));
 			_free(_values);
-			_values_t.forEach(x => _free(x));
+			_values_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -9382,15 +9377,14 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_delete_array */
-	deleteArray(keys: string[]): this | null {
-		_refuseNull(keys);
-		const _keys_t = keys.map(x => F.makeText(x));
+	deleteArray(keys: (string | null)[]): this | null {
+		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_delete_array(this.ptr, _keys, keys.length)) as this | null;
 		} finally {
 			_free(_keys);
-			_keys_t.forEach(x => _free(x));
+			_keys_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -9400,15 +9394,14 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_delete_path */
-	deletePath(path_elems: string[]): this | null {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	deletePath(path_elems: (string | null)[]): this | null {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_delete_path(this.ptr, _path_elems, path_elems.length)) as this | null;
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -9438,9 +9431,8 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_exists_array */
-	existsArray(keys: string[], any: boolean): boolean[] {
-		_refuseNull(keys);
-		const _keys_t = keys.map(x => F.makeText(x));
+	existsArray(keys: (string | null)[], any: boolean): boolean[] {
+		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		const _count = _alloc(4);
 		try {
@@ -9457,47 +9449,44 @@ export class JsonbSet extends Set {
 			}
 		} finally {
 			_free(_keys);
-			_keys_t.forEach(x => _free(x));
+			_keys_t.forEach(x => { if (x) _free(x); });
 			_free(_count);
 		}
 	}
 
 	/** MEOS: jsonbset_extract_path */
-	extractPath(path_elems: string[], null_handle: string): this | null {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	extractPath(path_elems: (string | null)[], null_handle: string): this | null {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_extract_path(this.ptr, _path_elems, path_elems.length, F.nullhandletype_from_string(null_handle))) as this | null;
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: jsonbset_extract_path_text */
-	extractPathText(path_elems: string[], null_handle: string): Set | null {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	extractPathText(path_elems: (string | null)[], null_handle: string): Set | null {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_extract_path_text(this.ptr, _path_elems, path_elems.length, F.nullhandletype_from_string(null_handle))) as Set | null;
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: jsonbset_insert */
-	insert(path_elems: string[], newjb: Jsonb, after: boolean): this | null {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	insert(path_elems: (string | null)[], newjb: Jsonb, after: boolean): this | null {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_insert(this.ptr, _path_elems, path_elems.length, newjb.ptr, after)) as this | null;
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -9587,28 +9576,26 @@ export class JsonbSet extends Set {
 	}
 
 	/** MEOS: jsonbset_set */
-	set(keys: string[], newjb: Jsonb, create: boolean): this | null {
-		_refuseNull(keys);
-		const _keys_t = keys.map(x => F.makeText(x));
+	set(keys: (string | null)[], newjb: Jsonb, create: boolean): this | null {
+		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_set(this.ptr, _keys, keys.length, newjb.ptr, create)) as this | null;
 		} finally {
 			_free(_keys);
-			_keys_t.forEach(x => _free(x));
+			_keys_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: jsonbset_set_lax */
-	setLax(keys: string[], newjb: Jsonb | null, create: boolean, null_handle: string): this | null {
-		_refuseNull(keys);
-		const _keys_t = keys.map(x => F.makeText(x));
+	setLax(keys: (string | null)[], newjb: Jsonb | null, create: boolean, null_handle: string): this | null {
+		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapSetOrNull(F.jsonbset_set_lax(this.ptr, _keys, keys.length, (newjb === null ? 0 : newjb.ptr), create, null_handle)) as this | null;
 		} finally {
 			_free(_keys);
-			_keys_t.forEach(x => _free(x));
+			_keys_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -13247,15 +13234,14 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_as_gdal */
-	asGdal(format: string, options: string[] | null, srid: number): Uint8Array {
-		_refuseNull(options);
-		const _options_t = options === null ? [] : options.map(x => F.makeText(x));
+	asGdal(format: string, options: (string | null)[] | null, srid: number): Uint8Array {
+		const _options_t = options === null ? [] : options.map(x => _textOrNull(x));
 		const _options = options === null ? 0 : _ptrArray(_options_t);
 		try {
 			return F.readWkb(_sizeOut => F.raster_as_gdal(this.ptr, format, _options, (options?.length ?? 0), srid, _sizeOut));
 		} finally {
 			if (_options) _free(_options);
-			_options_t.forEach(x => _free(x));
+			_options_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -13265,41 +13251,38 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_as_jpeg */
-	asJPEG(options: string[] | null): Uint8Array {
-		_refuseNull(options);
-		const _options_t = options === null ? [] : options.map(x => F.makeText(x));
+	asJPEG(options: (string | null)[] | null): Uint8Array {
+		const _options_t = options === null ? [] : options.map(x => _textOrNull(x));
 		const _options = options === null ? 0 : _ptrArray(_options_t);
 		try {
 			return F.readWkb(_sizeOut => F.raster_as_jpeg(this.ptr, _options, (options?.length ?? 0), _sizeOut));
 		} finally {
 			if (_options) _free(_options);
-			_options_t.forEach(x => _free(x));
+			_options_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: raster_as_png */
-	asPNG(options: string[] | null): Uint8Array {
-		_refuseNull(options);
-		const _options_t = options === null ? [] : options.map(x => F.makeText(x));
+	asPNG(options: (string | null)[] | null): Uint8Array {
+		const _options_t = options === null ? [] : options.map(x => _textOrNull(x));
 		const _options = options === null ? 0 : _ptrArray(_options_t);
 		try {
 			return F.readWkb(_sizeOut => F.raster_as_png(this.ptr, _options, (options?.length ?? 0), _sizeOut));
 		} finally {
 			if (_options) _free(_options);
-			_options_t.forEach(x => _free(x));
+			_options_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: raster_as_tiff */
-	asTIFF(options: string[] | null, srid: number): Uint8Array {
-		_refuseNull(options);
-		const _options_t = options === null ? [] : options.map(x => F.makeText(x));
+	asTIFF(options: (string | null)[] | null, srid: number): Uint8Array {
+		const _options_t = options === null ? [] : options.map(x => _textOrNull(x));
 		const _options = options === null ? 0 : _ptrArray(_options_t);
 		try {
 			return F.readWkb(_sizeOut => F.raster_as_tiff(this.ptr, _options, (options?.length ?? 0), srid, _sizeOut));
 		} finally {
 			if (_options) _free(_options);
-			_options_t.forEach(x => _free(x));
+			_options_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -29761,15 +29744,14 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_delete_array */
-	deleteArray(keys: string[]): this | null {
-		_refuseNull(keys);
-		const _keys_t = keys.map(x => F.makeText(x));
+	deleteArray(keys: (string | null)[]): this | null {
+		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_delete_array(this.ptr, _keys, keys.length)) as this | null;
 		} finally {
 			_free(_keys);
-			_keys_t.forEach(x => _free(x));
+			_keys_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -29779,15 +29761,14 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_delete_path */
-	deletePath(path_elems: string[]): this | null {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	deletePath(path_elems: (string | null)[]): this | null {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_delete_path(this.ptr, _path_elems, path_elems.length)) as this | null;
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -29842,67 +29823,62 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_exists_all */
-	existsAll(keys: string[]): Temporal | null {
-		_refuseNull(keys);
-		const _keys_t = keys.map(x => F.makeText(x));
+	existsAll(keys: (string | null)[]): Temporal | null {
+		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_exists_all(this.ptr, _keys, keys.length)) as Temporal | null;
 		} finally {
 			_free(_keys);
-			_keys_t.forEach(x => _free(x));
+			_keys_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: tjsonb_exists_any */
-	existsAny(keys: string[]): Temporal | null {
-		_refuseNull(keys);
-		const _keys_t = keys.map(x => F.makeText(x));
+	existsAny(keys: (string | null)[]): Temporal | null {
+		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_exists_any(this.ptr, _keys, keys.length)) as Temporal | null;
 		} finally {
 			_free(_keys);
-			_keys_t.forEach(x => _free(x));
+			_keys_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: tjsonb_exists_array */
-	existsArray(keys: string[], any: boolean): Temporal | null {
-		_refuseNull(keys);
-		const _keys_t = keys.map(x => F.makeText(x));
+	existsArray(keys: (string | null)[], any: boolean): Temporal | null {
+		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_exists_array(this.ptr, _keys, keys.length, any)) as Temporal | null;
 		} finally {
 			_free(_keys);
-			_keys_t.forEach(x => _free(x));
+			_keys_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: tjsonb_extract_path */
-	extractPath(path_elems: string[], null_handle: string): this | null {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	extractPath(path_elems: (string | null)[], null_handle: string): this | null {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_extract_path(this.ptr, _path_elems, path_elems.length, F.nullhandletype_from_string(null_handle))) as this | null;
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: tjsonb_extract_path_text */
-	extractPathText(path_elems: string[], null_handle: string): Temporal | null {
-		_refuseNull(path_elems);
-		const _path_elems_t = path_elems.map(x => F.makeText(x));
+	extractPathText(path_elems: (string | null)[], null_handle: string): Temporal | null {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
 		const _path_elems = _ptrArray(_path_elems_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_extract_path_text(this.ptr, _path_elems, path_elems.length, F.nullhandletype_from_string(null_handle))) as Temporal | null;
 		} finally {
 			_free(_path_elems);
-			_path_elems_t.forEach(x => _free(x));
+			_path_elems_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
@@ -29952,28 +29928,26 @@ export class TJsonb extends TAlpha {
 	}
 
 	/** MEOS: tjsonb_set */
-	set(keys: string[], newjb: Jsonb, create: boolean): this | null {
-		_refuseNull(keys);
-		const _keys_t = keys.map(x => F.makeText(x));
+	set(keys: (string | null)[], newjb: Jsonb, create: boolean): this | null {
+		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_set(this.ptr, _keys, keys.length, newjb.ptr, create)) as this | null;
 		} finally {
 			_free(_keys);
-			_keys_t.forEach(x => _free(x));
+			_keys_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
 	/** MEOS: tjsonb_set_lax */
-	setLax(keys: string[], newjb: Jsonb | null, create: boolean, null_handle: string): this | null {
-		_refuseNull(keys);
-		const _keys_t = keys.map(x => F.makeText(x));
+	setLax(keys: (string | null)[], newjb: Jsonb | null, create: boolean, null_handle: string): this | null {
+		const _keys_t = keys.map(x => _textOrNull(x));
 		const _keys = _ptrArray(_keys_t);
 		try {
 			return wrapTemporalOrNull(F.tjsonb_set_lax(this.ptr, _keys, keys.length, (newjb === null ? 0 : newjb.ptr), create, null_handle)) as this | null;
 		} finally {
 			_free(_keys);
-			_keys_t.forEach(x => _free(x));
+			_keys_t.forEach(x => { if (x) _free(x); });
 		}
 	}
 
