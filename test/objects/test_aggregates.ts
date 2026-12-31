@@ -50,9 +50,7 @@ describe('generated object layer: an aggregate over the values of a class', () =
 		const rs = tiles();
 		using union = Raster.rasterUnion(rs, 1, 'MEAN')!;
 		// {{1,1,NULL},{1,2,3},{NULL,3,3}}
-		const [values, nodata] = union.dumpValues(1, true);
-		assert.deepEqual(nodata, [false, false, true, false, false, false, true, false, false]);
-		assert.deepEqual(values.filter((_v, i) => !nodata[i]), [1, 1, 1, 2, 3, 3, 3]);
+		assert.deepEqual(union.dumpValues(1, true), [1, 1, null, 1, 2, 3, null, 3, 3]);
 		rs.forEach(r => r[Symbol.dispose]());
 	});
 

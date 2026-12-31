@@ -73,15 +73,14 @@ describe('generated object layer: arrays MEOS fills beside the one it answers', 
 		rows.forEach(r => r.value.free());
 	});
 
-	it('dumps the values of a band with whether each is nodata', () => {
+	it('dumps the values of a band, a nodata pixel null', () => {
 		using raster = Raster.fromHexWKB(RASTER_VALUES)!;
 		// raster_dump_values answers every pixel and flags the nodata ones, as
 		// MobilityDB's meos/test/raster_test.c asserts of its own raster.
-		const [values, nodata] = raster.dumpValues(1, true);
+		const values = raster.dumpValues(1, true);
 		assert.equal(values.length, 9);
-		assert.equal(nodata.length, 9);
-		assert.equal(nodata.filter(n => n).length, 1);
-		assert.equal(values.filter((_v, i) => !nodata[i]).reduce((s, v) => s + v, 0),
+		assert.equal(values.filter(v => v === null).length, 1);
+		assert.equal(values.reduce<number>((s, v) => s + (v ?? 0), 0),
 			10 + 30 + 40 + 50 + 60 + 70 + 80 + 90);
 	});
 });

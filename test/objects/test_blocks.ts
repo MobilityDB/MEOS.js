@@ -46,16 +46,13 @@ describe('generated object layer: a block of pixels set', () => {
 	it('places the block at its column and row, a NULL value nodata', () => {
 		using r = band(3, 2, 0, -1);
 		using set = r.setValues(1, 2, 1, [[1, 2], [null, 4]], null, false)!;
-		const [values, nodata] = set.dumpValues(1, true);
-		assert.deepEqual(nodata, [false, false, false, false, true, false]);
-		assert.deepEqual(values.filter((_v, i) => !nodata[i]), [0, 1, 2, 0, 4]);
+		assert.deepEqual(set.dumpValues(1, true), [0, 1, 2, 0, null, 4]);
 	});
 
 	it('reads the flags over the block of the values, a NULL flag setting its value', () => {
 		using r = band(3, 3, 5, -1);
 		using set = r.setValues(1, 1, 1, [[1, 2], [3, 4]], [[null, true], [false, null]], false)!;
-		const [values] = set.dumpValues(1, false);
-		assert.deepEqual(values, [1, 5, 5, 3, 4, 5, 5, 5, 5]);
+		assert.deepEqual(set.dumpValues(1, false), [1, 5, 5, 3, 4, 5, 5, 5, 5]);
 	});
 
 	it('refuses rows of different lengths and an empty block', () => {

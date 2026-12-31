@@ -13477,12 +13477,12 @@ export class Raster extends Value {
 	}
 
 	/** MEOS: raster_dump_values */
-	dumpValues(band: number, exclude_nodata: boolean = true): [number[], boolean[]] {
+	dumpValues(band: number, exclude_nodata: boolean = true): (number | null)[] {
 		const _nodata = _alloc(8);
 		const _count = _alloc(4);
 		try {
 			const _a0 = F.raster_dump_values(this.ptr, band, exclude_nodata, _nodata, _count);
-			if (!_a0) return [[], []];
+			if (!_a0) return [];
 			const _n = _view(_count, 4).getInt32(0, true);
 			const _a1 = Number(_view(_nodata, 8).getBigUint64(0, true));
 			try {
@@ -13490,7 +13490,7 @@ export class Raster extends Value {
 				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o0.push(_v.getFloat64(_i * 8, true)); }
 				const _o1: boolean[] = [];
 				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 1); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getUint8(_i * 1) !== 0); }
-				return [_o0, _o1];
+				return _o0.map((_v, _i) => _o1[_i] ? null : _v);
 			} finally {
 				if (_a0) _free(_a0);
 				if (_a1) _free(_a1);
@@ -25760,6 +25760,11 @@ export class TGeogPoint extends TPoint {
 	/** MEOS: ttouches_tgeo_geo, which answers a TBool for a TGeogPoint */
 	override tTouches(gs: Geo): TBool | null {
 		return super.tTouches(gs) as TBool | null;
+	}
+
+	/** MEOS: tpoint_twcentroid, which answers a Geography for a TGeogPoint */
+	override twCentroid(): Geography {
+		return super.twCentroid() as Geography;
 	}
 
 	/** MEOS: tgeo_unnest */
