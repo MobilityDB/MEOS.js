@@ -9580,18 +9580,18 @@ GSERIALIZED * geom_union2d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * line_interpolate_point_w(const GSERIALIZED * gs, double distance_fraction, int repeat) {
-  return line_interpolate_point(gs, distance_fraction, (bool) repeat);
+GSERIALIZED * line_interpolate_point_w(const GSERIALIZED * gs, double distance_fraction, int repeat, int spheroid) {
+  return line_interpolate_point(gs, distance_fraction, (bool) repeat, (bool) spheroid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-double line_locate_point_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
-  return line_locate_point(gs1, gs2);
+double line_locate_point_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, int spheroid) {
+  return line_locate_point(gs1, gs2, (bool) spheroid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * line_substring_w(const GSERIALIZED * gs, double origin, double to) {
-  return line_substring(gs, origin, to);
+GSERIALIZED * line_substring_w(const GSERIALIZED * gs, double origin, double to, int spheroid) {
+  return line_substring(gs, origin, to, (bool) spheroid);
 }
 
 EMSCRIPTEN_KEEPALIVE

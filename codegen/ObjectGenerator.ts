@@ -804,7 +804,7 @@ class Generator {
 		const outs = new Set(shape.outParams ?? []);
 		// The arrays MEOS fills beside the answered one, read with it.
 		const outputArrays = new Set((shape.outputArrays ?? []).map(a => a.param));
-		const outArrays: { slot: string; read: { ts: string; width: number; expr: string } }[] = [];
+		const outArrays: { param: string; slot: string; read: { ts: string; width: number; expr: string } }[] = [];
 		const sizeOut = params.find(p => outs.has(p.name) && clean(p.canonical) === 'size_t *'
 			&& clean(sig.retCanonical) === 'uint8_t *');
 
@@ -868,7 +868,7 @@ class Generator {
 				setup.push(`const ${tmp} = _alloc(8);`);
 				teardown.push(`_free(${tmp});`);
 				args.set(p.name, tmp);
-				outArrays.push({ slot: tmp, read });
+				outArrays.push({ param: p.name, slot: tmp, read });
 				continue;
 			}
 			// A pointer to a MEOS value is the value itself, handed over for the call
@@ -1070,10 +1070,24 @@ class Generator {
 				return this.defer(cls, oo, 'return needs a class',
 					`array of ${clean(arrayReturn.element.canonical)} needs a reader`);
 			const all = [{ ptr: '_a0', read }, ...outArrays.map((o, k) => ({ ptr: `_a${k + 1}`, read: o.read, slot: o.slot }))];
-			ret = `[${all.map(a => `${a.read.ts}[]`).join(', ')}]`;
+			// The arrays the catalog names a record of are that record
+			// (#answeredRecord), and an array flagging the absent elements of the
+			// answered one (`arrayShape.nulls`: the nodata pixels of dumpValues)
+			// is read into it, a flagged element null, as a block a method takes
+			// holds one.
+			const answered = (lists: string[]) => this.answeredRecord(entry,
+				outArrays.map((o, k) => ({ param: o.param, ts: `${o.read.ts}[]`, expr: lists[k + 1] })),
+				{ ts: `${read.ts}[]`, expr: lists[0] });
+			const flags = ((f as IdlFunction & { sqlSignatures?: { arrayShape?: { nulls?: string } }[] }).sqlSignatures ?? [])
+				.map(s => s.arrayShape?.nulls).find(Boolean);
+			const flagged = flags !== undefined && outArrays.length === 1 && outArrays[0].param === flags;
+			const none = all.map(() => '[]');
+			const lists = all.map((_a, k) => `_o${k}`);
+			ret = flagged ? `(${read.ts} | null)[]`
+				: answered(lists)?.ts ?? `[${all.map(a => `${a.read.ts}[]`).join(', ')}]`;
 			body = [
 				`const _a0 = ${call};`,
-				`if (!_a0) return [${all.map(() => '[]').join(', ')}];`,
+				`if (!_a0) return ${flagged ? '[]' : answered(none)?.expr ?? `[${none.join(', ')}]`};`,
 				`const _n = _view(_count, 4).getInt32(0, true);`,
 				...all.slice(1).map(a => `const ${a.ptr} = Number(_view(${(a as { slot: string }).slot}, 8).getBigUint64(0, true));`),
 				`try {`,
@@ -1083,7 +1097,8 @@ class Generator {
 					`\tif (${a.ptr}) { const _arr = ${a.ptr}; const _v = _view(_arr, _n * ${a.read.width}); `
 					+ `for (let _i = 0; _i < _n; _i++) _o${k}.push(${a.read.expr.replace('{o}', `_i * ${a.read.width}`)}); }`);
 			});
-			body.push(`\treturn [${all.map((_a, k) => `_o${k}`).join(', ')}];`, `} finally {`,
+			body.push(`\treturn ${flagged ? '_o0.map((_v, _i) => _o1[_i] ? null : _v)'
+				: answered(lists)?.expr ?? `[${lists.join(', ')}]`};`, `} finally {`,
 				...all.map(a => `\tif (${a.ptr}) _free(${a.ptr});`), `}`);
 		} else if (arrayReturn && countOut && args.get(countOut) === '_count'
 			&& this.heldStruct(clean(arrayReturn.element.canonical))) {

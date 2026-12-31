@@ -10933,20 +10933,20 @@ export function geom_union2d(gs1: Ptr, gs2: Ptr): Ptr {
 	return _r;
 }
 
-export function line_interpolate_point(gs: Ptr, distance_fraction: number, repeat: boolean): Ptr {
-	const _r = callPtr('line_interpolate_point_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(gs), distance_fraction, repeat ? 1 : 0]);
+export function line_interpolate_point(gs: Ptr, distance_fraction: number, repeat: boolean, spheroid: boolean): Ptr {
+	const _r = callPtr('line_interpolate_point_w', [ptrArgType(), 'number', 'number', 'number'], [ptrArgVal(gs), distance_fraction, repeat ? 1 : 0, spheroid ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
 
-export function line_locate_point(gs1: Ptr, gs2: Ptr): number | null {
-	const _r = call<number>('line_locate_point_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs1), ptrArgVal(gs2)]);
+export function line_locate_point(gs1: Ptr, gs2: Ptr, spheroid: boolean): number | null {
+	const _r = call<number>('line_locate_point_w', 'number', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(gs1), ptrArgVal(gs2), spheroid ? 1 : 0]);
 	checkMeosError();
 	return _r < 0 ? null : _r;
 }
 
-export function line_substring(gs: Ptr, origin: number, to: number): Ptr {
-	const _r = callPtr('line_substring_w', [ptrArgType(), 'number', 'number'], [ptrArgVal(gs), origin, to]);
+export function line_substring(gs: Ptr, origin: number, to: number, spheroid: boolean): Ptr {
+	const _r = callPtr('line_substring_w', [ptrArgType(), 'number', 'number', 'number'], [ptrArgVal(gs), origin, to, spheroid ? 1 : 0]);
 	checkMeosError();
 	return _r;
 }
