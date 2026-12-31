@@ -127,7 +127,7 @@ With Leaflet, which orders a position as latitude and then longitude, `draw` is
 |---|---|
 | [MobilityLeaflet](https://github.com/MobilityDB/MobilityLeaflet) | [Leaflet](https://leafletjs.com/) |
 | [MobilityOpenLayers](https://github.com/MobilityDB/MobilityOpenLayers) | [OpenLayers](https://openlayers.org/) |
-| [MobilityGeoServer](https://github.com/MobilityDB/MobilityGeoServer) | [Leaflet](https://leafletjs.com/), over the paths a [GeoServer](https://geoserver.org/) publishes |
+| [MobilityWMS](https://github.com/MobilityDB/MobilityWMS) | [Leaflet](https://leafletjs.com/), over the paths a [GeoServer](https://geoserver.org/) or a [MapServer](https://mapserver.org/) publishes |
 | [MobilityDeck](https://github.com/MobilityDB/MobilityDeck) | [deck.gl](https://deck.gl/), with `meos.js/deckgl` |
 
 ## Browser requirement

@@ -273,4 +273,4 @@ run in a browser (recent Chromium-based browsers or Firefox). See
 
 A complete animated demo (MEOS.js → adapter → `TripsLayer` interleaved over
 MapLibre, with in-browser zone / time / speed controls) lives in the
-[MEOS.js-examples](https://github.com/MobilityDB/MEOS.js-examples) repository.
+[MEOS.js-Examples](https://github.com/MobilityDB/MEOS.js-Examples) repository.
