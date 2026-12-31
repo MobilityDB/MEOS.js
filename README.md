@@ -29,6 +29,7 @@ npm install meos.js
 - [Tests](#tests)
 - [Doc](#doc)
 - [Memory management](#memory-management)
+- [Viewers](#viewers)
 - [DeckGL integration](#deckgl-integration)
 - [Use Case Examples](#use-case-examples)
 
@@ -67,6 +68,8 @@ MEOS.js/
 │   │   └── meos.ts                  ← WASM module loader
 │   └── index.ts                     ← Public exports
 ├── GAP-LEDGER.md                    ← Generated: what the object layer defers, and why
+├── viewer/                          ← `meos.js/viewer`, what every map viewer shares
+├── deckgl/                          ← `meos.js/deckgl`, the deck.gl adapter and layers
 ├── wasm/                            ← Build output (meos.js, meos.wasm)
 ├── test/                            ← Unit tests (node:test + tsx)
 ├── docs/                            ← TypeDoc + VitePress sources & HTML
@@ -86,7 +89,7 @@ The two-layer architecture consists of:
 npm install meos.js
 ```
 
-The published package bundles the compiled WASM module, so you need neither Docker nor a source checkout. The optional deck.gl integration is available under `meos.js/deckgl` (see [DeckGL integration](#deckgl-integration)).
+The published package bundles the compiled WASM module, so you need neither Docker nor a source checkout. What a map viewer needs is available under `meos.js/viewer` (see [Viewers](#viewers)), and the optional deck.gl integration under `meos.js/deckgl` (see [DeckGL integration](#deckgl-integration)).
 
 > Requires a runtime with WebAssembly MEMORY64 (Node.js 22+, or a recent browser). See [Requirements](#requirements).
 
@@ -275,6 +278,28 @@ All types implement `[Symbol.dispose]()`, so you can use the [Explicit Resource 
 ```
 
 > `using` requires TypeScript 5.2+ with `"lib": ["ES2022"]` or `"ESNext"` in `tsconfig.json`.
+
+## Viewers
+
+`meos.js/viewer` holds what every viewer needs whatever library draws its map, and depends on none. It reads moving objects as temporal points, from a file or from a server, and asks MEOS where each one is at the time of a clock:
+
+```ts
+import { initMeos } from 'meos.js';
+import { positionAt, tgeompointsFromCollection, tgeompointsFromHexWKB } from 'meos.js/viewer';
+
+await initMeos();
+// The trips of a file, one hex WKB per line
+const res = await fetch('data/trips.hexwkb');
+const trips = tgeompointsFromHexWKB(await res.text());
+// The trips of a collection of an OGC API – Moving Features server, such as MobilityAPI
+const served = await tgeompointsFromCollection('http://localhost:8080', 'trips');
+// Where a trip is at a timestamp, or null when it is not defined at it
+const position = positionAt(trips[0], trips[0].startTimestamptz());   // [x, y] | null
+```
+
+The viewers of the ecosystem are built on it: [MobilityLeaflet](https://github.com/MobilityDB/MobilityLeaflet), [MobilityOpenLayers](https://github.com/MobilityDB/MobilityOpenLayers), [MobilityGeoServer](https://github.com/MobilityDB/MobilityGeoServer) and [MobilityDeck](https://github.com/MobilityDB/MobilityDeck). Since [MobilityAPI](https://github.com/MobilityDB/MobilityAPI) serves the trips of MobilityDB and of the other engines, each of them plays the trips of any engine.
+
+See the [Viewers guide](https://mobilitydb.github.io/MEOS.js/guide/viewer) for each function and an animation.
 
 ## DeckGL integration
 
