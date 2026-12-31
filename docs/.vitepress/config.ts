@@ -72,6 +72,7 @@ export default defineConfig({
 				{
 					text: 'Integrations',
 					items: [
+						{ text: 'Viewers', link: '/guide/viewer' },
 						{ text: 'DeckGL', link: '/guide/deckgl' },
 					],
 				},
