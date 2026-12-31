@@ -3695,6 +3695,16 @@ export class SpatialSet extends Set {
 		return F.spatialset_srid(this.ptr);
 	}
 
+	/** MEOS: spatialset_to_geog */
+	toGeog(): Geo | null {
+		return wrapGeoOrNull(F.spatialset_to_geog(this.ptr)) as Geo | null;
+	}
+
+	/** MEOS: spatialset_to_geom */
+	toGeom(): Geo | null {
+		return wrapGeoOrNull(F.spatialset_to_geom(this.ptr)) as Geo | null;
+	}
+
 	/** MEOS: spatialset_to_stbox */
 	toStbox(): STBox {
 		return wrapSTBox(F.spatialset_to_stbox(this.ptr)) as STBox;
@@ -3792,6 +3802,16 @@ export class CBufferSet extends SpatialSet {
 	/** MEOS: cbufferset_start_value */
 	startValue(): CBuffer {
 		return wrapCBuffer(F.cbufferset_start_value(this.ptr)) as CBuffer;
+	}
+
+	/** MEOS: spatialset_to_geog, which answers a Geography for a CBufferSet */
+	override toGeog(): Geography | null {
+		return super.toGeog() as Geography | null;
+	}
+
+	/** MEOS: spatialset_to_geom, which answers a Geometry for a CBufferSet */
+	override toGeom(): Geometry | null {
+		return super.toGeom() as Geometry | null;
 	}
 
 	/** MEOS: union_set_cbuffer, chosen by the arguments' types */
@@ -7818,6 +7838,16 @@ export class H3IndexSet extends SpatialSet {
 		return new H3Index(F.h3indexset_start_value(this.ptr));
 	}
 
+	/** MEOS: spatialset_to_geog, which answers a Geography for a H3IndexSet */
+	override toGeog(): Geography | null {
+		return super.toGeog() as Geography | null;
+	}
+
+	/** MEOS: spatialset_to_geom, which answers a Geometry for a H3IndexSet */
+	override toGeom(): Geometry | null {
+		return super.toGeom() as Geometry | null;
+	}
+
 	/** MEOS: union_set_h3index, chosen by the arguments' types */
 	override union(cell: H3Index): this | null;
 	override union(s2: Set): this | null;
@@ -10231,6 +10261,16 @@ export class NPointSet extends SpatialSet {
 		return wrapNPoint(F.npointset_start_value(this.ptr)) as NPoint;
 	}
 
+	/** MEOS: spatialset_to_geog, which answers a Geography for a NPointSet */
+	override toGeog(): Geography | null {
+		return super.toGeog() as Geography | null;
+	}
+
+	/** MEOS: spatialset_to_geom, which answers a Geometry for a NPointSet */
+	override toGeom(): Geometry | null {
+		return super.toGeom() as Geometry | null;
+	}
+
 	/** MEOS: union_set_npoint, chosen by the arguments' types */
 	override union(np: NPoint): this | null;
 	override union(s2: Set): this | null;
@@ -10823,6 +10863,16 @@ export class PCPatchSet extends SpatialSet {
 		return wrapPCPatch(F.pcpatchset_start_value(this.ptr)) as PCPatch;
 	}
 
+	/** MEOS: spatialset_to_geog, which answers a Geography for a PCPatchSet */
+	override toGeog(): Geography | null {
+		return super.toGeog() as Geography | null;
+	}
+
+	/** MEOS: spatialset_to_geom, which answers a Geometry for a PCPatchSet */
+	override toGeom(): Geometry | null {
+		return super.toGeom() as Geometry | null;
+	}
+
 	/** MEOS: union_set_pcpatch, chosen by the arguments' types */
 	override union(pa: PCPatch): this | null;
 	override union(s2: Set): this | null;
@@ -11206,6 +11256,16 @@ export class PCPointSet extends SpatialSet {
 	/** MEOS: pcpointset_start_value */
 	startValue(): PCPoint {
 		return wrapPCPoint(F.pcpointset_start_value(this.ptr)) as PCPoint;
+	}
+
+	/** MEOS: spatialset_to_geog, which answers a Geography for a PCPointSet */
+	override toGeog(): Geography | null {
+		return super.toGeog() as Geography | null;
+	}
+
+	/** MEOS: spatialset_to_geom, which answers a Geometry for a PCPointSet */
+	override toGeom(): Geometry | null {
+		return super.toGeom() as Geometry | null;
 	}
 
 	/** MEOS: union_set_pcpoint, chosen by the arguments' types */
@@ -12205,6 +12265,16 @@ export class PoseChainSet extends SpatialSet {
 		return wrapPoseChain(F.posechainset_start_value(this.ptr)) as PoseChain;
 	}
 
+	/** MEOS: spatialset_to_geog, which answers a Geography for a PoseChainSet */
+	override toGeog(): Geography | null {
+		return super.toGeog() as Geography | null;
+	}
+
+	/** MEOS: spatialset_to_geom, which answers a Geometry for a PoseChainSet */
+	override toGeom(): Geometry | null {
+		return super.toGeom() as Geometry | null;
+	}
+
 	/** MEOS: union_set_posechain, chosen by the arguments' types */
 	override union(pc: PoseChain): this | null;
 	override union(s2: Set): this | null;
@@ -12353,6 +12423,16 @@ export class PoseSet extends SpatialSet {
 	/** MEOS: poseset_start_value */
 	startValue(): Pose {
 		return wrapPose(F.poseset_start_value(this.ptr)) as Pose;
+	}
+
+	/** MEOS: spatialset_to_geog, which answers a Geography for a PoseSet */
+	override toGeog(): Geography | null {
+		return super.toGeog() as Geography | null;
+	}
+
+	/** MEOS: spatialset_to_geom, which answers a Geometry for a PoseSet */
+	override toGeom(): Geometry | null {
+		return super.toGeom() as Geometry | null;
 	}
 
 	/** MEOS: union_set_pose, chosen by the arguments' types */
@@ -12777,6 +12857,16 @@ export class QuadbinSet extends SpatialSet {
 	/** MEOS: quadbinset_start_value */
 	startValue(): Quadbin {
 		return new Quadbin(F.quadbinset_start_value(this.ptr));
+	}
+
+	/** MEOS: spatialset_to_geog, which answers a Geography for a QuadbinSet */
+	override toGeog(): Geography | null {
+		return super.toGeog() as Geography | null;
+	}
+
+	/** MEOS: spatialset_to_geom, which answers a Geometry for a QuadbinSet */
+	override toGeom(): Geometry | null {
+		return super.toGeom() as Geometry | null;
 	}
 
 	/** MEOS: quadbinset_uncompact_cells */
@@ -14546,6 +14636,16 @@ export class S2CellSet extends SpatialSet {
 	/** MEOS: s2cellset_start_value */
 	startValue(): S2Cell {
 		return new S2Cell(F.s2cellset_start_value(this.ptr));
+	}
+
+	/** MEOS: spatialset_to_geog, which answers a Geography for a S2CellSet */
+	override toGeog(): Geography | null {
+		return super.toGeog() as Geography | null;
+	}
+
+	/** MEOS: spatialset_to_geom, which answers a Geometry for a S2CellSet */
+	override toGeom(): Geometry | null {
+		return super.toGeom() as Geometry | null;
 	}
 
 	/** MEOS: s2cellset_uncompact_cells */
@@ -28245,6 +28345,11 @@ export class TH3Index extends TCellIndex {
 		return wrapTemporal(F.th3index_to_tgeogpoint(this.ptr)) as Temporal;
 	}
 
+	/** MEOS: th3index_to_tgeometry */
+	toTgeometry(): Temporal {
+		return wrapTemporal(F.th3index_to_tgeometry(this.ptr)) as Temporal;
+	}
+
 	/** MEOS: th3index_to_tgeompoint */
 	toTgeompoint(): Temporal {
 		return wrapTemporal(F.th3index_to_tgeompoint(this.ptr)) as Temporal;
@@ -35437,6 +35542,11 @@ export class TQuadbin extends TCellIndex {
 		return wrapTemporal(F.tquadbin_to_tgeogpoint(this.ptr)) as Temporal;
 	}
 
+	/** MEOS: tquadbin_to_tgeography */
+	toTgeography(): Temporal {
+		return wrapTemporal(F.tquadbin_to_tgeography(this.ptr)) as Temporal;
+	}
+
 	/** MEOS: temporal_to_tstzspan, which answers a TsTzSpan for a TQuadbin */
 	override toTstzspan(): TsTzSpan {
 		return super.toTstzspan() as TsTzSpan;
@@ -37447,6 +37557,11 @@ export class TS2Cell extends TCellIndex {
 	/** MEOS: ts2cell_to_tbigint */
 	toTbigint(): Temporal {
 		return wrapTemporal(F.ts2cell_to_tbigint(this.ptr)) as Temporal;
+	}
+
+	/** MEOS: ts2cell_to_tgeometry */
+	toTgeometry(): Temporal {
+		return wrapTemporal(F.ts2cell_to_tgeometry(this.ptr)) as Temporal;
 	}
 
 	/** MEOS: ts2cell_to_tgeompoint */

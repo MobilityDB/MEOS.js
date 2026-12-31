@@ -9735,6 +9735,16 @@ GSERIALIZED * geoset_to_geo_w(const Set * s) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * spatialset_to_geom_w(const Set * s) {
+  return spatialset_to_geom(s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * spatialset_to_geog_w(const Set * s) {
+  return spatialset_to_geog(s);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Set * geomset_to_geogset_w(const Set * s) {
   return geomset_to_geogset(s);
 }
@@ -13700,6 +13710,11 @@ Temporal * th3index_to_tgeogpoint_w(const Temporal * temp) {
 EMSCRIPTEN_KEEPALIVE
 Temporal * th3index_to_tgeompoint_w(const Temporal * temp) {
   return th3index_to_tgeompoint(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * th3index_to_tgeometry_w(const Temporal * temp) {
+  return th3index_to_tgeometry(temp);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -19666,6 +19681,11 @@ Temporal * tquadbin_to_tgeogpoint_w(const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+Temporal * tquadbin_to_tgeography_w(const Temporal * temp) {
+  return tquadbin_to_tgeography(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Temporal * tquadbin_at_value_w(const Temporal * temp, uint64_t cell) {
   return tquadbin_at_value(temp, cell);
 }
@@ -21659,6 +21679,11 @@ Temporal * ts2cell_to_tbigint_w(const Temporal * temp) {
 EMSCRIPTEN_KEEPALIVE
 Temporal * ts2cell_to_tgeompoint_w(const Temporal * temp) {
   return ts2cell_to_tgeompoint(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * ts2cell_to_tgeometry_w(const Temporal * temp) {
+  return ts2cell_to_tgeometry(temp);
 }
 
 EMSCRIPTEN_KEEPALIVE

@@ -11111,6 +11111,18 @@ export function geoset_to_geo(s: Ptr): Ptr {
 	return _r;
 }
 
+export function spatialset_to_geom(s: Ptr): Ptr {
+	const _r = callPtr('spatialset_to_geom_w', [ptrArgType()], [ptrArgVal(s)]);
+	checkMeosError();
+	return _r;
+}
+
+export function spatialset_to_geog(s: Ptr): Ptr {
+	const _r = callPtr('spatialset_to_geog_w', [ptrArgType()], [ptrArgVal(s)]);
+	checkMeosError();
+	return _r;
+}
+
 export function geomset_to_geogset(s: Ptr): Ptr {
 	const _r = callPtr('geomset_to_geogset_w', [ptrArgType()], [ptrArgVal(s)]);
 	checkMeosError();
@@ -15694,6 +15706,12 @@ export function th3index_to_tgeogpoint(temp: Ptr): Ptr {
 
 export function th3index_to_tgeompoint(temp: Ptr): Ptr {
 	const _r = callPtr('th3index_to_tgeompoint_w', [ptrArgType()], [ptrArgVal(temp)]);
+	checkMeosError();
+	return _r;
+}
+
+export function th3index_to_tgeometry(temp: Ptr): Ptr {
+	const _r = callPtr('th3index_to_tgeometry_w', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
@@ -22370,6 +22388,12 @@ export function tquadbin_to_tgeogpoint(temp: Ptr): Ptr {
 	return _r;
 }
 
+export function tquadbin_to_tgeography(temp: Ptr): Ptr {
+	const _r = callPtr('tquadbin_to_tgeography_w', [ptrArgType()], [ptrArgVal(temp)]);
+	checkMeosError();
+	return _r;
+}
+
 export function tquadbin_at_value(temp: Ptr, cell: Quadbin): Ptr {
 	const _r = callPtr('tquadbin_at_value_w', [ptrArgType(), 'bigint'], [ptrArgVal(temp), cell]);
 	checkMeosError();
@@ -24651,6 +24675,12 @@ export function ts2cell_to_tbigint(temp: Ptr): Ptr {
 
 export function ts2cell_to_tgeompoint(temp: Ptr): Ptr {
 	const _r = callPtr('ts2cell_to_tgeompoint_w', [ptrArgType()], [ptrArgVal(temp)]);
+	checkMeosError();
+	return _r;
+}
+
+export function ts2cell_to_tgeometry(temp: Ptr): Ptr {
+	const _r = callPtr('ts2cell_to_tgeometry_w', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
