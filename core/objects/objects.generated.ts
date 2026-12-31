@@ -594,6 +594,12 @@ export interface H3IndexTsTzSpanSet {
 	readonly time: TsTzSpanSet;
 }
 
+/** The cells of the histogram of spatial statistics as parallel arrays: the box of each cell and its value. */
+export interface HistogramCells {
+	readonly boxes: STBox[];
+	readonly values: number[];
+}
+
 /** An entry a nearest-neighbour walk of an index answers: its id and its distance to the query. */
 export interface IndexNeighbor {
 	readonly id: bigint;
@@ -705,6 +711,14 @@ export interface PixelAsPoints {
 	readonly val: number;
 	readonly x: number;
 	readonly y: number;
+}
+
+/** The instants of a temporal point as parallel arrays: the x, y and z coordinates and the timestamps, no z coordinates for a point without Z. */
+export interface PointCoords {
+	readonly xcoords: number[];
+	readonly ycoords: number[];
+	readonly zcoords: number[];
+	readonly times: TimestampTz[];
 }
 
 /** A row of `point_tgeo`. */
@@ -9776,12 +9790,12 @@ export class NDStats extends Value {
 	}
 
 	/** MEOS: tspatial_stats_histogram */
-	histogram(): [STBox[], number[]] {
+	histogram(): HistogramCells {
 		const _values = _alloc(8);
 		const _count = _alloc(4);
 		try {
 			const _a0 = F.tspatial_stats_histogram(this.ptr, _values, _count);
-			if (!_a0) return [[], []];
+			if (!_a0) return { boxes: [], values: [] };
 			const _n = _view(_count, 4).getInt32(0, true);
 			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
 			try {
@@ -9789,7 +9803,7 @@ export class NDStats extends Value {
 				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 80); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSTBox(_copy(_arr + _i * 80, 80)) as STBox); }
 				const _o1: number[] = [];
 				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getFloat64(_i * 8, true)); }
-				return [_o0, _o1];
+				return { boxes: _o0, values: _o1 };
 			} finally {
 				if (_a0) _free(_a0);
 				if (_a1) _free(_a1);
@@ -14196,9 +14210,6 @@ export class Raster extends Value {
 		}
 	}
 }
-
-// The catalog states no release of a Raster: its values are left unreleased.
-_releases.set(Raster, _leave);
 
 /**
  * A cell of the S2 grid, the base type of TS2Cell and S2CellSet, passed by value as H3Index is.
@@ -25192,14 +25203,14 @@ export class TPoint extends TGeo {
 	}
 
 	/** MEOS: tpoint_coords */
-	coords(): [number[], number[], number[], TimestampTz[]] {
+	coords(): PointCoords {
 		const _ycoords = _alloc(8);
 		const _zcoords = _alloc(8);
 		const _times = _alloc(8);
 		const _count = _alloc(4);
 		try {
 			const _a0 = F.tpoint_coords(this.ptr, _ycoords, _zcoords, _times, _count);
-			if (!_a0) return [[], [], [], []];
+			if (!_a0) return { xcoords: [], ycoords: [], zcoords: [], times: [] };
 			const _n = _view(_count, 4).getInt32(0, true);
 			const _a1 = Number(_view(_ycoords, 8).getBigUint64(0, true));
 			const _a2 = Number(_view(_zcoords, 8).getBigUint64(0, true));
@@ -25213,7 +25224,7 @@ export class TPoint extends TGeo {
 				if (_a2) { const _arr = _a2; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o2.push(_v.getFloat64(_i * 8, true)); }
 				const _o3: TimestampTz[] = [];
 				if (_a3) { const _arr = _a3; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o3.push(_v.getBigInt64(_i * 8, true)); }
-				return [_o0, _o1, _o2, _o3];
+				return { xcoords: _o0, ycoords: _o1, zcoords: _o2, times: _o3 };
 			} finally {
 				if (_a0) _free(_a0);
 				if (_a1) _free(_a1);
