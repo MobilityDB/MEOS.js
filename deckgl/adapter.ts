@@ -58,7 +58,7 @@ export interface MfjsonSource {
 // `TGeomPoint` or `TGeogPoint`.
 export interface CoordsSource {
 	interp(): string;
-	coords(): [number[], number[], number[], TimestampTz[]];
+	coords(): { readonly xcoords: number[]; readonly ycoords: number[]; readonly times: TimestampTz[] };
 	sequences(): unknown[];
 }
 
@@ -104,11 +104,11 @@ interface Segment {
 // converts the first one and the others follow by their difference from it, one
 // call into MEOS per segment.
 function segmentOfCoords(t: CoordsSource): Segment {
-	const [x, y, , times] = t.coords();
+	const { xcoords, ycoords, times } = t.coords();
 	const first = times[0];
 	const origin = timestamptz_to_unix_us(first);
 	return {
-		path: x.map((xi, i) => [xi, y[i]] as [number, number]),
+		path: xcoords.map((x, i) => [x, ycoords[i]] as [number, number]),
 		ms: times.map(ts => Number(origin + (ts - first)) / 1000),
 	};
 }

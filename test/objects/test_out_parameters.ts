@@ -73,6 +73,19 @@ describe('generated object layer: arrays MEOS fills beside the one it answers', 
 		rows.forEach(r => r.value.free());
 	});
 
+	it('answers the instants of a point as the arrays of one record', () => {
+		for (const [text, z] of [
+			['[Point(1 2)@2000-01-01, Point(3 4)@2000-01-02]', []],
+			['[Point Z(1 2 3)@2000-01-01, Point Z(3 4 6)@2000-01-02]', [3, 6]],
+		] as const) {
+			const coords = TGeomPoint.fromText(text).coords();
+			assert.deepEqual(coords.xcoords, [1, 3]);
+			assert.deepEqual(coords.ycoords, [2, 4]);
+			assert.deepEqual(coords.zcoords, z);
+			assert.equal(coords.times[1] - coords.times[0], 86_400_000_000n);
+		}
+	});
+
 	it('dumps the values of a band, a nodata pixel null', () => {
 		using raster = Raster.fromHexWKB(RASTER_VALUES)!;
 		// raster_dump_values answers every pixel and flags the nodata ones, as
