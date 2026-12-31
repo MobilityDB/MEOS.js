@@ -6,7 +6,7 @@
 
 <div align="center">
     
-**[Documentation](https://mobilitydb.github.io/MEOS.js/) · [Examples](https://github.com/MobilityDB/MEOS.js-examples) · [MobilityDB](https://mobilitydb.com/)**
+**[Documentation](https://mobilitydb.github.io/MEOS.js/) · [Examples](https://github.com/MobilityDB/MEOS.js-Examples) · [MobilityDB](https://mobilitydb.com/)**
 
 </div>
 
@@ -297,7 +297,7 @@ const served = await tgeompointsFromCollection('http://localhost:8080', 'trips')
 const position = positionAt(trips[0], trips[0].startTimestamptz());   // [x, y] | null
 ```
 
-The viewers of the ecosystem are built on it: [MobilityLeaflet](https://github.com/MobilityDB/MobilityLeaflet), [MobilityOpenLayers](https://github.com/MobilityDB/MobilityOpenLayers), [MobilityGeoServer](https://github.com/MobilityDB/MobilityGeoServer) and [MobilityDeck](https://github.com/MobilityDB/MobilityDeck). Since [MobilityAPI](https://github.com/MobilityDB/MobilityAPI) serves the trips of MobilityDB and of the other engines, each of them plays the trips of any engine.
+The viewers of the ecosystem are built on it: [MobilityLeaflet](https://github.com/MobilityDB/MobilityLeaflet), [MobilityOpenLayers](https://github.com/MobilityDB/MobilityOpenLayers), [MobilityWMS](https://github.com/MobilityDB/MobilityWMS) and [MobilityDeck](https://github.com/MobilityDB/MobilityDeck). Since [MobilityAPI](https://github.com/MobilityDB/MobilityAPI) serves the trips of MobilityDB and of the other engines, each of them plays the trips of any engine.
 
 See the [Viewers guide](https://mobilitydb.github.io/MEOS.js/guide/viewer) for each function and an animation.
 
@@ -358,11 +358,11 @@ See the [DeckGL guide](https://mobilitydb.github.io/MEOS.js/guide/deckgl) for th
 
 ## Use Case Examples
 
-A complete, animated end-to-end demo (MEOS.js → adapter → `TripsLayer` interleaved over MapLibre, with in-browser zone/time/speed controls) lives in the [MEOS.js-examples](https://github.com/MobilityDB/MEOS.js-examples) repository.
+A complete, animated end-to-end demo (MEOS.js → adapter → `TripsLayer` interleaved over MapLibre, with in-browser zone/time/speed controls) lives in the [MEOS.js-Examples](https://github.com/MobilityDB/MEOS.js-Examples) repository.
 
 ### Ports of the MEOS examples
 
-[MEOS.js-examples](https://github.com/MobilityDB/MEOS.js-examples) holds the ports of the C programs of MobilityDB's `meos/examples`, a comparison of each with its C program, and the browser demos and notebooks.
+[MEOS.js-Examples](https://github.com/MobilityDB/MEOS.js-Examples) holds the ports of the C programs of MobilityDB's `meos/examples`, a comparison of each with its C program, and the browser demos and notebooks.
 
 [Span]: https://mobilitydb.github.io/MEOS.js/api/classes/Span
 [SpanSet]: https://mobilitydb.github.io/MEOS.js/api/classes/SpanSet
