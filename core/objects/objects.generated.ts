@@ -22704,6 +22704,11 @@ export class TCBuffer extends TSpatial {
 		return (super.tNotEqual as unknown as (arg0?: Temporal) => Temporal | null)(cb as Temporal);
 	}
 
+	/** MEOS: tcbuffer_to_geomeas */
+	toGeomeas(): Geo {
+		return wrapGeo(F.tcbuffer_to_geomeas(this.ptr)) as Geo;
+	}
+
 	/** MEOS: tcbuffer_to_tfloat */
 	toTfloat(): Temporal {
 		return wrapTemporal(F.tcbuffer_to_tfloat(this.ptr)) as Temporal;
@@ -25150,6 +25155,11 @@ export class TGeo extends TSpatial {
 		return (super.tNotEqual as unknown as (arg0?: Temporal) => Temporal | null)(gs as Temporal);
 	}
 
+	/** MEOS: tgeo_to_geomeas */
+	toGeomeas(): Geo {
+		return wrapGeo(F.tgeo_to_geomeas(this.ptr)) as Geo;
+	}
+
 	/** MEOS: tgeo_translate */
 	translate(deltax: number, deltay: number, deltaz: number): this {
 		return wrapTemporal(F.tgeo_translate(this.ptr, deltax, deltay, deltaz)) as this;
@@ -25417,11 +25427,6 @@ export class TPoint extends TGeo {
 	/** MEOS: tpoint_tfloat_to_geomeas */
 	tfloatToGeomeas(measure: Temporal, segmentize: boolean = false): Geo | null {
 		return wrapGeoOrNull(F.tpoint_tfloat_to_geomeas(this.ptr, (measure?.ptr ?? 0), segmentize)) as Geo | null;
-	}
-
-	/** MEOS: tpoint_to_geomeas */
-	toGeomeas(segmentize: boolean): Geo {
-		return wrapGeo(F.tpoint_to_geomeas(this.ptr, segmentize)) as Geo;
 	}
 
 	/** MEOS: tpoint_trajectory */
@@ -25821,11 +25826,6 @@ export class TGeogPoint extends TPoint {
 	/** MEOS: tne_tgeo_geo, which answers a TBool for a TGeogPoint */
 	override tNotEqual(gs: Geo | Temporal): TBool | null {
 		return (super.tNotEqual as unknown as (arg0?: Geo | Temporal) => Temporal | null)(gs) as TBool | null;
-	}
-
-	/** MEOS: tpoint_to_geomeas, which answers a Geography for a TGeogPoint */
-	override toGeomeas(segmentize: boolean): Geography {
-		return super.toGeomeas(segmentize) as Geography;
 	}
 
 	/** MEOS: tgeogpoint_to_tgeography */
@@ -26272,6 +26272,11 @@ export class TGeography extends TGeo {
 	/** MEOS: tne_tgeo_geo, which answers a TBool for a TGeography */
 	override tNotEqual(gs: Geo | Temporal): TBool | null {
 		return (super.tNotEqual as unknown as (arg0?: Geo | Temporal) => Temporal | null)(gs) as TBool | null;
+	}
+
+	/** MEOS: tgeo_to_geomeas, which answers a Geography for a TGeography */
+	override toGeomeas(): Geography {
+		return super.toGeomeas() as Geography;
 	}
 
 	/** MEOS: tgeography_to_tgeogpoint */
@@ -26892,11 +26897,6 @@ export class TGeomPoint extends TPoint {
 	/** MEOS: tne_tgeo_geo, which answers a TBool for a TGeomPoint */
 	override tNotEqual(gs: Geo | Temporal): TBool | null {
 		return (super.tNotEqual as unknown as (arg0?: Geo | Temporal) => Temporal | null)(gs) as TBool | null;
-	}
-
-	/** MEOS: tpoint_to_geomeas, which answers a Geometry for a TGeomPoint */
-	override toGeomeas(segmentize: boolean): Geometry {
-		return super.toGeomeas(segmentize) as Geometry;
 	}
 
 	/** MEOS: tgeompoint_to_tgeogpoint */
@@ -27661,6 +27661,11 @@ export class TGeometry extends TGeo {
 	/** MEOS: tne_tgeo_geo, which answers a TBool for a TGeometry */
 	override tNotEqual(gs: Geo | Temporal): TBool | null {
 		return (super.tNotEqual as unknown as (arg0?: Geo | Temporal) => Temporal | null)(gs) as TBool | null;
+	}
+
+	/** MEOS: tgeo_to_geomeas, which answers a Geometry for a TGeometry */
+	override toGeomeas(): Geometry {
+		return super.toGeomeas() as Geometry;
 	}
 
 	/** MEOS: tgeometry_to_tcbuffer */

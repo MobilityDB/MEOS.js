@@ -10696,6 +10696,11 @@ int tpoint_tfloat_to_geomeas_w(const Temporal * tpoint, const Temporal * measure
 }
 
 EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * tgeo_to_geomeas_w(const Temporal * temp) {
+  return tgeo_to_geomeas(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
 GSERIALIZED * tpoint_to_geomeas_w(const Temporal * tpoint, int segmentize) {
   return tpoint_to_geomeas(tpoint, (bool) segmentize);
 }
@@ -12523,6 +12528,11 @@ SpanSet ** tcbuffer_unnest_w(const Temporal * temp, Cbuffer *** values, int * co
 EMSCRIPTEN_KEEPALIVE
 Temporal * tcbuffer_to_tfloat_w(const Temporal * temp) {
   return tcbuffer_to_tfloat(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * tcbuffer_to_geomeas_w(const Temporal * temp) {
+  return tcbuffer_to_geomeas(temp);
 }
 
 EMSCRIPTEN_KEEPALIVE

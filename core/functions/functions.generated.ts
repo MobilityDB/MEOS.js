@@ -12183,6 +12183,12 @@ export function tpoint_tfloat_to_geomeas(tpoint: Ptr, measure: Ptr, segmentize: 
 	return readAnswer(_out => call<number>('tpoint_tfloat_to_geomeas_w', 'number', [ptrArgType(), ptrArgType(), 'number', ptrArgType()], [ptrArgVal(tpoint), ptrArgVal(measure), segmentize ? 1 : 0, ptrArgVal(_out)]), _v => Number(_v.getBigUint64(0, true)));
 }
 
+export function tgeo_to_geomeas(temp: Ptr): Ptr {
+	const _r = callPtr('tgeo_to_geomeas_w', [ptrArgType()], [ptrArgVal(temp)]);
+	checkMeosError();
+	return _r;
+}
+
 export function tpoint_to_geomeas(tpoint: Ptr, segmentize: boolean): Ptr {
 	const _r = callPtr('tpoint_to_geomeas_w', [ptrArgType(), 'number'], [ptrArgVal(tpoint), segmentize ? 1 : 0]);
 	checkMeosError();
@@ -14298,6 +14304,12 @@ export function tcbuffer_unnest(temp: Ptr, values: Ptr, count: Ptr): Ptr {
 
 export function tcbuffer_to_tfloat(temp: Ptr): Ptr {
 	const _r = callPtr('tcbuffer_to_tfloat_w', [ptrArgType()], [ptrArgVal(temp)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tcbuffer_to_geomeas(temp: Ptr): Ptr {
+	const _r = callPtr('tcbuffer_to_geomeas_w', [ptrArgType()], [ptrArgVal(temp)]);
 	checkMeosError();
 	return _r;
 }
