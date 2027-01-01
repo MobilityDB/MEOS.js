@@ -14252,6 +14252,12 @@ export function union_set_cbuffer(s: Ptr, cb: Ptr): Ptr {
 	return _r;
 }
 
+export function distance_set_cbuffer(s: Ptr, cb: Ptr): number {
+	const _r = call<number>('distance_set_cbuffer_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(cb)]);
+	checkMeosError();
+	return _r;
+}
+
 export function distance_cbufferset_cbufferset(s1: Ptr, s2: Ptr): number {
 	const _r = call<number>('distance_cbufferset_cbufferset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s1), ptrArgVal(s2)]);
 	checkMeosError();
@@ -17784,6 +17790,12 @@ export function union_set_npoint(s: Ptr, np: Ptr): Ptr {
 	return _r;
 }
 
+export function distance_set_npoint(s: Ptr, np: Ptr): number {
+	const _r = call<number>('distance_set_npoint_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(np)]);
+	checkMeosError();
+	return _r;
+}
+
 export function distance_npointset_npointset(s1: Ptr, s2: Ptr): number {
 	const _r = call<number>('distance_npointset_npointset_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s1), ptrArgVal(s2)]);
 	checkMeosError();
@@ -18361,6 +18373,12 @@ export function pcpoint_get_pcid(pt: Ptr): number {
 	return _r;
 }
 
+export function pcpoint_srid(pt: Ptr): number {
+	const _r = call<number>('pcpoint_srid_w', 'number', [ptrArgType()], [ptrArgVal(pt)]);
+	checkMeosError();
+	return _r;
+}
+
 export function pcpoint_hash(pt: Ptr): number {
 	const _r = (call<number>('pcpoint_hash_w', 'number', [ptrArgType()], [ptrArgVal(pt)])) >>> 0;
 	checkMeosError();
@@ -18628,6 +18646,12 @@ export function pcpatch_copy(pa: Ptr): Ptr {
 
 export function pcpatch_get_pcid(pa: Ptr): number {
 	const _r = (call<number>('pcpatch_get_pcid_w', 'number', [ptrArgType()], [ptrArgVal(pa)])) >>> 0;
+	checkMeosError();
+	return _r;
+}
+
+export function pcpatch_srid(pa: Ptr): number {
+	const _r = call<number>('pcpatch_srid_w', 'number', [ptrArgType()], [ptrArgVal(pa)]);
 	checkMeosError();
 	return _r;
 }
@@ -19600,6 +19624,18 @@ export function tpcpatch_minus_tpcbox_fine(temp: Ptr, bbox: Ptr, border_inc: boo
 	return _r;
 }
 
+export function tpcpatch_at_geometry(temp: Ptr, gs: Ptr): Ptr {
+	const _r = callPtr('tpcpatch_at_geometry_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tpcpatch_minus_geometry(temp: Ptr, gs: Ptr): Ptr {
+	const _r = callPtr('tpcpatch_minus_geometry_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
+	checkMeosError();
+	return _r;
+}
+
 export function tpcpatch_pcid(temp: Ptr): number {
 	const _r = (call<number>('tpcpatch_pcid_w', 'number', [ptrArgType()], [ptrArgVal(temp)])) >>> 0;
 	checkMeosError();
@@ -19620,6 +19656,12 @@ export function tpcpatch_end_num_points(temp: Ptr): number {
 
 export function tpcpatch_num_points(temp: Ptr): bigint {
 	const _r = call<bigint>('tpcpatch_num_points_w', 'bigint', [ptrArgType()], [ptrArgVal(temp)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tpcpatch_points(temp: Ptr, times: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('tpcpatch_points_w', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(times), ptrArgVal(count)]);
 	checkMeosError();
 	return _r;
 }
@@ -20296,6 +20338,12 @@ export function eintersects_tpcpoint_geo(temp: Ptr, gs: Ptr): boolean {
 	return _r;
 }
 
+export function eintersects_tpcpatch_geo(temp: Ptr, gs: Ptr): boolean {
+	const _r = call<number>('eintersects_tpcpatch_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]) !== 0;
+	checkMeosError();
+	return _r;
+}
+
 export function nad_tpcpoint_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('nad_tpcpoint_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
 	checkMeosError();
@@ -20835,6 +20883,12 @@ export function union_pose_set(pose: Ptr, s: Ptr): Ptr {
 
 export function union_set_pose(s: Ptr, pose: Ptr): Ptr {
 	const _r = callPtr('union_set_pose_w', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(pose)]);
+	checkMeosError();
+	return _r;
+}
+
+export function distance_set_pose(s: Ptr, pose: Ptr): number {
+	const _r = call<number>('distance_set_pose_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(pose)]);
 	checkMeosError();
 	return _r;
 }
@@ -21619,6 +21673,12 @@ export function union_posechain_set(pc: Ptr, s: Ptr): Ptr {
 
 export function union_set_posechain(s: Ptr, pc: Ptr): Ptr {
 	const _r = callPtr('union_set_posechain_w', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(pc)]);
+	checkMeosError();
+	return _r;
+}
+
+export function distance_set_posechain(s: Ptr, pc: Ptr): number {
+	const _r = call<number>('distance_set_posechain_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(s), ptrArgVal(pc)]);
 	checkMeosError();
 	return _r;
 }
@@ -23039,6 +23099,18 @@ export function raster_value_count(rast: Ptr, band: number, exclude_nodata: bool
 	return _r;
 }
 
+export function raster_value_count_value(rast: Ptr, band: number, exclude_nodata: boolean, searchvalue: number, roundto: number): number {
+	const _r = (call<number>('raster_value_count_value_w', 'number', [ptrArgType(), 'number', 'number', 'number', 'number'], [ptrArgVal(rast), band, exclude_nodata ? 1 : 0, searchvalue, roundto])) >>> 0;
+	checkMeosError();
+	return _r;
+}
+
+export function raster_value_percent_value(rast: Ptr, band: number, exclude_nodata: boolean, searchvalue: number, roundto: number): number {
+	const _r = call<number>('raster_value_percent_value_w', 'number', [ptrArgType(), 'number', 'number', 'number', 'number'], [ptrArgVal(rast), band, exclude_nodata ? 1 : 0, searchvalue, roundto]);
+	checkMeosError();
+	return _r;
+}
+
 export function raster_set_values(rast: Ptr, band: number, x: number, y: number, width: number, height: number, values: Ptr, nodata: Ptr, noset: Ptr, nosetwidth: number, nosetheight: number, count: number, keepnodata: boolean): Ptr {
 	const _r = callPtr('raster_set_values_w', [ptrArgType(), 'number', 'number', 'number', 'number', 'number', ptrArgType(), ptrArgType(), ptrArgType(), 'number', 'number', 'number', 'number'], [ptrArgVal(rast), band, x, y, width, height, ptrArgVal(values), ptrArgVal(nodata), ptrArgVal(noset), nosetwidth, nosetheight, count, keepnodata ? 1 : 0]);
 	checkMeosError();
@@ -24214,6 +24286,30 @@ export function acontains_geo_trgeometry(gs: Ptr, temp: Ptr): number | null {
 	return _r < 0 ? null : _r;
 }
 
+export function econtains_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
+	const _r = call<number>('econtains_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
+	checkMeosError();
+	return _r < 0 ? null : _r;
+}
+
+export function acontains_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
+	const _r = call<number>('acontains_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
+	checkMeosError();
+	return _r < 0 ? null : _r;
+}
+
+export function econtains_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
+	const _r = call<number>('econtains_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
+	checkMeosError();
+	return _r < 0 ? null : _r;
+}
+
+export function acontains_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
+	const _r = call<number>('acontains_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
+	checkMeosError();
+	return _r < 0 ? null : _r;
+}
+
 export function ecovers_geo_trgeometry(gs: Ptr, temp: Ptr): number | null {
 	const _r = call<number>('ecovers_geo_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
@@ -24234,6 +24330,18 @@ export function ecovers_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 
 export function acovers_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('acovers_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
+	checkMeosError();
+	return _r < 0 ? null : _r;
+}
+
+export function ecovers_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
+	const _r = call<number>('ecovers_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
+	checkMeosError();
+	return _r < 0 ? null : _r;
+}
+
+export function acovers_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
+	const _r = call<number>('acovers_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
 	return _r < 0 ? null : _r;
 }
@@ -24270,6 +24378,18 @@ export function etouches_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 
 export function atouches_trgeometry_geo(temp: Ptr, gs: Ptr): number | null {
 	const _r = call<number>('atouches_trgeometry_geo_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
+	checkMeosError();
+	return _r < 0 ? null : _r;
+}
+
+export function etouches_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
+	const _r = call<number>('etouches_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
+	checkMeosError();
+	return _r < 0 ? null : _r;
+}
+
+export function atouches_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): number | null {
+	const _r = call<number>('atouches_trgeometry_trgeometry_w', 'number', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
 	return _r < 0 ? null : _r;
 }
