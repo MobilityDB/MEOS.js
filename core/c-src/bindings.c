@@ -4415,6 +4415,11 @@ SpanStats * span_stats_deserialize_w(const uint8 * bytes, size_t size) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+SpanStats * span_stats_finalfn_w(const StatsState * state) {
+  return span_stats_finalfn(state);
+}
+
+EMSCRIPTEN_KEEPALIVE
 void span_stats_free_w(SpanStats * stats) {
   span_stats_free(stats);
 }
@@ -4442,6 +4447,26 @@ double span_stats_sel_w(const SpanStats * stats, MeosOper oper, const Span * s) 
 EMSCRIPTEN_KEEPALIVE
 uint8 * span_stats_serialize_w(const SpanStats * stats, size_t * size_out) {
   return span_stats_serialize(stats, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
+StatsState * span_stats_transfn_w(StatsState * state, const Span * s, int nbins) {
+  return span_stats_transfn(state, s, nbins);
+}
+
+EMSCRIPTEN_KEEPALIVE
+StatsState * stats_combinefn_w(StatsState * state1, const StatsState * state2) {
+  return stats_combinefn(state1, state2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+StatsState * statsstate_deserialize_w(const uint8 * bytes, size_t size) {
+  return statsstate_deserialize(bytes, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint8 * statsstate_serialize_w(const StatsState * state, size_t * size_out) {
+  return statsstate_serialize(state, size_out);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -8748,6 +8773,11 @@ TemporalStats * temporal_stats_deserialize_w(const uint8 * bytes, size_t size) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+TemporalStats * temporal_stats_finalfn_w(const StatsState * state) {
+  return temporal_stats_finalfn(state);
+}
+
+EMSCRIPTEN_KEEPALIVE
 void temporal_stats_free_w(TemporalStats * stats) {
   temporal_stats_free(stats);
 }
@@ -8775,6 +8805,11 @@ uint8 * temporal_stats_serialize_w(const TemporalStats * stats, size_t * size_ou
 EMSCRIPTEN_KEEPALIVE
 SpanStats * temporal_stats_time_w(const TemporalStats * stats) {
   return temporal_stats_time(stats);
+}
+
+EMSCRIPTEN_KEEPALIVE
+StatsState * temporal_stats_transfn_w(StatsState * state, const Temporal * temp, int nbins) {
+  return temporal_stats_transfn(state, temp, nbins);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -11954,8 +11989,18 @@ NDStats * geo_stats_deserialize_w(const uint8 * bytes, size_t size) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+NDStats * geo_stats_finalfn_w(const StatsState * state) {
+  return geo_stats_finalfn(state);
+}
+
+EMSCRIPTEN_KEEPALIVE
 void geo_stats_free_w(NDStats * stats) {
   geo_stats_free(stats);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * geo_stats_histogram_w(const NDStats * stats, double ** values, int * count) {
+  return geo_stats_histogram(stats, values, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -11979,8 +12024,18 @@ uint8 * geo_stats_serialize_w(const NDStats * stats, size_t * size_out) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+StatsState * geo_stats_transfn_w(StatsState * state, const GSERIALIZED * gs, int nbins) {
+  return geo_stats_transfn(state, gs, nbins);
+}
+
+EMSCRIPTEN_KEEPALIVE
 NDStats * tspatial_stats_deserialize_w(const uint8 * bytes, size_t size) {
   return tspatial_stats_deserialize(bytes, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+NDStats * tspatial_stats_finalfn_w(const StatsState * state) {
+  return tspatial_stats_finalfn(state);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -12011,6 +12066,11 @@ double tspatial_stats_sel_w(const NDStats * space, const TemporalStats * time, M
 EMSCRIPTEN_KEEPALIVE
 uint8 * tspatial_stats_serialize_w(const NDStats * stats, size_t * size_out) {
   return tspatial_stats_serialize(stats, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
+StatsState * tspatial_stats_transfn_w(StatsState * state, const Temporal * temp, int nbins) {
+  return tspatial_stats_transfn(state, temp, nbins);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -21015,6 +21075,36 @@ GSERIALIZED * shortestline_trgeometry_trgeometry_w(const Temporal * temp1, const
 }
 
 EMSCRIPTEN_KEEPALIVE
+Temporal * tcontains_geo_trgeometry_w(const GSERIALIZED * gs, const Temporal * temp) {
+  return tcontains_geo_trgeometry(gs, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tcontains_trgeometry_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
+  return tcontains_trgeometry_geo(temp, gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tcontains_trgeometry_trgeometry_w(const Temporal * temp1, const Temporal * temp2) {
+  return tcontains_trgeometry_trgeometry(temp1, temp2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tcovers_geo_trgeometry_w(const GSERIALIZED * gs, const Temporal * temp) {
+  return tcovers_geo_trgeometry(gs, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tcovers_trgeometry_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
+  return tcovers_trgeometry_geo(temp, gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tcovers_trgeometry_trgeometry_w(const Temporal * temp1, const Temporal * temp2) {
+  return tcovers_trgeometry_trgeometry(temp1, temp2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Temporal * tdisjoint_geo_trgeometry_w(const GSERIALIZED * gs, const Temporal * temp) {
   return tdisjoint_geo_trgeometry(gs, temp);
 }
@@ -21042,6 +21132,21 @@ Temporal * tintersects_trgeometry_geo_w(const Temporal * temp, const GSERIALIZED
 EMSCRIPTEN_KEEPALIVE
 Temporal * tintersects_trgeometry_trgeometry_w(const Temporal * temp1, const Temporal * temp2) {
   return tintersects_trgeometry_trgeometry(temp1, temp2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * ttouches_geo_trgeometry_w(const GSERIALIZED * gs, const Temporal * temp) {
+  return ttouches_geo_trgeometry(gs, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * ttouches_trgeometry_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
+  return ttouches_trgeometry_geo(temp, gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * ttouches_trgeometry_trgeometry_w(const Temporal * temp1, const Temporal * temp2) {
+  return ttouches_trgeometry_trgeometry(temp1, temp2);
 }
 
 EMSCRIPTEN_KEEPALIVE

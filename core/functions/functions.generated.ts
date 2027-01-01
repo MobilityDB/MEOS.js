@@ -5182,6 +5182,12 @@ export function span_stats_deserialize(bytes: Ptr, size: bigint): Ptr {
 	return _r;
 }
 
+export function span_stats_finalfn(state: Ptr): Ptr {
+	const _r = callPtr('span_stats_finalfn_w', [ptrArgType()], [ptrArgVal(state)]);
+	checkMeosError();
+	return _r;
+}
+
 export function span_stats_free(stats: Ptr): void {
 	call<void>('span_stats_free_w', null, [ptrArgType()], [ptrArgVal(stats)]);
 	checkMeosError();
@@ -5213,6 +5219,30 @@ export function span_stats_sel(stats: Ptr, oper: number, s: Ptr): number {
 
 export function span_stats_serialize(stats: Ptr, size_out: Ptr): Ptr {
 	const _r = callPtr('span_stats_serialize_w', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(size_out)]);
+	checkMeosError();
+	return _r;
+}
+
+export function span_stats_transfn(state: Ptr, s: Ptr, nbins: number): Ptr {
+	const _r = callPtr('span_stats_transfn_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(state), ptrArgVal(s), nbins]);
+	checkMeosError();
+	return _r;
+}
+
+export function stats_combinefn(state1: Ptr, state2: Ptr): Ptr {
+	const _r = callPtr('stats_combinefn_w', [ptrArgType(), ptrArgType()], [ptrArgVal(state1), ptrArgVal(state2)]);
+	checkMeosError();
+	return _r;
+}
+
+export function statsstate_deserialize(bytes: Ptr, size: bigint): Ptr {
+	const _r = callPtr('statsstate_deserialize_w', [ptrArgType(), 'bigint'], [ptrArgVal(bytes), size]);
+	checkMeosError();
+	return _r;
+}
+
+export function statsstate_serialize(state: Ptr, size_out: Ptr): Ptr {
+	const _r = callPtr('statsstate_serialize_w', [ptrArgType(), ptrArgType()], [ptrArgVal(state), ptrArgVal(size_out)]);
 	checkMeosError();
 	return _r;
 }
@@ -10040,6 +10070,12 @@ export function temporal_stats_deserialize(bytes: Ptr, size: bigint): Ptr {
 	return _r;
 }
 
+export function temporal_stats_finalfn(state: Ptr): Ptr {
+	const _r = callPtr('temporal_stats_finalfn_w', [ptrArgType()], [ptrArgVal(state)]);
+	checkMeosError();
+	return _r;
+}
+
 export function temporal_stats_free(stats: Ptr): void {
 	call<void>('temporal_stats_free_w', null, [ptrArgType()], [ptrArgVal(stats)]);
 	checkMeosError();
@@ -10071,6 +10107,12 @@ export function temporal_stats_serialize(stats: Ptr, size_out: Ptr): Ptr {
 
 export function temporal_stats_time(stats: Ptr): Ptr {
 	const _r = callPtr('temporal_stats_time_w', [ptrArgType()], [ptrArgVal(stats)]);
+	checkMeosError();
+	return _r;
+}
+
+export function temporal_stats_transfn(state: Ptr, temp: Ptr, nbins: number): Ptr {
+	const _r = callPtr('temporal_stats_transfn_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(state), ptrArgVal(temp), nbins]);
 	checkMeosError();
 	return _r;
 }
@@ -13663,9 +13705,21 @@ export function geo_stats_deserialize(bytes: Ptr, size: bigint): Ptr {
 	return _r;
 }
 
+export function geo_stats_finalfn(state: Ptr): Ptr {
+	const _r = callPtr('geo_stats_finalfn_w', [ptrArgType()], [ptrArgVal(state)]);
+	checkMeosError();
+	return _r;
+}
+
 export function geo_stats_free(stats: Ptr): void {
 	call<void>('geo_stats_free_w', null, [ptrArgType()], [ptrArgVal(stats)]);
 	checkMeosError();
+}
+
+export function geo_stats_histogram(stats: Ptr, values: Ptr, count: Ptr): Ptr {
+	const _r = callPtr('geo_stats_histogram_w', [ptrArgType(), ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(values), ptrArgVal(count)]);
+	checkMeosError();
+	return _r;
 }
 
 export function geo_stats_joinsel(stats1: Ptr, oper: number, stats2: Ptr): number {
@@ -13692,8 +13746,20 @@ export function geo_stats_serialize(stats: Ptr, size_out: Ptr): Ptr {
 	return _r;
 }
 
+export function geo_stats_transfn(state: Ptr, gs: Ptr, nbins: number): Ptr {
+	const _r = callPtr('geo_stats_transfn_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(state), ptrArgVal(gs), nbins]);
+	checkMeosError();
+	return _r;
+}
+
 export function tspatial_stats_deserialize(bytes: Ptr, size: bigint): Ptr {
 	const _r = callPtr('tspatial_stats_deserialize_w', [ptrArgType(), 'bigint'], [ptrArgVal(bytes), size]);
+	checkMeosError();
+	return _r;
+}
+
+export function tspatial_stats_finalfn(state: Ptr): Ptr {
+	const _r = callPtr('tspatial_stats_finalfn_w', [ptrArgType()], [ptrArgVal(state)]);
 	checkMeosError();
 	return _r;
 }
@@ -13729,6 +13795,12 @@ export function tspatial_stats_sel(space: Ptr, time: Ptr, oper: number, bbox: Pt
 
 export function tspatial_stats_serialize(stats: Ptr, size_out: Ptr): Ptr {
 	const _r = callPtr('tspatial_stats_serialize_w', [ptrArgType(), ptrArgType()], [ptrArgVal(stats), ptrArgVal(size_out)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tspatial_stats_transfn(state: Ptr, temp: Ptr, nbins: number): Ptr {
+	const _r = callPtr('tspatial_stats_transfn_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(state), ptrArgVal(temp), nbins]);
 	checkMeosError();
 	return _r;
 }
@@ -23902,6 +23974,42 @@ export function shortestline_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): Ptr 
 	return _r;
 }
 
+export function tcontains_geo_trgeometry(gs: Ptr, temp: Ptr): Ptr {
+	const _r = callPtr('tcontains_geo_trgeometry_w', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tcontains_trgeometry_geo(temp: Ptr, gs: Ptr): Ptr {
+	const _r = callPtr('tcontains_trgeometry_geo_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tcontains_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): Ptr {
+	const _r = callPtr('tcontains_trgeometry_trgeometry_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tcovers_geo_trgeometry(gs: Ptr, temp: Ptr): Ptr {
+	const _r = callPtr('tcovers_geo_trgeometry_w', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tcovers_trgeometry_geo(temp: Ptr, gs: Ptr): Ptr {
+	const _r = callPtr('tcovers_trgeometry_geo_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
+	checkMeosError();
+	return _r;
+}
+
+export function tcovers_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): Ptr {
+	const _r = callPtr('tcovers_trgeometry_trgeometry_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
+	checkMeosError();
+	return _r;
+}
+
 export function tdisjoint_geo_trgeometry(gs: Ptr, temp: Ptr): Ptr {
 	const _r = callPtr('tdisjoint_geo_trgeometry_w', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
 	checkMeosError();
@@ -23934,6 +24042,24 @@ export function tintersects_trgeometry_geo(temp: Ptr, gs: Ptr): Ptr {
 
 export function tintersects_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): Ptr {
 	const _r = callPtr('tintersects_trgeometry_trgeometry_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
+	checkMeosError();
+	return _r;
+}
+
+export function ttouches_geo_trgeometry(gs: Ptr, temp: Ptr): Ptr {
+	const _r = callPtr('ttouches_geo_trgeometry_w', [ptrArgType(), ptrArgType()], [ptrArgVal(gs), ptrArgVal(temp)]);
+	checkMeosError();
+	return _r;
+}
+
+export function ttouches_trgeometry_geo(temp: Ptr, gs: Ptr): Ptr {
+	const _r = callPtr('ttouches_trgeometry_geo_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp), ptrArgVal(gs)]);
+	checkMeosError();
+	return _r;
+}
+
+export function ttouches_trgeometry_trgeometry(temp1: Ptr, temp2: Ptr): Ptr {
+	const _r = callPtr('ttouches_trgeometry_trgeometry_w', [ptrArgType(), ptrArgType()], [ptrArgVal(temp1), ptrArgVal(temp2)]);
 	checkMeosError();
 	return _r;
 }
