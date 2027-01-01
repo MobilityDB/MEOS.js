@@ -600,12 +600,6 @@ export interface H3IndexTsTzSpanSet {
 	readonly time: TsTzSpanSet;
 }
 
-/** The cells of the histogram of spatial statistics as parallel arrays: the box of each cell and its value. */
-export interface HistogramCells {
-	readonly boxes: STBox[];
-	readonly values: number[];
-}
-
 /** An entry a nearest-neighbour walk of an index answers: its id and its distance to the query. */
 export interface IndexNeighbor {
 	readonly id: bigint;
@@ -952,6 +946,12 @@ export interface TimeTS2Cell {
 export interface TimeTText {
 	readonly time: TimestampTz;
 	readonly temp: TText;
+}
+
+/** A row of `tspatialStatsHistogram`. */
+export interface TspatialStatsHistogram {
+	readonly cell: STBox;
+	readonly value: number;
 }
 
 /** A row of `valueCount`. */
@@ -9884,6 +9884,34 @@ export class NDStats extends Value {
 	freeGeo(): void {
 		F.geo_stats_free(this.ptr);
 		_giveUp(this);
+	}
+
+	/** MEOS: tspatial_stats_histogram */
+	histogram(): TspatialStatsHistogram[] {
+		const _answered = ((): [STBox[], number[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
+			try {
+				const _a0 = F.tspatial_stats_histogram(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: STBox[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 80); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSTBox(_copy(_arr + _i * 80, 80)) as STBox); }
+					const _o1: number[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getFloat64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
+			} finally {
+				_free(_values);
+				_free(_count);
+			}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): TspatialStatsHistogram => ({ cell: _answered[0][_i], value: _answered[1][_i] }));
 	}
 
 	/** MEOS: geo_stats_histogram */
