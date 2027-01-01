@@ -117,6 +117,11 @@ export const S2_NUM_FACES = 6;
 /** The C macro S2_TOKEN_MAXLEN of meos_s2cell.h */
 export const S2_TOKEN_MAXLEN = 16;
 
+// === stats_state.h ===
+
+/** The C macro STATS_DEFAULT_NBINS of stats_state.h */
+export const STATS_DEFAULT_NBINS = 100;
+
 // === temporal.h ===
 
 /** The C macro GET_MAX of temporal.h */
