@@ -576,6 +576,12 @@ export interface GeomTsTzSpanSet {
 	readonly time: TsTzSpanSet;
 }
 
+/** A row of `geoStatsHistogram`. */
+export interface GeoStatsHistogram {
+	readonly cell: STBox;
+	readonly value: number;
+}
+
 /** A row of `h3index_tgeogpoint`. */
 export interface H3IndexTGeogPoint {
 	readonly cell: H3Index;
@@ -2040,6 +2046,13 @@ export class Span extends Collection {
 	/** MEOS: span_from_hexwkb */
 	static fromHexWKB(hexwkb: string): Span {
 		return wrapSpan(F.span_from_hexwkb(hexwkb)) as Span;
+	}
+
+	/** Aggregate spanStats: MEOS span_stats_transfn over the values, then span_stats_finalfn */
+	static spanStats(values: Span[], nbins: number): SpanStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.span_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapSpanStatsOrNull(F.span_stats_finalfn(_state)) as SpanStats | null;
 	}
 
 	/** Aggregate spanUnionAgg: MEOS span_union_transfn over the values, then spanset_union_finalfn */
@@ -6365,6 +6378,13 @@ export class Geo extends Value {
 		return wrapGeo(F.geo_from_text(wkt, srid)) as Geo;
 	}
 
+	/** Aggregate geoStats: MEOS geo_stats_transfn over the values, then geo_stats_finalfn */
+	static geoStats(values: Geo[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.geo_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.geo_stats_finalfn(_state)) as NDStats | null;
+	}
+
 	/** MEOS: geo_makeline_garray */
 	static makelineGarray(gsarr: Geo[]): Geo | null {
 		_refuseNull(gsarr);
@@ -6957,9 +6977,19 @@ export class Geometry extends Geo {
 		return wrapTemporalOrNull(F.tcontains_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
+	/** MEOS: tcontains_geo_trgeometry */
+	private _tcontains_geo_trgeometry(temp: TRGeometry): Temporal | null {
+		return wrapTemporalOrNull(F.tcontains_geo_trgeometry(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
+	}
+
 	/** MEOS: tcovers_geo_tcbuffer */
 	private _tcovers_geo_tcbuffer(temp: TCBuffer): Temporal | null {
 		return wrapTemporalOrNull(F.tcovers_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
+	}
+
+	/** MEOS: tcovers_geo_trgeometry */
+	private _tcovers_geo_trgeometry(temp: TRGeometry): Temporal | null {
+		return wrapTemporalOrNull(F.tcovers_geo_trgeometry(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: tdisjoint_geo_tcbuffer */
@@ -7005,6 +7035,11 @@ export class Geometry extends Geo {
 	/** MEOS: ttouches_geo_tcbuffer */
 	private _ttouches_geo_tcbuffer(temp: TCBuffer): Temporal | null {
 		return wrapTemporalOrNull(F.ttouches_geo_tcbuffer(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
+	}
+
+	/** MEOS: ttouches_geo_trgeometry */
+	private _ttouches_geo_trgeometry(temp: TRGeometry): Temporal | null {
+		return wrapTemporalOrNull(F.ttouches_geo_trgeometry(this.ptr, (temp?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: acontains_geo_tcbuffer, acontains_geo_trgeometry, chosen by the arguments' types */
@@ -7363,19 +7398,23 @@ export class Geometry extends Geo {
 		return wrapGeoOrNull(F.geom_symdifference2d(this.ptr, (gs2?.ptr ?? 0))) as this | null;
 	}
 
-	/** MEOS: tcontains_geo_tcbuffer, chosen by the arguments' types */
+	/** MEOS: tcontains_geo_tcbuffer, tcontains_geo_trgeometry, chosen by the arguments' types */
 	override tContains(temp: TCBuffer): Temporal | null;
+	override tContains(temp: TRGeometry): Temporal | null;
 	override tContains(temp: TGeo): Temporal | null;
-	override tContains(temp: TCBuffer | TGeo): Temporal | null {
+	override tContains(temp: TCBuffer | TRGeometry | TGeo): Temporal | null {
 		if (temp instanceof TCBuffer) return this._tcontains_geo_tcbuffer(temp as TCBuffer);
+		if (temp instanceof TRGeometry) return this._tcontains_geo_trgeometry(temp as TRGeometry);
 		return (super.tContains as unknown as (arg0?: TGeo) => Temporal | null)(temp as TGeo);
 	}
 
-	/** MEOS: tcovers_geo_tcbuffer, chosen by the arguments' types */
+	/** MEOS: tcovers_geo_tcbuffer, tcovers_geo_trgeometry, chosen by the arguments' types */
 	override tCovers(temp: TCBuffer): Temporal | null;
+	override tCovers(temp: TRGeometry): Temporal | null;
 	override tCovers(temp: TGeo): Temporal | null;
-	override tCovers(temp: TCBuffer | TGeo): Temporal | null {
+	override tCovers(temp: TCBuffer | TRGeometry | TGeo): Temporal | null {
 		if (temp instanceof TCBuffer) return this._tcovers_geo_tcbuffer(temp as TCBuffer);
+		if (temp instanceof TRGeometry) return this._tcovers_geo_trgeometry(temp as TRGeometry);
 		return (super.tCovers as unknown as (arg0?: TGeo) => Temporal | null)(temp as TGeo);
 	}
 
@@ -7399,19 +7438,23 @@ export class Geometry extends Geo {
 		return (super.tDwithin as unknown as (arg0?: TGeo, arg1?: number, arg2?: boolean) => Temporal | null)(temp as TGeo, dist as number, arg2 as boolean);
 	}
 
-	/** MEOS: tcontains_geo_tcbuffer, chosen by the arguments' types */
+	/** MEOS: tcontains_geo_tcbuffer, tcontains_geo_trgeometry, chosen by the arguments' types */
 	override temporalContains(temp: TCBuffer): Temporal | null;
+	override temporalContains(temp: TRGeometry): Temporal | null;
 	override temporalContains(temp: TGeo): Temporal | null;
-	override temporalContains(temp: TCBuffer | TGeo): Temporal | null {
+	override temporalContains(temp: TCBuffer | TRGeometry | TGeo): Temporal | null {
 		if (temp instanceof TCBuffer) return this._tcontains_geo_tcbuffer(temp as TCBuffer);
+		if (temp instanceof TRGeometry) return this._tcontains_geo_trgeometry(temp as TRGeometry);
 		return (super.temporalContains as unknown as (arg0?: TGeo) => Temporal | null)(temp as TGeo);
 	}
 
-	/** MEOS: tcovers_geo_tcbuffer, chosen by the arguments' types */
+	/** MEOS: tcovers_geo_tcbuffer, tcovers_geo_trgeometry, chosen by the arguments' types */
 	override temporalCovers(temp: TCBuffer): Temporal | null;
+	override temporalCovers(temp: TRGeometry): Temporal | null;
 	override temporalCovers(temp: TGeo): Temporal | null;
-	override temporalCovers(temp: TCBuffer | TGeo): Temporal | null {
+	override temporalCovers(temp: TCBuffer | TRGeometry | TGeo): Temporal | null {
 		if (temp instanceof TCBuffer) return this._tcovers_geo_tcbuffer(temp as TCBuffer);
+		if (temp instanceof TRGeometry) return this._tcovers_geo_trgeometry(temp as TRGeometry);
 		return (super.temporalCovers as unknown as (arg0?: TGeo) => Temporal | null)(temp as TGeo);
 	}
 
@@ -7461,11 +7504,13 @@ export class Geometry extends Geo {
 		return (super.temporalNotEqual as unknown as (arg0?: TGeo) => Temporal | null)(temp as TGeo);
 	}
 
-	/** MEOS: ttouches_geo_tcbuffer, chosen by the arguments' types */
+	/** MEOS: ttouches_geo_tcbuffer, ttouches_geo_trgeometry, chosen by the arguments' types */
 	override temporalTouches(temp: TCBuffer): Temporal | null;
+	override temporalTouches(temp: TRGeometry): Temporal | null;
 	override temporalTouches(temp: TGeo): Temporal | null;
-	override temporalTouches(temp: TCBuffer | TGeo): Temporal | null {
+	override temporalTouches(temp: TCBuffer | TRGeometry | TGeo): Temporal | null {
 		if (temp instanceof TCBuffer) return this._ttouches_geo_tcbuffer(temp as TCBuffer);
+		if (temp instanceof TRGeometry) return this._ttouches_geo_trgeometry(temp as TRGeometry);
 		return (super.temporalTouches as unknown as (arg0?: TGeo) => Temporal | null)(temp as TGeo);
 	}
 
@@ -7525,11 +7570,13 @@ export class Geometry extends Geo {
 		return super.toSet() as GeomSet;
 	}
 
-	/** MEOS: ttouches_geo_tcbuffer, chosen by the arguments' types */
+	/** MEOS: ttouches_geo_tcbuffer, ttouches_geo_trgeometry, chosen by the arguments' types */
 	override tTouches(temp: TCBuffer): Temporal | null;
+	override tTouches(temp: TRGeometry): Temporal | null;
 	override tTouches(temp: TGeo): Temporal | null;
-	override tTouches(temp: TCBuffer | TGeo): Temporal | null {
+	override tTouches(temp: TCBuffer | TRGeometry | TGeo): Temporal | null {
 		if (temp instanceof TCBuffer) return this._ttouches_geo_tcbuffer(temp as TCBuffer);
+		if (temp instanceof TRGeometry) return this._ttouches_geo_trgeometry(temp as TRGeometry);
 		return (super.tTouches as unknown as (arg0?: TGeo) => Temporal | null)(temp as TGeo);
 	}
 
@@ -9819,29 +9866,32 @@ export class NDStats extends Value {
 		_giveUp(this);
 	}
 
-	/** MEOS: tspatial_stats_histogram */
-	histogram(): HistogramCells {
-		const _values = _alloc(8);
-		const _count = _alloc(4);
-		try {
-			const _a0 = F.tspatial_stats_histogram(this.ptr, _values, _count);
-			if (!_a0) return { boxes: [], values: [] };
-			const _n = _view(_count, 4).getInt32(0, true);
-			const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+	/** MEOS: geo_stats_histogram */
+	histogramGeo(): GeoStatsHistogram[] {
+		const _answered = ((): [STBox[], number[]] => {
+			const _values = _alloc(8);
+			const _count = _alloc(4);
 			try {
-				const _o0: STBox[] = [];
-				if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 80); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSTBox(_copy(_arr + _i * 80, 80)) as STBox); }
-				const _o1: number[] = [];
-				if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getFloat64(_i * 8, true)); }
-				return { boxes: _o0, values: _o1 };
+				const _a0 = F.geo_stats_histogram(this.ptr, _values, _count);
+				if (!_a0) return [[], []];
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _a1 = Number(_view(_values, 8).getBigUint64(0, true));
+				try {
+					const _o0: STBox[] = [];
+					if (_a0) { const _arr = _a0; const _v = _view(_arr, _n * 80); for (let _i = 0; _i < _n; _i++) _o0.push(wrapSTBox(_copy(_arr + _i * 80, 80)) as STBox); }
+					const _o1: number[] = [];
+					if (_a1) { const _arr = _a1; const _v = _view(_arr, _n * 8); for (let _i = 0; _i < _n; _i++) _o1.push(_v.getFloat64(_i * 8, true)); }
+					return [_o0, _o1];
+				} finally {
+					if (_a0) _free(_a0);
+					if (_a1) _free(_a1);
+				}
 			} finally {
-				if (_a0) _free(_a0);
-				if (_a1) _free(_a1);
+				_free(_values);
+				_free(_count);
 			}
-		} finally {
-			_free(_values);
-			_free(_count);
-		}
+		})();
+		return Array.from({ length: _answered[0].length }, (_x, _i): GeoStatsHistogram => ({ cell: _answered[0][_i], value: _answered[1][_i] }));
 	}
 
 	/** MEOS: tspatial_stats_joinsel */
@@ -19322,6 +19372,13 @@ export class TBigInt extends TNumber {
 		return wrapTemporal(F.div_bigint_tbigint(i, (tnumber?.ptr ?? 0))) as TBigInt;
 	}
 
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TBigInt[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
 	/** Aggregate tMaxAgg: MEOS tbigint_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TBigInt[]): Temporal | null {
 		let _state: Ptr = 0;
@@ -19909,6 +19966,13 @@ export class TBool extends TAlpha {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TBool[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
 	}
 
 	/** Aggregate tOrAgg: MEOS tbool_tor_transfn over the values, then temporal_tagg_finalfn */
@@ -22908,6 +22972,20 @@ export class TCBuffer extends TSpatial {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TCBuffer[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TCBuffer[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
+	}
+
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TCBuffer[], interv: Interval): Temporal | null {
 		const _interv = interv ? _putInterval(interv) : 0;
@@ -24102,6 +24180,13 @@ export class TFloat extends TNumber {
 	/** MEOS: div_float_tfloat */
 	static tDiv(d: number, tnumber: Temporal): TFloat {
 		return wrapTemporal(F.div_float_tfloat(d, (tnumber?.ptr ?? 0))) as TFloat;
+	}
+
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TFloat[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
 	}
 
 	/** Aggregate tMaxAgg: MEOS tfloat_tmax_transfn over the values, then temporal_tagg_finalfn */
@@ -26008,6 +26093,20 @@ export class TGeogPoint extends TPoint {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TGeogPoint[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TGeogPoint[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
+	}
+
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TGeogPoint[], interv: Interval): Temporal | null {
 		const _interv = interv ? _putInterval(interv) : 0;
@@ -26425,6 +26524,20 @@ export class TGeography extends TGeo {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TGeography[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TGeography[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
@@ -27089,6 +27202,20 @@ export class TGeomPoint extends TPoint {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TGeomPoint[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TGeomPoint[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
@@ -27829,6 +27956,20 @@ export class TGeometry extends TGeo {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TGeometry[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TGeometry[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
+	}
+
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TGeometry[], interv: Interval): Temporal | null {
 		const _interv = interv ? _putInterval(interv) : 0;
@@ -28521,6 +28662,20 @@ export class TH3Index extends TCellIndex {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TH3Index[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TH3Index[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
@@ -29642,6 +29797,13 @@ export class TInt extends TNumber {
 		return wrapTemporal(F.div_int_tint(i, (tnumber?.ptr ?? 0))) as TInt;
 	}
 
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TInt[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
 	/** Aggregate tMaxAgg: MEOS tint_tmax_transfn over the values, then temporal_tagg_finalfn */
 	static tMaxAgg(values: TInt[]): Temporal | null {
 		let _state: Ptr = 0;
@@ -30497,6 +30659,13 @@ export class TJsonb extends TAlpha {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TJsonb[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
@@ -31375,6 +31544,20 @@ export class TNPoint extends TSpatial {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TNPoint[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TNPoint[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
@@ -32735,11 +32918,25 @@ export class TPCPatch extends TSpatial {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TPCPatch[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
 	/** Aggregate tNumPoints: MEOS tpcpatch_tnum_points_transfn over the values, then temporal_tagg_finalfn */
 	static tNumPoints(values: TPCPatch[]): Temporal | null {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tpcpatch_tnum_points_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TPCPatch[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
@@ -33388,6 +33585,20 @@ export class TPCPoint extends TSpatial {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TPCPoint[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TPCPoint[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
@@ -34272,6 +34483,20 @@ export class TPose extends TSpatial {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TPose[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TPose[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
+	}
+
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TPose[], interv: Interval): Temporal | null {
 		const _interv = interv ? _putInterval(interv) : 0;
@@ -34891,6 +35116,20 @@ export class TPoseChain extends TSpatial {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TPoseChain[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TPoseChain[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
@@ -35710,6 +35949,20 @@ export class TQuadbin extends TCellIndex {
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
 	}
 
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TQuadbin[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TQuadbin[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
+	}
+
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
 	static wCount(values: TQuadbin[], interv: Interval): Temporal | null {
 		const _interv = interv ? _putInterval(interv) : 0;
@@ -36069,6 +36322,26 @@ export class TRGeometry extends TSpatial {
 		return wrapGeoOrNull(F.shortestline_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0))) as Geo | null;
 	}
 
+	/** MEOS: tcontains_trgeometry_geo */
+	private _tcontains_trgeometry_geo(gs: Geometry): Temporal | null {
+		return wrapTemporalOrNull(F.tcontains_trgeometry_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
+	}
+
+	/** MEOS: tcontains_trgeometry_trgeometry */
+	private _tcontains_trgeometry_trgeometry(temp2: TRGeometry): Temporal | null {
+		return wrapTemporalOrNull(F.tcontains_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
+	}
+
+	/** MEOS: tcovers_trgeometry_geo */
+	private _tcovers_trgeometry_geo(gs: Geometry): Temporal | null {
+		return wrapTemporalOrNull(F.tcovers_trgeometry_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
+	}
+
+	/** MEOS: tcovers_trgeometry_trgeometry */
+	private _tcovers_trgeometry_trgeometry(temp2: TRGeometry): Temporal | null {
+		return wrapTemporalOrNull(F.tcovers_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
+	}
+
 	/** MEOS: tdisjoint_trgeometry_geo */
 	private _tdisjoint_trgeometry_geo(gs: Geometry): Temporal | null {
 		return wrapTemporalOrNull(F.tdisjoint_trgeometry_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
@@ -36122,6 +36395,16 @@ export class TRGeometry extends TSpatial {
 	/** MEOS: tne_trgeometry_geo */
 	private _tne_trgeometry_geo(gs: Geometry): Temporal | null {
 		return wrapTemporalOrNull(F.tne_trgeometry_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
+	}
+
+	/** MEOS: ttouches_trgeometry_geo */
+	private _ttouches_trgeometry_geo(gs: Geometry): Temporal | null {
+		return wrapTemporalOrNull(F.ttouches_trgeometry_geo(this.ptr, (gs?.ptr ?? 0))) as Temporal | null;
+	}
+
+	/** MEOS: ttouches_trgeometry_trgeometry */
+	private _ttouches_trgeometry_trgeometry(temp2: TRGeometry): Temporal | null {
+		return wrapTemporalOrNull(F.ttouches_trgeometry_trgeometry(this.ptr, (temp2?.ptr ?? 0))) as Temporal | null;
 	}
 
 	/** MEOS: acovers_trgeometry_geo */
@@ -36736,6 +37019,24 @@ export class TRGeometry extends TSpatial {
 		}
 	}
 
+	/** MEOS: tcontains_trgeometry_geo, tcontains_trgeometry_trgeometry, chosen by the arguments' types */
+	tContains(gs: Geometry): Temporal | null;
+	tContains(temp2: TRGeometry): Temporal | null;
+	tContains(gs: Geometry | TRGeometry): Temporal | null {
+		if (gs instanceof Geometry) return this._tcontains_trgeometry_geo(gs as Geometry);
+		if (gs instanceof TRGeometry) return this._tcontains_trgeometry_trgeometry(gs as TRGeometry);
+		throw new TypeError(`TRGeometry.tContains: no overload takes these arguments`);
+	}
+
+	/** MEOS: tcovers_trgeometry_geo, tcovers_trgeometry_trgeometry, chosen by the arguments' types */
+	tCovers(gs: Geometry): Temporal | null;
+	tCovers(temp2: TRGeometry): Temporal | null;
+	tCovers(gs: Geometry | TRGeometry): Temporal | null {
+		if (gs instanceof Geometry) return this._tcovers_trgeometry_geo(gs as Geometry);
+		if (gs instanceof TRGeometry) return this._tcovers_trgeometry_trgeometry(gs as TRGeometry);
+		throw new TypeError(`TRGeometry.tCovers: no overload takes these arguments`);
+	}
+
 	/** MEOS: tdisjoint_trgeometry_geo, tdisjoint_trgeometry_trgeometry, chosen by the arguments' types */
 	tDisjoint(gs: Geometry): Temporal | null;
 	tDisjoint(temp2: TRGeometry): Temporal | null;
@@ -36763,6 +37064,24 @@ export class TRGeometry extends TSpatial {
 		if (gs instanceof Geometry && typeof dist === 'number') return this._tdwithin_trgeometry_geo(gs as Geometry, dist as number);
 		if (gs instanceof TRGeometry && typeof dist === 'number') return this._tdwithin_trgeometry_trgeometry(gs as TRGeometry, dist as number);
 		throw new TypeError(`TRGeometry.tDwithin: no overload takes these arguments`);
+	}
+
+	/** MEOS: tcontains_trgeometry_geo, tcontains_trgeometry_trgeometry, chosen by the arguments' types */
+	temporalContains(gs: Geometry): Temporal | null;
+	temporalContains(temp2: TRGeometry): Temporal | null;
+	temporalContains(gs: Geometry | TRGeometry): Temporal | null {
+		if (gs instanceof Geometry) return this._tcontains_trgeometry_geo(gs as Geometry);
+		if (gs instanceof TRGeometry) return this._tcontains_trgeometry_trgeometry(gs as TRGeometry);
+		throw new TypeError(`TRGeometry.temporalContains: no overload takes these arguments`);
+	}
+
+	/** MEOS: tcovers_trgeometry_geo, tcovers_trgeometry_trgeometry, chosen by the arguments' types */
+	temporalCovers(gs: Geometry): Temporal | null;
+	temporalCovers(temp2: TRGeometry): Temporal | null;
+	temporalCovers(gs: Geometry | TRGeometry): Temporal | null {
+		if (gs instanceof Geometry) return this._tcovers_trgeometry_geo(gs as Geometry);
+		if (gs instanceof TRGeometry) return this._tcovers_trgeometry_trgeometry(gs as TRGeometry);
+		throw new TypeError(`TRGeometry.temporalCovers: no overload takes these arguments`);
 	}
 
 	/** MEOS: tdisjoint_trgeometry_geo, tdisjoint_trgeometry_trgeometry, chosen by the arguments' types */
@@ -36806,6 +37125,15 @@ export class TRGeometry extends TSpatial {
 	override temporalNotEqual(gs: Geometry | Temporal): Temporal | null {
 		if (gs instanceof Geometry) return this._tne_trgeometry_geo(gs as Geometry);
 		return (super.temporalNotEqual as unknown as (arg0?: Temporal) => Temporal | null)(gs as Temporal);
+	}
+
+	/** MEOS: ttouches_trgeometry_geo, ttouches_trgeometry_trgeometry, chosen by the arguments' types */
+	temporalTouches(gs: Geometry): Temporal | null;
+	temporalTouches(temp2: TRGeometry): Temporal | null;
+	temporalTouches(gs: Geometry | TRGeometry): Temporal | null {
+		if (gs instanceof Geometry) return this._ttouches_trgeometry_geo(gs as Geometry);
+		if (gs instanceof TRGeometry) return this._ttouches_trgeometry_trgeometry(gs as TRGeometry);
+		throw new TypeError(`TRGeometry.temporalTouches: no overload takes these arguments`);
 	}
 
 	/** MEOS: teq_trgeometry_geo, chosen by the arguments' types */
@@ -36933,6 +37261,15 @@ export class TRGeometry extends TSpatial {
 	/** MEOS: trgeometry_traversed_area */
 	traversedArea(unary_union: boolean = false): Geo | null {
 		return wrapGeoOrNull(F.trgeometry_traversed_area(this.ptr, unary_union)) as Geo | null;
+	}
+
+	/** MEOS: ttouches_trgeometry_geo, ttouches_trgeometry_trgeometry, chosen by the arguments' types */
+	tTouches(gs: Geometry): Temporal | null;
+	tTouches(temp2: TRGeometry): Temporal | null;
+	tTouches(gs: Geometry | TRGeometry): Temporal | null {
+		if (gs instanceof Geometry) return this._ttouches_trgeometry_geo(gs as Geometry);
+		if (gs instanceof TRGeometry) return this._ttouches_trgeometry_trgeometry(gs as TRGeometry);
+		throw new TypeError(`TRGeometry.tTouches: no overload takes these arguments`);
 	}
 
 	/** MEOS: trgeometry_twcentroid */
@@ -37091,6 +37428,20 @@ export class TRGeometry extends TSpatial {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TRGeometry[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TRGeometry[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
@@ -37730,6 +38081,20 @@ export class TS2Cell extends TCellIndex {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TS2Cell[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
+	}
+
+	/** Aggregate tspatialStats: MEOS tspatial_stats_transfn over the values, then tspatial_stats_finalfn */
+	static tspatialStats(values: TS2Cell[], nbins: number): NDStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.tspatial_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapNDStatsOrNull(F.tspatial_stats_finalfn(_state)) as NDStats | null;
 	}
 
 	/** Aggregate wCount: MEOS temporal_wcount_transfn over the values, then temporal_tagg_finalfn */
@@ -38631,6 +38996,13 @@ export class TText extends TAlpha {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_tcount_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_tagg_finalfn(_state)) as Temporal | null;
+	}
+
+	/** Aggregate temporalStats: MEOS temporal_stats_transfn over the values, then temporal_stats_finalfn */
+	static temporalStats(values: TText[], nbins: number): TemporalStats | null {
+		let _state: Ptr = 0;
+		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_stats_transfn(_state, (_v?.ptr ?? 0), nbins);
+		return wrapTemporalStatsOrNull(F.temporal_stats_finalfn(_state)) as TemporalStats | null;
 	}
 
 	/** Aggregate tMaxAgg: MEOS ttext_tmax_transfn over the values, then temporal_tagg_finalfn */
