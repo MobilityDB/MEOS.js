@@ -12475,6 +12475,11 @@ Set * union_set_cbuffer_w(const Set * s, const Cbuffer * cb) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+double distance_set_cbuffer_w(const Set * s, const Cbuffer * cb) {
+  return distance_set_cbuffer(s, cb);
+}
+
+EMSCRIPTEN_KEEPALIVE
 double distance_cbufferset_cbufferset_w(const Set * s1, const Set * s2) {
   return distance_cbufferset_cbufferset(s1, s2);
 }
@@ -15660,6 +15665,11 @@ Set * union_set_npoint_w(const Set * s, const Npoint * np) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+double distance_set_npoint_w(const Set * s, const Npoint * np) {
+  return distance_set_npoint(s, np);
+}
+
+EMSCRIPTEN_KEEPALIVE
 double distance_npointset_npointset_w(const Set * s1, const Set * s2) {
   return distance_npointset_npointset(s1, s2);
 }
@@ -16154,6 +16164,11 @@ uint32 pcpoint_get_pcid_w(const Pcpoint * pt) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int32 pcpoint_srid_w(const Pcpoint * pt) {
+  return pcpoint_srid(pt);
+}
+
+EMSCRIPTEN_KEEPALIVE
 uint32 pcpoint_hash_w(const Pcpoint * pt) {
   return pcpoint_hash(pt);
 }
@@ -16403,6 +16418,11 @@ Pcpatch * pcpatch_copy_w(const Pcpatch * pa) {
 EMSCRIPTEN_KEEPALIVE
 uint32 pcpatch_get_pcid_w(const Pcpatch * pa) {
   return pcpatch_get_pcid(pa);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 pcpatch_srid_w(const Pcpatch * pa) {
+  return pcpatch_srid(pa);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -17278,6 +17298,16 @@ Temporal * tpcpatch_minus_tpcbox_fine_w(const Temporal * temp, const TPCBox * bb
 }
 
 EMSCRIPTEN_KEEPALIVE
+Temporal * tpcpatch_at_geometry_w(const Temporal * temp, const GSERIALIZED * gs) {
+  return tpcpatch_at_geometry(temp, gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tpcpatch_minus_geometry_w(const Temporal * temp, const GSERIALIZED * gs) {
+  return tpcpatch_minus_geometry(temp, gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
 uint32 tpcpatch_pcid_w(const Temporal * temp) {
   return tpcpatch_pcid(temp);
 }
@@ -17295,6 +17325,11 @@ uint32 tpcpatch_end_num_points_w(const Temporal * temp) {
 EMSCRIPTEN_KEEPALIVE
 int64 tpcpatch_num_points_w(const Temporal * temp) {
   return tpcpatch_num_points(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Pcpoint ** tpcpatch_points_w(const Temporal * temp, TimestampTz ** times, int * count) {
+  return tpcpatch_points(temp, times, count);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -17858,6 +17893,11 @@ int eintersects_tpcpoint_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int eintersects_tpcpatch_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
+  return (int) eintersects_tpcpatch_geo(temp, gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
 double nad_tpcpoint_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
   return nad_tpcpoint_geo(temp, gs);
 }
@@ -18331,6 +18371,11 @@ Set * union_pose_set_w(const Pose * pose, const Set * s) {
 EMSCRIPTEN_KEEPALIVE
 Set * union_set_pose_w(const Set * s, const Pose * pose) {
   return union_set_pose(s, pose);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double distance_set_pose_w(const Set * s, const Pose * pose) {
+  return distance_set_pose(s, pose);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -19010,6 +19055,11 @@ Set * union_posechain_set_w(const PoseChain * pc, const Set * s) {
 EMSCRIPTEN_KEEPALIVE
 Set * union_set_posechain_w(const Set * s, const PoseChain * pc) {
   return union_set_posechain(s, pc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double distance_set_posechain_w(const Set * s, const PoseChain * pc) {
+  return distance_set_posechain(s, pc);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -20270,6 +20320,16 @@ ValueCount * raster_value_count_w(const Raster * rast, int band, int exclude_nod
 }
 
 EMSCRIPTEN_KEEPALIVE
+uint32 raster_value_count_value_w(const Raster * rast, int band, int exclude_nodata, double searchvalue, double roundto) {
+  return raster_value_count_value(rast, band, (bool) exclude_nodata, searchvalue, roundto);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double raster_value_percent_value_w(const Raster * rast, int band, int exclude_nodata, double searchvalue, double roundto) {
+  return raster_value_percent_value(rast, band, (bool) exclude_nodata, searchvalue, roundto);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Raster * raster_set_values_w(const Raster * rast, int band, int x, int y, int width, int height, const double * values, const bool * nodata, const bool * noset, int nosetwidth, int nosetheight, int count, int keepnodata) {
   return raster_set_values(rast, band, x, y, width, height, values, nodata, noset, nosetwidth, nosetheight, count, (bool) keepnodata);
 }
@@ -21275,6 +21335,26 @@ int acontains_geo_trgeometry_w(const GSERIALIZED * gs, const Temporal * temp) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int econtains_trgeometry_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
+  return econtains_trgeometry_geo(temp, gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int acontains_trgeometry_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
+  return acontains_trgeometry_geo(temp, gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int econtains_trgeometry_trgeometry_w(const Temporal * temp1, const Temporal * temp2) {
+  return econtains_trgeometry_trgeometry(temp1, temp2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int acontains_trgeometry_trgeometry_w(const Temporal * temp1, const Temporal * temp2) {
+  return acontains_trgeometry_trgeometry(temp1, temp2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int ecovers_geo_trgeometry_w(const GSERIALIZED * gs, const Temporal * temp) {
   return ecovers_geo_trgeometry(gs, temp);
 }
@@ -21292,6 +21372,16 @@ int ecovers_trgeometry_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
 EMSCRIPTEN_KEEPALIVE
 int acovers_trgeometry_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
   return acovers_trgeometry_geo(temp, gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ecovers_trgeometry_trgeometry_w(const Temporal * temp1, const Temporal * temp2) {
+  return ecovers_trgeometry_trgeometry(temp1, temp2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int acovers_trgeometry_trgeometry_w(const Temporal * temp1, const Temporal * temp2) {
+  return acovers_trgeometry_trgeometry(temp1, temp2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -21322,6 +21412,16 @@ int etouches_trgeometry_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
 EMSCRIPTEN_KEEPALIVE
 int atouches_trgeometry_geo_w(const Temporal * temp, const GSERIALIZED * gs) {
   return atouches_trgeometry_geo(temp, gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int etouches_trgeometry_trgeometry_w(const Temporal * temp1, const Temporal * temp2) {
+  return etouches_trgeometry_trgeometry(temp1, temp2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int atouches_trgeometry_trgeometry_w(const Temporal * temp1, const Temporal * temp2) {
+  return atouches_trgeometry_trgeometry(temp1, temp2);
 }
 
 EMSCRIPTEN_KEEPALIVE
