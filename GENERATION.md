@@ -31,14 +31,15 @@ This document states the rule every MobilityDB binding follows, as MobilityDB's
    MEOS its wrappers call from the signature the catalog states (`declaration` of
    `codegen/FunctionsGenerator.ts`), after the headers those functions come from, which are included
    for the types they define, by the path the catalog's `include` field states.
-4. **A binding generates from the catalog of the MEOS it builds against.** CI derives the catalog
-   through MEOS-API's `provision-meos` action at MobilityDB master (`.github/workflows/build.yml`),
-   parsed from the installed headers of a libmeos build (`build-libmeos: 'true'`), and the
-   `Dockerfile` builds the module from a clone of master. MEOS.js departs from this part in one
-   way: the module and the catalog are two clones of master, which name one commit only while
-   master does not move between them.
+4. **A binding generates from the catalog of the MEOS it builds against.** `GAP-LEDGER.md` names
+   the MobilityDB commit the committed sources are generated from, and both jobs of
+   `.github/workflows/build.yml` build at it: one derives the catalog through MEOS-API's
+   `provision-meos` action, parsed from the installed headers of a libmeos build
+   (`build-libmeos: 'true'`), and the other builds the module, the commit being the
+   `MOBILITYDB_COMMIT` argument of the `Dockerfile`. `meos-surface-refresh.yml` moves the commit to
+   that of MobilityDB master, each day.
 5. **A binding's object layer is generated from the catalog's object model.**
-   `objects.generated.ts` is the object model's projection, 155 classes, and the package's main
+   `objects.generated.ts` is the object model's projection, and the package's main
    export, `meos.js`, exports it whole, as the subpath `meos.js/objects` does.
    A function whose catalog signatures state the columns of its rows (`sqlSignatures[].columns`)
    answers an array of records, one a row, or the record of its one row, as every binding does
@@ -112,9 +113,3 @@ version pair, `meosjs_version` and `meosjs_full_version` with `MEOSJS_VERSION`, 
 `core/functions/version.generated.ts` by `tools/write-version.mjs`, its names derived from the
 binding's name, `MEOS.js`, and its version read from `package.json`, as MobilityDuck writes
 `mobilityduckVersion`.
-
-## What is open
-
-- Rule 4: the catalog is derived from the MEOS the module links, one commit.
-- Rule 5: the object model assigns `tpointinst_make` no class, so a temporal point instant of a
-  geometry is built through the flat layer.
