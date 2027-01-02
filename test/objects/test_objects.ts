@@ -40,7 +40,7 @@ import {
 	Temporal,
 	TFloat,
 	TFloatInst,
-	TFloatSeq,
+	TFloatSeq, TGeomPoint,
 	TFloatSeqSet,
 	TSequence,
 	TNumber,
@@ -106,6 +106,14 @@ describe('generated object layer: arrays', () => {
 		const merged = Temporal.mergeArray([a, b]);
 		assert.equal(merged.numInstants(), 2);
 		[a, b, seq, merged].forEach(x => x.free());
+	});
+
+	it('writes each value of an array as the writer of one value does', () => {
+		const a = TGeomPoint.fromText(`SRID=5676;Point(1.123456 2)@${T0}`);
+		const b = TGeomPoint.fromText(`SRID=5676;[Point(0 0)@${T0}, Point(1 1)@${T2}]`);
+		assert.deepEqual(TGeomPoint.asTextArray([a, b], 3), [a.asText(3), b.asText(3)]);
+		assert.deepEqual(TGeomPoint.asEWKTArray([a, b], 3), [a.asEWKT(3), b.asEWKT(3)]);
+		[a, b].forEach(x => x.free());
 	});
 
 	it('copies each inline struct out of an answered array', () => {

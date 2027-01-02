@@ -3631,6 +3631,48 @@ export class CBuffer extends Value {
 		return wrapSetOrNull(F.union_cbuffer_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
+	/** MEOS: cbufferarr_as_ewkt */
+	static asEWKTArray(cbarr: CBuffer[], maxdd: number): string[] {
+		_refuseNull(cbarr);
+		const _cbarr = _ptrArray(cbarr.map(x => x.ptr));
+		try {
+			const _arr = F.cbufferarr_as_ewkt(_cbarr, cbarr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = cbarr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_cbarr);
+		}
+	}
+
+	/** MEOS: cbufferarr_as_text */
+	static asTextArray(cbarr: CBuffer[], maxdd: number): string[] {
+		_refuseNull(cbarr);
+		const _cbarr = _ptrArray(cbarr.map(x => x.ptr));
+		try {
+			const _arr = F.cbufferarr_as_text(_cbarr, cbarr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = cbarr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_cbarr);
+		}
+	}
+
 	/** MEOS: cbuffer_from_wkb */
 	static fromBinary(wkb: Uint8Array): CBuffer {
 		const _wkb = _bytes(wkb);
@@ -6273,6 +6315,48 @@ export class Geo extends Value {
 	/** MEOS: union_geo_set */
 	union(s: GeoSet): Set | null {
 		return wrapSetOrNull(F.union_geo_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
+	}
+
+	/** MEOS: geoarr_as_ewkt */
+	static asEWKTArray(geoarr: Geo[], maxdd: number): string[] {
+		_refuseNull(geoarr);
+		const _geoarr = _ptrArray(geoarr.map(x => x.ptr));
+		try {
+			const _arr = F.geoarr_as_ewkt(_geoarr, geoarr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = geoarr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_geoarr);
+		}
+	}
+
+	/** MEOS: geoarr_as_text */
+	static asTextArray(geoarr: Geo[], maxdd: number): string[] {
+		_refuseNull(geoarr);
+		const _geoarr = _ptrArray(geoarr.map(x => x.ptr));
+		try {
+			const _arr = F.geoarr_as_text(_geoarr, geoarr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = geoarr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_geoarr);
+		}
 	}
 
 	/** MEOS: geo_cluster_dbscan */
@@ -10223,6 +10307,48 @@ export class NPoint extends Value {
 		return wrapSetOrNull(F.union_npoint_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
 	}
 
+	/** MEOS: npointarr_as_ewkt */
+	static asEWKTArray(nparr: NPoint[], maxdd: number): string[] {
+		_refuseNull(nparr);
+		const _nparr = _ptrArray(nparr.map(x => x.ptr));
+		try {
+			const _arr = F.npointarr_as_ewkt(_nparr, nparr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = nparr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_nparr);
+		}
+	}
+
+	/** MEOS: npointarr_as_text */
+	static asTextArray(nparr: NPoint[], maxdd: number): string[] {
+		_refuseNull(nparr);
+		const _nparr = _ptrArray(nparr.map(x => x.ptr));
+		try {
+			const _arr = F.npointarr_as_text(_nparr, nparr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = nparr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_nparr);
+		}
+	}
+
 	/** MEOS: npoint_from_wkb */
 	static fromBinary(wkb: Uint8Array): NPoint {
 		const _wkb = _bytes(wkb);
@@ -11886,6 +12012,48 @@ export class Pose extends Value {
 		return { yaw: _answered[0], pitch: _answered[1], roll: _answered[2] };
 	}
 
+	/** MEOS: posearr_as_ewkt */
+	static asEWKTArray(posearr: Pose[], maxdd: number): string[] {
+		_refuseNull(posearr);
+		const _posearr = _ptrArray(posearr.map(x => x.ptr));
+		try {
+			const _arr = F.posearr_as_ewkt(_posearr, posearr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = posearr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_posearr);
+		}
+	}
+
+	/** MEOS: posearr_as_text */
+	static asTextArray(posearr: Pose[], maxdd: number): string[] {
+		_refuseNull(posearr);
+		const _posearr = _ptrArray(posearr.map(x => x.ptr));
+		try {
+			const _arr = F.posearr_as_text(_posearr, posearr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = posearr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_posearr);
+		}
+	}
+
 	/** MEOS: pose_from_wkb */
 	static fromBinary(wkb: Uint8Array): Pose {
 		const _wkb = _bytes(wkb);
@@ -12258,6 +12426,48 @@ export class PoseChain extends Value {
 	/** MEOS: union_posechain_set */
 	union(s: PoseChainSet): Set | null {
 		return wrapSetOrNull(F.union_posechain_set(this.ptr, (s?.ptr ?? 0))) as Set | null;
+	}
+
+	/** MEOS: posechainarr_as_ewkt */
+	static asEWKTArray(posechainarr: PoseChain[], maxdd: number): string[] {
+		_refuseNull(posechainarr);
+		const _posechainarr = _ptrArray(posechainarr.map(x => x.ptr));
+		try {
+			const _arr = F.posechainarr_as_ewkt(_posechainarr, posechainarr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = posechainarr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_posechainarr);
+		}
+	}
+
+	/** MEOS: posechainarr_as_text */
+	static asTextArray(posechainarr: PoseChain[], maxdd: number): string[] {
+		_refuseNull(posechainarr);
+		const _posechainarr = _ptrArray(posechainarr.map(x => x.ptr));
+		try {
+			const _arr = F.posechainarr_as_text(_posechainarr, posechainarr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = posechainarr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_posechainarr);
+		}
 	}
 
 	/** MEOS: posechain_from_wkb */
@@ -17713,6 +17923,27 @@ export class Temporal extends MeosObject {
 		return wrapSet(F.temporal_valueset(this.ptr)) as Set;
 	}
 
+	/** MEOS: temparr_out */
+	static asTextArray(temparr: Temporal[], maxdd: number): string[] {
+		_refuseNull(temparr);
+		const _temparr = _ptrArray(temparr.map(x => x.ptr));
+		try {
+			const _arr = F.temparr_out(_temparr, temparr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = temparr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_temparr);
+		}
+	}
+
 	/** MEOS: temporal_from_wkb */
 	static fromBinary(wkb: Uint8Array): Temporal {
 		const _wkb = _bytes(wkb);
@@ -21747,6 +21978,48 @@ export class TSpatial extends Temporal {
 	/** MEOS: tspatial_transform_pipeline */
 	transformPipeline(pipelinestr: string, srid: number = 0, is_forward: boolean = true): this {
 		return wrapTemporal(F.tspatial_transform_pipeline(this.ptr, pipelinestr, srid, is_forward)) as this;
+	}
+
+	/** MEOS: tspatialarr_as_ewkt */
+	static asEWKTArray(temparr: Temporal[], maxdd: number): string[] {
+		_refuseNull(temparr);
+		const _temparr = _ptrArray(temparr.map(x => x.ptr));
+		try {
+			const _arr = F.tspatialarr_as_ewkt(_temparr, temparr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = temparr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_temparr);
+		}
+	}
+
+	/** MEOS: tspatialarr_as_text */
+	static asTextArray(temparr: Temporal[], maxdd: number): string[] {
+		_refuseNull(temparr);
+		const _temparr = _ptrArray(temparr.map(x => x.ptr));
+		try {
+			const _arr = F.tspatialarr_as_text(_temparr, temparr.length, maxdd);
+			if (!_arr) return [];
+			try {
+				const _n = temparr.length;
+				const _v = _view(_arr, _n * 8);
+				const _out: string[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(F.takeString(Number(_v.getBigUint64(_i * 8, true)))!);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_temparr);
+		}
 	}
 
 	/** MEOS: temporal_from_wkb, refusing a value of another class than TSpatial */
@@ -35250,6 +35523,17 @@ export class TPoseChain extends TSpatial {
 		let _state: Ptr = 0;
 		for (const _v of values) if (_v !== null && _v !== undefined) _state = F.temporal_app_tseq_transfn(_state, (_v?.ptr ?? 0));
 		return wrapTemporalOrNull(F.temporal_append_finalfn(_state)) as Temporal | null;
+	}
+
+	/** MEOS: tposechainarr_as_geopose */
+	static asGeoPoseArray(temparr: Temporal[], maxdd: number): string {
+		_refuseNull(temparr);
+		const _temparr = _ptrArray(temparr.map(x => x.ptr));
+		try {
+			return F.tposechainarr_as_geopose(_temparr, temparr.length, maxdd);
+		} finally {
+			_free(_temparr);
+		}
 	}
 
 	/** Aggregate extent: MEOS tspatial_extent_transfn over the values, its state the answer */
