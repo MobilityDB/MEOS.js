@@ -20740,6 +20740,12 @@ export function tpoint_linear_restrict_geom(temp: Ptr, gs: Ptr, atfunc: boolean)
 	return _r;
 }
 
+export function tpoint_linear_restrict_geom3d(temp: Ptr, gs: Ptr, atfunc: boolean): Ptr {
+	const _r = callPtr('tpoint_linear_restrict_geom3d_w', [ptrArgType(), ptrArgType(), 'number'], [ptrArgVal(temp), ptrArgVal(gs), atfunc ? 1 : 0]);
+	checkMeosError();
+	return _r;
+}
+
 export function geom_meos_coverage(geom: Ptr): number {
 	const _r = call<number>('geom_meos_coverage_w', 'number', [ptrArgType()], [ptrArgVal(geom)]);
 	checkMeosError();
