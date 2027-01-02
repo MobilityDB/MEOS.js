@@ -5079,6 +5079,7 @@ extern Temporal * (tpoint_linear_dwithin_geom_ctx)(const Temporal *, const void 
 extern Temporal * (tpoint_linear_inter_geom)(const Temporal *, const GSERIALIZED *, bool);
 extern Temporal * (tpoint_linear_inter_geom_ctx)(const Temporal *, const void *, bool);
 extern Temporal * (tpoint_linear_restrict_geom)(const Temporal *, const GSERIALIZED *, bool);
+extern Temporal * (tpoint_linear_restrict_geom3d)(const Temporal *, const GSERIALIZED *, bool);
 extern Temporal * (tpoint_linear_union_boundary)(const Temporal *, const GSERIALIZED *, const GSERIALIZED *);
 extern Temporal ** (tpoint_make_simple)(const Temporal *, int *);
 extern Temporal * (tpoint_minus_elevation)(const Temporal *, const Span *);
@@ -23557,6 +23558,11 @@ Temporal * tpoint_linear_distance_geom_w(const Temporal * temp, const GSERIALIZE
 EMSCRIPTEN_KEEPALIVE
 Temporal * tpoint_linear_restrict_geom_w(const Temporal * temp, const GSERIALIZED * gs, int atfunc) {
   return tpoint_linear_restrict_geom(temp, gs, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tpoint_linear_restrict_geom3d_w(const Temporal * temp, const GSERIALIZED * gs, int atfunc) {
+  return tpoint_linear_restrict_geom3d(temp, gs, (bool) atfunc);
 }
 
 EMSCRIPTEN_KEEPALIVE

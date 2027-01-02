@@ -2081,9 +2081,39 @@ export class Span extends Collection {
  */
 export class BigIntSpan extends Span {
 
+	/** MEOS: adjacent_numspan_tbox */
+	private _adjacent_numspan_tbox(bbox: TBox): boolean {
+		return F.adjacent_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: adjacent_numspan_tnumber */
+	private _adjacent_numspan_tnumber(temp: TBigInt): boolean {
+		return F.adjacent_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
 	/** MEOS: adjacent_span_bigint */
 	private _adjacent_span_bigint(i: bigint): boolean {
 		return F.adjacent_span_bigint(this.ptr, i);
+	}
+
+	/** MEOS: contained_numspan_tbox */
+	private _contained_numspan_tbox(bbox: TBox): boolean {
+		return F.contained_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: contained_numspan_tnumber */
+	private _contained_numspan_tnumber(temp: TBigInt): boolean {
+		return F.contained_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
+	/** MEOS: contains_numspan_tbox */
+	private _contains_numspan_tbox(bbox: TBox): boolean {
+		return F.contains_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: contains_numspan_tnumber */
+	private _contains_numspan_tnumber(temp: TBigInt): boolean {
+		return F.contains_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_span_bigint */
@@ -2106,6 +2136,16 @@ export class BigIntSpan extends Span {
 		return wrapSpanOrNull(F.intersection_span_bigint(this.ptr, i)) as this | null;
 	}
 
+	/** MEOS: left_numspan_tbox */
+	private _left_numspan_tbox(bbox: TBox): boolean {
+		return F.left_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: left_numspan_tnumber */
+	private _left_numspan_tnumber(temp: TBigInt): boolean {
+		return F.left_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
 	/** MEOS: left_span_bigint */
 	private _left_span_bigint(i: bigint): boolean {
 		return F.left_span_bigint(this.ptr, i);
@@ -2116,9 +2156,39 @@ export class BigIntSpan extends Span {
 		return wrapSpanSetOrNull(F.minus_span_bigint(this.ptr, i)) as SpanSet | null;
 	}
 
+	/** MEOS: overlaps_numspan_tbox */
+	private _overlaps_numspan_tbox(bbox: TBox): boolean {
+		return F.overlaps_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overlaps_numspan_tnumber */
+	private _overlaps_numspan_tnumber(temp: TBigInt): boolean {
+		return F.overlaps_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
+	/** MEOS: overleft_numspan_tbox */
+	private _overleft_numspan_tbox(bbox: TBox): boolean {
+		return F.overleft_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overleft_numspan_tnumber */
+	private _overleft_numspan_tnumber(temp: TBigInt): boolean {
+		return F.overleft_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
 	/** MEOS: overleft_span_bigint */
 	private _overleft_span_bigint(i: bigint): boolean {
 		return F.overleft_span_bigint(this.ptr, i);
+	}
+
+	/** MEOS: overright_numspan_tbox */
+	private _overright_numspan_tbox(bbox: TBox): boolean {
+		return F.overright_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overright_numspan_tnumber */
+	private _overright_numspan_tnumber(temp: TBigInt): boolean {
+		return F.overright_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_span_bigint */
@@ -2126,9 +2196,29 @@ export class BigIntSpan extends Span {
 		return F.overright_span_bigint(this.ptr, i);
 	}
 
+	/** MEOS: right_numspan_tbox */
+	private _right_numspan_tbox(bbox: TBox): boolean {
+		return F.right_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: right_numspan_tnumber */
+	private _right_numspan_tnumber(temp: TBigInt): boolean {
+		return F.right_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
 	/** MEOS: right_span_bigint */
 	private _right_span_bigint(i: bigint): boolean {
 		return F.right_span_bigint(this.ptr, i);
+	}
+
+	/** MEOS: same_numspan_tbox */
+	private _same_numspan_tbox(bbox: TBox): boolean {
+		return F.same_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: same_numspan_tnumber */
+	private _same_numspan_tnumber(temp: TBigInt): boolean {
+		return F.same_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: union_span_bigint */
@@ -2136,11 +2226,15 @@ export class BigIntSpan extends Span {
 		return wrapSpanSet(F.union_span_bigint(this.ptr, i)) as SpanSet;
 	}
 
-	/** MEOS: adjacent_span_bigint, chosen by the arguments' types */
+	/** MEOS: adjacent_span_bigint, adjacent_numspan_tbox, adjacent_numspan_tnumber, chosen by the arguments' types */
+	override adjacent(temp: TBigInt): boolean;
+	override adjacent(bbox: TBox): boolean;
 	override adjacent(i: bigint): boolean;
 	override adjacent(s2: Span): boolean;
 	override adjacent(ss: SpanSet): boolean;
-	override adjacent(i: bigint | Span | SpanSet): boolean {
+	override adjacent(i: bigint | TBox | TBigInt | Span | SpanSet): boolean {
+		if (i instanceof TBigInt) return this._adjacent_numspan_tnumber(i as TBigInt);
+		if (i instanceof TBox) return this._adjacent_numspan_tbox(i as TBox);
 		if (typeof i === 'bigint') return this._adjacent_span_bigint(i as bigint);
 		return (super.adjacent as unknown as (arg0?: Span | SpanSet) => boolean)(i as Span | SpanSet);
 	}
@@ -2165,11 +2259,26 @@ export class BigIntSpan extends Span {
 		}
 	}
 
-	/** MEOS: contains_span_bigint, chosen by the arguments' types */
+	/** MEOS: contained_numspan_tbox, contained_numspan_tnumber, chosen by the arguments' types */
+	override contained(temp: TBigInt): boolean;
+	override contained(bbox: TBox): boolean;
+	override contained(s2: Span): boolean;
+	override contained(ss: SpanSet): boolean;
+	override contained(bbox: TBox | TBigInt | Span | SpanSet): boolean {
+		if (bbox instanceof TBigInt) return this._contained_numspan_tnumber(bbox as TBigInt);
+		if (bbox instanceof TBox) return this._contained_numspan_tbox(bbox as TBox);
+		return (super.contained as unknown as (arg0?: Span | SpanSet) => boolean)(bbox as Span | SpanSet);
+	}
+
+	/** MEOS: contains_span_bigint, contains_numspan_tbox, contains_numspan_tnumber, chosen by the arguments' types */
+	override contains(temp: TBigInt): boolean;
+	override contains(bbox: TBox): boolean;
 	override contains(i: bigint): boolean;
 	override contains(s2: Span): boolean;
 	override contains(ss: SpanSet): boolean;
-	override contains(i: bigint | Span | SpanSet): boolean {
+	override contains(i: bigint | TBox | TBigInt | Span | SpanSet): boolean {
+		if (i instanceof TBigInt) return this._contains_numspan_tnumber(i as TBigInt);
+		if (i instanceof TBox) return this._contains_numspan_tbox(i as TBox);
 		if (typeof i === 'bigint') return this._contains_span_bigint(i as bigint);
 		return (super.contains as unknown as (arg0?: Span | SpanSet) => boolean)(i as Span | SpanSet);
 	}
@@ -2198,11 +2307,15 @@ export class BigIntSpan extends Span {
 		return (super.intersection as unknown as (arg0?: Set | Span | SpanSet) => SpanSet | null | this)(i as Set | Span | SpanSet);
 	}
 
-	/** MEOS: left_span_bigint, chosen by the arguments' types */
+	/** MEOS: left_span_bigint, left_numspan_tbox, left_numspan_tnumber, chosen by the arguments' types */
+	override left(temp: TBigInt): boolean;
+	override left(bbox: TBox): boolean;
 	override left(i: bigint): boolean;
 	override left(s2: Span): boolean;
 	override left(ss: SpanSet): boolean;
-	override left(i: bigint | Span | SpanSet): boolean {
+	override left(i: bigint | TBox | TBigInt | Span | SpanSet): boolean {
+		if (i instanceof TBigInt) return this._left_numspan_tnumber(i as TBigInt);
+		if (i instanceof TBox) return this._left_numspan_tbox(i as TBox);
 		if (typeof i === 'bigint') return this._left_span_bigint(i as bigint);
 		return (super.left as unknown as (arg0?: Span | SpanSet) => boolean)(i as Span | SpanSet);
 	}
@@ -2227,31 +2340,64 @@ export class BigIntSpan extends Span {
 		return F.nad_bigintspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
-	/** MEOS: overleft_span_bigint, chosen by the arguments' types */
+	/** MEOS: overlaps_numspan_tbox, overlaps_numspan_tnumber, chosen by the arguments' types */
+	override overlaps(temp: TBigInt): boolean;
+	override overlaps(bbox: TBox): boolean;
+	override overlaps(s2: Span): boolean;
+	override overlaps(ss: SpanSet): boolean;
+	override overlaps(bbox: TBox | TBigInt | Span | SpanSet): boolean {
+		if (bbox instanceof TBigInt) return this._overlaps_numspan_tnumber(bbox as TBigInt);
+		if (bbox instanceof TBox) return this._overlaps_numspan_tbox(bbox as TBox);
+		return (super.overlaps as unknown as (arg0?: Span | SpanSet) => boolean)(bbox as Span | SpanSet);
+	}
+
+	/** MEOS: overleft_span_bigint, overleft_numspan_tbox, overleft_numspan_tnumber, chosen by the arguments' types */
+	override overleft(temp: TBigInt): boolean;
+	override overleft(bbox: TBox): boolean;
 	override overleft(i: bigint): boolean;
 	override overleft(s2: Span): boolean;
 	override overleft(ss: SpanSet): boolean;
-	override overleft(i: bigint | Span | SpanSet): boolean {
+	override overleft(i: bigint | TBox | TBigInt | Span | SpanSet): boolean {
+		if (i instanceof TBigInt) return this._overleft_numspan_tnumber(i as TBigInt);
+		if (i instanceof TBox) return this._overleft_numspan_tbox(i as TBox);
 		if (typeof i === 'bigint') return this._overleft_span_bigint(i as bigint);
 		return (super.overleft as unknown as (arg0?: Span | SpanSet) => boolean)(i as Span | SpanSet);
 	}
 
-	/** MEOS: overright_span_bigint, chosen by the arguments' types */
+	/** MEOS: overright_span_bigint, overright_numspan_tbox, overright_numspan_tnumber, chosen by the arguments' types */
+	override overright(temp: TBigInt): boolean;
+	override overright(bbox: TBox): boolean;
 	override overright(i: bigint): boolean;
 	override overright(s2: Span): boolean;
 	override overright(ss: SpanSet): boolean;
-	override overright(i: bigint | Span | SpanSet): boolean {
+	override overright(i: bigint | TBox | TBigInt | Span | SpanSet): boolean {
+		if (i instanceof TBigInt) return this._overright_numspan_tnumber(i as TBigInt);
+		if (i instanceof TBox) return this._overright_numspan_tbox(i as TBox);
 		if (typeof i === 'bigint') return this._overright_span_bigint(i as bigint);
 		return (super.overright as unknown as (arg0?: Span | SpanSet) => boolean)(i as Span | SpanSet);
 	}
 
-	/** MEOS: right_span_bigint, chosen by the arguments' types */
+	/** MEOS: right_span_bigint, right_numspan_tbox, right_numspan_tnumber, chosen by the arguments' types */
+	override right(temp: TBigInt): boolean;
+	override right(bbox: TBox): boolean;
 	override right(i: bigint): boolean;
 	override right(s2: Span): boolean;
 	override right(ss: SpanSet): boolean;
-	override right(i: bigint | Span | SpanSet): boolean {
+	override right(i: bigint | TBox | TBigInt | Span | SpanSet): boolean {
+		if (i instanceof TBigInt) return this._right_numspan_tnumber(i as TBigInt);
+		if (i instanceof TBox) return this._right_numspan_tbox(i as TBox);
 		if (typeof i === 'bigint') return this._right_span_bigint(i as bigint);
 		return (super.right as unknown as (arg0?: Span | SpanSet) => boolean)(i as Span | SpanSet);
+	}
+
+	/** MEOS: same_numspan_tbox, same_numspan_tnumber, chosen by the arguments' types */
+	override same(temp: TBigInt): boolean;
+	override same(bbox: TBox): boolean;
+	override same(s2: Span): boolean;
+	override same(bbox: TBox | TBigInt | Span): boolean {
+		if (bbox instanceof TBigInt) return this._same_numspan_tnumber(bbox as TBigInt);
+		if (bbox instanceof TBox) return this._same_numspan_tbox(bbox as TBox);
+		return (super.same as unknown as (arg0?: Span) => boolean)(bbox as Span);
 	}
 
 	/** MEOS: bigintspan_scale */
@@ -5003,9 +5149,39 @@ export class FloatSet extends Set {
  */
 export class FloatSpan extends Span {
 
+	/** MEOS: adjacent_numspan_tbox */
+	private _adjacent_numspan_tbox(bbox: TBox): boolean {
+		return F.adjacent_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: adjacent_numspan_tnumber */
+	private _adjacent_numspan_tnumber(temp: TFloat): boolean {
+		return F.adjacent_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
 	/** MEOS: adjacent_span_float */
 	private _adjacent_span_float(d: number): boolean {
 		return F.adjacent_span_float(this.ptr, d);
+	}
+
+	/** MEOS: contained_numspan_tbox */
+	private _contained_numspan_tbox(bbox: TBox): boolean {
+		return F.contained_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: contained_numspan_tnumber */
+	private _contained_numspan_tnumber(temp: TFloat): boolean {
+		return F.contained_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
+	/** MEOS: contains_numspan_tbox */
+	private _contains_numspan_tbox(bbox: TBox): boolean {
+		return F.contains_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: contains_numspan_tnumber */
+	private _contains_numspan_tnumber(temp: TFloat): boolean {
+		return F.contains_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_span_float */
@@ -5028,6 +5204,16 @@ export class FloatSpan extends Span {
 		return wrapSpanOrNull(F.intersection_span_float(this.ptr, d)) as this | null;
 	}
 
+	/** MEOS: left_numspan_tbox */
+	private _left_numspan_tbox(bbox: TBox): boolean {
+		return F.left_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: left_numspan_tnumber */
+	private _left_numspan_tnumber(temp: TFloat): boolean {
+		return F.left_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
 	/** MEOS: left_span_float */
 	private _left_span_float(d: number): boolean {
 		return F.left_span_float(this.ptr, d);
@@ -5038,9 +5224,39 @@ export class FloatSpan extends Span {
 		return wrapSpanSetOrNull(F.minus_span_float(this.ptr, d)) as SpanSet | null;
 	}
 
+	/** MEOS: overlaps_numspan_tbox */
+	private _overlaps_numspan_tbox(bbox: TBox): boolean {
+		return F.overlaps_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overlaps_numspan_tnumber */
+	private _overlaps_numspan_tnumber(temp: TFloat): boolean {
+		return F.overlaps_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
+	/** MEOS: overleft_numspan_tbox */
+	private _overleft_numspan_tbox(bbox: TBox): boolean {
+		return F.overleft_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overleft_numspan_tnumber */
+	private _overleft_numspan_tnumber(temp: TFloat): boolean {
+		return F.overleft_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
 	/** MEOS: overleft_span_float */
 	private _overleft_span_float(d: number): boolean {
 		return F.overleft_span_float(this.ptr, d);
+	}
+
+	/** MEOS: overright_numspan_tbox */
+	private _overright_numspan_tbox(bbox: TBox): boolean {
+		return F.overright_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overright_numspan_tnumber */
+	private _overright_numspan_tnumber(temp: TFloat): boolean {
+		return F.overright_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_span_float */
@@ -5048,9 +5264,29 @@ export class FloatSpan extends Span {
 		return F.overright_span_float(this.ptr, d);
 	}
 
+	/** MEOS: right_numspan_tbox */
+	private _right_numspan_tbox(bbox: TBox): boolean {
+		return F.right_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: right_numspan_tnumber */
+	private _right_numspan_tnumber(temp: TFloat): boolean {
+		return F.right_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
 	/** MEOS: right_span_float */
 	private _right_span_float(d: number): boolean {
 		return F.right_span_float(this.ptr, d);
+	}
+
+	/** MEOS: same_numspan_tbox */
+	private _same_numspan_tbox(bbox: TBox): boolean {
+		return F.same_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: same_numspan_tnumber */
+	private _same_numspan_tnumber(temp: TFloat): boolean {
+		return F.same_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: union_span_float */
@@ -5058,11 +5294,15 @@ export class FloatSpan extends Span {
 		return wrapSpanSet(F.union_span_float(this.ptr, d)) as SpanSet;
 	}
 
-	/** MEOS: adjacent_span_float, chosen by the arguments' types */
+	/** MEOS: adjacent_span_float, adjacent_numspan_tbox, adjacent_numspan_tnumber, chosen by the arguments' types */
+	override adjacent(temp: TFloat): boolean;
+	override adjacent(bbox: TBox): boolean;
 	override adjacent(d: number): boolean;
 	override adjacent(s2: Span): boolean;
 	override adjacent(ss: SpanSet): boolean;
-	override adjacent(d: number | Span | SpanSet): boolean {
+	override adjacent(d: number | TBox | TFloat | Span | SpanSet): boolean {
+		if (d instanceof TFloat) return this._adjacent_numspan_tnumber(d as TFloat);
+		if (d instanceof TBox) return this._adjacent_numspan_tbox(d as TBox);
 		if (typeof d === 'number') return this._adjacent_span_float(d as number);
 		return (super.adjacent as unknown as (arg0?: Span | SpanSet) => boolean)(d as Span | SpanSet);
 	}
@@ -5092,11 +5332,26 @@ export class FloatSpan extends Span {
 		return wrapSpan(F.floatspan_ceil(this.ptr)) as this;
 	}
 
-	/** MEOS: contains_span_float, chosen by the arguments' types */
+	/** MEOS: contained_numspan_tbox, contained_numspan_tnumber, chosen by the arguments' types */
+	override contained(temp: TFloat): boolean;
+	override contained(bbox: TBox): boolean;
+	override contained(s2: Span): boolean;
+	override contained(ss: SpanSet): boolean;
+	override contained(bbox: TBox | TFloat | Span | SpanSet): boolean {
+		if (bbox instanceof TFloat) return this._contained_numspan_tnumber(bbox as TFloat);
+		if (bbox instanceof TBox) return this._contained_numspan_tbox(bbox as TBox);
+		return (super.contained as unknown as (arg0?: Span | SpanSet) => boolean)(bbox as Span | SpanSet);
+	}
+
+	/** MEOS: contains_span_float, contains_numspan_tbox, contains_numspan_tnumber, chosen by the arguments' types */
+	override contains(temp: TFloat): boolean;
+	override contains(bbox: TBox): boolean;
 	override contains(d: number): boolean;
 	override contains(s2: Span): boolean;
 	override contains(ss: SpanSet): boolean;
-	override contains(d: number | Span | SpanSet): boolean {
+	override contains(d: number | TBox | TFloat | Span | SpanSet): boolean {
+		if (d instanceof TFloat) return this._contains_numspan_tnumber(d as TFloat);
+		if (d instanceof TBox) return this._contains_numspan_tbox(d as TBox);
 		if (typeof d === 'number') return this._contains_span_float(d as number);
 		return (super.contains as unknown as (arg0?: Span | SpanSet) => boolean)(d as Span | SpanSet);
 	}
@@ -5135,11 +5390,15 @@ export class FloatSpan extends Span {
 		return (super.intersection as unknown as (arg0?: Set | Span | SpanSet) => SpanSet | null | this)(d as Set | Span | SpanSet);
 	}
 
-	/** MEOS: left_span_float, chosen by the arguments' types */
+	/** MEOS: left_span_float, left_numspan_tbox, left_numspan_tnumber, chosen by the arguments' types */
+	override left(temp: TFloat): boolean;
+	override left(bbox: TBox): boolean;
 	override left(d: number): boolean;
 	override left(s2: Span): boolean;
 	override left(ss: SpanSet): boolean;
-	override left(d: number | Span | SpanSet): boolean {
+	override left(d: number | TBox | TFloat | Span | SpanSet): boolean {
+		if (d instanceof TFloat) return this._left_numspan_tnumber(d as TFloat);
+		if (d instanceof TBox) return this._left_numspan_tbox(d as TBox);
 		if (typeof d === 'number') return this._left_span_float(d as number);
 		return (super.left as unknown as (arg0?: Span | SpanSet) => boolean)(d as Span | SpanSet);
 	}
@@ -5164,20 +5423,39 @@ export class FloatSpan extends Span {
 		return F.nad_floatspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
-	/** MEOS: overleft_span_float, chosen by the arguments' types */
+	/** MEOS: overlaps_numspan_tbox, overlaps_numspan_tnumber, chosen by the arguments' types */
+	override overlaps(temp: TFloat): boolean;
+	override overlaps(bbox: TBox): boolean;
+	override overlaps(s2: Span): boolean;
+	override overlaps(ss: SpanSet): boolean;
+	override overlaps(bbox: TBox | TFloat | Span | SpanSet): boolean {
+		if (bbox instanceof TFloat) return this._overlaps_numspan_tnumber(bbox as TFloat);
+		if (bbox instanceof TBox) return this._overlaps_numspan_tbox(bbox as TBox);
+		return (super.overlaps as unknown as (arg0?: Span | SpanSet) => boolean)(bbox as Span | SpanSet);
+	}
+
+	/** MEOS: overleft_span_float, overleft_numspan_tbox, overleft_numspan_tnumber, chosen by the arguments' types */
+	override overleft(temp: TFloat): boolean;
+	override overleft(bbox: TBox): boolean;
 	override overleft(d: number): boolean;
 	override overleft(s2: Span): boolean;
 	override overleft(ss: SpanSet): boolean;
-	override overleft(d: number | Span | SpanSet): boolean {
+	override overleft(d: number | TBox | TFloat | Span | SpanSet): boolean {
+		if (d instanceof TFloat) return this._overleft_numspan_tnumber(d as TFloat);
+		if (d instanceof TBox) return this._overleft_numspan_tbox(d as TBox);
 		if (typeof d === 'number') return this._overleft_span_float(d as number);
 		return (super.overleft as unknown as (arg0?: Span | SpanSet) => boolean)(d as Span | SpanSet);
 	}
 
-	/** MEOS: overright_span_float, chosen by the arguments' types */
+	/** MEOS: overright_span_float, overright_numspan_tbox, overright_numspan_tnumber, chosen by the arguments' types */
+	override overright(temp: TFloat): boolean;
+	override overright(bbox: TBox): boolean;
 	override overright(d: number): boolean;
 	override overright(s2: Span): boolean;
 	override overright(ss: SpanSet): boolean;
-	override overright(d: number | Span | SpanSet): boolean {
+	override overright(d: number | TBox | TFloat | Span | SpanSet): boolean {
+		if (d instanceof TFloat) return this._overright_numspan_tnumber(d as TFloat);
+		if (d instanceof TBox) return this._overright_numspan_tbox(d as TBox);
 		if (typeof d === 'number') return this._overright_span_float(d as number);
 		return (super.overright as unknown as (arg0?: Span | SpanSet) => boolean)(d as Span | SpanSet);
 	}
@@ -5187,11 +5465,15 @@ export class FloatSpan extends Span {
 		return wrapSpan(F.floatspan_radians(this.ptr)) as this;
 	}
 
-	/** MEOS: right_span_float, chosen by the arguments' types */
+	/** MEOS: right_span_float, right_numspan_tbox, right_numspan_tnumber, chosen by the arguments' types */
+	override right(temp: TFloat): boolean;
+	override right(bbox: TBox): boolean;
 	override right(d: number): boolean;
 	override right(s2: Span): boolean;
 	override right(ss: SpanSet): boolean;
-	override right(d: number | Span | SpanSet): boolean {
+	override right(d: number | TBox | TFloat | Span | SpanSet): boolean {
+		if (d instanceof TFloat) return this._right_numspan_tnumber(d as TFloat);
+		if (d instanceof TBox) return this._right_numspan_tbox(d as TBox);
 		if (typeof d === 'number') return this._right_span_float(d as number);
 		return (super.right as unknown as (arg0?: Span | SpanSet) => boolean)(d as Span | SpanSet);
 	}
@@ -5199,6 +5481,16 @@ export class FloatSpan extends Span {
 	/** MEOS: floatspan_round */
 	round(maxdd: number = 0): this {
 		return wrapSpan(F.floatspan_round(this.ptr, maxdd)) as this;
+	}
+
+	/** MEOS: same_numspan_tbox, same_numspan_tnumber, chosen by the arguments' types */
+	override same(temp: TFloat): boolean;
+	override same(bbox: TBox): boolean;
+	override same(s2: Span): boolean;
+	override same(bbox: TBox | TFloat | Span): boolean {
+		if (bbox instanceof TFloat) return this._same_numspan_tnumber(bbox as TFloat);
+		if (bbox instanceof TBox) return this._same_numspan_tbox(bbox as TBox);
+		return (super.same as unknown as (arg0?: Span) => boolean)(bbox as Span);
 	}
 
 	/** MEOS: floatspan_scale */
@@ -5905,6 +6197,21 @@ export class Geo extends Value {
 	/** MEOS: geo_length */
 	length(spheroid: boolean): number | null {
 		return F.geo_length(this.ptr, spheroid);
+	}
+
+	/** MEOS: line_interpolate_point */
+	lineInterpolatePoint(distance_fraction: number, repeat: boolean, spheroid: boolean): this | null {
+		return wrapGeoOrNull(F.line_interpolate_point(this.ptr, distance_fraction, repeat, spheroid)) as this | null;
+	}
+
+	/** MEOS: line_locate_point */
+	lineLocatePoint(gs2: Geo, spheroid: boolean): number | null {
+		return F.line_locate_point(this.ptr, (gs2?.ptr ?? 0), spheroid);
+	}
+
+	/** MEOS: line_substring */
+	lineSubstring(origin: number, to: number, spheroid: boolean): this | null {
+		return wrapGeoOrNull(F.line_substring(this.ptr, origin, to, spheroid)) as this | null;
 	}
 
 	/** MEOS: geo_max_distance */
@@ -7497,6 +7804,11 @@ export class Geometry extends Geo {
 		return wrapGeoOrNull(F.geom_oriented_envelope(this.ptr)) as this | null;
 	}
 
+	/** MEOS: line_point_n */
+	pointN(n: number): this | null {
+		return wrapGeoOrNull(F.line_point_n(this.ptr, n)) as this | null;
+	}
+
 	/** MEOS: geom_symdifference2d */
 	symdifference2d(gs2: Geo): this | null {
 		return wrapGeoOrNull(F.geom_symdifference2d(this.ptr, (gs2?.ptr ?? 0))) as this | null;
@@ -7795,6 +8107,11 @@ export class H3Index {
 		return wrapGeoOrNull(F.h3index_cell_to_boundary(this.value)) as Geo | null;
 	}
 
+	/** MEOS: h3_cell_to_children */
+	cellToChildren(resolution: number): Set | null {
+		return wrapSetOrNull(F.h3_cell_to_children(this.value, resolution)) as Set | null;
+	}
+
 	/** MEOS: h3index_cell_to_cover */
 	cellToCover(resolution: number): Set | null {
 		return wrapSetOrNull(F.h3index_cell_to_cover(this.value, resolution)) as Set | null;
@@ -7830,9 +8147,39 @@ export class H3Index {
 		return F.h3index_get_resolution(this.value);
 	}
 
+	/** MEOS: h3_grid_disk */
+	gridDisk(k: number): Set | null {
+		return wrapSetOrNull(F.h3_grid_disk(this.value, k)) as Set | null;
+	}
+
 	/** MEOS: h3index_gt */
 	gt(b: H3Index): boolean {
 		return F.h3index_gt(this.value, b.value);
+	}
+
+	/** MEOS: h3_cell_to_vertexes */
+	h3CellToVertexes(): Set | null {
+		return wrapSetOrNull(F.h3_cell_to_vertexes(this.value)) as Set | null;
+	}
+
+	/** MEOS: h3_get_icosahedron_faces */
+	h3GetIcosahedronFaces(): Set | null {
+		return wrapSetOrNull(F.h3_get_icosahedron_faces(this.value)) as Set | null;
+	}
+
+	/** MEOS: h3_grid_path_cells */
+	h3GridPathCells(end: H3Index): Set | null {
+		return wrapSetOrNull(F.h3_grid_path_cells(this.value, end.value)) as Set | null;
+	}
+
+	/** MEOS: h3_grid_ring */
+	h3GridRing(k: number): Set | null {
+		return wrapSetOrNull(F.h3_grid_ring(this.value, k)) as Set | null;
+	}
+
+	/** MEOS: h3_origin_to_directed_edges */
+	h3OriginToDirectedEdges(): Set | null {
+		return wrapSetOrNull(F.h3_origin_to_directed_edges(this.value)) as Set | null;
 	}
 
 	/** MEOS: h3index_hash */
@@ -7843,6 +8190,21 @@ export class H3Index {
 	/** MEOS: h3index_hash_extended */
 	hashExtended(seed: bigint): bigint {
 		return F.h3index_hash_extended(this.value, seed);
+	}
+
+	/** MEOS: h3_is_valid_cell */
+	isValidCell(): boolean {
+		return F.h3_is_valid_cell(this.value);
+	}
+
+	/** MEOS: h3_is_valid_directed_edge */
+	isValidDirectedEdge(): boolean {
+		return F.h3_is_valid_directed_edge(this.value);
+	}
+
+	/** MEOS: h3_is_valid_vertex */
+	isValidVertex(): boolean {
+		return F.h3_is_valid_vertex(this.value);
 	}
 
 	/** MEOS: h3index_le */
@@ -7931,6 +8293,11 @@ export class H3IndexSet extends SpatialSet {
 		return F.always_eq_h3indexset_th3index(this.ptr, (th3idx?.ptr ?? 0));
 	}
 
+	/** MEOS: h3_compact_cells */
+	compactCells(): this | null {
+		return wrapSetOrNull(F.h3_compact_cells(this.ptr)) as this | null;
+	}
+
 	/** MEOS: contains_set_h3index, chosen by the arguments' types */
 	override contains(cell: H3Index): boolean;
 	override contains(s2: Set): boolean;
@@ -7997,6 +8364,11 @@ export class H3IndexSet extends SpatialSet {
 	/** MEOS: spatialset_to_geom, which answers a Geometry for a H3IndexSet */
 	override toGeom(): Geometry | null {
 		return super.toGeom() as Geometry | null;
+	}
+
+	/** MEOS: h3_uncompact_cells */
+	uncompactCells(resolution: number): this | null {
+		return wrapSetOrNull(F.h3_uncompact_cells(this.ptr, resolution)) as this | null;
 	}
 
 	/** MEOS: union_set_h3index, chosen by the arguments' types */
@@ -8353,9 +8725,39 @@ export class IntSet extends Set {
  */
 export class IntSpan extends Span {
 
+	/** MEOS: adjacent_numspan_tbox */
+	private _adjacent_numspan_tbox(bbox: TBox): boolean {
+		return F.adjacent_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: adjacent_numspan_tnumber */
+	private _adjacent_numspan_tnumber(temp: TInt): boolean {
+		return F.adjacent_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
 	/** MEOS: adjacent_span_int */
 	private _adjacent_span_int(i: number): boolean {
 		return F.adjacent_span_int(this.ptr, i);
+	}
+
+	/** MEOS: contained_numspan_tbox */
+	private _contained_numspan_tbox(bbox: TBox): boolean {
+		return F.contained_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: contained_numspan_tnumber */
+	private _contained_numspan_tnumber(temp: TInt): boolean {
+		return F.contained_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
+	/** MEOS: contains_numspan_tbox */
+	private _contains_numspan_tbox(bbox: TBox): boolean {
+		return F.contains_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: contains_numspan_tnumber */
+	private _contains_numspan_tnumber(temp: TInt): boolean {
+		return F.contains_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: contains_span_int */
@@ -8378,6 +8780,16 @@ export class IntSpan extends Span {
 		return wrapSpanOrNull(F.intersection_span_int(this.ptr, i)) as this | null;
 	}
 
+	/** MEOS: left_numspan_tbox */
+	private _left_numspan_tbox(bbox: TBox): boolean {
+		return F.left_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: left_numspan_tnumber */
+	private _left_numspan_tnumber(temp: TInt): boolean {
+		return F.left_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
 	/** MEOS: left_span_int */
 	private _left_span_int(i: number): boolean {
 		return F.left_span_int(this.ptr, i);
@@ -8388,9 +8800,39 @@ export class IntSpan extends Span {
 		return wrapSpanSetOrNull(F.minus_span_int(this.ptr, i)) as SpanSet | null;
 	}
 
+	/** MEOS: overlaps_numspan_tbox */
+	private _overlaps_numspan_tbox(bbox: TBox): boolean {
+		return F.overlaps_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overlaps_numspan_tnumber */
+	private _overlaps_numspan_tnumber(temp: TInt): boolean {
+		return F.overlaps_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
+	/** MEOS: overleft_numspan_tbox */
+	private _overleft_numspan_tbox(bbox: TBox): boolean {
+		return F.overleft_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overleft_numspan_tnumber */
+	private _overleft_numspan_tnumber(temp: TInt): boolean {
+		return F.overleft_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
 	/** MEOS: overleft_span_int */
 	private _overleft_span_int(i: number): boolean {
 		return F.overleft_span_int(this.ptr, i);
+	}
+
+	/** MEOS: overright_numspan_tbox */
+	private _overright_numspan_tbox(bbox: TBox): boolean {
+		return F.overright_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overright_numspan_tnumber */
+	private _overright_numspan_tnumber(temp: TInt): boolean {
+		return F.overright_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: overright_span_int */
@@ -8398,9 +8840,29 @@ export class IntSpan extends Span {
 		return F.overright_span_int(this.ptr, i);
 	}
 
+	/** MEOS: right_numspan_tbox */
+	private _right_numspan_tbox(bbox: TBox): boolean {
+		return F.right_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: right_numspan_tnumber */
+	private _right_numspan_tnumber(temp: TInt): boolean {
+		return F.right_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
+	}
+
 	/** MEOS: right_span_int */
 	private _right_span_int(i: number): boolean {
 		return F.right_span_int(this.ptr, i);
+	}
+
+	/** MEOS: same_numspan_tbox */
+	private _same_numspan_tbox(bbox: TBox): boolean {
+		return F.same_numspan_tbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: same_numspan_tnumber */
+	private _same_numspan_tnumber(temp: TInt): boolean {
+		return F.same_numspan_tnumber(this.ptr, (temp?.ptr ?? 0));
 	}
 
 	/** MEOS: union_span_int */
@@ -8408,11 +8870,15 @@ export class IntSpan extends Span {
 		return wrapSpanSet(F.union_span_int(this.ptr, i)) as SpanSet;
 	}
 
-	/** MEOS: adjacent_span_int, chosen by the arguments' types */
+	/** MEOS: adjacent_span_int, adjacent_numspan_tbox, adjacent_numspan_tnumber, chosen by the arguments' types */
+	override adjacent(temp: TInt): boolean;
+	override adjacent(bbox: TBox): boolean;
 	override adjacent(i: number): boolean;
 	override adjacent(s2: Span): boolean;
 	override adjacent(ss: SpanSet): boolean;
-	override adjacent(i: number | Span | SpanSet): boolean {
+	override adjacent(i: number | TBox | TInt | Span | SpanSet): boolean {
+		if (i instanceof TInt) return this._adjacent_numspan_tnumber(i as TInt);
+		if (i instanceof TBox) return this._adjacent_numspan_tbox(i as TBox);
 		if (typeof i === 'number') return this._adjacent_span_int(i as number);
 		return (super.adjacent as unknown as (arg0?: Span | SpanSet) => boolean)(i as Span | SpanSet);
 	}
@@ -8437,11 +8903,26 @@ export class IntSpan extends Span {
 		}
 	}
 
-	/** MEOS: contains_span_int, chosen by the arguments' types */
+	/** MEOS: contained_numspan_tbox, contained_numspan_tnumber, chosen by the arguments' types */
+	override contained(temp: TInt): boolean;
+	override contained(bbox: TBox): boolean;
+	override contained(s2: Span): boolean;
+	override contained(ss: SpanSet): boolean;
+	override contained(bbox: TBox | TInt | Span | SpanSet): boolean {
+		if (bbox instanceof TInt) return this._contained_numspan_tnumber(bbox as TInt);
+		if (bbox instanceof TBox) return this._contained_numspan_tbox(bbox as TBox);
+		return (super.contained as unknown as (arg0?: Span | SpanSet) => boolean)(bbox as Span | SpanSet);
+	}
+
+	/** MEOS: contains_span_int, contains_numspan_tbox, contains_numspan_tnumber, chosen by the arguments' types */
+	override contains(temp: TInt): boolean;
+	override contains(bbox: TBox): boolean;
 	override contains(i: number): boolean;
 	override contains(s2: Span): boolean;
 	override contains(ss: SpanSet): boolean;
-	override contains(i: number | Span | SpanSet): boolean {
+	override contains(i: number | TBox | TInt | Span | SpanSet): boolean {
+		if (i instanceof TInt) return this._contains_numspan_tnumber(i as TInt);
+		if (i instanceof TBox) return this._contains_numspan_tbox(i as TBox);
 		if (typeof i === 'number') return this._contains_span_int(i as number);
 		return (super.contains as unknown as (arg0?: Span | SpanSet) => boolean)(i as Span | SpanSet);
 	}
@@ -8470,11 +8951,15 @@ export class IntSpan extends Span {
 		return (super.intersection as unknown as (arg0?: Set | Span | SpanSet) => SpanSet | null | this)(i as Set | Span | SpanSet);
 	}
 
-	/** MEOS: left_span_int, chosen by the arguments' types */
+	/** MEOS: left_span_int, left_numspan_tbox, left_numspan_tnumber, chosen by the arguments' types */
+	override left(temp: TInt): boolean;
+	override left(bbox: TBox): boolean;
 	override left(i: number): boolean;
 	override left(s2: Span): boolean;
 	override left(ss: SpanSet): boolean;
-	override left(i: number | Span | SpanSet): boolean {
+	override left(i: number | TBox | TInt | Span | SpanSet): boolean {
+		if (i instanceof TInt) return this._left_numspan_tnumber(i as TInt);
+		if (i instanceof TBox) return this._left_numspan_tbox(i as TBox);
 		if (typeof i === 'number') return this._left_span_int(i as number);
 		return (super.left as unknown as (arg0?: Span | SpanSet) => boolean)(i as Span | SpanSet);
 	}
@@ -8499,31 +8984,64 @@ export class IntSpan extends Span {
 		return F.nad_intspan_tbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
-	/** MEOS: overleft_span_int, chosen by the arguments' types */
+	/** MEOS: overlaps_numspan_tbox, overlaps_numspan_tnumber, chosen by the arguments' types */
+	override overlaps(temp: TInt): boolean;
+	override overlaps(bbox: TBox): boolean;
+	override overlaps(s2: Span): boolean;
+	override overlaps(ss: SpanSet): boolean;
+	override overlaps(bbox: TBox | TInt | Span | SpanSet): boolean {
+		if (bbox instanceof TInt) return this._overlaps_numspan_tnumber(bbox as TInt);
+		if (bbox instanceof TBox) return this._overlaps_numspan_tbox(bbox as TBox);
+		return (super.overlaps as unknown as (arg0?: Span | SpanSet) => boolean)(bbox as Span | SpanSet);
+	}
+
+	/** MEOS: overleft_span_int, overleft_numspan_tbox, overleft_numspan_tnumber, chosen by the arguments' types */
+	override overleft(temp: TInt): boolean;
+	override overleft(bbox: TBox): boolean;
 	override overleft(i: number): boolean;
 	override overleft(s2: Span): boolean;
 	override overleft(ss: SpanSet): boolean;
-	override overleft(i: number | Span | SpanSet): boolean {
+	override overleft(i: number | TBox | TInt | Span | SpanSet): boolean {
+		if (i instanceof TInt) return this._overleft_numspan_tnumber(i as TInt);
+		if (i instanceof TBox) return this._overleft_numspan_tbox(i as TBox);
 		if (typeof i === 'number') return this._overleft_span_int(i as number);
 		return (super.overleft as unknown as (arg0?: Span | SpanSet) => boolean)(i as Span | SpanSet);
 	}
 
-	/** MEOS: overright_span_int, chosen by the arguments' types */
+	/** MEOS: overright_span_int, overright_numspan_tbox, overright_numspan_tnumber, chosen by the arguments' types */
+	override overright(temp: TInt): boolean;
+	override overright(bbox: TBox): boolean;
 	override overright(i: number): boolean;
 	override overright(s2: Span): boolean;
 	override overright(ss: SpanSet): boolean;
-	override overright(i: number | Span | SpanSet): boolean {
+	override overright(i: number | TBox | TInt | Span | SpanSet): boolean {
+		if (i instanceof TInt) return this._overright_numspan_tnumber(i as TInt);
+		if (i instanceof TBox) return this._overright_numspan_tbox(i as TBox);
 		if (typeof i === 'number') return this._overright_span_int(i as number);
 		return (super.overright as unknown as (arg0?: Span | SpanSet) => boolean)(i as Span | SpanSet);
 	}
 
-	/** MEOS: right_span_int, chosen by the arguments' types */
+	/** MEOS: right_span_int, right_numspan_tbox, right_numspan_tnumber, chosen by the arguments' types */
+	override right(temp: TInt): boolean;
+	override right(bbox: TBox): boolean;
 	override right(i: number): boolean;
 	override right(s2: Span): boolean;
 	override right(ss: SpanSet): boolean;
-	override right(i: number | Span | SpanSet): boolean {
+	override right(i: number | TBox | TInt | Span | SpanSet): boolean {
+		if (i instanceof TInt) return this._right_numspan_tnumber(i as TInt);
+		if (i instanceof TBox) return this._right_numspan_tbox(i as TBox);
 		if (typeof i === 'number') return this._right_span_int(i as number);
 		return (super.right as unknown as (arg0?: Span | SpanSet) => boolean)(i as Span | SpanSet);
+	}
+
+	/** MEOS: same_numspan_tbox, same_numspan_tnumber, chosen by the arguments' types */
+	override same(temp: TInt): boolean;
+	override same(bbox: TBox): boolean;
+	override same(s2: Span): boolean;
+	override same(bbox: TBox | TInt | Span): boolean {
+		if (bbox instanceof TInt) return this._same_numspan_tnumber(bbox as TInt);
+		if (bbox instanceof TBox) return this._same_numspan_tbox(bbox as TBox);
+		return (super.same as unknown as (arg0?: Span) => boolean)(bbox as Span);
 	}
 
 	/** MEOS: intspan_scale */
@@ -11116,6 +11634,11 @@ export class PCPatchSet extends SpatialSet {
 		return super.toGeom() as Geometry | null;
 	}
 
+	/** MEOS: pointcloudset_transform */
+	override transform(pcid: number): this {
+		return wrapSet(F.pointcloudset_transform(this.ptr, pcid)) as this;
+	}
+
 	/** MEOS: union_set_pcpatch, chosen by the arguments' types */
 	override union(pa: PCPatch): this | null;
 	override union(s2: Set): this | null;
@@ -11514,6 +12037,11 @@ export class PCPointSet extends SpatialSet {
 	/** MEOS: spatialset_to_geom, which answers a Geometry for a PCPointSet */
 	override toGeom(): Geometry | null {
 		return super.toGeom() as Geometry | null;
+	}
+
+	/** MEOS: pointcloudset_transform */
+	override transform(pcid: number): this {
+		return wrapSet(F.pointcloudset_transform(this.ptr, pcid)) as this;
 	}
 
 	/** MEOS: union_set_pcpoint, chosen by the arguments' types */
@@ -32859,6 +33387,36 @@ export class TPCPatch extends TSpatial {
 		return this.asText(15);
 	}
 
+	/** MEOS: above_tpointcloud_tpcbox */
+	private _above_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.above_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: above_tpointcloud_tpointcloud */
+	private _above_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.above_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: adjacent_tpointcloud_tpcbox */
+	private _adjacent_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.adjacent_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: adjacent_tpointcloud_tpointcloud */
+	private _adjacent_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.adjacent_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: after_tpointcloud_tpcbox */
+	private _after_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.after_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: after_tpointcloud_tpointcloud */
+	private _after_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.after_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
 	/** MEOS: always_eq_tpcpatch_pcpatch */
 	private _always_eq_tpcpatch_pcpatch(pa: PCPatch): number | null {
 		return F.always_eq_tpcpatch_pcpatch(this.ptr, (pa?.ptr ?? 0));
@@ -32882,6 +33440,56 @@ export class TPCPatch extends TSpatial {
 	/** MEOS: always_overlaps_tpcpatch_tpcbox */
 	private _always_overlaps_tpcpatch_tpcbox(bbox: TPCBox): number | null {
 		return F.always_overlaps_tpcpatch_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: back_tpointcloud_tpcbox */
+	private _back_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.back_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: back_tpointcloud_tpointcloud */
+	private _back_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.back_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: before_tpointcloud_tpcbox */
+	private _before_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.before_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: before_tpointcloud_tpointcloud */
+	private _before_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.before_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: below_tpointcloud_tpcbox */
+	private _below_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.below_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: below_tpointcloud_tpointcloud */
+	private _below_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.below_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: contained_tpointcloud_tpcbox */
+	private _contained_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.contained_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: contained_tpointcloud_tpointcloud */
+	private _contained_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.contained_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: contains_tpointcloud_tpcbox */
+	private _contains_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.contains_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: contains_tpointcloud_tpointcloud */
+	private _contains_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.contains_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tpcpatch_pcpatch */
@@ -32909,6 +33517,146 @@ export class TPCPatch extends TSpatial {
 		return F.ever_overlaps_tpcpatch_tpcbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
+	/** MEOS: front_tpointcloud_tpcbox */
+	private _front_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.front_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: front_tpointcloud_tpointcloud */
+	private _front_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.front_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: left_tpointcloud_tpcbox */
+	private _left_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.left_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: left_tpointcloud_tpointcloud */
+	private _left_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.left_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: nad_tpointcloud_tpcbox */
+	private _nad_tpointcloud_tpcbox(bbox: TPCBox): number | null {
+		return F.nad_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: nad_tpointcloud_tpointcloud */
+	private _nad_tpointcloud_tpointcloud(temp2: TPCPatch): number | null {
+		return F.nad_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overabove_tpointcloud_tpcbox */
+	private _overabove_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overabove_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overabove_tpointcloud_tpointcloud */
+	private _overabove_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.overabove_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overafter_tpointcloud_tpcbox */
+	private _overafter_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overafter_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overafter_tpointcloud_tpointcloud */
+	private _overafter_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.overafter_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overback_tpointcloud_tpcbox */
+	private _overback_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overback_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overback_tpointcloud_tpointcloud */
+	private _overback_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.overback_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overbefore_tpointcloud_tpcbox */
+	private _overbefore_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overbefore_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overbefore_tpointcloud_tpointcloud */
+	private _overbefore_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.overbefore_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overbelow_tpointcloud_tpcbox */
+	private _overbelow_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overbelow_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overbelow_tpointcloud_tpointcloud */
+	private _overbelow_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.overbelow_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overfront_tpointcloud_tpcbox */
+	private _overfront_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overfront_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overfront_tpointcloud_tpointcloud */
+	private _overfront_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.overfront_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overlaps_tpointcloud_tpcbox */
+	private _overlaps_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overlaps_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overlaps_tpointcloud_tpointcloud */
+	private _overlaps_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.overlaps_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overleft_tpointcloud_tpcbox */
+	private _overleft_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overleft_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overleft_tpointcloud_tpointcloud */
+	private _overleft_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.overleft_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overright_tpointcloud_tpcbox */
+	private _overright_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overright_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overright_tpointcloud_tpointcloud */
+	private _overright_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.overright_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: right_tpointcloud_tpcbox */
+	private _right_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.right_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: right_tpointcloud_tpointcloud */
+	private _right_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.right_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: same_tpointcloud_tpcbox */
+	private _same_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.same_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: same_tpointcloud_tpointcloud */
+	private _same_tpointcloud_tpointcloud(temp2: TPCPatch): boolean {
+		return F.same_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
 	/** MEOS: teq_tpcpatch_pcpatch */
 	private _teq_tpcpatch_pcpatch(pa: PCPatch): Temporal | null {
 		return wrapTemporalOrNull(F.teq_tpcpatch_pcpatch(this.ptr, (pa?.ptr ?? 0))) as Temporal | null;
@@ -32919,6 +33667,30 @@ export class TPCPatch extends TSpatial {
 		return wrapTemporalOrNull(F.tne_tpcpatch_pcpatch(this.ptr, (pa?.ptr ?? 0))) as Temporal | null;
 	}
 
+	/** MEOS: above_tpointcloud_tpcbox, above_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override above(temp2: TPCPatch): boolean;
+	override above(bbox: TPCBox): boolean;
+	override above(bbox: STBox): boolean;
+	override above(temp2: TSpatial): boolean;
+	override above(bbox: TPCBox | TPCPatch | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPatch) return this._above_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._above_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.above as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: adjacent_tpointcloud_tpcbox, adjacent_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override adjacent(temp2: TPCPatch): boolean;
+	override adjacent(bbox: TPCBox): boolean;
+	override adjacent(bbox: STBox): boolean;
+	override adjacent(temp2: TSpatial): boolean;
+	override adjacent(s: TsTzSpan): boolean;
+	override adjacent(ss: TsTzSpanSet): boolean;
+	override adjacent(bbox: TPCBox | TPCPatch | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPatch) return this._adjacent_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._adjacent_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.adjacent as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
 	/** MEOS: always_eq_tpcpatch_pcpatch, always_eq_tpcpatch_tpcpatch, chosen by the arguments' types */
 	override aEqual(temp2: TPCPatch): number | null;
 	override aEqual(pa: PCPatch): number | null;
@@ -32927,6 +33699,19 @@ export class TPCPatch extends TSpatial {
 		if (pa instanceof TPCPatch) return this._always_eq_tpcpatch_tpcpatch(pa as TPCPatch);
 		if (pa instanceof PCPatch) return this._always_eq_tpcpatch_pcpatch(pa as PCPatch);
 		return (super.aEqual as unknown as (arg0?: Temporal) => number | null)(pa as Temporal);
+	}
+
+	/** MEOS: after_tpointcloud_tpcbox, after_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override after(temp2: TPCPatch): boolean;
+	override after(bbox: TPCBox): boolean;
+	override after(bbox: STBox): boolean;
+	override after(temp2: TSpatial): boolean;
+	override after(s: TsTzSpan): boolean;
+	override after(ss: TsTzSpanSet): boolean;
+	override after(bbox: TPCBox | TPCPatch | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPatch) return this._after_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._after_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.after as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
 	}
 
 	/** MEOS: always_eq_tpcpatch_pcpatch, always_eq_tpcpatch_tpcpatch, chosen by the arguments' types */
@@ -32993,6 +33778,67 @@ export class TPCPatch extends TSpatial {
 	/** MEOS: tpcpatch_at_value */
 	atValue(pa: PCPatch): this | null {
 		return wrapTemporalOrNull(F.tpcpatch_at_value(this.ptr, (pa?.ptr ?? 0))) as this | null;
+	}
+
+	/** MEOS: back_tpointcloud_tpcbox, back_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override back(temp2: TPCPatch): boolean;
+	override back(bbox: TPCBox): boolean;
+	override back(bbox: STBox): boolean;
+	override back(temp2: TSpatial): boolean;
+	override back(bbox: TPCBox | TPCPatch | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPatch) return this._back_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._back_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.back as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: before_tpointcloud_tpcbox, before_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override before(temp2: TPCPatch): boolean;
+	override before(bbox: TPCBox): boolean;
+	override before(bbox: STBox): boolean;
+	override before(temp2: TSpatial): boolean;
+	override before(s: TsTzSpan): boolean;
+	override before(ss: TsTzSpanSet): boolean;
+	override before(bbox: TPCBox | TPCPatch | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPatch) return this._before_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._before_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.before as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
+	/** MEOS: below_tpointcloud_tpcbox, below_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override below(temp2: TPCPatch): boolean;
+	override below(bbox: TPCBox): boolean;
+	override below(bbox: STBox): boolean;
+	override below(temp2: TSpatial): boolean;
+	override below(bbox: TPCBox | TPCPatch | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPatch) return this._below_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._below_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.below as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: contained_tpointcloud_tpcbox, contained_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override contained(temp2: TPCPatch): boolean;
+	override contained(bbox: TPCBox): boolean;
+	override contained(bbox: STBox): boolean;
+	override contained(temp2: TSpatial): boolean;
+	override contained(s: TsTzSpan): boolean;
+	override contained(ss: TsTzSpanSet): boolean;
+	override contained(bbox: TPCBox | TPCPatch | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPatch) return this._contained_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._contained_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.contained as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
+	/** MEOS: contains_tpointcloud_tpcbox, contains_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override contains(temp2: TPCPatch): boolean;
+	override contains(bbox: TPCBox): boolean;
+	override contains(bbox: STBox): boolean;
+	override contains(temp2: TSpatial): boolean;
+	override contains(s: TsTzSpan): boolean;
+	override contains(ss: TsTzSpanSet): boolean;
+	override contains(bbox: TPCBox | TPCPatch | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPatch) return this._contains_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._contains_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.contains as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
 	}
 
 	/** MEOS: ever_eq_tpcpatch_pcpatch, ever_eq_tpcpatch_tpcpatch, chosen by the arguments' types */
@@ -33071,6 +33917,88 @@ export class TPCPatch extends TSpatial {
 		return (super.everOverlaps as unknown as (arg0?: Temporal) => number | null)(bbox as Temporal);
 	}
 
+	/** MEOS: front_tpointcloud_tpcbox, front_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override front(temp2: TPCPatch): boolean;
+	override front(bbox: TPCBox): boolean;
+	override front(bbox: STBox): boolean;
+	override front(temp2: TSpatial): boolean;
+	override front(bbox: TPCBox | TPCPatch | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPatch) return this._front_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._front_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.front as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: left_tpointcloud_tpcbox, left_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override left(temp2: TPCPatch): boolean;
+	override left(bbox: TPCBox): boolean;
+	override left(bbox: STBox): boolean;
+	override left(temp2: TSpatial): boolean;
+	override left(bbox: TPCBox | TPCPatch | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPatch) return this._left_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._left_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.left as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: tpointcloud_merge_each_n_tpcboxes */
+	mergeEachNTpcboxes(elem_count: number): TPCBox[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.tpointcloud_merge_each_n_tpcboxes(this.ptr, elem_count, _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 88);
+				const _out: TPCBox[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapTPCBox(_copy(_arr + _i * 88, 88)) as TPCBox);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
+	}
+
+	/** MEOS: tpointcloud_merge_n_tpcboxes */
+	mergeNTpcboxes(box_count: number): TPCBox[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.tpointcloud_merge_n_tpcboxes(this.ptr, box_count, _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 88);
+				const _out: TPCBox[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapTPCBox(_copy(_arr + _i * 88, 88)) as TPCBox);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
+	}
+
+	/** MEOS: tpointcloud_merge_query_tpcboxes */
+	mergeQueryTpcboxes(query: TPCBox): TPCBox[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.tpointcloud_merge_query_tpcboxes(this.ptr, (query?.ptr ?? 0), _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 88);
+				const _out: TPCBox[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapTPCBox(_copy(_arr + _i * 88, 88)) as TPCBox);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
+	}
+
 	/** MEOS: tpcpatch_minus_geometry */
 	minusGeometry(gs: Geo): this | null {
 		return wrapTemporalOrNull(F.tpcpatch_minus_geometry(this.ptr, (gs?.ptr ?? 0))) as this | null;
@@ -33091,6 +34019,15 @@ export class TPCPatch extends TSpatial {
 		return wrapTemporalOrNull(F.tpcpatch_minus_value(this.ptr, (pa?.ptr ?? 0))) as this | null;
 	}
 
+	/** MEOS: nad_tpointcloud_tpcbox, nad_tpointcloud_tpointcloud, chosen by the arguments' types */
+	nad(temp2: TPCPatch): number | null;
+	nad(bbox: TPCBox): number | null;
+	nad(bbox: TPCBox | TPCPatch): number | null {
+		if (bbox instanceof TPCPatch) return this._nad_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._nad_tpointcloud_tpcbox(bbox as TPCBox);
+		throw new TypeError(`TPCPatch.nad: no overload takes these arguments`);
+	}
+
 	/** MEOS: tpcpatch_num_points */
 	numPoints(): bigint {
 		return F.tpcpatch_num_points(this.ptr);
@@ -33099,6 +34036,111 @@ export class TPCPatch extends TSpatial {
 	/** MEOS: temporal_occurrence_origins, which answers a TsTzSet for a TPCPatch */
 	override occurrenceOrigins(reference: TimestampTz, origins: Set, s: Span): TsTzSet | null {
 		return super.occurrenceOrigins(reference, origins, s) as TsTzSet | null;
+	}
+
+	/** MEOS: overabove_tpointcloud_tpcbox, overabove_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overabove(temp2: TPCPatch): boolean;
+	override overabove(bbox: TPCBox): boolean;
+	override overabove(bbox: STBox): boolean;
+	override overabove(temp2: TSpatial): boolean;
+	override overabove(bbox: TPCBox | TPCPatch | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPatch) return this._overabove_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._overabove_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overabove as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: overafter_tpointcloud_tpcbox, overafter_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overafter(temp2: TPCPatch): boolean;
+	override overafter(bbox: TPCBox): boolean;
+	override overafter(bbox: STBox): boolean;
+	override overafter(temp2: TSpatial): boolean;
+	override overafter(s: TsTzSpan): boolean;
+	override overafter(ss: TsTzSpanSet): boolean;
+	override overafter(bbox: TPCBox | TPCPatch | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPatch) return this._overafter_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._overafter_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overafter as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
+	/** MEOS: overback_tpointcloud_tpcbox, overback_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overback(temp2: TPCPatch): boolean;
+	override overback(bbox: TPCBox): boolean;
+	override overback(bbox: STBox): boolean;
+	override overback(temp2: TSpatial): boolean;
+	override overback(bbox: TPCBox | TPCPatch | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPatch) return this._overback_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._overback_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overback as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: overbefore_tpointcloud_tpcbox, overbefore_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overbefore(temp2: TPCPatch): boolean;
+	override overbefore(bbox: TPCBox): boolean;
+	override overbefore(bbox: STBox): boolean;
+	override overbefore(temp2: TSpatial): boolean;
+	override overbefore(s: TsTzSpan): boolean;
+	override overbefore(ss: TsTzSpanSet): boolean;
+	override overbefore(bbox: TPCBox | TPCPatch | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPatch) return this._overbefore_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._overbefore_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overbefore as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
+	/** MEOS: overbelow_tpointcloud_tpcbox, overbelow_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overbelow(temp2: TPCPatch): boolean;
+	override overbelow(bbox: TPCBox): boolean;
+	override overbelow(bbox: STBox): boolean;
+	override overbelow(temp2: TSpatial): boolean;
+	override overbelow(bbox: TPCBox | TPCPatch | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPatch) return this._overbelow_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._overbelow_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overbelow as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: overfront_tpointcloud_tpcbox, overfront_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overfront(temp2: TPCPatch): boolean;
+	override overfront(bbox: TPCBox): boolean;
+	override overfront(bbox: STBox): boolean;
+	override overfront(temp2: TSpatial): boolean;
+	override overfront(bbox: TPCBox | TPCPatch | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPatch) return this._overfront_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._overfront_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overfront as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: overlaps_tpointcloud_tpcbox, overlaps_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overlaps(temp2: TPCPatch): boolean;
+	override overlaps(bbox: TPCBox): boolean;
+	override overlaps(bbox: STBox): boolean;
+	override overlaps(temp2: TSpatial): boolean;
+	override overlaps(s: TsTzSpan): boolean;
+	override overlaps(ss: TsTzSpanSet): boolean;
+	override overlaps(bbox: TPCBox | TPCPatch | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPatch) return this._overlaps_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._overlaps_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overlaps as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
+	/** MEOS: overleft_tpointcloud_tpcbox, overleft_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overleft(temp2: TPCPatch): boolean;
+	override overleft(bbox: TPCBox): boolean;
+	override overleft(bbox: STBox): boolean;
+	override overleft(temp2: TSpatial): boolean;
+	override overleft(bbox: TPCBox | TPCPatch | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPatch) return this._overleft_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._overleft_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overleft as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: overright_tpointcloud_tpcbox, overright_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overright(temp2: TPCPatch): boolean;
+	override overright(bbox: TPCBox): boolean;
+	override overright(bbox: STBox): boolean;
+	override overright(temp2: TSpatial): boolean;
+	override overright(bbox: TPCBox | TPCPatch | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPatch) return this._overright_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._overright_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overright as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
 	}
 
 	/** MEOS: tpcpatch_pcid */
@@ -33132,6 +34174,70 @@ export class TPCPatch extends TSpatial {
 			}
 		})();
 		return Array.from({ length: _answered[0].length }, (_x, _i): Points => ({ t: _answered[1][_i], point: _answered[0][_i] }));
+	}
+
+	/** MEOS: right_tpointcloud_tpcbox, right_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override right(temp2: TPCPatch): boolean;
+	override right(bbox: TPCBox): boolean;
+	override right(bbox: STBox): boolean;
+	override right(temp2: TSpatial): boolean;
+	override right(bbox: TPCBox | TPCPatch | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPatch) return this._right_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._right_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.right as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: same_tpointcloud_tpcbox, same_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override same(temp2: TPCPatch): boolean;
+	override same(bbox: TPCBox): boolean;
+	override same(bbox: STBox): boolean;
+	override same(temp2: TSpatial): boolean;
+	override same(s: TsTzSpan): boolean;
+	override same(ss: TsTzSpanSet): boolean;
+	override same(bbox: TPCBox | TPCPatch | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPatch) return this._same_tpointcloud_tpointcloud(bbox as TPCPatch);
+		if (bbox instanceof TPCBox) return this._same_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.same as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
+	/** MEOS: tpointcloud_split_each_n_tpcboxes */
+	splitEachNTpcboxes(elem_count: number): TPCBox[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.tpointcloud_split_each_n_tpcboxes(this.ptr, elem_count, _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 88);
+				const _out: TPCBox[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapTPCBox(_copy(_arr + _i * 88, 88)) as TPCBox);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
+	}
+
+	/** MEOS: tpointcloud_split_n_tpcboxes */
+	splitNTpcboxes(box_count: number): TPCBox[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.tpointcloud_split_n_tpcboxes(this.ptr, box_count, _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 88);
+				const _out: TPCBox[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapTPCBox(_copy(_arr + _i * 88, 88)) as TPCBox);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
 	}
 
 	/** MEOS: tpcpatch_start_num_points */
@@ -33234,6 +34340,31 @@ export class TPCPatch extends TSpatial {
 	/** MEOS: temporal_to_tstzspan, which answers a TsTzSpan for a TPCPatch */
 	override toTstzspan(): TsTzSpan {
 		return super.toTstzspan() as TsTzSpan;
+	}
+
+	/** MEOS: tpointcloud_tpcboxes */
+	tpcboxes(): TPCBox[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.tpointcloud_tpcboxes(this.ptr, _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 88);
+				const _out: TPCBox[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapTPCBox(_copy(_arr + _i * 88, 88)) as TPCBox);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
+	}
+
+	/** MEOS: tpointcloud_transform */
+	override transform(pcid: number): this {
+		return wrapTemporal(F.tpointcloud_transform(this.ptr, pcid)) as this;
 	}
 
 	/** MEOS: tpcpatch_unnest */
@@ -33583,6 +34714,36 @@ export class TPCPoint extends TSpatial {
 		return this.asText(15);
 	}
 
+	/** MEOS: above_tpointcloud_tpcbox */
+	private _above_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.above_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: above_tpointcloud_tpointcloud */
+	private _above_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.above_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: adjacent_tpointcloud_tpcbox */
+	private _adjacent_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.adjacent_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: adjacent_tpointcloud_tpointcloud */
+	private _adjacent_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.adjacent_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: after_tpointcloud_tpcbox */
+	private _after_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.after_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: after_tpointcloud_tpointcloud */
+	private _after_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.after_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
 	/** MEOS: always_eq_tpcpoint_pcpoint */
 	private _always_eq_tpcpoint_pcpoint(pt: PCPoint): number | null {
 		return F.always_eq_tpcpoint_pcpoint(this.ptr, (pt?.ptr ?? 0));
@@ -33606,6 +34767,56 @@ export class TPCPoint extends TSpatial {
 	/** MEOS: always_overlaps_tpcpoint_tpcbox */
 	private _always_overlaps_tpcpoint_tpcbox(bbox: TPCBox): number | null {
 		return F.always_overlaps_tpcpoint_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: back_tpointcloud_tpcbox */
+	private _back_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.back_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: back_tpointcloud_tpointcloud */
+	private _back_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.back_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: before_tpointcloud_tpcbox */
+	private _before_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.before_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: before_tpointcloud_tpointcloud */
+	private _before_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.before_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: below_tpointcloud_tpcbox */
+	private _below_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.below_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: below_tpointcloud_tpointcloud */
+	private _below_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.below_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: contained_tpointcloud_tpcbox */
+	private _contained_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.contained_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: contained_tpointcloud_tpointcloud */
+	private _contained_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.contained_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: contains_tpointcloud_tpcbox */
+	private _contains_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.contains_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: contains_tpointcloud_tpointcloud */
+	private _contains_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.contains_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
 	}
 
 	/** MEOS: ever_eq_tpcpoint_pcpoint */
@@ -33633,6 +34844,151 @@ export class TPCPoint extends TSpatial {
 		return F.ever_overlaps_tpcpoint_tpcbox(this.ptr, (bbox?.ptr ?? 0));
 	}
 
+	/** MEOS: front_tpointcloud_tpcbox */
+	private _front_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.front_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: front_tpointcloud_tpointcloud */
+	private _front_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.front_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: left_tpointcloud_tpcbox */
+	private _left_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.left_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: left_tpointcloud_tpointcloud */
+	private _left_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.left_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: nad_tpcpoint_geo */
+	private _nad_tpcpoint_geo(gs: Geometry): number | null {
+		return F.nad_tpcpoint_geo(this.ptr, (gs?.ptr ?? 0));
+	}
+
+	/** MEOS: nad_tpointcloud_tpcbox */
+	private _nad_tpointcloud_tpcbox(bbox: TPCBox): number | null {
+		return F.nad_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: nad_tpointcloud_tpointcloud */
+	private _nad_tpointcloud_tpointcloud(temp2: TPCPoint): number | null {
+		return F.nad_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overabove_tpointcloud_tpcbox */
+	private _overabove_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overabove_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overabove_tpointcloud_tpointcloud */
+	private _overabove_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.overabove_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overafter_tpointcloud_tpcbox */
+	private _overafter_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overafter_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overafter_tpointcloud_tpointcloud */
+	private _overafter_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.overafter_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overback_tpointcloud_tpcbox */
+	private _overback_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overback_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overback_tpointcloud_tpointcloud */
+	private _overback_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.overback_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overbefore_tpointcloud_tpcbox */
+	private _overbefore_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overbefore_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overbefore_tpointcloud_tpointcloud */
+	private _overbefore_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.overbefore_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overbelow_tpointcloud_tpcbox */
+	private _overbelow_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overbelow_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overbelow_tpointcloud_tpointcloud */
+	private _overbelow_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.overbelow_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overfront_tpointcloud_tpcbox */
+	private _overfront_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overfront_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overfront_tpointcloud_tpointcloud */
+	private _overfront_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.overfront_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overlaps_tpointcloud_tpcbox */
+	private _overlaps_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overlaps_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overlaps_tpointcloud_tpointcloud */
+	private _overlaps_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.overlaps_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overleft_tpointcloud_tpcbox */
+	private _overleft_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overleft_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overleft_tpointcloud_tpointcloud */
+	private _overleft_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.overleft_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: overright_tpointcloud_tpcbox */
+	private _overright_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.overright_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: overright_tpointcloud_tpointcloud */
+	private _overright_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.overright_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: right_tpointcloud_tpcbox */
+	private _right_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.right_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: right_tpointcloud_tpointcloud */
+	private _right_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.right_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
+	/** MEOS: same_tpointcloud_tpcbox */
+	private _same_tpointcloud_tpcbox(bbox: TPCBox): boolean {
+		return F.same_tpointcloud_tpcbox(this.ptr, (bbox?.ptr ?? 0));
+	}
+
+	/** MEOS: same_tpointcloud_tpointcloud */
+	private _same_tpointcloud_tpointcloud(temp2: TPCPoint): boolean {
+		return F.same_tpointcloud_tpointcloud(this.ptr, (temp2?.ptr ?? 0));
+	}
+
 	/** MEOS: teq_tpcpoint_pcpoint */
 	private _teq_tpcpoint_pcpoint(pt: PCPoint): Temporal | null {
 		return wrapTemporalOrNull(F.teq_tpcpoint_pcpoint(this.ptr, (pt?.ptr ?? 0))) as Temporal | null;
@@ -33643,6 +34999,30 @@ export class TPCPoint extends TSpatial {
 		return wrapTemporalOrNull(F.tne_tpcpoint_pcpoint(this.ptr, (pt?.ptr ?? 0))) as Temporal | null;
 	}
 
+	/** MEOS: above_tpointcloud_tpcbox, above_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override above(temp2: TPCPoint): boolean;
+	override above(bbox: TPCBox): boolean;
+	override above(bbox: STBox): boolean;
+	override above(temp2: TSpatial): boolean;
+	override above(bbox: TPCBox | TPCPoint | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPoint) return this._above_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._above_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.above as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: adjacent_tpointcloud_tpcbox, adjacent_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override adjacent(temp2: TPCPoint): boolean;
+	override adjacent(bbox: TPCBox): boolean;
+	override adjacent(bbox: STBox): boolean;
+	override adjacent(temp2: TSpatial): boolean;
+	override adjacent(s: TsTzSpan): boolean;
+	override adjacent(ss: TsTzSpanSet): boolean;
+	override adjacent(bbox: TPCBox | TPCPoint | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPoint) return this._adjacent_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._adjacent_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.adjacent as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
 	/** MEOS: always_eq_tpcpoint_pcpoint, always_eq_tpcpoint_tpcpoint, chosen by the arguments' types */
 	override aEqual(temp2: TPCPoint): number | null;
 	override aEqual(pt: PCPoint): number | null;
@@ -33651,6 +35031,19 @@ export class TPCPoint extends TSpatial {
 		if (pt instanceof TPCPoint) return this._always_eq_tpcpoint_tpcpoint(pt as TPCPoint);
 		if (pt instanceof PCPoint) return this._always_eq_tpcpoint_pcpoint(pt as PCPoint);
 		return (super.aEqual as unknown as (arg0?: Temporal) => number | null)(pt as Temporal);
+	}
+
+	/** MEOS: after_tpointcloud_tpcbox, after_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override after(temp2: TPCPoint): boolean;
+	override after(bbox: TPCBox): boolean;
+	override after(bbox: STBox): boolean;
+	override after(temp2: TSpatial): boolean;
+	override after(s: TsTzSpan): boolean;
+	override after(ss: TsTzSpanSet): boolean;
+	override after(bbox: TPCBox | TPCPoint | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPoint) return this._after_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._after_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.after as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
 	}
 
 	/** MEOS: always_eq_tpcpoint_pcpoint, always_eq_tpcpoint_tpcpoint, chosen by the arguments' types */
@@ -33707,6 +35100,67 @@ export class TPCPoint extends TSpatial {
 	/** MEOS: tpcpoint_at_value */
 	atValue(pt: PCPoint): this | null {
 		return wrapTemporalOrNull(F.tpcpoint_at_value(this.ptr, (pt?.ptr ?? 0))) as this | null;
+	}
+
+	/** MEOS: back_tpointcloud_tpcbox, back_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override back(temp2: TPCPoint): boolean;
+	override back(bbox: TPCBox): boolean;
+	override back(bbox: STBox): boolean;
+	override back(temp2: TSpatial): boolean;
+	override back(bbox: TPCBox | TPCPoint | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPoint) return this._back_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._back_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.back as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: before_tpointcloud_tpcbox, before_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override before(temp2: TPCPoint): boolean;
+	override before(bbox: TPCBox): boolean;
+	override before(bbox: STBox): boolean;
+	override before(temp2: TSpatial): boolean;
+	override before(s: TsTzSpan): boolean;
+	override before(ss: TsTzSpanSet): boolean;
+	override before(bbox: TPCBox | TPCPoint | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPoint) return this._before_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._before_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.before as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
+	/** MEOS: below_tpointcloud_tpcbox, below_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override below(temp2: TPCPoint): boolean;
+	override below(bbox: TPCBox): boolean;
+	override below(bbox: STBox): boolean;
+	override below(temp2: TSpatial): boolean;
+	override below(bbox: TPCBox | TPCPoint | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPoint) return this._below_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._below_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.below as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: contained_tpointcloud_tpcbox, contained_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override contained(temp2: TPCPoint): boolean;
+	override contained(bbox: TPCBox): boolean;
+	override contained(bbox: STBox): boolean;
+	override contained(temp2: TSpatial): boolean;
+	override contained(s: TsTzSpan): boolean;
+	override contained(ss: TsTzSpanSet): boolean;
+	override contained(bbox: TPCBox | TPCPoint | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPoint) return this._contained_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._contained_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.contained as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
+	/** MEOS: contains_tpointcloud_tpcbox, contains_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override contains(temp2: TPCPoint): boolean;
+	override contains(bbox: TPCBox): boolean;
+	override contains(bbox: STBox): boolean;
+	override contains(temp2: TSpatial): boolean;
+	override contains(s: TsTzSpan): boolean;
+	override contains(ss: TsTzSpanSet): boolean;
+	override contains(bbox: TPCBox | TPCPoint | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPoint) return this._contains_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._contains_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.contains as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
 	}
 
 	/** MEOS: ever_eq_tpcpoint_pcpoint, ever_eq_tpcpoint_tpcpoint, chosen by the arguments' types */
@@ -33780,6 +35234,17 @@ export class TPCPoint extends TSpatial {
 		return (super.everOverlaps as unknown as (arg0?: Temporal) => number | null)(bbox as Temporal);
 	}
 
+	/** MEOS: front_tpointcloud_tpcbox, front_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override front(temp2: TPCPoint): boolean;
+	override front(bbox: TPCBox): boolean;
+	override front(bbox: STBox): boolean;
+	override front(temp2: TSpatial): boolean;
+	override front(bbox: TPCBox | TPCPoint | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPoint) return this._front_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._front_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.front as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
 	/** MEOS: tpcpoint_get_dim */
 	getDim(name: string): Temporal | null {
 		return wrapTemporalOrNull(F.tpcpoint_get_dim(this.ptr, name)) as Temporal | null;
@@ -33800,6 +35265,77 @@ export class TPCPoint extends TSpatial {
 		return wrapTemporalOrNull(F.tpcpoint_get_z(this.ptr)) as Temporal | null;
 	}
 
+	/** MEOS: left_tpointcloud_tpcbox, left_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override left(temp2: TPCPoint): boolean;
+	override left(bbox: TPCBox): boolean;
+	override left(bbox: STBox): boolean;
+	override left(temp2: TSpatial): boolean;
+	override left(bbox: TPCBox | TPCPoint | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPoint) return this._left_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._left_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.left as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: tpointcloud_merge_each_n_tpcboxes */
+	mergeEachNTpcboxes(elem_count: number): TPCBox[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.tpointcloud_merge_each_n_tpcboxes(this.ptr, elem_count, _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 88);
+				const _out: TPCBox[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapTPCBox(_copy(_arr + _i * 88, 88)) as TPCBox);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
+	}
+
+	/** MEOS: tpointcloud_merge_n_tpcboxes */
+	mergeNTpcboxes(box_count: number): TPCBox[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.tpointcloud_merge_n_tpcboxes(this.ptr, box_count, _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 88);
+				const _out: TPCBox[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapTPCBox(_copy(_arr + _i * 88, 88)) as TPCBox);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
+	}
+
+	/** MEOS: tpointcloud_merge_query_tpcboxes */
+	mergeQueryTpcboxes(query: TPCBox): TPCBox[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.tpointcloud_merge_query_tpcboxes(this.ptr, (query?.ptr ?? 0), _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 88);
+				const _out: TPCBox[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapTPCBox(_copy(_arr + _i * 88, 88)) as TPCBox);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
+	}
+
 	/** MEOS: tpcpoint_minus_tpcbox */
 	minusTpcbox(bbox: TPCBox, border_inc: boolean = true): this | null {
 		return wrapTemporalOrNull(F.tpcpoint_minus_tpcbox(this.ptr, (bbox?.ptr ?? 0), border_inc)) as this | null;
@@ -33810,9 +35346,15 @@ export class TPCPoint extends TSpatial {
 		return wrapTemporalOrNull(F.tpcpoint_minus_value(this.ptr, (pt?.ptr ?? 0))) as this | null;
 	}
 
-	/** MEOS: nad_tpcpoint_geo */
-	nad(gs: Geometry): number | null {
-		return F.nad_tpcpoint_geo(this.ptr, (gs?.ptr ?? 0));
+	/** MEOS: nad_tpcpoint_geo, nad_tpointcloud_tpcbox, nad_tpointcloud_tpointcloud, chosen by the arguments' types */
+	nad(gs: Geometry): number | null;
+	nad(temp2: TPCPoint): number | null;
+	nad(bbox: TPCBox): number | null;
+	nad(gs: Geometry | TPCBox | TPCPoint): number | null {
+		if (gs instanceof Geometry) return this._nad_tpcpoint_geo(gs as Geometry);
+		if (gs instanceof TPCPoint) return this._nad_tpointcloud_tpointcloud(gs as TPCPoint);
+		if (gs instanceof TPCBox) return this._nad_tpointcloud_tpcbox(gs as TPCBox);
+		throw new TypeError(`TPCPoint.nad: no overload takes these arguments`);
 	}
 
 	/** MEOS: temporal_occurrence_origins, which answers a TsTzSet for a TPCPoint */
@@ -33820,9 +35362,178 @@ export class TPCPoint extends TSpatial {
 		return super.occurrenceOrigins(reference, origins, s) as TsTzSet | null;
 	}
 
+	/** MEOS: overabove_tpointcloud_tpcbox, overabove_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overabove(temp2: TPCPoint): boolean;
+	override overabove(bbox: TPCBox): boolean;
+	override overabove(bbox: STBox): boolean;
+	override overabove(temp2: TSpatial): boolean;
+	override overabove(bbox: TPCBox | TPCPoint | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPoint) return this._overabove_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._overabove_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overabove as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: overafter_tpointcloud_tpcbox, overafter_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overafter(temp2: TPCPoint): boolean;
+	override overafter(bbox: TPCBox): boolean;
+	override overafter(bbox: STBox): boolean;
+	override overafter(temp2: TSpatial): boolean;
+	override overafter(s: TsTzSpan): boolean;
+	override overafter(ss: TsTzSpanSet): boolean;
+	override overafter(bbox: TPCBox | TPCPoint | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPoint) return this._overafter_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._overafter_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overafter as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
+	/** MEOS: overback_tpointcloud_tpcbox, overback_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overback(temp2: TPCPoint): boolean;
+	override overback(bbox: TPCBox): boolean;
+	override overback(bbox: STBox): boolean;
+	override overback(temp2: TSpatial): boolean;
+	override overback(bbox: TPCBox | TPCPoint | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPoint) return this._overback_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._overback_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overback as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: overbefore_tpointcloud_tpcbox, overbefore_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overbefore(temp2: TPCPoint): boolean;
+	override overbefore(bbox: TPCBox): boolean;
+	override overbefore(bbox: STBox): boolean;
+	override overbefore(temp2: TSpatial): boolean;
+	override overbefore(s: TsTzSpan): boolean;
+	override overbefore(ss: TsTzSpanSet): boolean;
+	override overbefore(bbox: TPCBox | TPCPoint | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPoint) return this._overbefore_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._overbefore_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overbefore as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
+	/** MEOS: overbelow_tpointcloud_tpcbox, overbelow_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overbelow(temp2: TPCPoint): boolean;
+	override overbelow(bbox: TPCBox): boolean;
+	override overbelow(bbox: STBox): boolean;
+	override overbelow(temp2: TSpatial): boolean;
+	override overbelow(bbox: TPCBox | TPCPoint | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPoint) return this._overbelow_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._overbelow_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overbelow as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: overfront_tpointcloud_tpcbox, overfront_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overfront(temp2: TPCPoint): boolean;
+	override overfront(bbox: TPCBox): boolean;
+	override overfront(bbox: STBox): boolean;
+	override overfront(temp2: TSpatial): boolean;
+	override overfront(bbox: TPCBox | TPCPoint | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPoint) return this._overfront_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._overfront_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overfront as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: overlaps_tpointcloud_tpcbox, overlaps_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overlaps(temp2: TPCPoint): boolean;
+	override overlaps(bbox: TPCBox): boolean;
+	override overlaps(bbox: STBox): boolean;
+	override overlaps(temp2: TSpatial): boolean;
+	override overlaps(s: TsTzSpan): boolean;
+	override overlaps(ss: TsTzSpanSet): boolean;
+	override overlaps(bbox: TPCBox | TPCPoint | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPoint) return this._overlaps_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._overlaps_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overlaps as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
+	/** MEOS: overleft_tpointcloud_tpcbox, overleft_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overleft(temp2: TPCPoint): boolean;
+	override overleft(bbox: TPCBox): boolean;
+	override overleft(bbox: STBox): boolean;
+	override overleft(temp2: TSpatial): boolean;
+	override overleft(bbox: TPCBox | TPCPoint | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPoint) return this._overleft_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._overleft_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overleft as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: overright_tpointcloud_tpcbox, overright_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override overright(temp2: TPCPoint): boolean;
+	override overright(bbox: TPCBox): boolean;
+	override overright(bbox: STBox): boolean;
+	override overright(temp2: TSpatial): boolean;
+	override overright(bbox: TPCBox | TPCPoint | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPoint) return this._overright_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._overright_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.overright as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
 	/** MEOS: tpcpoint_pcid */
 	pcid(): number {
 		return F.tpcpoint_pcid(this.ptr);
+	}
+
+	/** MEOS: right_tpointcloud_tpcbox, right_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override right(temp2: TPCPoint): boolean;
+	override right(bbox: TPCBox): boolean;
+	override right(bbox: STBox): boolean;
+	override right(temp2: TSpatial): boolean;
+	override right(bbox: TPCBox | TPCPoint | STBox | TSpatial): boolean {
+		if (bbox instanceof TPCPoint) return this._right_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._right_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.right as unknown as (arg0?: STBox | TSpatial) => boolean)(bbox as STBox | TSpatial);
+	}
+
+	/** MEOS: same_tpointcloud_tpcbox, same_tpointcloud_tpointcloud, chosen by the arguments' types */
+	override same(temp2: TPCPoint): boolean;
+	override same(bbox: TPCBox): boolean;
+	override same(bbox: STBox): boolean;
+	override same(temp2: TSpatial): boolean;
+	override same(s: TsTzSpan): boolean;
+	override same(ss: TsTzSpanSet): boolean;
+	override same(bbox: TPCBox | TPCPoint | STBox | TSpatial | TsTzSpan | TsTzSpanSet): boolean {
+		if (bbox instanceof TPCPoint) return this._same_tpointcloud_tpointcloud(bbox as TPCPoint);
+		if (bbox instanceof TPCBox) return this._same_tpointcloud_tpcbox(bbox as TPCBox);
+		return (super.same as unknown as (arg0?: STBox | TSpatial | TsTzSpan | TsTzSpanSet) => boolean)(bbox as STBox | TSpatial | TsTzSpan | TsTzSpanSet);
+	}
+
+	/** MEOS: tpointcloud_split_each_n_tpcboxes */
+	splitEachNTpcboxes(elem_count: number): TPCBox[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.tpointcloud_split_each_n_tpcboxes(this.ptr, elem_count, _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 88);
+				const _out: TPCBox[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapTPCBox(_copy(_arr + _i * 88, 88)) as TPCBox);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
+	}
+
+	/** MEOS: tpointcloud_split_n_tpcboxes */
+	splitNTpcboxes(box_count: number): TPCBox[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.tpointcloud_split_n_tpcboxes(this.ptr, box_count, _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 88);
+				const _out: TPCBox[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapTPCBox(_copy(_arr + _i * 88, 88)) as TPCBox);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
 	}
 
 	/** MEOS: tpcpoint_start_value */
@@ -33910,6 +35621,31 @@ export class TPCPoint extends TSpatial {
 	/** MEOS: temporal_to_tstzspan, which answers a TsTzSpan for a TPCPoint */
 	override toTstzspan(): TsTzSpan {
 		return super.toTstzspan() as TsTzSpan;
+	}
+
+	/** MEOS: tpointcloud_tpcboxes */
+	tpcboxes(): TPCBox[] {
+		const _count = _alloc(4);
+		try {
+			const _arr = F.tpointcloud_tpcboxes(this.ptr, _count);
+			if (!_arr) return [];
+			try {
+				const _n = _view(_count, 4).getInt32(0, true);
+				const _v = _view(_arr, _n * 88);
+				const _out: TPCBox[] = [];
+				for (let _i = 0; _i < _n; _i++) _out.push(wrapTPCBox(_copy(_arr + _i * 88, 88)) as TPCBox);
+				return _out;
+			} finally {
+				_free(_arr);
+			}
+		} finally {
+			_free(_count);
+		}
+	}
+
+	/** MEOS: tpointcloud_transform */
+	override transform(pcid: number): this {
+		return wrapTemporal(F.tpointcloud_transform(this.ptr, pcid)) as this;
 	}
 
 	/** MEOS: tpcpoint_unnest */
@@ -39394,6 +41130,38 @@ export class TText extends TAlpha {
 			}
 		})();
 		return Array.from({ length: _answered[0].length }, (_x, _i): TimeTText => ({ time: _answered[1][_i], temp: _answered[0][_i] as TText }));
+	}
+
+	/** MEOS: tjson_array_element */
+	tjsonArrayElement(idx: number, null_handle: string = 'use_json_null'): this | null {
+		return wrapTemporalOrNull(F.tjson_array_element(this.ptr, idx, F.nullhandletype_from_string(null_handle))) as this | null;
+	}
+
+	/** MEOS: tjson_array_length */
+	tjsonArrayLength(): Temporal | null {
+		return wrapTemporalOrNull(F.tjson_array_length(this.ptr)) as Temporal | null;
+	}
+
+	/** MEOS: tjson_extract_path */
+	tjsonExtractPath(path_elems: (string | null)[], null_handle: string): this | null {
+		const _path_elems_t = path_elems.map(x => _textOrNull(x));
+		const _path_elems = _ptrArray(_path_elems_t);
+		try {
+			return wrapTemporalOrNull(F.tjson_extract_path(this.ptr, _path_elems, path_elems.length, F.nullhandletype_from_string(null_handle))) as this | null;
+		} finally {
+			_free(_path_elems);
+			_path_elems_t.forEach(x => { if (x) _free(x); });
+		}
+	}
+
+	/** MEOS: tjson_object_field */
+	tjsonObjectField(key: string, null_handle: string = 'use_json_null'): this | null {
+		return wrapTemporalOrNull(F.tjson_object_field(this.ptr, key, F.nullhandletype_from_string(null_handle))) as this | null;
+	}
+
+	/** MEOS: tjson_strip_nulls */
+	tjsonStripNulls(strip_in_arrays: boolean = false): this {
+		return wrapTemporal(F.tjson_strip_nulls(this.ptr, strip_in_arrays)) as this;
 	}
 
 	/** MEOS: tle_ttext_text, chosen by the arguments' types */
