@@ -1126,7 +1126,11 @@ class Generator {
 				`\tF.${release}(_arr, _n);`,
 				`}`,
 			];
-		} else if (arrayReturn && countOut && args.get(countOut) === '_count') {
+		} else if (arrayReturn && countOut && (args.get(countOut) === '_count' || lengthOf.has(countOut))) {
+			// The length is the one MEOS writes, or that of the array it takes: one
+			// element for each value of it (`asTextArray`).
+			const length = lengthOf.has(countOut) ? args.get(countOut)
+				: '_view(_count, 4).getInt32(0, true)';
 			const read = this.arrayElement(arrayReturn.element.canonical, f.returnType.typedef);
 			if (!read)
 				return this.defer(cls, oo, 'return needs a class',
@@ -1136,7 +1140,7 @@ class Generator {
 				`const _arr = ${call};`,
 				`if (!_arr) return [];`,
 				`try {`,
-				`\tconst _n = _view(_count, 4).getInt32(0, true);`,
+				`\tconst _n = ${length};`,
 				`\tconst _v = _view(_arr, _n * ${read.width});`,
 				`\tconst _out: ${read.ts}[] = [];`,
 				`\tfor (let _i = 0; _i < _n; _i++) _out.push(${read.expr.replace('{o}', `_i * ${read.width}`)});`,
@@ -1909,9 +1913,10 @@ class Generator {
 		const value = typedef ? this.valueClass(typedef) : undefined;
 		const scalar = value ? ELEMENT_READERS[this.resolve(c)] : undefined;
 		if (value && scalar) return { ts: value, width: scalar.width, expr: `new ${value}(${scalar.read})` };
-		// A text is a string, as a `text *` the flat layer answers alone is; each
-		// is read and freed (F.takeText) before the array is.
+		// A text is a string, as a `text *` the flat layer answers alone is, and so is
+		// a C string; each is read and freed (F.takeText, F.takeString) before the array is.
 		if (c === 'text *') return { ts: 'string', width: 8, expr: 'F.takeText(Number(_v.getBigUint64({o}, true)))' };
+		if (c === 'char *') return { ts: 'string', width: 8, expr: 'F.takeString(Number(_v.getBigUint64({o}, true)))!' };
 		const cls = this.m.classForCtype(c);
 		if (cls) return { ts: cls, width: 8, expr: `wrap${this.rootOf(cls)}(Number(_v.getBigUint64({o}, true))) as ${cls}` };
 		// An array of structs laid out inline: a value struct is read off it, and
