@@ -5808,7 +5808,7 @@ export class Geo extends Value {
 	}
 
 	/** MEOS: edwithin_geo_tgeo */
-	eDwithin(temp: TSpatial, dist: number, spheroid: boolean): number | null {
+	eDwithin(temp: TGeo, dist: number, spheroid: boolean): number | null {
 		return F.edwithin_geo_tgeo(this.ptr, (temp?.ptr ?? 0), dist, spheroid);
 	}
 
@@ -5818,7 +5818,7 @@ export class Geo extends Value {
 	}
 
 	/** MEOS: eintersects_geo_tgeo */
-	eIntersects(temp: TSpatial): number | null {
+	eIntersects(temp: TGeo): number | null {
 		return F.eintersects_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
@@ -5853,7 +5853,7 @@ export class Geo extends Value {
 	}
 
 	/** MEOS: edwithin_geo_tgeo */
-	everDwithin(temp: TSpatial, dist: number, spheroid: boolean): number | null {
+	everDwithin(temp: TGeo, dist: number, spheroid: boolean): number | null {
 		return F.edwithin_geo_tgeo(this.ptr, (temp?.ptr ?? 0), dist, spheroid);
 	}
 
@@ -5863,7 +5863,7 @@ export class Geo extends Value {
 	}
 
 	/** MEOS: eintersects_geo_tgeo */
-	everIntersects(temp: TSpatial): number | null {
+	everIntersects(temp: TGeo): number | null {
 		return F.eintersects_geo_tgeo(this.ptr, (temp?.ptr ?? 0));
 	}
 
@@ -7346,10 +7346,10 @@ export class Geometry extends Geo {
 
 	/** MEOS: edwithin_geo_tcbuffer, chosen by the arguments' types */
 	override eDwithin(temp: TCBuffer, dist: number): number | null;
-	override eDwithin(temp: TSpatial, dist: number, spheroid: boolean): number | null;
-	override eDwithin(temp: TCBuffer | TSpatial, dist: number, arg2?: boolean): number | null {
+	override eDwithin(temp: TGeo, dist: number, spheroid: boolean): number | null;
+	override eDwithin(temp: TCBuffer | TGeo, dist: number, arg2?: boolean): number | null {
 		if (temp instanceof TCBuffer && typeof dist === 'number' && arg2 === undefined) return this._edwithin_geo_tcbuffer(temp as TCBuffer, dist as number);
-		return (super.eDwithin as unknown as (arg0?: TSpatial, arg1?: number, arg2?: boolean) => number | null)(temp as TSpatial, dist as number, arg2 as boolean);
+		return (super.eDwithin as unknown as (arg0?: TGeo, arg1?: number, arg2?: boolean) => number | null)(temp as TGeo, dist as number, arg2 as boolean);
 	}
 
 	/** MEOS: ever_eq_geo_trgeometry, chosen by the arguments' types */
@@ -7362,10 +7362,10 @@ export class Geometry extends Geo {
 
 	/** MEOS: eintersects_geo_tcbuffer, chosen by the arguments' types */
 	override eIntersects(temp: TCBuffer): number | null;
-	override eIntersects(temp: TSpatial): number | null;
-	override eIntersects(temp: TCBuffer | TSpatial): number | null {
+	override eIntersects(temp: TGeo): number | null;
+	override eIntersects(temp: TCBuffer | TGeo): number | null {
 		if (temp instanceof TCBuffer) return this._eintersects_geo_tcbuffer(temp as TCBuffer);
-		return (super.eIntersects as unknown as (arg0?: TSpatial) => number | null)(temp as TSpatial);
+		return (super.eIntersects as unknown as (arg0?: TGeo) => number | null)(temp as TGeo);
 	}
 
 	/** MEOS: ever_ne_geo_trgeometry, chosen by the arguments' types */
@@ -7416,10 +7416,10 @@ export class Geometry extends Geo {
 
 	/** MEOS: edwithin_geo_tcbuffer, chosen by the arguments' types */
 	override everDwithin(temp: TCBuffer, dist: number): number | null;
-	override everDwithin(temp: TSpatial, dist: number, spheroid: boolean): number | null;
-	override everDwithin(temp: TCBuffer | TSpatial, dist: number, arg2?: boolean): number | null {
+	override everDwithin(temp: TGeo, dist: number, spheroid: boolean): number | null;
+	override everDwithin(temp: TCBuffer | TGeo, dist: number, arg2?: boolean): number | null {
 		if (temp instanceof TCBuffer && typeof dist === 'number' && arg2 === undefined) return this._edwithin_geo_tcbuffer(temp as TCBuffer, dist as number);
-		return (super.everDwithin as unknown as (arg0?: TSpatial, arg1?: number, arg2?: boolean) => number | null)(temp as TSpatial, dist as number, arg2 as boolean);
+		return (super.everDwithin as unknown as (arg0?: TGeo, arg1?: number, arg2?: boolean) => number | null)(temp as TGeo, dist as number, arg2 as boolean);
 	}
 
 	/** MEOS: ever_eq_geo_trgeometry, chosen by the arguments' types */
@@ -7432,10 +7432,10 @@ export class Geometry extends Geo {
 
 	/** MEOS: eintersects_geo_tcbuffer, chosen by the arguments' types */
 	override everIntersects(temp: TCBuffer): number | null;
-	override everIntersects(temp: TSpatial): number | null;
-	override everIntersects(temp: TCBuffer | TSpatial): number | null {
+	override everIntersects(temp: TGeo): number | null;
+	override everIntersects(temp: TCBuffer | TGeo): number | null {
 		if (temp instanceof TCBuffer) return this._eintersects_geo_tcbuffer(temp as TCBuffer);
-		return (super.everIntersects as unknown as (arg0?: TSpatial) => number | null)(temp as TSpatial);
+		return (super.everIntersects as unknown as (arg0?: TGeo) => number | null)(temp as TGeo);
 	}
 
 	/** MEOS: ever_ne_geo_trgeometry, chosen by the arguments' types */
@@ -24885,7 +24885,7 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: edwithin_tgeo_tgeo */
-	private _edwithin_tgeo_tgeo(temp2: TSpatial, dist: number, spheroid: boolean): number | null {
+	private _edwithin_tgeo_tgeo(temp2: TGeo, dist: number, spheroid: boolean): number | null {
 		return F.edwithin_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0), dist, spheroid);
 	}
 
@@ -24895,7 +24895,7 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: eintersects_tgeo_tgeo */
-	private _eintersects_tgeo_tgeo(temp2: TSpatial): number | null {
+	private _eintersects_tgeo_tgeo(temp2: TGeo): number | null {
 		return F.eintersects_tgeo_tgeo(this.ptr, (temp2?.ptr ?? 0));
 	}
 
@@ -25168,11 +25168,11 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: edwithin_tgeo_geo, edwithin_tgeo_tgeo, chosen by the arguments' types */
+	eDwithin(temp2: TGeo, dist: number, spheroid: boolean): number | null;
 	eDwithin(gs: Geo, dist: number, spheroid: boolean): number | null;
-	eDwithin(temp2: TSpatial, dist: number, spheroid: boolean): number | null;
-	eDwithin(gs: Geo | TSpatial, dist: number, spheroid: boolean): number | null {
+	eDwithin(gs: Geo | TGeo, dist: number, spheroid: boolean): number | null {
+		if (gs instanceof TGeo && typeof dist === 'number' && typeof spheroid === 'boolean') return this._edwithin_tgeo_tgeo(gs as TGeo, dist as number, spheroid as boolean);
 		if (gs instanceof Geo && typeof dist === 'number' && typeof spheroid === 'boolean') return this._edwithin_tgeo_geo(gs as Geo, dist as number, spheroid as boolean);
-		if (gs instanceof TSpatial && typeof dist === 'number' && typeof spheroid === 'boolean') return this._edwithin_tgeo_tgeo(gs as TSpatial, dist as number, spheroid as boolean);
 		throw new TypeError(`TGeo.eDwithin: no overload takes these arguments`);
 	}
 
@@ -25187,11 +25187,11 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: eintersects_tgeo_geo, eintersects_tgeo_tgeo, chosen by the arguments' types */
+	eIntersects(temp2: TGeo): number | null;
 	eIntersects(gs: Geo): number | null;
-	eIntersects(temp2: TSpatial): number | null;
-	eIntersects(gs: Geo | TSpatial): number | null {
+	eIntersects(gs: Geo | TGeo): number | null {
+		if (gs instanceof TGeo) return this._eintersects_tgeo_tgeo(gs as TGeo);
 		if (gs instanceof Geo) return this._eintersects_tgeo_geo(gs as Geo);
-		if (gs instanceof TSpatial) return this._eintersects_tgeo_tgeo(gs as TSpatial);
 		throw new TypeError(`TGeo.eIntersects: no overload takes these arguments`);
 	}
 
@@ -25230,11 +25230,11 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: edwithin_tgeo_geo, edwithin_tgeo_tgeo, chosen by the arguments' types */
+	everDwithin(temp2: TGeo, dist: number, spheroid: boolean): number | null;
 	everDwithin(gs: Geo, dist: number, spheroid: boolean): number | null;
-	everDwithin(temp2: TSpatial, dist: number, spheroid: boolean): number | null;
-	everDwithin(gs: Geo | TSpatial, dist: number, spheroid: boolean): number | null {
+	everDwithin(gs: Geo | TGeo, dist: number, spheroid: boolean): number | null {
+		if (gs instanceof TGeo && typeof dist === 'number' && typeof spheroid === 'boolean') return this._edwithin_tgeo_tgeo(gs as TGeo, dist as number, spheroid as boolean);
 		if (gs instanceof Geo && typeof dist === 'number' && typeof spheroid === 'boolean') return this._edwithin_tgeo_geo(gs as Geo, dist as number, spheroid as boolean);
-		if (gs instanceof TSpatial && typeof dist === 'number' && typeof spheroid === 'boolean') return this._edwithin_tgeo_tgeo(gs as TSpatial, dist as number, spheroid as boolean);
 		throw new TypeError(`TGeo.everDwithin: no overload takes these arguments`);
 	}
 
@@ -25249,11 +25249,11 @@ export class TGeo extends TSpatial {
 	}
 
 	/** MEOS: eintersects_tgeo_geo, eintersects_tgeo_tgeo, chosen by the arguments' types */
+	everIntersects(temp2: TGeo): number | null;
 	everIntersects(gs: Geo): number | null;
-	everIntersects(temp2: TSpatial): number | null;
-	everIntersects(gs: Geo | TSpatial): number | null {
+	everIntersects(gs: Geo | TGeo): number | null {
+		if (gs instanceof TGeo) return this._eintersects_tgeo_tgeo(gs as TGeo);
 		if (gs instanceof Geo) return this._eintersects_tgeo_geo(gs as Geo);
-		if (gs instanceof TSpatial) return this._eintersects_tgeo_tgeo(gs as TSpatial);
 		throw new TypeError(`TGeo.everIntersects: no overload takes these arguments`);
 	}
 
