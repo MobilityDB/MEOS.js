@@ -17,6 +17,11 @@
  * Int64GetDatum/Float8GetDatum this file already supplies for the same reason.
  */
 /* @GENERATED_INCLUDES@ */
+
+/* Every function of MEOS the wrappers call, declared from its signature in the
+ * catalog: the headers above are included for the types they define. */
+/* @GENERATED_DECLARATIONS@ */
+
 #include <emscripten.h>
 
 /*

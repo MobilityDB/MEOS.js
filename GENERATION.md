@@ -27,10 +27,10 @@ This document states the rule every MobilityDB binding follows, as MobilityDB's
 2. **A binding has two layers.** MEOS.js departs from this part: its flat layer binds the functions
    the catalog states `public` (`api`) and leaves the internal ones out, where the rule binds them in
    the low-level layer and leaves the `meos_internal` group out of the user-facing one only.
-3. **A function is declared from its catalog signature.** MEOS.js departs from this part. Each C
-   wrapper and its TypeScript call are written from the catalog signature, but the wrappers call
-   MEOS through the prototypes of the headers `bindings.c` includes, one `#include` per catalog
-   `file`; the catalog's `include` field, the header's path under the install directory, is not read.
+3. **A function is declared from its catalog signature.** `bindings.c` declares each function of
+   MEOS its wrappers call from the signature the catalog states (`declaration` of
+   `codegen/FunctionsGenerator.ts`), after the headers those functions come from, which are included
+   for the types they define, by the path the catalog's `include` field states.
 4. **A binding generates from the catalog of the MEOS it builds against.** CI derives the catalog
    through MEOS-API's `provision-meos` action at MobilityDB master (`.github/workflows/build.yml`),
    parsed from the installed headers of a libmeos build (`build-libmeos: 'true'`), and the
@@ -116,8 +116,6 @@ binding's name, `MEOS.js`, and its version read from `package.json`, as Mobility
 ## What is open
 
 - Rule 2: the flat layer binds the internal functions too.
-- Rule 3: the wrappers declare each prototype from the catalog signature, and include a header,
-  by its `include` path, only for the types it defines.
 - Rule 4: the catalog is derived from the MEOS the module links, one commit.
 - Rule 5: the object model assigns `tpointinst_make` no class, so a temporal point instant of a
   geometry is built through the flat layer.

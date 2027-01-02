@@ -96,6 +96,9 @@ interface Param {
 interface IdlFunction {
 	name: string;
 	file: string;
+	/** The path the function's header is included by, under the install directory */
+	include: string;
+	variadic?: boolean;
 	api: string;
 	family: string;
 	returnType: ReturnType;
@@ -1197,6 +1200,19 @@ function* classify(fns: IdlFunction[]): Generator<{ fn: IdlFunction; verdict: Ve
 	}
 }
 
+/**
+ * The C declaration of a function, from its catalog signature. The name is
+ * parenthesized, which keeps a function-like macro of the same name from
+ * expanding over the declaration, and a variadic function ends in `...`. A slot of
+ * a type of its own over a width (`typedef`: Quadbin over uint64_t) is declared by
+ * that name, as its header declares it.
+ */
+function declaration(fn: IdlFunction): string {
+	const spelled = (type: string, own?: string) => own ? type.replace(/\b(?!const\b)\w+/, own) : type;
+	const params = [...fn.params.map(p => spelled(p.cType, p.typedef)), ...(fn.variadic ? ['...'] : [])];
+	return `extern ${spelled(fn.returnType.c, fn.returnType.typedef)} (${fn.name})(${params.join(', ') || 'void'});`;
+}
+
 /** The catalog path the generators read, staged by tools/refresh.conf. */
 export const IDL_PATH = path.resolve(__dirname, 'res/meos-idl.json');
 
@@ -1304,16 +1320,21 @@ function main(): void {
 	// asks MEOS what it publishes rather than deciding from the header a symbol
 	// happens to be declared in.
 	//
-	// The preamble is the set of headers those functions come from, taken from the
-	// catalog too. A header list written here is a copy of that set kept by hand,
+	// Each of them is declared from its catalog signature, as MobilityDuck's
+	// gen_meos_declarations declares its own, after the headers they come from, which
+	// define the types the signatures name; both are taken from the catalog, a header by
+	// its `include`. A header list written here is a copy of that set kept by hand,
 	// and it goes stale in one direction only: a family MobilityDB adds is absent
 	// from the copy, so its whole surface is dropped with nothing reporting it.
 	// MEOS installs a family's umbrella only when the family is built, and the
 	// image builds them all, so every header named here is present.
 	const fns: IdlFunction[] = (idl.functions ?? []).filter(f => f.api === 'public');
 
-	const includes = [...new Set(fns.map(f => f.file))].sort()
+	const includes = [...new Set(fns.map(f => f.include))]
+		.sort((a, b) => Number(a !== 'meos.h') - Number(b !== 'meos.h') || (a < b ? -1 : 1))
 		.map(h => `#include <${h}>`).join('\n');
+	const declarations = [...new Map(fns.map(f => [f.name, f])).values()]
+		.sort((a, b) => a.name < b.name ? -1 : 1).map(declaration).join('\n');
 	// The marker banner is emitted here rather than stored in the source templates
 	// (which are hand-edited). Its text is assembled from parts so this generator is
 	// not itself flagged by tooling that scans for the marker.
@@ -1321,7 +1342,8 @@ function main(): void {
 	let cOut = BANNER + fs.readFileSync(
 		path.resolve(__dirname, 'res/bindings_c_header.c.template'),
 		'utf-8'
-	).replace('/* @GENERATED_INCLUDES@ */', includes);
+	).replace('/* @GENERATED_INCLUDES@ */', includes)
+		.replace('/* @GENERATED_DECLARATIONS@ */', () => declarations);
 	let tsOut = BANNER + fs.readFileSync(
 		path.resolve(__dirname, 'res/functions_ts_header.ts.template'),
 		'utf-8'
