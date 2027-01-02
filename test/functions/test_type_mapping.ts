@@ -43,6 +43,13 @@ import {
 	set_hash,
 	meos_free,
 	meos_initialize_interrupt_handler,
+	datum_ceil,
+	datum_floor,
+	stbox_in,
+	stbox_out,
+	stbox_copy,
+	stbox_eq,
+	inter_stbox_stbox,
 } from '../../core/functions/functions.generated.js';
 
 before(async () => {
@@ -93,6 +100,30 @@ describe('64-bit times cross as BigInt', () => {
 		const t = time_in('12:34:56', -1);
 		assert.equal(t, BigInt((12 * 3600 + 34 * 60 + 56) * 1000000));
 		assert.equal(time_out(t), '12:34:56');
+	});
+});
+
+describe('the internal functions of MEOS are bound', () => {
+	it('a Datum is the 64 bits of the value it carries', () => {
+		const bits = (value: number) => {
+			const view = new DataView(new ArrayBuffer(8));
+			view.setFloat64(0, value);
+			return view.getBigUint64(0);
+		};
+		assert.equal(datum_ceil(bits(1.5)), bits(2));
+		assert.equal(datum_floor(bits(-1.5)), bits(-2));
+	});
+
+	it('a structure is written at the pointer the call is given', () => {
+		const a = stbox_in('STBOX X((1,1),(3,3))');
+		const b = stbox_in('STBOX X((2,2),(4,4))');
+		const apart = stbox_in('STBOX X((5,5),(6,6))');
+		const both = stbox_in('STBOX X((2,2),(3,3))');
+		const result = stbox_copy(a);
+		assert.equal(inter_stbox_stbox(a, b, result), true);
+		assert.ok(stbox_eq(result, both), stbox_out(result, 15));
+		assert.equal(inter_stbox_stbox(a, apart, result), false);
+		for (const box of [a, b, apart, both, result]) meos_free(box);
 	});
 });
 

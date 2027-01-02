@@ -38,15 +38,16 @@
  * in the vendored <postgres.h> first defines POSTGRES_H, the spliced block is
  * skipped, and those types and declarations vanish.
  *
- * So the module compiles against the installed umbrella alone. Only the Datum
- * accessors are missing from it, and they are defined below beside the
- * Int64GetDatum/Float8GetDatum this file already supplies for the same reason.
+ * So the module compiles against the installed umbrella alone.
  */
 #include <meos.h>
+#include <meos_catalog.h>
 #include <meos_cbuffer.h>
 #include <meos_cellindex.h>
 #include <meos_geo.h>
 #include <meos_h3.h>
+#include <meos_internal.h>
+#include <meos_internal_geo.h>
 #include <meos_json.h>
 #include <meos_npoint.h>
 #include <meos_pointcloud.h>
@@ -63,6 +64,7 @@
 #include <pg_text.h>
 #include <pg_time.h>
 #include <pg_timestamp.h>
+#include <pointcloud/pgsql_compat.h>
 
 /* Every function of MEOS the wrappers call, declared from its signature in the
  * catalog: the headers above are included for the types they define. */
@@ -101,10 +103,20 @@ extern int (acovers_trgeometry_trgeometry)(const Temporal *, const Temporal *);
 extern Temporal * (add_bigint_tbigint)(int64, const Temporal *);
 extern DateADT (add_date_int)(DateADT, int32);
 extern Timestamp (add_date_interval)(DateADT, Interval *);
+extern float4 (add_float4_float4)(float4, float4);
+extern float8 (add_float4_float8)(float4, float8);
+extern float8 (add_float8_float4)(float8, float4);
 extern float8 (add_float8_float8)(float8, float8);
 extern Raster * (add_float_raster)(double, const Raster *);
 extern Temporal * (add_float_tfloat)(double, const Temporal *);
+extern int16 (add_int16_int16)(int16, int16);
+extern int32 (add_int16_int32)(int16, int32);
+extern int64 (add_int16_int64)(int16, int64);
+extern int32 (add_int32_int16)(int32, int16);
 extern int32 (add_int32_int32)(int32, int32);
+extern int64 (add_int32_int64)(int32, int64);
+extern int64 (add_int64_int16)(int64, int16);
+extern int64 (add_int64_int32)(int64, int32);
 extern int64 (add_int64_int64)(int64, int64);
 extern Temporal * (add_int_tint)(int32, const Temporal *);
 extern Interval * (add_interval_interval)(const Interval *, const Interval *);
@@ -145,6 +157,7 @@ extern bool (adjacent_span_int)(const Span *, int32);
 extern bool (adjacent_span_span)(const Span *, const Span *);
 extern bool (adjacent_span_spanset)(const Span *, const SpanSet *);
 extern bool (adjacent_span_timestamptz)(const Span *, TimestampTz);
+extern bool (adjacent_span_value)(const Span *, Datum);
 extern bool (adjacent_spanset_bigint)(const SpanSet *, int64);
 extern bool (adjacent_spanset_date)(const SpanSet *, DateADT);
 extern bool (adjacent_spanset_float)(const SpanSet *, double);
@@ -152,6 +165,7 @@ extern bool (adjacent_spanset_int)(const SpanSet *, int32);
 extern bool (adjacent_spanset_span)(const SpanSet *, const Span *);
 extern bool (adjacent_spanset_spanset)(const SpanSet *, const SpanSet *);
 extern bool (adjacent_spanset_timestamptz)(const SpanSet *, TimestampTz);
+extern bool (adjacent_spanset_value)(const SpanSet *, Datum);
 extern bool (adjacent_stbox_stbox)(const STBox *, const STBox *);
 extern bool (adjacent_stbox_tspatial)(const STBox *, const Temporal *);
 extern bool (adjacent_stbox_tstzspan)(const STBox *, const Span *);
@@ -181,6 +195,7 @@ extern bool (adjacent_tstzspan_temporal)(const Span *, const Temporal *);
 extern bool (adjacent_tstzspanset_stbox)(const SpanSet *, const STBox *);
 extern bool (adjacent_tstzspanset_tbox)(const SpanSet *, const TBox *);
 extern bool (adjacent_tstzspanset_temporal)(const SpanSet *, const Temporal *);
+extern bool (adjacent_value_spanset)(Datum, const SpanSet *);
 extern int (adwithin_cbuffer_tcbuffer)(const Cbuffer *, const Temporal *, double);
 extern int (adwithin_geo_tcbuffer)(const GSERIALIZED *, const Temporal *, double);
 extern int (adwithin_geo_tgeo)(const GSERIALIZED *, const Temporal *, double, bool);
@@ -240,6 +255,10 @@ extern int (aintersects_tgeo_tgeo)(const Temporal *, const Temporal *);
 extern int * (aintersects_tgeoarr_tgeoarr)(const Temporal **, int, const Temporal **, int, int *);
 extern int (aintersects_trgeometry_geo)(const Temporal *, const GSERIALIZED *);
 extern int (aintersects_trgeometry_trgeometry)(const Temporal *, const Temporal *);
+extern bool (alphanum_basetype)(MeosType);
+extern bool (alphanum_temptype)(MeosType);
+extern bool (alphanumset_type)(MeosType);
+extern int (always_eq_base_temporal)(Datum, const Temporal *);
 extern int (always_eq_bigint_tbigint)(int64, const Temporal *);
 extern int (always_eq_bool_tbool)(bool, const Temporal *);
 extern int (always_eq_cbuffer_tcbuffer)(const Cbuffer *, const Temporal *);
@@ -263,6 +282,7 @@ extern int (always_eq_tbigint_bigint)(const Temporal *, int64);
 extern int (always_eq_tbool_bool)(const Temporal *, bool);
 extern int (always_eq_tcbuffer_cbuffer)(const Temporal *, const Cbuffer *);
 extern int (always_eq_tcbuffer_tcbuffer)(const Temporal *, const Temporal *);
+extern int (always_eq_temporal_base)(const Temporal *, Datum);
 extern int (always_eq_temporal_temporal)(const Temporal *, const Temporal *);
 extern int (always_eq_text_ttext)(const text *, const Temporal *);
 extern int (always_eq_tfloat_float)(const Temporal *, double);
@@ -293,42 +313,51 @@ extern int (always_eq_ts2cell_s2cell)(const Temporal *, S2CellId);
 extern int (always_eq_ts2cell_s2cellset)(const Temporal *, const Set *);
 extern int (always_eq_ts2cell_ts2cell)(const Temporal *, const Temporal *);
 extern int (always_eq_ttext_text)(const Temporal *, const text *);
+extern int (always_ge_base_temporal)(Datum, const Temporal *);
 extern int (always_ge_bigint_tbigint)(int64, const Temporal *);
 extern int (always_ge_float_tfloat)(double, const Temporal *);
 extern int (always_ge_int_tint)(int32, const Temporal *);
 extern int (always_ge_tbigint_bigint)(const Temporal *, int64);
+extern int (always_ge_temporal_base)(const Temporal *, Datum);
 extern int (always_ge_temporal_temporal)(const Temporal *, const Temporal *);
 extern int (always_ge_text_ttext)(const text *, const Temporal *);
 extern int (always_ge_tfloat_float)(const Temporal *, double);
 extern int (always_ge_tint_int)(const Temporal *, int32);
 extern int (always_ge_ttext_text)(const Temporal *, const text *);
+extern int (always_gt_base_temporal)(Datum, const Temporal *);
 extern int (always_gt_bigint_tbigint)(int64, const Temporal *);
 extern int (always_gt_float_tfloat)(double, const Temporal *);
 extern int (always_gt_int_tint)(int32, const Temporal *);
 extern int (always_gt_tbigint_bigint)(const Temporal *, int64);
+extern int (always_gt_temporal_base)(const Temporal *, Datum);
 extern int (always_gt_temporal_temporal)(const Temporal *, const Temporal *);
 extern int (always_gt_text_ttext)(const text *, const Temporal *);
 extern int (always_gt_tfloat_float)(const Temporal *, double);
 extern int (always_gt_tint_int)(const Temporal *, int32);
 extern int (always_gt_ttext_text)(const Temporal *, const text *);
+extern int (always_le_base_temporal)(Datum, const Temporal *);
 extern int (always_le_bigint_tbigint)(int64, const Temporal *);
 extern int (always_le_float_tfloat)(double, const Temporal *);
 extern int (always_le_int_tint)(int32, const Temporal *);
 extern int (always_le_tbigint_bigint)(const Temporal *, int64);
+extern int (always_le_temporal_base)(const Temporal *, Datum);
 extern int (always_le_temporal_temporal)(const Temporal *, const Temporal *);
 extern int (always_le_text_ttext)(const text *, const Temporal *);
 extern int (always_le_tfloat_float)(const Temporal *, double);
 extern int (always_le_tint_int)(const Temporal *, int32);
 extern int (always_le_ttext_text)(const Temporal *, const text *);
+extern int (always_lt_base_temporal)(Datum, const Temporal *);
 extern int (always_lt_bigint_tbigint)(int64, const Temporal *);
 extern int (always_lt_float_tfloat)(double, const Temporal *);
 extern int (always_lt_int_tint)(int32, const Temporal *);
 extern int (always_lt_tbigint_bigint)(const Temporal *, int64);
+extern int (always_lt_temporal_base)(const Temporal *, Datum);
 extern int (always_lt_temporal_temporal)(const Temporal *, const Temporal *);
 extern int (always_lt_text_ttext)(const text *, const Temporal *);
 extern int (always_lt_tfloat_float)(const Temporal *, double);
 extern int (always_lt_tint_int)(const Temporal *, int32);
 extern int (always_lt_ttext_text)(const Temporal *, const text *);
+extern int (always_ne_base_temporal)(Datum, const Temporal *);
 extern int (always_ne_bigint_tbigint)(int64, const Temporal *);
 extern int (always_ne_bool_tbool)(bool, const Temporal *);
 extern int (always_ne_cbuffer_tcbuffer)(const Cbuffer *, const Temporal *);
@@ -349,6 +378,7 @@ extern int (always_ne_tbigint_bigint)(const Temporal *, int64);
 extern int (always_ne_tbool_bool)(const Temporal *, bool);
 extern int (always_ne_tcbuffer_cbuffer)(const Temporal *, const Cbuffer *);
 extern int (always_ne_tcbuffer_tcbuffer)(const Temporal *, const Temporal *);
+extern int (always_ne_temporal_base)(const Temporal *, Datum);
 extern int (always_ne_temporal_temporal)(const Temporal *, const Temporal *);
 extern int (always_ne_text_ttext)(const text *, const Temporal *);
 extern int (always_ne_tfloat_float)(const Temporal *, double);
@@ -441,6 +471,17 @@ extern bool (bandstats_min)(const BandStats *, double *);
 extern char * (bandstats_out)(const BandStats *, size_t *);
 extern bool (bandstats_stddev)(const BandStats *, double *);
 extern bool (bandstats_sum)(const BandStats *, double *);
+extern bool (basetype_byvalue)(MeosType);
+extern bool (basetype_in)(const char *, MeosType, bool, Datum *);
+extern MeosType (basetype_settype)(MeosType);
+extern MeosType (basetype_spantype)(MeosType);
+extern bool (basetype_varlength)(MeosType);
+extern size_t (bbox_get_size)(MeosType);
+extern int (bbox_max_dims)(MeosType);
+extern bool (bbox_same_structure)(MeosType, const void *, const void *);
+extern void * (bbox_temporal_split_boxes)(MeosType, size_t, const Temporal *, int, int *);
+extern bool (bbox_type)(MeosType);
+extern void (bbox_union_span_span)(const Span *, const Span *, Span *);
 extern bool (bearing_point_point)(const GSERIALIZED *, const GSERIALIZED *, double *);
 extern Temporal * (bearing_point_tpoint)(const GSERIALIZED *, const Temporal *);
 extern Temporal * (bearing_tpoint_point)(const Temporal *, const GSERIALIZED *);
@@ -518,6 +559,8 @@ extern Span * (bigintspan_in)(const char *);
 extern int64 (bigintspan_lower)(const Span *);
 extern Span * (bigintspan_make)(int64, int64, bool, bool);
 extern Span * (bigintspan_scale)(const Span *, int64);
+extern void (bigintspan_set_floatspan)(const Span *, Span *);
+extern void (bigintspan_set_intspan)(const Span *, Span *);
 extern Span * (bigintspan_shift)(const Span *, int64);
 extern Span * (bigintspan_shift_scale)(const Span *, int64, int64);
 extern Span * (bigintspan_to_floatspan)(const Span *);
@@ -542,6 +585,7 @@ extern bool (bool_le)(bool, bool);
 extern bool (bool_lt)(bool, bool);
 extern bool (bool_ne)(bool, bool);
 extern char * (bool_out)(bool, size_t *);
+extern int32 (bool_to_int32)(bool);
 extern text * (bool_to_text)(bool);
 extern BOX3D * (box3d_in)(const char *);
 extern BOX3D * (box3d_make)(double, double, double, double, double, double, int32);
@@ -593,6 +637,8 @@ extern Set * (cbufferset_make)(const Cbuffer *, int);
 extern Cbuffer * (cbufferset_start_value)(const Set *);
 extern bool (cbufferset_value_n)(const Set *, int, Cbuffer **);
 extern Cbuffer ** (cbufferset_values)(const Set *, int *);
+extern uint32 (char_hash)(char);
+extern uint64 (char_hash_extended)(char, uint64);
 extern int (cmp_date_date)(DateADT, DateADT);
 extern int32 (cmp_date_timestamp)(DateADT, Timestamp);
 extern int32 (cmp_date_timestamptz)(DateADT, TimestampTz);
@@ -676,6 +722,9 @@ extern bool (contained_tstzspan_temporal)(const Span *, const Temporal *);
 extern bool (contained_tstzspanset_stbox)(const SpanSet *, const STBox *);
 extern bool (contained_tstzspanset_tbox)(const SpanSet *, const TBox *);
 extern bool (contained_tstzspanset_temporal)(const SpanSet *, const Temporal *);
+extern bool (contained_value_set)(Datum, const Set *);
+extern bool (contained_value_span)(Datum, const Span *);
+extern bool (contained_value_spanset)(Datum, const SpanSet *);
 extern int (contains_cbuffer_cbuffer)(const Cbuffer *, const Cbuffer *);
 extern bool (contains_jsonb_jsonb)(const Jsonb *, const Jsonb *);
 extern Temporal * (contains_jsonb_tjsonb)(const Jsonb *, const Temporal *);
@@ -704,6 +753,7 @@ extern bool (contains_set_s2cell)(const Set *, S2CellId);
 extern bool (contains_set_set)(const Set *, const Set *);
 extern bool (contains_set_text)(const Set *, text *);
 extern bool (contains_set_timestamptz)(const Set *, TimestampTz);
+extern bool (contains_set_value)(const Set *, Datum);
 extern bool (contains_span_bigint)(const Span *, int64);
 extern bool (contains_span_date)(const Span *, DateADT);
 extern bool (contains_span_float)(const Span *, double);
@@ -711,6 +761,7 @@ extern bool (contains_span_int)(const Span *, int32);
 extern bool (contains_span_span)(const Span *, const Span *);
 extern bool (contains_span_spanset)(const Span *, const SpanSet *);
 extern bool (contains_span_timestamptz)(const Span *, TimestampTz);
+extern bool (contains_span_value)(const Span *, Datum);
 extern bool (contains_spanset_bigint)(const SpanSet *, int64);
 extern bool (contains_spanset_date)(const SpanSet *, DateADT);
 extern bool (contains_spanset_float)(const SpanSet *, double);
@@ -718,6 +769,7 @@ extern bool (contains_spanset_int)(const SpanSet *, int32);
 extern bool (contains_spanset_span)(const SpanSet *, const Span *);
 extern bool (contains_spanset_spanset)(const SpanSet *, const SpanSet *);
 extern bool (contains_spanset_timestamptz)(const SpanSet *, TimestampTz);
+extern bool (contains_spanset_value)(const SpanSet *, Datum);
 extern bool (contains_stbox_stbox)(const STBox *, const STBox *);
 extern bool (contains_stbox_tspatial)(const STBox *, const Temporal *);
 extern bool (contains_stbox_tstzspan)(const STBox *, const Span *);
@@ -750,6 +802,7 @@ extern bool (contains_tstzspanset_temporal)(const SpanSet *, const Temporal *);
 extern int (covers_cbuffer_cbuffer)(const Cbuffer *, const Cbuffer *);
 extern text * (cstring_to_text)(const char *);
 extern Span * (date_extent_transfn)(Span *, DateADT);
+extern Numeric (date_extract)(DateADT, const text *);
 extern DateADT (date_get_bin)(DateADT, const Interval *, DateADT);
 extern uint32 (date_hash)(DateADT);
 extern uint64 (date_hash_extended)(DateADT, int64);
@@ -787,6 +840,7 @@ extern Span * (datespan_in)(const char *);
 extern DateADT (datespan_lower)(const Span *);
 extern Span * (datespan_make)(DateADT, DateADT, bool, bool);
 extern Span * (datespan_scale)(const Span *, int);
+extern void (datespan_set_tstzspan)(const Span *, Span *);
 extern Span * (datespan_shift)(const Span *, int);
 extern Span * (datespan_shift_scale)(const Span *, int, int);
 extern Span * (datespan_to_tstzspan)(const Span *);
@@ -806,6 +860,14 @@ extern SpanSet * (datespanset_shift_scale)(const SpanSet *, int, int);
 extern DateADT (datespanset_start_date)(const SpanSet *);
 extern SpanSet * (datespanset_to_tstzspanset)(const SpanSet *);
 extern DateADT (datespanset_upper)(const SpanSet *);
+extern Datum (datum_ceil)(Datum);
+extern Datum (datum_degrees)(Datum, Datum);
+extern Datum (datum_float_round)(Datum, Datum);
+extern Datum (datum_floor)(Datum);
+extern Datum (datum_geo_round)(Datum, Datum);
+extern uint32 (datum_hash)(Datum, MeosType);
+extern uint64 (datum_hash_extended)(Datum, MeosType, uint64);
+extern Datum (datum_radians)(Datum);
 extern int (disjoint_cbuffer_cbuffer)(const Cbuffer *, const Cbuffer *);
 extern int64 (distance_bigintset_bigintset)(const Set *, const Set *);
 extern int64 (distance_bigintset_bigintspan)(const Set *, const Span *);
@@ -854,17 +916,28 @@ extern int32 (distance_set_int)(const Set *, int32);
 extern double (distance_set_npoint)(const Set *, const Npoint *);
 extern double (distance_set_pose)(const Set *, const Pose *);
 extern double (distance_set_posechain)(const Set *, const PoseChain *);
+extern Datum (distance_set_set)(const Set *, const Set *);
+extern Datum (distance_set_span)(const Set *, const Span *);
+extern Datum (distance_set_spanset)(const Set *, const SpanSet *);
 extern Interval * (distance_set_timestamptz)(const Set *, TimestampTz);
+extern Datum (distance_set_value)(const Set *, Datum);
 extern int64 (distance_span_bigint)(const Span *, int64);
 extern int (distance_span_date)(const Span *, DateADT);
 extern double (distance_span_float)(const Span *, double);
 extern int32 (distance_span_int)(const Span *, int32);
+extern Datum (distance_span_span)(const Span *, const Span *);
 extern Interval * (distance_span_timestamptz)(const Span *, TimestampTz);
+extern Datum (distance_span_value)(const Span *, Datum);
 extern int64 (distance_spanset_bigint)(const SpanSet *, int64);
 extern int (distance_spanset_date)(const SpanSet *, DateADT);
 extern double (distance_spanset_float)(const SpanSet *, double);
 extern int32 (distance_spanset_int)(const SpanSet *, int32);
+extern Datum (distance_spanset_span)(const SpanSet *, const Span *);
+extern Datum (distance_spanset_spanset)(const SpanSet *, const SpanSet *);
 extern Interval * (distance_spanset_timestamptz)(const SpanSet *, TimestampTz);
+extern Datum (distance_spanset_value)(const SpanSet *, Datum);
+extern Datum (distance_spatialset_spatialset)(const Set *, const Set *, bool);
+extern Datum (distance_spatialset_value)(const Set *, Datum, bool);
 extern Interval * (distance_tstzset_tstzset)(const Set *, const Set *);
 extern Interval * (distance_tstzset_tstzspan)(const Set *, const Span *);
 extern Interval * (distance_tstzset_tstzspanset)(const Set *, const SpanSet *);
@@ -877,11 +950,22 @@ extern Interval * (distance_tstzspanset_tbox)(const SpanSet *, const TBox *);
 extern Interval * (distance_tstzspanset_temporal)(const SpanSet *, const Temporal *);
 extern Interval * (distance_tstzspanset_tstzspan)(const SpanSet *, const Span *);
 extern Interval * (distance_tstzspanset_tstzspanset)(const SpanSet *, const SpanSet *);
+extern Datum (distance_value_value)(Datum, Datum, MeosType);
 extern Temporal * (div_bigint_tbigint)(int64, const Temporal *);
+extern float4 (div_float4_float4)(float4, float4);
+extern float8 (div_float4_float8)(float4, float8);
+extern float8 (div_float8_float4)(float8, float4);
 extern float8 (div_float8_float8)(float8, float8);
 extern Raster * (div_float_raster)(double, const Raster *);
 extern Temporal * (div_float_tfloat)(double, const Temporal *);
+extern int16 (div_int16_int16)(int16, int16);
+extern int32 (div_int16_int32)(int16, int32);
+extern int64 (div_int16_int64)(int16, int64);
+extern int32 (div_int32_int16)(int32, int16);
 extern int32 (div_int32_int32)(int32, int32);
+extern int64 (div_int32_int64)(int32, int64);
+extern int64 (div_int64_int16)(int64, int16);
+extern int64 (div_int64_int32)(int64, int32);
 extern int64 (div_int64_int64)(int64, int64);
 extern Temporal * (div_int_tint)(int32, const Temporal *);
 extern Interval * (div_interval_float8)(const Interval *, float8);
@@ -951,12 +1035,46 @@ extern bool (eintersects_tpcpatch_geo)(const Temporal *, const GSERIALIZED *);
 extern bool (eintersects_tpcpoint_geo)(const Temporal *, const GSERIALIZED *);
 extern int (eintersects_trgeometry_geo)(const Temporal *, const GSERIALIZED *);
 extern int (eintersects_trgeometry_trgeometry)(const Temporal *, const Temporal *);
+extern bool (ensure_alphanum_basetype)(MeosType);
+extern bool (ensure_bbox_temporal_compatible)(MeosType, const Temporal *);
+extern bool (ensure_geoset_type)(MeosType);
+extern bool (ensure_index_join_op)(IndexSearchOp);
+extern bool (ensure_index_op)(MeosType, IndexSearchOp);
+extern bool (ensure_index_result)(const MeosArray *);
+extern bool (ensure_index_spans_type)(MeosType, const Span *, int);
+extern bool (ensure_numset_type)(MeosType);
+extern bool (ensure_numspan_type)(MeosType);
+extern bool (ensure_numspanset_type)(MeosType);
+extern bool (ensure_same_index_bboxtype)(MeosType, MeosType);
+extern bool (ensure_set_spantype)(MeosType);
+extern bool (ensure_span_tbox_type)(MeosType);
+extern bool (ensure_spatialset_type)(MeosType);
+extern bool (ensure_tgeo_type)(MeosType);
+extern bool (ensure_tgeo_type_all)(MeosType);
+extern bool (ensure_tgeodetic_type)(MeosType);
+extern bool (ensure_tgeometry_type)(MeosType);
+extern bool (ensure_timespanset_type)(MeosType);
+extern bool (ensure_tnumber_basetype)(MeosType);
+extern bool (ensure_tnumber_tpoint_type)(MeosType);
+extern bool (ensure_tnumber_type)(MeosType);
+extern bool (ensure_torder_type)(MeosType);
+extern bool (ensure_tpoint_type)(MeosType);
+extern bool (ensure_tpointcloud_temptype)(MeosType);
+extern bool (ensure_tspatial_type)(MeosType);
 extern bool (eq_date_date)(DateADT, DateADT);
 extern bool (eq_date_timestamp)(DateADT, Timestamp);
 extern bool (eq_date_timestamptz)(DateADT, TimestampTz);
+extern bool (eq_float4_float4)(float4, float4);
+extern bool (eq_float4_float8)(float4, float8);
+extern bool (eq_float8_float4)(float8, float4);
 extern bool (eq_float8_float8)(float8, float8);
+extern bool (eq_int16_int16)(int16, int16);
+extern bool (eq_int16_int32)(int16, int32);
+extern bool (eq_int16_int64)(int16, int64);
+extern bool (eq_int32_int16)(int32, int16);
 extern bool (eq_int32_int32)(int32, int32);
 extern bool (eq_int32_int64)(int32, int64);
+extern bool (eq_int64_int16)(int64, int16);
 extern bool (eq_int64_int32)(int64, int32);
 extern bool (eq_int64_int64)(int64, int64);
 extern bool (eq_timestamp_date)(Timestamp, DateADT);
@@ -984,6 +1102,7 @@ extern int * (etouches_tgeoarr_tgeoarr)(const Temporal **, int, const Temporal *
 extern int (etouches_tpoint_geo)(const Temporal *, const GSERIALIZED *);
 extern int (etouches_trgeometry_geo)(const Temporal *, const GSERIALIZED *);
 extern int (etouches_trgeometry_trgeometry)(const Temporal *, const Temporal *);
+extern int (ever_eq_base_temporal)(Datum, const Temporal *);
 extern int (ever_eq_bigint_tbigint)(int64, const Temporal *);
 extern int (ever_eq_bool_tbool)(bool, const Temporal *);
 extern int (ever_eq_cbuffer_tcbuffer)(const Cbuffer *, const Temporal *);
@@ -1007,6 +1126,7 @@ extern int (ever_eq_tbigint_bigint)(const Temporal *, int64);
 extern int (ever_eq_tbool_bool)(const Temporal *, bool);
 extern int (ever_eq_tcbuffer_cbuffer)(const Temporal *, const Cbuffer *);
 extern int (ever_eq_tcbuffer_tcbuffer)(const Temporal *, const Temporal *);
+extern int (ever_eq_temporal_base)(const Temporal *, Datum);
 extern int (ever_eq_temporal_temporal)(const Temporal *, const Temporal *);
 extern int (ever_eq_text_ttext)(const text *, const Temporal *);
 extern int (ever_eq_tfloat_float)(const Temporal *, double);
@@ -1037,42 +1157,51 @@ extern int (ever_eq_ts2cell_s2cell)(const Temporal *, S2CellId);
 extern int (ever_eq_ts2cell_s2cellset)(const Temporal *, const Set *);
 extern int (ever_eq_ts2cell_ts2cell)(const Temporal *, const Temporal *);
 extern int (ever_eq_ttext_text)(const Temporal *, const text *);
+extern int (ever_ge_base_temporal)(Datum, const Temporal *);
 extern int (ever_ge_bigint_tbigint)(int64, const Temporal *);
 extern int (ever_ge_float_tfloat)(double, const Temporal *);
 extern int (ever_ge_int_tint)(int32, const Temporal *);
 extern int (ever_ge_tbigint_bigint)(const Temporal *, int64);
+extern int (ever_ge_temporal_base)(const Temporal *, Datum);
 extern int (ever_ge_temporal_temporal)(const Temporal *, const Temporal *);
 extern int (ever_ge_text_ttext)(const text *, const Temporal *);
 extern int (ever_ge_tfloat_float)(const Temporal *, double);
 extern int (ever_ge_tint_int)(const Temporal *, int32);
 extern int (ever_ge_ttext_text)(const Temporal *, const text *);
+extern int (ever_gt_base_temporal)(Datum, const Temporal *);
 extern int (ever_gt_bigint_tbigint)(int64, const Temporal *);
 extern int (ever_gt_float_tfloat)(double, const Temporal *);
 extern int (ever_gt_int_tint)(int32, const Temporal *);
 extern int (ever_gt_tbigint_bigint)(const Temporal *, int64);
+extern int (ever_gt_temporal_base)(const Temporal *, Datum);
 extern int (ever_gt_temporal_temporal)(const Temporal *, const Temporal *);
 extern int (ever_gt_text_ttext)(const text *, const Temporal *);
 extern int (ever_gt_tfloat_float)(const Temporal *, double);
 extern int (ever_gt_tint_int)(const Temporal *, int32);
 extern int (ever_gt_ttext_text)(const Temporal *, const text *);
+extern int (ever_le_base_temporal)(Datum, const Temporal *);
 extern int (ever_le_bigint_tbigint)(int64, const Temporal *);
 extern int (ever_le_float_tfloat)(double, const Temporal *);
 extern int (ever_le_int_tint)(int32, const Temporal *);
 extern int (ever_le_tbigint_bigint)(const Temporal *, int64);
+extern int (ever_le_temporal_base)(const Temporal *, Datum);
 extern int (ever_le_temporal_temporal)(const Temporal *, const Temporal *);
 extern int (ever_le_text_ttext)(const text *, const Temporal *);
 extern int (ever_le_tfloat_float)(const Temporal *, double);
 extern int (ever_le_tint_int)(const Temporal *, int32);
 extern int (ever_le_ttext_text)(const Temporal *, const text *);
+extern int (ever_lt_base_temporal)(Datum, const Temporal *);
 extern int (ever_lt_bigint_tbigint)(int64, const Temporal *);
 extern int (ever_lt_float_tfloat)(double, const Temporal *);
 extern int (ever_lt_int_tint)(int32, const Temporal *);
 extern int (ever_lt_tbigint_bigint)(const Temporal *, int64);
+extern int (ever_lt_temporal_base)(const Temporal *, Datum);
 extern int (ever_lt_temporal_temporal)(const Temporal *, const Temporal *);
 extern int (ever_lt_text_ttext)(const text *, const Temporal *);
 extern int (ever_lt_tfloat_float)(const Temporal *, double);
 extern int (ever_lt_tint_int)(const Temporal *, int32);
 extern int (ever_lt_ttext_text)(const Temporal *, const text *);
+extern int (ever_ne_base_temporal)(Datum, const Temporal *);
 extern int (ever_ne_bigint_tbigint)(int64, const Temporal *);
 extern int (ever_ne_bool_tbool)(bool, const Temporal *);
 extern int (ever_ne_cbuffer_tcbuffer)(const Cbuffer *, const Temporal *);
@@ -1093,6 +1222,7 @@ extern int (ever_ne_tbigint_bigint)(const Temporal *, int64);
 extern int (ever_ne_tbool_bool)(const Temporal *, bool);
 extern int (ever_ne_tcbuffer_cbuffer)(const Temporal *, const Cbuffer *);
 extern int (ever_ne_tcbuffer_tcbuffer)(const Temporal *, const Temporal *);
+extern int (ever_ne_temporal_base)(const Temporal *, Datum);
 extern int (ever_ne_temporal_temporal)(const Temporal *, const Temporal *);
 extern int (ever_ne_text_ttext)(const text *, const Temporal *);
 extern int (ever_ne_tfloat_float)(const Temporal *, double);
@@ -1149,28 +1279,81 @@ extern int (ever_overlaps_tposechain_stbox)(const Temporal *, const STBox *);
 extern int (ever_overlaps_trgeometry_stbox)(const Temporal *, const STBox *);
 extern int (ever_overlaps_tstzspan_temporal)(const Span *, const Temporal *);
 extern int (ever_overlaps_tstzspanset_temporal)(const SpanSet *, const Temporal *);
+extern float4 (float4_abs)(float4);
+extern int (float4_cmp)(float4, float4);
+extern uint32 (float4_hash)(float4);
+extern uint64 (float4_hash_extended)(float4, uint64);
+extern float4 (float4_in)(const char *);
+extern float4 (float4_larger)(float4, float4);
+extern char * (float4_out)(float4);
+extern float4 (float4_smaller)(float4, float4);
+extern float8 (float4_to_float8)(float4);
+extern int16 (float4_to_int16)(float4);
+extern int32 (float4_to_int32)(float4);
+extern int64 (float4_to_int64)(float4);
+extern float4 (float4_um)(float4);
+extern float4 (float4_up)(float4);
 extern float8 (float8_abs)(float8);
+extern float8 (float8_acos)(float8);
+extern float8 (float8_acosd)(float8);
+extern float8 (float8_acosh)(float8);
+extern float8 (float8_asin)(float8);
+extern float8 (float8_asind)(float8);
+extern float8 (float8_asinh)(float8);
+extern float8 (float8_atan)(float8);
+extern float8 (float8_atan2)(float8, float8);
+extern float8 (float8_atan2d)(float8, float8);
+extern float8 (float8_atand)(float8);
+extern float8 (float8_atanh)(float8);
+extern float8 (float8_cbrt)(float8);
 extern float8 (float8_ceil)(float8);
 extern int (float8_cmp)(float8, float8);
 extern float8 (float8_cos)(float8);
+extern float8 (float8_cosd)(float8);
+extern float8 (float8_cosh)(float8);
+extern float8 (float8_cot)(float8);
+extern float8 (float8_cotd)(float8);
 extern float8 (float8_degrees)(float8);
 extern float8 (float8_exp)(float8);
 extern float8 (float8_floor)(float8);
+extern float8 (float8_gamma)(float8);
 extern uint32 (float8_hash)(float8);
 extern uint64 (float8_hash_extended)(float8, uint64);
 extern float8 (float8_in)(const char *);
+extern float8 (float8_larger)(float8, float8);
+extern float8 (float8_lgamma)(float8);
 extern float8 (float8_ln)(float8);
 extern float8 (float8_log10)(float8);
 extern char * (float8_out)(double, int, size_t *);
+extern float8 (float8_pi)(void);
+extern float8 (float8_pow)(float8, float8);
 extern float8 (float8_radians)(float8);
+extern float8 (float8_rint)(float8);
+extern float8 (float8_round)(float8, int);
+extern float8 (float8_sign)(float8);
 extern float8 (float8_sin)(float8);
+extern float8 (float8_sind)(float8);
+extern float8 (float8_sinh)(float8);
+extern float8 (float8_smaller)(float8, float8);
+extern float8 (float8_sqrt)(float8);
 extern float8 (float8_tan)(float8);
+extern float8 (float8_tand)(float8);
+extern float8 (float8_tanh)(float8);
+extern float4 (float8_to_float4)(float8);
+extern int16 (float8_to_int16)(float8);
+extern int32 (float8_to_int32)(float8);
+extern int64 (float8_to_int64)(float8);
 extern TimestampTz (float8_to_timestamptz)(float8);
+extern float8 (float8_trunc)(float8);
+extern float8 (float8_um)(float8);
+extern float8 (float8_up)(float8);
+extern int32 (float8_width_bucket)(float8, float8, float8, int32);
 extern double (float_angular_difference)(double, double);
 extern double (float_degrees)(double, bool);
 extern Span * (float_extent_transfn)(Span *, double);
 extern double (float_get_bin)(double, double, double);
 extern double (float_round)(double, int);
+extern void (float_set_tbox)(double, TBox *);
 extern TBox * (float_timestamptz_to_tbox)(double, TimestampTz);
 extern Set * (float_to_set)(double);
 extern Span * (float_to_span)(double);
@@ -1203,7 +1386,10 @@ extern double (floatspan_lower)(const Span *);
 extern Span * (floatspan_make)(double, double, bool, bool);
 extern Span * (floatspan_radians)(const Span *);
 extern Span * (floatspan_round)(const Span *, int);
+extern void (floatspan_round_set)(const Span *, int, Span *);
 extern Span * (floatspan_scale)(const Span *, double);
+extern void (floatspan_set_bigintspan)(const Span *, Span *);
+extern void (floatspan_set_intspan)(const Span *, Span *);
 extern Span * (floatspan_shift)(const Span *, double);
 extern Span * (floatspan_shift_scale)(const Span *, double, double);
 extern Span * (floatspan_to_bigintspan)(const Span *);
@@ -1235,13 +1421,22 @@ extern bool (front_tspatial_tspatial)(const Temporal *, const Temporal *);
 extern GBOX * (gbox_in)(const char *);
 extern GBOX * (gbox_make)(bool, bool, bool, double, double, double, double, double, double, double, double);
 extern char * (gbox_out)(const GBOX *, int, size_t *);
+extern void (gbox_set_stbox)(const GBOX *, int32, STBox *);
 extern STBox * (gbox_to_stbox)(const GBOX *);
 extern bool (ge_date_date)(DateADT, DateADT);
 extern bool (ge_date_timestamp)(DateADT, Timestamp);
 extern bool (ge_date_timestamptz)(DateADT, TimestampTz);
+extern bool (ge_float4_float4)(float4, float4);
+extern bool (ge_float4_float8)(float4, float8);
+extern bool (ge_float8_float4)(float8, float4);
 extern bool (ge_float8_float8)(float8, float8);
+extern bool (ge_int16_int16)(int16, int16);
+extern bool (ge_int16_int32)(int16, int32);
+extern bool (ge_int16_int64)(int16, int64);
+extern bool (ge_int32_int16)(int32, int16);
 extern bool (ge_int32_int32)(int32, int32);
 extern bool (ge_int32_int64)(int32, int64);
+extern bool (ge_int64_int16)(int64, int16);
 extern bool (ge_int64_int32)(int64, int32);
 extern bool (ge_int64_int64)(int64, int64);
 extern bool (ge_timestamp_date)(Timestamp, DateADT);
@@ -1259,7 +1454,10 @@ extern char * (geo_as_hexwkb)(const GSERIALIZED *, uint8, size_t *);
 extern char * (geo_as_svg)(const GSERIALIZED *, bool, int, size_t *);
 extern char * (geo_as_text)(const GSERIALIZED *, int, size_t *);
 extern uint8 * (geo_as_wkb)(const GSERIALIZED *, uint8, size_t *);
+extern bool (geo_basetype)(MeosType);
 extern GSERIALIZED * (geo_centroid)(const GSERIALIZED *, bool);
+extern GSERIALIZED * (geo_clip_linear_geom)(const GSERIALIZED *, const GSERIALIZED *, bool);
+extern bool (geo_clip_subject)(const GSERIALIZED *);
 extern uint32 * (geo_cluster_dbscan)(const GSERIALIZED **, uint32, double, int, int *);
 extern GSERIALIZED ** (geo_cluster_intersecting)(const GSERIALIZED **, uint32, int *);
 extern int * (geo_cluster_kmeans)(const GSERIALIZED **, uint32, uint32, int *);
@@ -1271,18 +1469,25 @@ extern bool (geo_covers)(const GSERIALIZED *, const GSERIALIZED *);
 extern bool (geo_disjoint)(const GSERIALIZED *, const GSERIALIZED *, bool);
 extern double (geo_distance)(const GSERIALIZED *, const GSERIALIZED *, bool);
 extern bool (geo_dwithin)(const GSERIALIZED *, const GSERIALIZED *, double, bool);
+extern void (geo_edge_ctx_free)(void *);
+extern void * (geo_edge_ctx_make)(const GSERIALIZED *);
 extern int (geo_equals)(const GSERIALIZED *, const GSERIALIZED *);
+extern bool (geo_every_part_bounds_area)(const GSERIALIZED *);
 extern GSERIALIZED * (geo_from_ewkb)(const uint8 *, size_t, int32);
 extern GSERIALIZED * (geo_from_geojson)(const char *);
 extern GSERIALIZED * (geo_from_text)(const char *, int32);
 extern GSERIALIZED * (geo_geometry_n)(const GSERIALIZED *, int);
 extern bool (geo_intersects)(const GSERIALIZED *, const GSERIALIZED *, bool);
 extern bool (geo_is_empty)(const GSERIALIZED *);
+extern bool (geo_is_planar_areal)(const GSERIALIZED *);
+extern bool (geo_is_planar_linear)(const GSERIALIZED *);
+extern bool (geo_is_point_set)(const GSERIALIZED *);
 extern bool (geo_is_unitary)(const GSERIALIZED *);
 extern double (geo_length)(const GSERIALIZED *, bool);
 extern GSERIALIZED * (geo_makeline_garray)(GSERIALIZED **, int);
 extern double (geo_max_distance)(const GSERIALIZED *, const GSERIALIZED *);
 extern int (geo_mem_size)(const GSERIALIZED *);
+extern int (geo_meos_coverage)(const GSERIALIZED *);
 extern STBox * (geo_merge_each_n_stboxes)(const GSERIALIZED *, int, int *);
 extern STBox * (geo_merge_n_stboxes)(const GSERIALIZED *, int, int *);
 extern STBox * (geo_merge_query_stboxes)(const GSERIALIZED *, const STBox *, int *);
@@ -1292,6 +1497,7 @@ extern char * (geo_out)(const GSERIALIZED *, size_t *);
 extern double (geo_perimeter)(const GSERIALIZED *, bool);
 extern GSERIALIZED ** (geo_pointarr)(const GSERIALIZED *, int *);
 extern GSERIALIZED * (geo_points)(const GSERIALIZED *);
+extern GSERIALIZED * (geo_points_covered)(const GSERIALIZED *, const GSERIALIZED *, bool);
 extern char * (geo_relate)(const GSERIALIZED *, const GSERIALIZED *, size_t *);
 extern bool (geo_relate_pattern)(const GSERIALIZED *, const GSERIALIZED *, const char *);
 extern GSERIALIZED * (geo_reverse)(const GSERIALIZED *);
@@ -1304,9 +1510,11 @@ extern GSERIALIZED * (geo_round)(const GSERIALIZED *, int);
 extern bool (geo_same)(const GSERIALIZED *, const GSERIALIZED *);
 extern GSERIALIZED * (geo_scale)(const GSERIALIZED *, double, double, double);
 extern GSERIALIZED * (geo_scale_geo)(const GSERIALIZED *, const GSERIALIZED *);
+extern GSERIALIZED * (geo_scale_geo_intl)(const GSERIALIZED *, const GSERIALIZED *, const GSERIALIZED *);
 extern GSERIALIZED * (geo_scale_geo_origin)(const GSERIALIZED *, const GSERIALIZED *, const GSERIALIZED *);
 extern GSERIALIZED * (geo_segmentize)(const GSERIALIZED *, double);
 extern GSERIALIZED * (geo_set_srid)(const GSERIALIZED *, int32);
+extern bool (geo_set_stbox)(const GSERIALIZED *, STBox *);
 extern GSERIALIZED * (geo_shortestline)(const GSERIALIZED *, const GSERIALIZED *, bool);
 extern STBox * (geo_split_each_n_stboxes)(const GSERIALIZED *, int, int *);
 extern STBox * (geo_split_n_stboxes)(const GSERIALIZED *, int, int *);
@@ -1340,35 +1548,75 @@ extern const char * (geo_typename)(int);
 extern Set * (geo_union_transfn)(Set *, const GSERIALIZED *);
 extern char ** (geoarr_as_ewkt)(const GSERIALIZED **, int, int);
 extern char ** (geoarr_as_text)(const GSERIALIZED **, int, int);
+extern void (geoarr_set_stbox)(const Datum *, int, STBox *);
+extern double (geog_area)(const GSERIALIZED *, bool);
 extern GSERIALIZED * (geog_array_union)(GSERIALIZED **, int);
+extern GSERIALIZED * (geog_centroid)(const GSERIALIZED *, bool);
+extern bool (geog_contains)(const GSERIALIZED *, const GSERIALIZED *);
+extern bool (geog_covers)(const GSERIALIZED *, const GSERIALIZED *);
+extern bool (geog_disjoint)(const GSERIALIZED *, const GSERIALIZED *, bool);
+extern double (geog_distance)(const GSERIALIZED *, const GSERIALIZED *, bool);
+extern bool (geog_dwithin)(const GSERIALIZED *, const GSERIALIZED *, double, bool);
 extern GSERIALIZED * (geog_from_ewkb)(const uint8 *, size_t);
 extern GSERIALIZED * (geog_from_ewkt)(const char *);
 extern GSERIALIZED * (geog_from_geojson)(const char *);
 extern GSERIALIZED * (geog_from_hexewkb)(const char *);
 extern GSERIALIZED * (geog_in)(const char *, int32);
+extern bool (geog_intersects)(const GSERIALIZED *, const GSERIALIZED *, bool);
+extern double (geog_length)(const GSERIALIZED *, bool);
+extern double (geog_perimeter)(const GSERIALIZED *, bool);
+extern GSERIALIZED * (geog_shortestline)(const GSERIALIZED *, const GSERIALIZED *, bool);
 extern GSERIALIZED * (geog_to_geom)(const GSERIALIZED *);
+extern bool (geog_touches)(const GSERIALIZED *, const GSERIALIZED *);
 extern GSERIALIZED * (geogpoint_make2d)(int32, double, double);
 extern GSERIALIZED * (geogpoint_make3dz)(int32, double, double, double);
 extern Set * (geogset_in)(const char *);
 extern Set * (geogset_to_geomset)(const Set *);
+extern double (geom_area)(const GSERIALIZED *);
 extern GSERIALIZED * (geom_array_union)(GSERIALIZED **, int);
 extern bool (geom_azimuth)(const GSERIALIZED *, const GSERIALIZED *, double *);
 extern GSERIALIZED * (geom_boundary)(const GSERIALIZED *);
 extern GSERIALIZED * (geom_buffer)(const GSERIALIZED *, double, const char *);
+extern GSERIALIZED * (geom_centroid)(const GSERIALIZED *);
+extern bool (geom_contains)(const GSERIALIZED *, const GSERIALIZED *);
 extern GSERIALIZED * (geom_convex_hull)(const GSERIALIZED *);
+extern bool (geom_covers)(const GSERIALIZED *, const GSERIALIZED *);
 extern GSERIALIZED * (geom_difference2d)(const GSERIALIZED *, const GSERIALIZED *);
+extern bool (geom_disjoint)(const GSERIALIZED *, const GSERIALIZED *);
+extern bool (geom_disjoint2d)(const GSERIALIZED *, const GSERIALIZED *);
+extern double (geom_distance)(const GSERIALIZED *, const GSERIALIZED *);
+extern double (geom_distance2d)(const GSERIALIZED *, const GSERIALIZED *);
+extern double (geom_distance3d)(const GSERIALIZED *, const GSERIALIZED *);
+extern bool (geom_dwithin)(const GSERIALIZED *, const GSERIALIZED *, double);
+extern bool (geom_dwithin2d)(const GSERIALIZED *, const GSERIALIZED *, double);
+extern bool (geom_dwithin3d)(const GSERIALIZED *, const GSERIALIZED *, double);
 extern GSERIALIZED * (geom_from_ewkt)(const char *);
 extern GSERIALIZED * (geom_from_hexewkb)(const char *);
 extern GSERIALIZED * (geom_in)(const char *, int32);
 extern GSERIALIZED * (geom_intersection2d)(const GSERIALIZED *, const GSERIALIZED *);
 extern GSERIALIZED * (geom_intersection2d_coll)(const GSERIALIZED *, const GSERIALIZED *);
+extern bool (geom_intersects)(const GSERIALIZED *, const GSERIALIZED *);
+extern bool (geom_intersects2d)(const GSERIALIZED *, const GSERIALIZED *);
+extern bool (geom_intersects3d)(const GSERIALIZED *, const GSERIALIZED *);
 extern bool (geom_is_simple)(const GSERIALIZED *);
+extern double (geom_length)(const GSERIALIZED *);
+extern double (geom_max_distance)(const GSERIALIZED *, const GSERIALIZED *);
+extern double (geom_max_distance2d)(const GSERIALIZED *, const GSERIALIZED *);
+extern double (geom_max_distance3d)(const GSERIALIZED *, const GSERIALIZED *);
+extern int (geom_meos_coverage)(const LWGEOM *);
 extern GSERIALIZED * (geom_minimum_bounding_radius)(const GSERIALIZED *, double *);
 extern GSERIALIZED * (geom_oriented_envelope)(const GSERIALIZED *);
+extern double (geom_perimeter)(const GSERIALIZED *);
+extern char * (geom_relate)(const GSERIALIZED *, const GSERIALIZED *, size_t *);
+extern bool (geom_relate_pattern)(const GSERIALIZED *, const GSERIALIZED *, const char *);
+extern GSERIALIZED * (geom_shortestline)(const GSERIALIZED *, const GSERIALIZED *);
+extern GSERIALIZED * (geom_shortestline2d)(const GSERIALIZED *, const GSERIALIZED *);
+extern GSERIALIZED * (geom_shortestline3d)(const GSERIALIZED *, const GSERIALIZED *);
 extern GSERIALIZED * (geom_symdifference2d)(const GSERIALIZED *, const GSERIALIZED *);
 extern Cbuffer * (geom_to_cbuffer)(const GSERIALIZED *);
 extern GSERIALIZED * (geom_to_geog)(const GSERIALIZED *);
 extern Nsegment * (geom_to_nsegment)(const GSERIALIZED *);
+extern bool (geom_touches)(const GSERIALIZED *, const GSERIALIZED *);
 extern GSERIALIZED * (geom_unary_union)(const GSERIALIZED *);
 extern GSERIALIZED * (geom_union2d)(const GSERIALIZED *, const GSERIALIZED *);
 extern Temporal * (geomeas_to_tpoint)(const GSERIALIZED *);
@@ -1389,15 +1637,24 @@ extern GSERIALIZED * (geoset_end_value)(const Set *);
 extern Set * (geoset_make)(GSERIALIZED **, int);
 extern GSERIALIZED * (geoset_start_value)(const Set *);
 extern GSERIALIZED * (geoset_to_geo)(const Set *);
+extern bool (geoset_type)(MeosType);
 extern bool (geoset_value_n)(const Set *, int, GSERIALIZED **);
 extern GSERIALIZED ** (geoset_values)(const Set *, int *);
 extern int32 (get_srid_ways)(void);
 extern bool (gt_date_date)(DateADT, DateADT);
 extern bool (gt_date_timestamp)(DateADT, Timestamp);
 extern bool (gt_date_timestamptz)(DateADT, TimestampTz);
+extern bool (gt_float4_float4)(float4, float4);
+extern bool (gt_float4_float8)(float4, float8);
+extern bool (gt_float8_float4)(float8, float4);
 extern bool (gt_float8_float8)(float8, float8);
+extern bool (gt_int16_int16)(int16, int16);
+extern bool (gt_int16_int32)(int16, int32);
+extern bool (gt_int16_int64)(int16, int64);
+extern bool (gt_int32_int16)(int32, int16);
 extern bool (gt_int32_int32)(int32, int32);
 extern bool (gt_int32_int64)(int32, int64);
+extern bool (gt_int64_int16)(int64, int16);
 extern bool (gt_int64_int32)(int64, int32);
 extern bool (gt_int64_int64)(int64, int64);
 extern bool (gt_timestamp_date)(Timestamp, DateADT);
@@ -1451,24 +1708,95 @@ extern Set * (h3indexset_make)(const H3Index *, int);
 extern H3Index (h3indexset_start_value)(const Set *);
 extern bool (h3indexset_value_n)(const Set *, int, H3Index *);
 extern H3Index * (h3indexset_values)(const Set *, int *);
+extern text * (icu_unicode_version)(void);
+extern double (index_distance_apply)(MeosType, const void *, const void *);
+extern bool (index_distance_is_valid)(MeosType, const void *, const void *);
+extern bool (index_op_apply)(MeosType, IndexSearchOp, const void *, const void *);
+extern bool (index_op_is_valid)(MeosType, IndexSearchOp, const void *, const void *);
+extern void (index_query_project)(MeosType, const void *, const void *, void *);
 extern MeosArray * (index_result_create)(void);
 extern bool (index_result_id)(const MeosArray *, int, int64 *);
 extern IndexSearchOp (indexsearchop_from_string)(const char *);
 extern const char * (indexsearchop_name)(IndexSearchOp);
+extern int16 (int16_abs)(int16);
+extern int16 (int16_and)(int16, int16);
+extern uint32 (int16_hash)(int16);
+extern uint64 (int16_hash_extended)(int16, uint64);
+extern int16 (int16_in)(const char *);
+extern int16 (int16_larger)(int16, int16);
+extern int16 (int16_mod)(int16, int16);
+extern int16 (int16_not)(int16);
+extern int16 (int16_or)(int16, int16);
+extern char * (int16_out)(int16);
+extern int16 (int16_shl)(int16, int32);
+extern int16 (int16_shr)(int16, int32);
+extern int16 (int16_smaller)(int16, int16);
+extern float4 (int16_to_float4)(int16);
+extern float8 (int16_to_float8)(int16);
+extern int32 (int16_to_int32)(int16);
+extern int64 (int16_to_int64)(int16);
+extern int16 (int16_uminus)(int16);
+extern int16 (int16_uplus)(int16);
+extern int16 (int16_xor)(int16, int16);
 extern int32 (int32_abs)(int32);
+extern int32 (int32_and)(int32, int32);
 extern int (int32_cmp)(int32, int32);
+extern int32 (int32_gcd)(int32, int32);
 extern uint32 (int32_hash)(int32);
 extern uint64 (int32_hash_extended)(int32, uint64);
 extern int32 (int32_in)(const char *);
+extern int32 (int32_inc)(int32);
+extern int32 (int32_larger)(int32, int32);
+extern int32 (int32_lcm)(int32, int32);
+extern int32 (int32_mod)(int32, int32);
+extern int32 (int32_not)(int32);
+extern int32 (int32_or)(int32, int32);
 extern char * (int32_out)(int32, size_t *);
+extern int32 (int32_shl)(int32, int32);
+extern int32 (int32_shr)(int32, int32);
+extern int32 (int32_smaller)(int32, int32);
+extern text * (int32_to_bin)(int32);
+extern bool (int32_to_bool)(int32);
+extern float4 (int32_to_float4)(int32);
+extern float8 (int32_to_float8)(int32);
+extern text * (int32_to_hex)(int32);
+extern int16 (int32_to_int16)(int32);
+extern int64 (int32_to_int64)(int32);
+extern text * (int32_to_oct)(int32);
+extern int32 (int32_uminus)(int32);
+extern int32 (int32_uplus)(int32);
+extern int32 (int32_xor)(int32, int32);
 extern int64 (int64_abs)(int64);
+extern int64 (int64_and)(int64, int64);
 extern int (int64_cmp)(int64, int64);
+extern int64 (int64_dec)(int64);
+extern int64 (int64_gcd)(int64, int64);
 extern uint32 (int64_hash)(int64);
 extern uint64 (int64_hash_extended)(int64, uint64);
 extern int64 (int64_in)(const char *);
+extern int64 (int64_inc)(int64);
+extern int64 (int64_larger)(int64, int64);
+extern int64 (int64_lcm)(int64, int64);
+extern int64 (int64_mod)(int64, int64);
+extern int64 (int64_not)(int64);
+extern int64 (int64_or)(int64, int64);
 extern char * (int64_out)(int64, size_t *);
+extern int64 (int64_shl)(int64, int32);
+extern int64 (int64_shr)(int64, int32);
+extern int64 (int64_smaller)(int64, int64);
+extern text * (int64_to_bin)(int64);
+extern float4 (int64_to_float4)(int64);
+extern float8 (int64_to_float8)(int64);
+extern text * (int64_to_hex)(int64);
+extern int16 (int64_to_int16)(int64);
+extern int32 (int64_to_int32)(int64);
+extern text * (int64_to_oct)(int64);
+extern int64 (int64_uminus)(int64);
+extern int64 (int64_uplus)(int64);
+extern int64 (int64_xor)(int64, int64);
 extern Span * (int_extent_transfn)(Span *, int32);
 extern int32 (int_get_bin)(int32, int32, int32);
+extern void (int_set_tbox)(int, TBox *);
 extern TBox * (int_timestamptz_to_tbox)(int32, TimestampTz);
 extern Set * (int_to_set)(int32);
 extern Span * (int_to_span)(int32);
@@ -1476,6 +1804,10 @@ extern SpanSet * (int_to_spanset)(int32);
 extern TBox * (int_to_tbox)(int32);
 extern TBox * (int_tstzspan_to_tbox)(int32, const Span *);
 extern Set * (int_union_transfn)(Set *, int32);
+extern bool (inter_span_span)(const Span *, const Span *, Span *);
+extern bool (inter_stbox_stbox)(const STBox *, const STBox *, STBox *);
+extern bool (inter_tbox_tbox)(const TBox *, const TBox *, TBox *);
+extern bool (inter_tpcbox_tpcbox)(const TPCBox *, const TPCBox *, TPCBox *);
 extern interpType (interptype_from_string)(const char *);
 extern const char * (interptype_name)(interpType);
 extern Set * (intersection_bigint_set)(int64, const Set *);
@@ -1521,6 +1853,7 @@ extern SpanSet * (intersection_set_span)(const Set *, const Span *);
 extern SpanSet * (intersection_set_spanset)(const Set *, const SpanSet *);
 extern Set * (intersection_set_text)(const Set *, const text *);
 extern Set * (intersection_set_timestamptz)(const Set *, TimestampTz);
+extern Set * (intersection_set_value)(const Set *, Datum);
 extern Span * (intersection_span_bigint)(const Span *, int64);
 extern Span * (intersection_span_date)(const Span *, DateADT);
 extern Span * (intersection_span_float)(const Span *, double);
@@ -1529,6 +1862,7 @@ extern SpanSet * (intersection_span_set)(const Span *, const Set *);
 extern Span * (intersection_span_span)(const Span *, const Span *);
 extern SpanSet * (intersection_span_spanset)(const Span *, const SpanSet *);
 extern Span * (intersection_span_timestamptz)(const Span *, TimestampTz);
+extern Span * (intersection_span_value)(const Span *, Datum);
 extern SpanSet * (intersection_spanset_bigint)(const SpanSet *, int64);
 extern SpanSet * (intersection_spanset_date)(const SpanSet *, DateADT);
 extern SpanSet * (intersection_spanset_float)(const SpanSet *, double);
@@ -1537,6 +1871,7 @@ extern SpanSet * (intersection_spanset_set)(const SpanSet *, const Set *);
 extern SpanSet * (intersection_spanset_span)(const SpanSet *, const Span *);
 extern SpanSet * (intersection_spanset_spanset)(const SpanSet *, const SpanSet *);
 extern SpanSet * (intersection_spanset_timestamptz)(const SpanSet *, TimestampTz);
+extern SpanSet * (intersection_spanset_value)(const SpanSet *, Datum);
 extern STBox * (intersection_stbox_stbox)(const STBox *, const STBox *);
 extern TBox * (intersection_tbox_tbox)(const TBox *, const TBox *);
 extern Set * (intersection_text_set)(const text *, const Set *);
@@ -1544,10 +1879,14 @@ extern Set * (intersection_timestamptz_set)(TimestampTz, const Set *);
 extern Span * (intersection_timestamptz_span)(TimestampTz, const Span *);
 extern SpanSet * (intersection_timestamptz_spanset)(TimestampTz, const SpanSet *);
 extern TPCBox * (intersection_tpcbox_tpcbox)(const TPCBox *, const TPCBox *);
+extern Set * (intersection_value_set)(Datum, const Set *);
+extern Span * (intersection_value_span)(Datum, const Span *);
+extern SpanSet * (intersection_value_spanset)(Datum, const SpanSet *);
 extern int (intersects_cbuffer_cbuffer)(const Cbuffer *, const Cbuffer *);
 extern int (interval_cmp)(const Interval *, const Interval *);
 extern Interval * (interval_copy)(const Interval *);
 extern bool (interval_eq)(const Interval *, const Interval *);
+extern Numeric (interval_extract)(const Interval *, const text *);
 extern Interval * (interval_from_parts)(int32, int32, int64);
 extern bool (interval_ge)(const Interval *, const Interval *);
 extern bool (interval_gt)(const Interval *, const Interval *);
@@ -1588,6 +1927,8 @@ extern Span * (intspan_in)(const char *);
 extern int32 (intspan_lower)(const Span *);
 extern Span * (intspan_make)(int32, int32, bool, bool);
 extern Span * (intspan_scale)(const Span *, int32);
+extern void (intspan_set_bigintspan)(const Span *, Span *);
+extern void (intspan_set_floatspan)(const Span *, Span *);
 extern Span * (intspan_shift)(const Span *, int32);
 extern Span * (intspan_shift_scale)(const Span *, int32, int32);
 extern Span * (intspan_to_bigintspan)(const Span *);
@@ -1673,10 +2014,12 @@ extern float8 (jsonb_to_float8)(const Jsonb *);
 extern int16 (jsonb_to_int16)(const Jsonb *);
 extern int32 (jsonb_to_int32)(const Jsonb *);
 extern int64 (jsonb_to_int64)(const Jsonb *);
+extern Numeric (jsonb_to_numeric)(const Jsonb *);
 extern Set * (jsonb_to_set)(const Jsonb *);
 extern text * (jsonb_to_text)(const Jsonb *);
 extern Set * (jsonb_union_transfn)(Set *, const Jsonb *);
 extern Set * (jsonbset_array_element)(const Set *, int, nullHandleType);
+extern Set * (jsonbset_array_element_common)(const Set *, int, bool, nullHandleType);
 extern Set * (jsonbset_array_element_text)(const Set *, int, nullHandleType);
 extern Set * (jsonbset_array_length)(const Set *);
 extern Set * (jsonbset_delete)(const Set *, const text *);
@@ -1687,18 +2030,23 @@ extern Jsonb * (jsonbset_end_value)(const Set *);
 extern bool * (jsonbset_exists)(const Set *, const text *, int *);
 extern bool * (jsonbset_exists_array)(const Set *, text **, int, bool, int *);
 extern Set * (jsonbset_extract_path)(const Set *, text **, int, nullHandleType);
+extern Set * (jsonbset_extract_path_common)(const Set *, text **, int, bool, nullHandleType);
 extern Set * (jsonbset_extract_path_text)(const Set *, text **, int, nullHandleType);
 extern Set * (jsonbset_in)(const char *);
 extern Set * (jsonbset_insert)(const Set *, text **, int, const Jsonb *, bool);
 extern Set * (jsonbset_make)(const Jsonb **, int);
 extern Set * (jsonbset_object_field)(const Set *, const text *, nullHandleType);
+extern Set * (jsonbset_object_field_common)(const Set *, const text *, bool, nullHandleType);
 extern Set * (jsonbset_object_field_text)(const Set *, const text *, nullHandleType);
 extern bool * (jsonbset_path_exists)(const Set *, const JsonPath *, const Jsonb *, bool, bool, int *);
+extern bool * (jsonbset_path_exists_intl)(const Set *, const JsonPath *, const Jsonb *, bool, bool, int *);
 extern bool * (jsonbset_path_match)(const Set *, const JsonPath *, const Jsonb *, bool, bool, int *);
+extern bool * (jsonbset_path_match_intl)(const Set *, const JsonPath *, const Jsonb *, bool, bool, int *);
 extern Set * (jsonbset_path_query_array)(const Set *, const JsonPath *, const Jsonb *, bool, bool);
 extern Set * (jsonbset_path_query_first)(const Set *, const JsonPath *, const Jsonb *, bool, bool);
 extern Set * (jsonbset_pretty)(const Set *);
 extern Set * (jsonbset_set)(const Set *, text **, int, const Jsonb *, bool);
+extern Set * (jsonbset_set_intl)(const Set *, text **, int, const Jsonb *, bool, const text *, bool);
 extern Set * (jsonbset_set_lax)(const Set *, text **, int, const Jsonb *, bool, const text *);
 extern Jsonb * (jsonbset_start_value)(const Set *);
 extern Set * (jsonbset_strip_nulls)(const Set *, bool);
@@ -1717,9 +2065,17 @@ extern char * (jsonpath_out)(const JsonPath *, size_t *);
 extern bool (le_date_date)(DateADT, DateADT);
 extern bool (le_date_timestamp)(DateADT, Timestamp);
 extern bool (le_date_timestamptz)(DateADT, TimestampTz);
+extern bool (le_float4_float4)(float4, float4);
+extern bool (le_float4_float8)(float4, float8);
+extern bool (le_float8_float4)(float8, float4);
 extern bool (le_float8_float8)(float8, float8);
+extern bool (le_int16_int16)(int16, int16);
+extern bool (le_int16_int32)(int16, int32);
+extern bool (le_int16_int64)(int16, int64);
+extern bool (le_int32_int16)(int32, int16);
 extern bool (le_int32_int32)(int32, int32);
 extern bool (le_int32_int64)(int32, int64);
+extern bool (le_int64_int16)(int64, int16);
 extern bool (le_int64_int32)(int64, int32);
 extern bool (le_int64_int64)(int64, int64);
 extern bool (le_timestamp_date)(Timestamp, DateADT);
@@ -1743,16 +2099,19 @@ extern bool (left_set_float)(const Set *, double);
 extern bool (left_set_int)(const Set *, int32);
 extern bool (left_set_set)(const Set *, const Set *);
 extern bool (left_set_text)(const Set *, text *);
+extern bool (left_set_value)(const Set *, Datum);
 extern bool (left_span_bigint)(const Span *, int64);
 extern bool (left_span_float)(const Span *, double);
 extern bool (left_span_int)(const Span *, int32);
 extern bool (left_span_span)(const Span *, const Span *);
 extern bool (left_span_spanset)(const Span *, const SpanSet *);
+extern bool (left_span_value)(const Span *, Datum);
 extern bool (left_spanset_bigint)(const SpanSet *, int64);
 extern bool (left_spanset_float)(const SpanSet *, double);
 extern bool (left_spanset_int)(const SpanSet *, int32);
 extern bool (left_spanset_span)(const SpanSet *, const Span *);
 extern bool (left_spanset_spanset)(const SpanSet *, const SpanSet *);
+extern bool (left_spanset_value)(const SpanSet *, Datum);
 extern bool (left_stbox_stbox)(const STBox *, const STBox *);
 extern bool (left_stbox_tspatial)(const STBox *, const Temporal *);
 extern bool (left_tbox_numspan)(const TBox *, const Span *);
@@ -1768,6 +2127,9 @@ extern bool (left_tpointcloud_tpcbox)(const Temporal *, const TPCBox *);
 extern bool (left_tpointcloud_tpointcloud)(const Temporal *, const Temporal *);
 extern bool (left_tspatial_stbox)(const Temporal *, const STBox *);
 extern bool (left_tspatial_tspatial)(const Temporal *, const Temporal *);
+extern bool (left_value_set)(Datum, const Set *);
+extern bool (left_value_span)(Datum, const Span *);
+extern bool (left_value_spanset)(Datum, const SpanSet *);
 extern GSERIALIZED * (line_interpolate_point)(const GSERIALIZED *, double, bool, bool);
 extern double (line_locate_point)(const GSERIALIZED *, const GSERIALIZED *, bool);
 extern int (line_num_points)(const GSERIALIZED *);
@@ -1776,9 +2138,17 @@ extern GSERIALIZED * (line_substring)(const GSERIALIZED *, double, double, bool)
 extern bool (lt_date_date)(DateADT, DateADT);
 extern bool (lt_date_timestamp)(DateADT, Timestamp);
 extern bool (lt_date_timestamptz)(DateADT, TimestampTz);
+extern bool (lt_float4_float4)(float4, float4);
+extern bool (lt_float4_float8)(float4, float8);
+extern bool (lt_float8_float4)(float8, float4);
 extern bool (lt_float8_float8)(float8, float8);
+extern bool (lt_int16_int16)(int16, int16);
+extern bool (lt_int16_int32)(int16, int32);
+extern bool (lt_int16_int64)(int16, int64);
+extern bool (lt_int32_int16)(int32, int16);
 extern bool (lt_int32_int32)(int32, int32);
 extern bool (lt_int32_int64)(int32, int64);
+extern bool (lt_int64_int16)(int64, int16);
 extern bool (lt_int64_int32)(int64, int32);
 extern bool (lt_int64_int64)(int64, int64);
 extern bool (lt_timestamp_date)(Timestamp, DateADT);
@@ -1786,14 +2156,21 @@ extern bool (lt_timestamp_timestamp)(Timestamp, Timestamp);
 extern bool (lt_timestamp_timestamptz)(Timestamp, TimestampTz);
 extern bool (lt_timestamptz_date)(TimestampTz, DateADT);
 extern bool (lt_timestamptz_timestamp)(TimestampTz, Timestamp);
+extern void * (meos_alloc)(size_t);
+extern void * (meos_alloc0)(size_t);
+extern void * (meos_alloc_noexit)(size_t);
 extern void (meos_array_add)(MeosArray *, void *);
+extern void (meos_array_add_intl)(MeosArray *, void *);
 extern int (meos_array_count)(const MeosArray *);
+extern int (meos_array_count_intl)(const MeosArray *);
 extern MeosArray * (meos_array_create)(int);
 extern void (meos_array_destroy)(MeosArray *);
 extern void (meos_array_destroy_free)(MeosArray *);
 extern void * (meos_array_get)(const MeosArray *, int);
+extern void * (meos_array_get_intl)(const MeosArray *, int);
 extern void (meos_array_reset)(MeosArray *);
 extern void (meos_array_reset_free)(MeosArray *);
+extern bool (meos_basetype)(MeosType);
 extern int (meos_errno)(void);
 extern int (meos_errno_reset)(void);
 extern int (meos_errno_restore)(int);
@@ -1814,9 +2191,20 @@ extern void (meos_initialize_allocator)(meos_malloc_fn, meos_realloc_fn, meos_fr
 extern void (meos_initialize_collation)(void);
 extern void (meos_initialize_error_handler)(error_handler_fn);
 extern void (meos_initialize_interrupt_handler)(interrupt_handler_fn);
+extern void (meos_initialize_memory)(meos_memory_create_fn, meos_memory_aggregate_fn, meos_memory_switch_fn);
 extern void (meos_initialize_noexit_error_handler)(void);
 extern void (meos_initialize_pointcloud)(void);
 extern void (meos_initialize_timezone)(const char *);
+extern MeosMemory * (meos_memory_aggregate)(void);
+extern MeosMemory * (meos_memory_create)(const char *);
+extern MeosMemory * (meos_memory_switch)(MeosMemory *);
+extern PCPATCH * (meos_pc_patch_deserialize)(const SERIALIZED_PATCH *, const PCSCHEMA *);
+extern SERIALIZED_PATCH * (meos_pc_patch_serialize)(const PCPATCH *, void *);
+extern SERIALIZED_PATCH * (meos_pc_patch_serialize_to_uncompressed)(const PCPATCH *);
+extern size_t (meos_pc_patch_serialized_size)(const PCPATCH *);
+extern PCPOINT * (meos_pc_point_deserialize)(const SERIALIZED_POINT *, const PCSCHEMA *);
+extern bool (meos_pc_point_ensure_finite)(const PCPOINT *);
+extern SERIALIZED_POINT * (meos_pc_point_serialize)(const PCPOINT *);
 extern PCSCHEMA * (meos_pc_schema)(uint32);
 extern void (meos_pc_schema_clear)(void);
 extern const char * (meos_pc_schema_compression)(uint32);
@@ -1827,14 +2215,28 @@ extern bool (meos_pc_schema_register_dims)(uint32, int32, const char *, const PC
 extern void (meos_pc_schema_register_xml)(uint32, PCSCHEMA *, const char *);
 extern int32 (meos_pc_schema_srid)(uint32);
 extern const char * (meos_pc_schema_xml)(uint32);
+extern PJ_CONTEXT * (meos_proj_get_context)(void);
+extern uint32 (meos_random_binomial20_half)(pg_prng_state *);
+extern double (meos_random_double)(pg_prng_state *);
+extern double (meos_random_exponential)(pg_prng_state *, double);
+extern void * (meos_realloc)(void *, size_t);
 extern bool (meos_set_datestyle)(const char *, void *);
 extern bool (meos_set_intervalstyle)(const char *, int);
 extern void (meos_set_pointcloud_schemas_xml)(const char *);
 extern void (meos_set_spatial_ref_sys_csv)(const char *);
 extern void (meos_set_ways_csv)(const char *);
+extern MeosType (meos_typeof_hexwkb)(const char *);
 extern char * (meos_version)(size_t *);
+extern MeosOper (meosoper_find)(const char *);
+extern MeosOper (meosoper_from_string)(const char *);
+extern const char * (meosoper_name)(MeosOper);
 extern MeosPixType (meospixtype_from_string)(const char *);
 extern const char * (meospixtype_name)(MeosPixType);
+extern const char * (meostype_camel_name)(MeosType);
+extern MeosType (meostype_from_string)(const char *);
+extern int16 (meostype_length)(MeosType);
+extern const char * (meostype_name)(MeosType);
+extern int (mi_span_span)(const Span *, const Span *, Span *);
 extern double (mindistance_tcbuffer_tcbuffer)(const Temporal *, const Temporal *, double);
 extern double (mindistance_tcbufferarr_tcbufferarr)(const Temporal **, int, const Temporal **, int);
 extern double (mindistance_tgeoarr_tgeoarr)(const Temporal **, int, const Temporal **, int, bool);
@@ -1848,13 +2250,23 @@ extern Timestamp (minus_date_interval)(DateADT, Interval *);
 extern Set * (minus_date_set)(DateADT, const Set *);
 extern SpanSet * (minus_date_span)(DateADT, const Span *);
 extern SpanSet * (minus_date_spanset)(DateADT, const SpanSet *);
+extern float4 (minus_float4_float4)(float4, float4);
+extern float8 (minus_float4_float8)(float4, float8);
+extern float8 (minus_float8_float4)(float8, float4);
 extern float8 (minus_float8_float8)(float8, float8);
 extern Set * (minus_float_set)(double, const Set *);
 extern SpanSet * (minus_float_span)(double, const Span *);
 extern SpanSet * (minus_float_spanset)(double, const SpanSet *);
 extern Set * (minus_geo_set)(const GSERIALIZED *, const Set *);
 extern Set * (minus_h3index_set)(H3Index, const Set *);
+extern int16 (minus_int16_int16)(int16, int16);
+extern int32 (minus_int16_int32)(int16, int32);
+extern int64 (minus_int16_int64)(int16, int64);
+extern int32 (minus_int32_int16)(int32, int16);
 extern int32 (minus_int32_int32)(int32, int32);
+extern int64 (minus_int32_int64)(int32, int64);
+extern int64 (minus_int64_int16)(int64, int16);
+extern int64 (minus_int64_int32)(int64, int32);
 extern int64 (minus_int64_int64)(int64, int64);
 extern Set * (minus_int_set)(int32, const Set *);
 extern SpanSet * (minus_int_span)(int32, const Span *);
@@ -1888,6 +2300,7 @@ extern SpanSet * (minus_set_span)(const Set *, const Span *);
 extern SpanSet * (minus_set_spanset)(const Set *, const SpanSet *);
 extern Set * (minus_set_text)(const Set *, const text *);
 extern Set * (minus_set_timestamptz)(const Set *, TimestampTz);
+extern Set * (minus_set_value)(const Set *, Datum);
 extern SpanSet * (minus_span_bigint)(const Span *, int64);
 extern SpanSet * (minus_span_date)(const Span *, DateADT);
 extern SpanSet * (minus_span_float)(const Span *, double);
@@ -1896,6 +2309,7 @@ extern SpanSet * (minus_span_set)(const Span *, const Set *);
 extern SpanSet * (minus_span_span)(const Span *, const Span *);
 extern SpanSet * (minus_span_spanset)(const Span *, const SpanSet *);
 extern SpanSet * (minus_span_timestamptz)(const Span *, TimestampTz);
+extern SpanSet * (minus_span_value)(const Span *, Datum);
 extern SpanSet * (minus_spanset_bigint)(const SpanSet *, int64);
 extern SpanSet * (minus_spanset_date)(const SpanSet *, DateADT);
 extern SpanSet * (minus_spanset_float)(const SpanSet *, double);
@@ -1904,6 +2318,7 @@ extern SpanSet * (minus_spanset_set)(const SpanSet *, const Set *);
 extern SpanSet * (minus_spanset_span)(const SpanSet *, const Span *);
 extern SpanSet * (minus_spanset_spanset)(const SpanSet *, const SpanSet *);
 extern SpanSet * (minus_spanset_timestamptz)(const SpanSet *, TimestampTz);
+extern SpanSet * (minus_spanset_value)(const SpanSet *, Datum);
 extern Set * (minus_text_set)(const text *, const Set *);
 extern TimeADT (minus_time_interval)(TimeADT, const Interval *);
 extern Interval * (minus_time_time)(TimeADT, TimeADT);
@@ -1916,12 +2331,25 @@ extern SpanSet * (minus_timestamptz_span)(TimestampTz, const Span *);
 extern SpanSet * (minus_timestamptz_spanset)(TimestampTz, const SpanSet *);
 extern Interval * (minus_timestamptz_timestamptz)(TimestampTz, TimestampTz);
 extern TimeTzADT * (minus_timetz_interval)(const TimeTzADT *, const Interval *);
+extern Set * (minus_value_set)(Datum, const Set *);
+extern SpanSet * (minus_value_span)(Datum, const Span *);
+extern SpanSet * (minus_value_spanset)(Datum, const SpanSet *);
 extern Temporal * (mul_bigint_tbigint)(int64, const Temporal *);
+extern float4 (mul_float4_float4)(float4, float4);
+extern float8 (mul_float4_float8)(float4, float8);
+extern float8 (mul_float8_float4)(float8, float4);
 extern float8 (mul_float8_float8)(float8, float8);
 extern Interval * (mul_float8_interval)(float8, const Interval *);
 extern Raster * (mul_float_raster)(double, const Raster *);
 extern Temporal * (mul_float_tfloat)(double, const Temporal *);
+extern int16 (mul_int16_int16)(int16, int16);
+extern int32 (mul_int16_int32)(int16, int32);
+extern int64 (mul_int16_int64)(int16, int64);
+extern int32 (mul_int32_int16)(int32, int16);
 extern int32 (mul_int32_int32)(int32, int32);
+extern int64 (mul_int32_int64)(int32, int64);
+extern int64 (mul_int64_int16)(int64, int16);
+extern int64 (mul_int64_int32)(int64, int32);
 extern int64 (mul_int64_int64)(int64, int64);
 extern Temporal * (mul_int_tint)(int32, const Temporal *);
 extern Interval * (mul_interval_float8)(const Interval *, float8);
@@ -1934,6 +2362,7 @@ extern Temporal * (mul_tnumber_tnumber)(const Temporal *, const Temporal *);
 extern int64 (nad_bigintspan_tbox)(const Span *, const TBox *);
 extern double (nad_floatspan_tbox)(const Span *, const TBox *);
 extern int32 (nad_intspan_tbox)(const Span *, const TBox *);
+extern Datum (nad_numspan_tbox)(const Span *, const TBox *);
 extern double (nad_stbox_geo)(const STBox *, const GSERIALIZED *, bool);
 extern double (nad_stbox_stbox)(const STBox *, const STBox *, bool);
 extern double (nad_stbox_trgeometry)(const STBox *, const Temporal *);
@@ -1942,6 +2371,7 @@ extern int64 (nad_tbigint_bigintspan)(const Temporal *, const Span *);
 extern int64 (nad_tbigint_tbigint)(const Temporal *, const Temporal *);
 extern int64 (nad_tbigint_tbox)(const Temporal *, const TBox *);
 extern double (nad_tbox_tbox)(const TBox *, const TBox *);
+extern Datum (nad_tbox_tbox_intl)(const TBox *, const TBox *);
 extern double (nad_tcbuffer_cbuffer)(const Temporal *, const Cbuffer *);
 extern double (nad_tcbuffer_geo)(const Temporal *, const GSERIALIZED *);
 extern double (nad_tcbuffer_stbox)(const Temporal *, const STBox *);
@@ -1961,6 +2391,10 @@ extern double (nad_tnpoint_geo)(const Temporal *, const GSERIALIZED *);
 extern double (nad_tnpoint_npoint)(const Temporal *, const Npoint *);
 extern double (nad_tnpoint_stbox)(const Temporal *, const STBox *);
 extern double (nad_tnpoint_tnpoint)(const Temporal *, const Temporal *);
+extern Datum (nad_tnumber_number)(const Temporal *, Datum);
+extern Datum (nad_tnumber_numspan)(const Temporal *, const Span *);
+extern Datum (nad_tnumber_tbox)(const Temporal *, const TBox *);
+extern Datum (nad_tnumber_tnumber)(const Temporal *, const Temporal *);
 extern double (nad_tpcbox_tpcbox)(const TPCBox *, const TPCBox *);
 extern double (nad_tpcpoint_geo)(const Temporal *, const GSERIALIZED *);
 extern double (nad_tpointcloud_tpcbox)(const Temporal *, const TPCBox *);
@@ -1997,9 +2431,17 @@ extern TInstant * (nai_trgeometry_trgeometry)(const Temporal *, const Temporal *
 extern bool (ne_date_date)(DateADT, DateADT);
 extern bool (ne_date_timestamp)(DateADT, Timestamp);
 extern bool (ne_date_timestamptz)(DateADT, TimestampTz);
+extern bool (ne_float4_float4)(float4, float4);
+extern bool (ne_float4_float8)(float4, float8);
+extern bool (ne_float8_float4)(float8, float4);
 extern bool (ne_float8_float8)(float8, float8);
+extern bool (ne_int16_int16)(int16, int16);
+extern bool (ne_int16_int32)(int16, int32);
+extern bool (ne_int16_int64)(int16, int64);
+extern bool (ne_int32_int16)(int32, int16);
 extern bool (ne_int32_int32)(int32, int32);
 extern bool (ne_int32_int64)(int32, int64);
+extern bool (ne_int64_int16)(int64, int16);
 extern bool (ne_int64_int32)(int64, int32);
 extern bool (ne_int64_int64)(int64, int64);
 extern bool (ne_timestamp_date)(Timestamp, DateADT);
@@ -2081,8 +2523,24 @@ extern GSERIALIZED * (nsegment_to_geom)(const Nsegment *);
 extern STBox * (nsegment_to_stbox)(const Nsegment *);
 extern nullHandleType (nullhandletype_from_string)(const char *);
 extern const char * (nullhandletype_name)(nullHandleType);
+extern void (number_set_tbox)(Datum, MeosType, TBox *);
+extern TBox * (number_tbox)(Datum, MeosType);
+extern TBox * (number_timestamptz_to_tbox)(Datum, MeosType, TimestampTz);
+extern TBox * (number_tstzspan_to_tbox)(Datum, MeosType, const Span *);
+extern void (numset_set_tbox)(const Set *, TBox *);
+extern Set * (numset_shift_scale)(const Set *, Datum, Datum, bool, bool);
+extern bool (numset_type)(MeosType);
+extern bool (numspan_basetype)(MeosType);
+extern Span * (numspan_expand)(const Span *, Datum);
+extern void (numspan_set_tbox)(const Span *, TBox *);
+extern Span * (numspan_shift_scale)(const Span *, Datum, Datum, bool, bool);
 extern TBox * (numspan_timestamptz_to_tbox)(const Span *, TimestampTz);
 extern TBox * (numspan_tstzspan_to_tbox)(const Span *, const Span *);
+extern bool (numspan_type)(MeosType);
+extern Datum (numspan_width)(const Span *);
+extern SpanSet * (numspanset_shift_scale)(const SpanSet *, Datum, Datum, bool, bool);
+extern bool (numspanset_type)(MeosType);
+extern Datum (numspanset_width)(const SpanSet *, bool);
 extern bool (overabove_stbox_stbox)(const STBox *, const STBox *);
 extern bool (overabove_stbox_tspatial)(const STBox *, const Temporal *);
 extern bool (overabove_tpcbox_tpcbox)(const TPCBox *, const TPCBox *);
@@ -2242,16 +2700,19 @@ extern bool (overleft_set_float)(const Set *, double);
 extern bool (overleft_set_int)(const Set *, int32);
 extern bool (overleft_set_set)(const Set *, const Set *);
 extern bool (overleft_set_text)(const Set *, text *);
+extern bool (overleft_set_value)(const Set *, Datum);
 extern bool (overleft_span_bigint)(const Span *, int64);
 extern bool (overleft_span_float)(const Span *, double);
 extern bool (overleft_span_int)(const Span *, int32);
 extern bool (overleft_span_span)(const Span *, const Span *);
 extern bool (overleft_span_spanset)(const Span *, const SpanSet *);
+extern bool (overleft_span_value)(const Span *, Datum);
 extern bool (overleft_spanset_bigint)(const SpanSet *, int64);
 extern bool (overleft_spanset_float)(const SpanSet *, double);
 extern bool (overleft_spanset_int)(const SpanSet *, int32);
 extern bool (overleft_spanset_span)(const SpanSet *, const Span *);
 extern bool (overleft_spanset_spanset)(const SpanSet *, const SpanSet *);
+extern bool (overleft_spanset_value)(const SpanSet *, Datum);
 extern bool (overleft_stbox_stbox)(const STBox *, const STBox *);
 extern bool (overleft_stbox_tspatial)(const STBox *, const Temporal *);
 extern bool (overleft_tbox_numspan)(const TBox *, const Span *);
@@ -2267,6 +2728,9 @@ extern bool (overleft_tpointcloud_tpcbox)(const Temporal *, const TPCBox *);
 extern bool (overleft_tpointcloud_tpointcloud)(const Temporal *, const Temporal *);
 extern bool (overleft_tspatial_stbox)(const Temporal *, const STBox *);
 extern bool (overleft_tspatial_tspatial)(const Temporal *, const Temporal *);
+extern bool (overleft_value_set)(Datum, const Set *);
+extern bool (overleft_value_span)(Datum, const Span *);
+extern bool (overleft_value_spanset)(Datum, const SpanSet *);
 extern bool (overright_bigint_set)(int64, const Set *);
 extern bool (overright_bigint_span)(int64, const Span *);
 extern bool (overright_bigint_spanset)(int64, const SpanSet *);
@@ -2283,16 +2747,19 @@ extern bool (overright_set_float)(const Set *, double);
 extern bool (overright_set_int)(const Set *, int32);
 extern bool (overright_set_set)(const Set *, const Set *);
 extern bool (overright_set_text)(const Set *, text *);
+extern bool (overright_set_value)(const Set *, Datum);
 extern bool (overright_span_bigint)(const Span *, int64);
 extern bool (overright_span_float)(const Span *, double);
 extern bool (overright_span_int)(const Span *, int32);
 extern bool (overright_span_span)(const Span *, const Span *);
 extern bool (overright_span_spanset)(const Span *, const SpanSet *);
+extern bool (overright_span_value)(const Span *, Datum);
 extern bool (overright_spanset_bigint)(const SpanSet *, int64);
 extern bool (overright_spanset_float)(const SpanSet *, double);
 extern bool (overright_spanset_int)(const SpanSet *, int32);
 extern bool (overright_spanset_span)(const SpanSet *, const Span *);
 extern bool (overright_spanset_spanset)(const SpanSet *, const SpanSet *);
+extern bool (overright_spanset_value)(const SpanSet *, Datum);
 extern bool (overright_stbox_stbox)(const STBox *, const STBox *);
 extern bool (overright_stbox_tspatial)(const STBox *, const Temporal *);
 extern bool (overright_tbox_numspan)(const TBox *, const Span *);
@@ -2308,6 +2775,9 @@ extern bool (overright_tpointcloud_tpcbox)(const Temporal *, const TPCBox *);
 extern bool (overright_tpointcloud_tpointcloud)(const Temporal *, const Temporal *);
 extern bool (overright_tspatial_stbox)(const Temporal *, const STBox *);
 extern bool (overright_tspatial_tspatial)(const Temporal *, const Temporal *);
+extern bool (overright_value_set)(Datum, const Set *);
+extern bool (overright_value_span)(Datum, const Span *);
+extern bool (overright_value_spanset)(Datum, const SpanSet *);
 extern char * (pcpatch_as_hexwkb)(const Pcpatch *, uint8, size_t *);
 extern uint8 * (pcpatch_as_wkb)(const Pcpatch *, uint8, size_t *);
 extern int (pcpatch_cmp)(const Pcpatch *, const Pcpatch *);
@@ -2381,7 +2851,10 @@ extern Pcpoint ** (pcpointset_values)(const Set *, int *);
 extern void (pixel_arr_free)(Pixel *, int);
 extern TimeADT (plus_time_interval)(TimeADT, Interval *);
 extern TimeTzADT * (plus_timetz_interval)(const TimeTzADT *, const Interval *);
+extern GSERIALIZED * (point_round)(const GSERIALIZED *, int);
+extern bool (pointcloud_basetype)(MeosType);
 extern Set * (pointcloudset_transform)(const Set *, uint32);
+extern bool (pointcloudset_type)(MeosType);
 extern double (pose_angular_distance)(const Pose *, const Pose *);
 extern GSERIALIZED * (pose_apply_geo)(const Pose *, const GSERIALIZED *);
 extern uint8 * (pose_as_ewkb)(const Pose *, uint8, size_t *);
@@ -2495,6 +2968,8 @@ extern Set * (poseset_make)(const Pose **, int);
 extern Pose * (poseset_start_value)(const Set *);
 extern bool (poseset_value_n)(const Set *, int, Pose **);
 extern Pose ** (poseset_values)(const Set *, int *);
+extern pg_prng_state * (prng_get_aggregation_rng)(void);
+extern pg_prng_state * (prng_get_generation_rng)(void);
 extern char * (quadbin_as_hexwkb)(Quadbin, uint8, size_t *);
 extern uint8 * (quadbin_as_wkb)(Quadbin, uint8, size_t *);
 extern double (quadbin_cell_area)(Quadbin);
@@ -2689,16 +3164,19 @@ extern bool (right_set_float)(const Set *, double);
 extern bool (right_set_int)(const Set *, int32);
 extern bool (right_set_set)(const Set *, const Set *);
 extern bool (right_set_text)(const Set *, text *);
+extern bool (right_set_value)(const Set *, Datum);
 extern bool (right_span_bigint)(const Span *, int64);
 extern bool (right_span_float)(const Span *, double);
 extern bool (right_span_int)(const Span *, int32);
 extern bool (right_span_span)(const Span *, const Span *);
 extern bool (right_span_spanset)(const Span *, const SpanSet *);
+extern bool (right_span_value)(const Span *, Datum);
 extern bool (right_spanset_bigint)(const SpanSet *, int64);
 extern bool (right_spanset_float)(const SpanSet *, double);
 extern bool (right_spanset_int)(const SpanSet *, int32);
 extern bool (right_spanset_span)(const SpanSet *, const Span *);
 extern bool (right_spanset_spanset)(const SpanSet *, const SpanSet *);
+extern bool (right_spanset_value)(const SpanSet *, Datum);
 extern bool (right_stbox_stbox)(const STBox *, const STBox *);
 extern bool (right_stbox_tspatial)(const STBox *, const Temporal *);
 extern bool (right_tbox_numspan)(const TBox *, const Span *);
@@ -2714,9 +3192,13 @@ extern bool (right_tpointcloud_tpcbox)(const Temporal *, const TPCBox *);
 extern bool (right_tpointcloud_tpointcloud)(const Temporal *, const Temporal *);
 extern bool (right_tspatial_stbox)(const Temporal *, const STBox *);
 extern bool (right_tspatial_tspatial)(const Temporal *, const Temporal *);
+extern bool (right_value_set)(Datum, const Set *);
+extern bool (right_value_span)(Datum, const Span *);
+extern bool (right_value_spanset)(Datum, const SpanSet *);
 extern bool (route_exists)(int64);
 extern const GSERIALIZED * (route_geom)(int64);
 extern double (route_length)(int64);
+extern RTree * (rtree_create)(MeosType);
 extern RTree * (rtree_create_bigintspan)(void);
 extern RTree * (rtree_create_datespan)(void);
 extern RTree * (rtree_create_floatspan)(void);
@@ -2727,6 +3209,7 @@ extern RTree * (rtree_create_tpcbox)(void);
 extern RTree * (rtree_create_tstzspan)(void);
 extern void (rtree_free)(RTree *);
 extern int (rtree_height)(const RTree *);
+extern bool (rtree_insert)(RTree *, void *, int64);
 extern bool (rtree_insert_span)(RTree *, const Span *, int64);
 extern bool (rtree_insert_stbox)(RTree *, const STBox *, int64);
 extern bool (rtree_insert_tbox)(RTree *, const TBox *, int64);
@@ -2734,6 +3217,7 @@ extern bool (rtree_insert_temporal)(RTree *, const Temporal *, int64);
 extern bool (rtree_insert_temporal_split)(RTree *, const Temporal *, int64, int);
 extern bool (rtree_insert_tpcbox)(RTree *, const TPCBox *, int64);
 extern int (rtree_join)(const RTree *, const RTree *, IndexSearchOp, MeosArray *);
+extern bool (rtree_load)(RTree *, const void *, const int64 *, int);
 extern bool (rtree_load_span)(RTree *, const Span *, const int64 *, int);
 extern bool (rtree_load_stbox)(RTree *, const STBox *, const int64 *, int);
 extern bool (rtree_load_tbox)(RTree *, const TBox *, const int64 *, int);
@@ -2741,11 +3225,14 @@ extern bool (rtree_load_tpcbox)(RTree *, const TPCBox *, const int64 *, int);
 extern int64 (rtree_mem_size)(const RTree *);
 extern void (rtree_nn_cursor_close)(RTreeNNCursor *);
 extern bool (rtree_nn_cursor_next)(RTreeNNCursor *, int64 *, double *);
+extern RTreeNNCursor * (rtree_nn_cursor_open)(const RTree *, const void *);
 extern RTreeNNCursor * (rtree_nn_cursor_open_span)(const RTree *, const Span *);
 extern RTreeNNCursor * (rtree_nn_cursor_open_stbox)(const RTree *, const STBox *);
 extern RTreeNNCursor * (rtree_nn_cursor_open_tbox)(const RTree *, const TBox *);
 extern RTreeNNCursor * (rtree_nn_cursor_open_tpcbox)(const RTree *, const TPCBox *);
 extern int (rtree_num_entries)(const RTree *);
+extern int (rtree_search)(const RTree *, IndexSearchOp, const void *, MeosArray *);
+extern int (rtree_search_intl)(const RTree *, IndexSearchOp, const void *, MeosArray *);
 extern int (rtree_search_span)(const RTree *, IndexSearchOp, const Span *, MeosArray *);
 extern int (rtree_search_stbox)(const RTree *, IndexSearchOp, const STBox *, MeosArray *);
 extern int (rtree_search_tbox)(const RTree *, IndexSearchOp, const TBox *, MeosArray *);
@@ -2841,8 +3328,11 @@ extern bool (same_tstzspanset_tbox)(const SpanSet *, const TBox *);
 extern bool (same_tstzspanset_temporal)(const SpanSet *, const Temporal *);
 extern char * (set_as_hexwkb)(const Set *, uint8, size_t *);
 extern uint8 * (set_as_wkb)(const Set *, uint8, size_t *);
+extern bool (set_basetype)(MeosType);
 extern int (set_cmp)(const Set *, const Set *);
+extern Set * (set_compact)(const Set *);
 extern Set * (set_copy)(const Set *);
+extern Datum (set_end_value)(const Set *);
 extern bool (set_eq)(const Set *, const Set *);
 extern Span * (set_extent_transfn)(Span *, const Set *);
 extern Set * (set_from_hexwkb)(const char *);
@@ -2851,8 +3341,12 @@ extern bool (set_ge)(const Set *, const Set *);
 extern bool (set_gt)(const Set *, const Set *);
 extern uint32 (set_hash)(const Set *);
 extern uint64 (set_hash_extended)(const Set *, uint64);
+extern Set * (set_in)(const char *, MeosType);
 extern bool (set_le)(const Set *, const Set *);
 extern bool (set_lt)(const Set *, const Set *);
+extern Set * (set_make)(const Datum *, int, MeosType, bool);
+extern Set * (set_make_exp)(const Datum *, int, int, MeosType, bool);
+extern Set * (set_make_free)(Datum *, int, MeosType, bool);
 extern int (set_mem_size)(const Set *);
 extern Span * (set_merge_each_n_spans)(const Set *, int, int *);
 extern Span * (set_merge_n_spans)(const Set *, int, int *);
@@ -2861,18 +3355,30 @@ extern bool (set_ne)(const Set *, const Set *);
 extern int (set_num_values)(const Set *);
 extern char * (set_out)(const Set *, int, size_t *);
 extern Set * (set_round)(const Set *, int);
+extern void (set_set_span)(const Set *, Span *);
+extern void (set_set_subspan)(const Set *, int, int, Span *);
 extern uint8 * (set_sortkey)(const Set *, size_t *);
+extern uint8 * (set_sortkey_intl)(const Set *, size_t *);
+extern Span * (set_span)(const Set *);
 extern Span * (set_spans)(const Set *, int *);
+extern SpanSet * (set_spanset)(const Set *);
+extern bool (set_spantype)(MeosType);
 extern Span * (set_split_each_n_spans)(const Set *, int, int *);
 extern Span * (set_split_n_spans)(const Set *, int, int *);
+extern Datum (set_start_value)(const Set *);
 extern Span * (set_to_span)(const Set *);
 extern SpanSet * (set_to_spanset)(const Set *);
 extern TBox * (set_to_tbox)(const Set *);
+extern bool (set_type)(MeosType);
 extern Set * (set_union_combinefn)(Set *, Set *);
 extern Set * (set_union_finalfn)(Set *);
 extern Set * (set_union_transfn)(Set *, Set *);
+extern Datum * (set_vals)(const Set *);
+extern bool (set_value_n)(const Set *, int, Datum *);
+extern Datum * (set_values)(const Set *, int *);
 extern Set * (setstate_deserialize)(const uint8 *, size_t);
 extern uint8 * (setstate_serialize)(const Set *, size_t *);
+extern MeosType (settype_basetype)(MeosType);
 extern GSERIALIZED * (shortestline_tcbuffer_cbuffer)(const Temporal *, const Cbuffer *);
 extern GSERIALIZED * (shortestline_tcbuffer_geo)(const Temporal *, const GSERIALIZED *);
 extern GSERIALIZED * (shortestline_tcbuffer_tcbuffer)(const Temporal *, const Temporal *);
@@ -2890,12 +3396,26 @@ extern GSERIALIZED * (shortestline_tposechain_tposechain)(const Temporal *, cons
 extern GSERIALIZED * (shortestline_trgeometry_geo)(const Temporal *, const GSERIALIZED *);
 extern GSERIALIZED * (shortestline_trgeometry_tpoint)(const Temporal *, const Temporal *);
 extern GSERIALIZED * (shortestline_trgeometry_trgeometry)(const Temporal *, const Temporal *);
+extern SkipList * (skiplist_copy)(const SkipList *);
 extern void (skiplist_free)(SkipList *);
+extern void ** (skiplist_keys_values)(SkipList *, void **);
+extern SkipList * (skiplist_make)(size_t, size_t, int (*)(void *, void *), void *(*)(void *, void *));
+extern int (skiplist_search)(SkipList *, void *, void *);
+extern void (skiplist_splice)(SkipList *, void **, void **, int, datum_func2, bool, SkipListType);
+extern void ** (skiplist_values)(SkipList *);
+extern bool (span_adjacent)(const Span *, const Span *);
 extern char * (span_as_hexwkb)(const Span *, uint8, size_t *);
 extern uint8 * (span_as_wkb)(const Span *, uint8, size_t *);
+extern bool (span_basetype)(MeosType);
+extern Span * (span_bins)(const Span *, Datum, Datum, bool, int *);
+extern bool (span_canon_basetype)(MeosType);
 extern int (span_cmp)(const Span *, const Span *);
+extern bool (span_contained)(const Span *, const Span *);
+extern bool (span_contains)(const Span *, const Span *);
+extern bool (span_contiguous)(const Span *, const Span *);
 extern Span * (span_copy)(const Span *);
 extern bool (span_eq)(const Span *, const Span *);
+extern void (span_expand)(const Span *, Span *);
 extern Span * (span_extent_transfn)(Span *, const Span *);
 extern Span * (span_from_hexwkb)(const char *);
 extern Span * (span_from_wkb)(const uint8 *, size_t);
@@ -2903,12 +3423,23 @@ extern bool (span_ge)(const Span *, const Span *);
 extern bool (span_gt)(const Span *, const Span *);
 extern uint32 (span_hash)(const Span *);
 extern uint64 (span_hash_extended)(const Span *, uint64);
+extern Span * (span_in)(const char *, MeosType);
 extern bool (span_le)(const Span *, const Span *);
+extern bool (span_left)(const Span *, const Span *);
+extern bool (span_left_gap)(const Span *, const Span *);
 extern bool (span_lower_inc)(const Span *);
 extern bool (span_lt)(const Span *, const Span *);
+extern Span * (span_make)(Datum, Datum, bool, bool, MeosType);
 extern bool (span_ne)(const Span *, const Span *);
 extern char * (span_out)(const Span *, int, size_t *);
+extern bool (span_overlaps)(const Span *, const Span *);
+extern bool (span_overleft)(const Span *, const Span *);
+extern bool (span_overright)(const Span *, const Span *);
+extern bool (span_right)(const Span *, const Span *);
+extern bool (span_same)(const Span *, const Span *);
+extern void (span_set)(Datum, Datum, bool, bool, MeosType, MeosType, Span *);
 extern uint8 * (span_sortkey)(const Span *, size_t *);
+extern uint8 * (span_sortkey_intl)(const Span *, size_t *);
 extern Span * (span_stats_bounds)(const SpanStats *, int *);
 extern SpanStats * (span_stats_deserialize)(const uint8 *, size_t);
 extern SpanStats * (span_stats_finalfn)(const StatsState *);
@@ -2919,13 +3450,18 @@ extern SpanStats * (span_stats_make)(const Span *, int, int);
 extern double (span_stats_sel)(const SpanStats *, MeosOper, const Span *);
 extern uint8 * (span_stats_serialize)(const SpanStats *, size_t *);
 extern StatsState * (span_stats_transfn)(StatsState *, const Span *, int);
+extern bool (span_tbox_type)(MeosType);
 extern SpanSet * (span_to_spanset)(const Span *);
 extern TBox * (span_to_tbox)(const Span *);
+extern bool (span_type)(MeosType);
 extern SpanSet * (span_union_transfn)(SpanSet *, const Span *);
 extern bool (span_upper_inc)(const Span *);
+extern Span * (spanbase_extent_transfn)(Span *, Datum, MeosType);
 extern char * (spanset_as_hexwkb)(const SpanSet *, uint8, size_t *);
 extern uint8 * (spanset_as_wkb)(const SpanSet *, uint8, size_t *);
+extern Span * (spanset_bins)(const SpanSet *, Datum, Datum, bool, int *);
 extern int (spanset_cmp)(const SpanSet *, const SpanSet *);
+extern SpanSet * (spanset_compact)(const SpanSet *);
 extern SpanSet * (spanset_copy)(const SpanSet *);
 extern Span * (spanset_end_span)(const SpanSet *);
 extern bool (spanset_eq)(const SpanSet *, const SpanSet *);
@@ -2936,10 +3472,14 @@ extern bool (spanset_ge)(const SpanSet *, const SpanSet *);
 extern bool (spanset_gt)(const SpanSet *, const SpanSet *);
 extern uint32 (spanset_hash)(const SpanSet *);
 extern uint64 (spanset_hash_extended)(const SpanSet *, uint64);
+extern SpanSet * (spanset_in)(const char *, MeosType);
 extern bool (spanset_le)(const SpanSet *, const SpanSet *);
+extern Datum (spanset_lower)(const SpanSet *);
 extern bool (spanset_lower_inc)(const SpanSet *);
 extern bool (spanset_lt)(const SpanSet *, const SpanSet *);
 extern SpanSet * (spanset_make)(Span *, int);
+extern SpanSet * (spanset_make_exp)(Span *, int, int, bool, bool);
+extern SpanSet * (spanset_make_free)(Span *, int, bool, bool);
 extern int (spanset_mem_size)(const SpanSet *);
 extern Span * (spanset_merge_each_n_spans)(const SpanSet *, int, int *);
 extern Span * (spanset_merge_n_spans)(const SpanSet *, int, int *);
@@ -2948,31 +3488,45 @@ extern bool (spanset_ne)(const SpanSet *, const SpanSet *);
 extern int (spanset_num_spans)(const SpanSet *);
 extern char * (spanset_out)(const SpanSet *, int, size_t *);
 extern uint8 * (spanset_sortkey)(const SpanSet *, size_t *);
+extern uint8 * (spanset_sortkey_intl)(const SpanSet *, size_t *);
 extern Span * (spanset_span)(const SpanSet *);
 extern Span * (spanset_span_n)(const SpanSet *, int);
 extern Span ** (spanset_spanarr)(const SpanSet *, int *);
 extern Span * (spanset_spans)(const SpanSet *, int *);
 extern Span * (spanset_split_each_n_spans)(const SpanSet *, int, int *);
 extern Span * (spanset_split_n_spans)(const SpanSet *, int, int *);
+extern const Span ** (spanset_sps)(const SpanSet *, int *);
 extern Span * (spanset_start_span)(const SpanSet *);
 extern TBox * (spanset_to_tbox)(const SpanSet *);
+extern bool (spanset_type)(MeosType);
 extern SpanSet * (spanset_union_combinefn)(SpanSet *, const SpanSet *);
 extern SpanSet * (spanset_union_finalfn)(SpanSet *);
 extern SpanSet * (spanset_union_transfn)(SpanSet *, const SpanSet *);
+extern Datum (spanset_upper)(const SpanSet *);
 extern bool (spanset_upper_inc)(const SpanSet *);
 extern SpanSet * (spansetstate_deserialize)(const uint8 *, size_t);
 extern uint8 * (spansetstate_serialize)(const SpanSet *, size_t *);
+extern MeosType (spansettype_spantype)(MeosType);
+extern MeosType (spantype_basetype)(MeosType);
+extern MeosType (spantype_spansettype)(MeosType);
+extern bool (spatial_basetype)(MeosType);
+extern bool (spatial_set_srid)(Datum, MeosType, int32);
+extern bool (spatial_set_stbox)(Datum, MeosType, STBox *);
+extern int32 (spatial_srid)(Datum, MeosType);
 extern uint8 * (spatialset_as_ewkb)(const Set *, uint8, size_t *);
 extern char * (spatialset_as_ewkt)(const Set *, int, size_t *);
 extern char * (spatialset_as_hexewkb)(const Set *, uint8, size_t *);
 extern char * (spatialset_as_text)(const Set *, int, size_t *);
 extern Set * (spatialset_set_srid)(const Set *, int32);
+extern void (spatialset_set_stbox)(const Set *, STBox *);
 extern int32 (spatialset_srid)(const Set *);
 extern GSERIALIZED * (spatialset_to_geog)(const Set *);
 extern GSERIALIZED * (spatialset_to_geom)(const Set *);
 extern STBox * (spatialset_to_stbox)(const Set *);
 extern Set * (spatialset_transform)(const Set *, int32);
 extern Set * (spatialset_transform_pipeline)(const Set *, const char *, int32, bool);
+extern bool (spatialset_type)(MeosType);
+extern SPTree * (sptree_create)(MeosType, SPTreeKind);
 extern SPTree * (sptree_create_bigintspan)(SPTreeKind);
 extern SPTree * (sptree_create_datespan)(SPTreeKind);
 extern SPTree * (sptree_create_floatspan)(SPTreeKind);
@@ -2983,6 +3537,7 @@ extern SPTree * (sptree_create_tpcbox)(SPTreeKind);
 extern SPTree * (sptree_create_tstzspan)(SPTreeKind);
 extern void (sptree_free)(SPTree *);
 extern int (sptree_height)(const SPTree *);
+extern bool (sptree_insert)(SPTree *, void *, int64);
 extern bool (sptree_insert_span)(SPTree *, const Span *, int64);
 extern bool (sptree_insert_stbox)(SPTree *, const STBox *, int64);
 extern bool (sptree_insert_tbox)(SPTree *, const TBox *, int64);
@@ -2990,6 +3545,7 @@ extern bool (sptree_insert_temporal)(SPTree *, const Temporal *, int64);
 extern bool (sptree_insert_temporal_split)(SPTree *, const Temporal *, int64, int);
 extern bool (sptree_insert_tpcbox)(SPTree *, const TPCBox *, int64);
 extern int (sptree_join)(const SPTree *, const SPTree *, IndexSearchOp, MeosArray *);
+extern bool (sptree_load)(SPTree *, const void *, const int64 *, int);
 extern bool (sptree_load_span)(SPTree *, const Span *, const int64 *, int);
 extern bool (sptree_load_stbox)(SPTree *, const STBox *, const int64 *, int);
 extern bool (sptree_load_tbox)(SPTree *, const TBox *, const int64 *, int);
@@ -2997,11 +3553,14 @@ extern bool (sptree_load_tpcbox)(SPTree *, const TPCBox *, const int64 *, int);
 extern int64 (sptree_mem_size)(const SPTree *);
 extern void (sptree_nn_cursor_close)(SPNNCursor *);
 extern bool (sptree_nn_cursor_next)(SPNNCursor *, int64 *, double *);
+extern SPNNCursor * (sptree_nn_cursor_open)(const SPTree *, const void *);
 extern SPNNCursor * (sptree_nn_cursor_open_span)(const SPTree *, const Span *);
 extern SPNNCursor * (sptree_nn_cursor_open_stbox)(const SPTree *, const STBox *);
 extern SPNNCursor * (sptree_nn_cursor_open_tbox)(const SPTree *, const TBox *);
 extern SPNNCursor * (sptree_nn_cursor_open_tpcbox)(const SPTree *, const TPCBox *);
 extern int (sptree_num_entries)(const SPTree *);
+extern int (sptree_search)(const SPTree *, IndexSearchOp, const void *, MeosArray *);
+extern int (sptree_search_intl)(const SPTree *, IndexSearchOp, const void *, MeosArray *);
 extern int (sptree_search_span)(const SPTree *, IndexSearchOp, const Span *, MeosArray *);
 extern int (sptree_search_stbox)(const SPTree *, IndexSearchOp, const STBox *, MeosArray *);
 extern int (sptree_search_tbox)(const SPTree *, IndexSearchOp, const TBox *, MeosArray *);
@@ -3015,21 +3574,34 @@ extern int32 (srs_srid)(const char *);
 extern StatsState * (stats_combinefn)(StatsState *, const StatsState *);
 extern StatsState * (statsstate_deserialize)(const uint8 *, size_t);
 extern uint8 * (statsstate_serialize)(const StatsState *, size_t *);
+extern bool (stbox_above)(const STBox *, const STBox *);
+extern bool (stbox_adjacent)(const STBox *, const STBox *);
+extern bool (stbox_after)(const STBox *, const STBox *);
 extern double (stbox_area)(const STBox *, bool);
 extern uint8 * (stbox_as_ewkb)(const STBox *, uint8, size_t *);
 extern char * (stbox_as_hexewkb)(const STBox *, uint8, size_t *);
 extern char * (stbox_as_hexwkb)(const STBox *, uint8, size_t *);
 extern char * (stbox_as_text)(const STBox *, int, size_t *);
 extern uint8 * (stbox_as_wkb)(const STBox *, uint8, size_t *);
+extern bool (stbox_back)(const STBox *, const STBox *);
+extern bool (stbox_before)(const STBox *, const STBox *);
+extern bool (stbox_below)(const STBox *, const STBox *);
 extern int (stbox_cmp)(const STBox *, const STBox *);
+extern bool (stbox_contained)(const STBox *, const STBox *);
+extern bool (stbox_contains)(const STBox *, const STBox *);
+extern bool (stbox_contiguous)(const STBox *, const STBox *);
 extern STBox * (stbox_copy)(const STBox *);
 extern bool (stbox_eq)(const STBox *, const STBox *);
+extern void (stbox_expand)(const STBox *, STBox *);
 extern STBox * (stbox_expand_space)(const STBox *, double);
+extern bool (stbox_expand_space_set)(const STBox *, double, STBox *);
 extern STBox * (stbox_expand_time)(const STBox *, const Interval *);
 extern STBox * (stbox_extent_transfn)(STBox *, const STBox *);
 extern STBox * (stbox_from_hexwkb)(const char *);
 extern STBox * (stbox_from_wkb)(const uint8 *, size_t);
+extern bool (stbox_front)(const STBox *, const STBox *);
 extern bool (stbox_ge)(const STBox *, const STBox *);
+extern GSERIALIZED * (stbox_geo)(const STBox *);
 extern STBox * (stbox_get_space)(const STBox *);
 extern STBox * (stbox_get_space_tile)(const GSERIALIZED *, double, double, double, const GSERIALIZED *);
 extern STBox * (stbox_get_space_time_tile)(const GSERIALIZED *, TimestampTz, double, double, double, const Interval *, const GSERIALIZED *, TimestampTz, const text *);
@@ -3043,18 +3615,36 @@ extern bool (stbox_hasz)(const STBox *);
 extern STBox * (stbox_in)(const char *);
 extern bool (stbox_isgeodetic)(const STBox *);
 extern bool (stbox_le)(const STBox *, const STBox *);
+extern bool (stbox_left)(const STBox *, const STBox *);
 extern bool (stbox_lt)(const STBox *, const STBox *);
 extern STBox * (stbox_make)(bool, bool, bool, int32, double, double, double, double, double, double, const Span *);
+extern double (stbox_nad)(const STBox *, const STBox *, bool);
 extern bool (stbox_ne)(const STBox *, const STBox *);
 extern char * (stbox_out)(const STBox *, int, size_t *);
+extern bool (stbox_overabove)(const STBox *, const STBox *);
+extern bool (stbox_overafter)(const STBox *, const STBox *);
+extern bool (stbox_overback)(const STBox *, const STBox *);
+extern bool (stbox_overbefore)(const STBox *, const STBox *);
+extern bool (stbox_overbelow)(const STBox *, const STBox *);
+extern bool (stbox_overfront)(const STBox *, const STBox *);
+extern bool (stbox_overlaps)(const STBox *, const STBox *);
+extern bool (stbox_overleft)(const STBox *, const STBox *);
+extern bool (stbox_overright)(const STBox *, const STBox *);
 extern double (stbox_perimeter)(const STBox *, bool);
 extern STBox * (stbox_quad_split)(const STBox *, int *);
+extern bool (stbox_right)(const STBox *, const STBox *);
 extern STBox * (stbox_round)(const STBox *, int);
+extern bool (stbox_same)(const STBox *, const STBox *);
 extern STBox * (stbox_scale_time)(const STBox *, const Interval *);
+extern void (stbox_set)(bool, bool, bool, int32, double, double, double, double, double, double, const Span *, STBox *);
+extern void (stbox_set_box3d)(const STBox *, BOX3D *);
+extern void (stbox_set_gbox)(const STBox *, GBOX *);
 extern STBox * (stbox_set_srid)(const STBox *, int32);
 extern STBox * (stbox_shift_scale_time)(const STBox *, const Interval *, const Interval *);
+extern STBox * (stbox_shift_scale_time_intl)(const STBox *, const Interval *, const Interval *);
 extern STBox * (stbox_shift_time)(const STBox *, const Interval *);
 extern uint8 * (stbox_sortkey)(const STBox *, size_t *);
+extern uint8 * (stbox_sortkey_intl)(const STBox *, size_t *);
 extern STBox * (stbox_space_tiles)(const STBox *, double, double, double, const GSERIALIZED *, bool, int *);
 extern STBox * (stbox_space_time_tiles)(const STBox *, double, double, double, const Interval *, const GSERIALIZED *, TimestampTz, bool, const text *, int *);
 extern double (stbox_spatial_distance)(const STBox *, const STBox *);
@@ -3090,8 +3680,11 @@ extern Temporal * (sub_tbigint_bigint)(const Temporal *, int64);
 extern Temporal * (sub_tfloat_float)(const Temporal *, double);
 extern Temporal * (sub_tint_int)(const Temporal *, int32);
 extern Temporal * (sub_tnumber_tnumber)(const Temporal *, const Temporal *);
+extern Span * (super_union_span_span)(const Span *, const Span *);
 extern SkipList * (taggstate_deserialize)(const uint8 *, size_t);
 extern uint8 * (taggstate_serialize)(SkipList *, size_t *);
+extern bool (talpha_type)(MeosType);
+extern bool (talphanum_type)(MeosType);
 extern Temporal * (tand_bool_tbool)(bool, const Temporal *);
 extern Temporal * (tand_tbool_bool)(const Temporal *, bool);
 extern Temporal * (tand_tbool_tbool)(const Temporal *, const Temporal *);
@@ -3136,10 +3729,16 @@ extern TBox * (tbigintbox_shift_value)(const TBox *, int64);
 extern TBox * (tbigintbox_time_tiles)(const TBox *, const Interval *, TimestampTz, bool, const text *, int *);
 extern TBox * (tbigintbox_value_tiles)(const TBox *, int64, int64, bool, int *);
 extern TBox * (tbigintbox_value_time_tiles)(const TBox *, int64, const Interval *, int64, TimestampTz, bool, const text *, int *);
+extern TInstant * (tbigintinst_from_mfjson)(json_object *);
+extern TInstant * (tbigintinst_in)(const char *);
 extern TInstant * (tbigintinst_make)(int64, TimestampTz);
 extern TSequence * (tbigintseq_from_base_tstzset)(int64, const Set *);
 extern TSequence * (tbigintseq_from_base_tstzspan)(int64, const Span *);
+extern TSequence * (tbigintseq_from_mfjson)(json_object *);
+extern TSequence * (tbigintseq_in)(const char *, interpType);
 extern TSequenceSet * (tbigintseqset_from_base_tstzspanset)(int64, const SpanSet *);
+extern TSequenceSet * (tbigintseqset_from_mfjson)(json_object *);
+extern TSequenceSet * (tbigintseqset_in)(const char *);
 extern Temporal * (tbool_at_value)(const Temporal *, bool);
 extern bool (tbool_end_value)(const Temporal *);
 extern Temporal * (tbool_from_base_temp)(bool, const Temporal *);
@@ -3158,16 +3757,30 @@ extern bool (tbool_value_at_timestamptz)(const Temporal *, TimestampTz, bool, bo
 extern bool (tbool_value_n)(const Temporal *, int, bool *);
 extern bool * (tbool_values)(const Temporal *, int *);
 extern SpanSet * (tbool_when_true)(const Temporal *);
+extern TInstant * (tboolinst_from_mfjson)(json_object *);
+extern TInstant * (tboolinst_in)(const char *);
 extern TInstant * (tboolinst_make)(bool, TimestampTz);
 extern TSequence * (tboolseq_from_base_tstzset)(bool, const Set *);
 extern TSequence * (tboolseq_from_base_tstzspan)(bool, const Span *);
+extern TSequence * (tboolseq_from_mfjson)(json_object *);
+extern TSequence * (tboolseq_in)(const char *, interpType);
 extern TSequenceSet * (tboolseqset_from_base_tstzspanset)(bool, const SpanSet *);
+extern TSequenceSet * (tboolseqset_from_mfjson)(json_object *);
+extern TSequenceSet * (tboolseqset_in)(const char *);
+extern bool (tbox_adjacent)(const TBox *, const TBox *);
+extern bool (tbox_after)(const TBox *, const TBox *);
 extern char * (tbox_as_hexwkb)(const TBox *, uint8, size_t *);
 extern uint8 * (tbox_as_wkb)(const TBox *, uint8, size_t *);
+extern bool (tbox_before)(const TBox *, const TBox *);
 extern int (tbox_cmp)(const TBox *, const TBox *);
+extern bool (tbox_contained)(const TBox *, const TBox *);
+extern bool (tbox_contains)(const TBox *, const TBox *);
+extern bool (tbox_contiguous)(const TBox *, const TBox *);
 extern TBox * (tbox_copy)(const TBox *);
 extern bool (tbox_eq)(const TBox *, const TBox *);
+extern void (tbox_expand)(const TBox *, TBox *);
 extern TBox * (tbox_expand_time)(const TBox *, const Interval *);
+extern TBox * (tbox_expand_value)(const TBox *, Datum, MeosType);
 extern TBox * (tbox_extent_transfn)(TBox *, const TBox *);
 extern TBox * (tbox_from_hexwkb)(const char *);
 extern TBox * (tbox_from_wkb)(const uint8 *, size_t);
@@ -3182,15 +3795,27 @@ extern bool (tbox_hast)(const TBox *);
 extern bool (tbox_hasx)(const TBox *);
 extern TBox * (tbox_in)(const char *);
 extern bool (tbox_le)(const TBox *, const TBox *);
+extern bool (tbox_left)(const TBox *, const TBox *);
 extern bool (tbox_lt)(const TBox *, const TBox *);
 extern TBox * (tbox_make)(const Span *, const Span *);
 extern bool (tbox_ne)(const TBox *, const TBox *);
 extern char * (tbox_out)(const TBox *, int, size_t *);
+extern bool (tbox_overafter)(const TBox *, const TBox *);
+extern bool (tbox_overbefore)(const TBox *, const TBox *);
+extern bool (tbox_overlaps)(const TBox *, const TBox *);
+extern bool (tbox_overleft)(const TBox *, const TBox *);
+extern bool (tbox_overright)(const TBox *, const TBox *);
+extern bool (tbox_right)(const TBox *, const TBox *);
 extern TBox * (tbox_round)(const TBox *, int);
+extern bool (tbox_same)(const TBox *, const TBox *);
 extern TBox * (tbox_scale_time)(const TBox *, const Interval *);
+extern void (tbox_set)(const Span *, const Span *, TBox *);
 extern TBox * (tbox_shift_scale_time)(const TBox *, const Interval *, const Interval *);
+extern TBox * (tbox_shift_scale_time_intl)(const TBox *, const Interval *, const Interval *);
+extern TBox * (tbox_shift_scale_value)(const TBox *, Datum, Datum, bool, bool);
 extern TBox * (tbox_shift_time)(const TBox *, const Interval *);
 extern uint8 * (tbox_sortkey)(const TBox *, size_t *);
+extern uint8 * (tbox_sortkey_intl)(const TBox *, size_t *);
 extern TBox * (tbox_time_tiles)(const TBox *, const Interval *, TimestampTz, bool, const text *, int *);
 extern bool (tbox_tmax)(const TBox *, TimestampTz *);
 extern bool (tbox_tmax_inc)(const TBox *, bool *);
@@ -3201,6 +3826,8 @@ extern Span * (tbox_to_floatspan)(const TBox *);
 extern Span * (tbox_to_intspan)(const TBox *);
 extern Span * (tbox_to_span)(const TBox *);
 extern Span * (tbox_to_tstzspan)(const TBox *);
+extern TBox * (tbox_value_time_tile)(Datum, TimestampTz, Datum, const Interval *, Datum, TimestampTz, MeosType, MeosType, const text *);
+extern TBox * (tbox_value_time_tiles)(const TBox *, Datum, const Interval *, Datum, TimestampTz, bool, const text *, int *);
 extern bool (tbox_xmax)(const TBox *, double *);
 extern bool (tbox_xmax_inc)(const TBox *, bool *);
 extern bool (tbox_xmin)(const TBox *, double *);
@@ -3265,6 +3892,9 @@ extern Temporal * (tcontains_tgeo_tgeo)(const Temporal *, const Temporal *);
 extern int * (tcontains_tgeoarr_tgeoarr)(const Temporal **, int, const Temporal **, int, int *, SpanSet ***);
 extern Temporal * (tcontains_trgeometry_geo)(const Temporal *, const GSERIALIZED *);
 extern Temporal * (tcontains_trgeometry_trgeometry)(const Temporal *, const Temporal *);
+extern TSequence * (tcontseq_after_timestamptz)(const TSequence *, TimestampTz, bool);
+extern TSequence * (tcontseq_before_timestamptz)(const TSequence *, TimestampTz, bool);
+extern TSequenceSet * (tcontseq_restrict_minmax)(const TSequence *, bool, bool);
 extern Temporal * (tcovers_cbuffer_tcbuffer)(const Cbuffer *, const Temporal *);
 extern Temporal * (tcovers_geo_tcbuffer)(const GSERIALIZED *, const Temporal *);
 extern Temporal * (tcovers_geo_tgeo)(const GSERIALIZED *, const Temporal *);
@@ -3277,6 +3907,9 @@ extern Temporal * (tcovers_tgeo_tgeo)(const Temporal *, const Temporal *);
 extern int * (tcovers_tgeoarr_tgeoarr)(const Temporal **, int, const Temporal **, int, int *, SpanSet ***);
 extern Temporal * (tcovers_trgeometry_geo)(const Temporal *, const GSERIALIZED *);
 extern Temporal * (tcovers_trgeometry_trgeometry)(const Temporal *, const Temporal *);
+extern TSequence * (tdiscseq_after_timestamptz)(const TSequence *, TimestampTz, bool);
+extern TSequence * (tdiscseq_before_timestamptz)(const TSequence *, TimestampTz, bool);
+extern TSequence * (tdiscseq_restrict_minmax)(const TSequence *, bool, bool);
 extern Temporal * (tdisjoint_cbuffer_tcbuffer)(const Cbuffer *, const Temporal *);
 extern Temporal * (tdisjoint_geo_tcbuffer)(const GSERIALIZED *, const Temporal *);
 extern Temporal * (tdisjoint_geo_tgeo)(const GSERIALIZED *, const Temporal *);
@@ -3300,6 +3933,7 @@ extern Temporal * (tdistance_tint_int)(const Temporal *, int);
 extern Temporal * (tdistance_tnpoint_geo)(const Temporal *, const GSERIALIZED *);
 extern Temporal * (tdistance_tnpoint_npoint)(const Temporal *, const Npoint *);
 extern Temporal * (tdistance_tnpoint_tnpoint)(const Temporal *, const Temporal *);
+extern Temporal * (tdistance_tnumber_number)(const Temporal *, Datum);
 extern Temporal * (tdistance_tnumber_tnumber)(const Temporal *, const Temporal *);
 extern Temporal * (tdistance_tpose_geo)(const Temporal *, const GSERIALIZED *);
 extern Temporal * (tdistance_tpose_pose)(const Temporal *, const Pose *);
@@ -3344,9 +3978,14 @@ extern Temporal * (temporal_at_tstzspan)(const Temporal *, const Span *);
 extern Temporal * (temporal_at_tstzspanset)(const Temporal *, const SpanSet *);
 extern Temporal * (temporal_at_values)(const Temporal *, const Set *);
 extern double (temporal_average_hausdorff_distance)(const Temporal *, const Temporal *, bool);
+extern bool (temporal_basetype)(MeosType);
 extern const char * (temporal_basetype_name)(const Temporal *);
+extern int (temporal_bbox_cmp)(const void *, const void *, MeosType);
+extern bool (temporal_bbox_eq)(const void *, const void *, MeosType);
+extern bool (temporal_bbox_restrict_set)(const Temporal *, const Set *);
 extern Temporal * (temporal_before_timestamptz)(const Temporal *, TimestampTz, bool);
 extern int (temporal_cmp)(const Temporal *, const Temporal *);
+extern Temporal * (temporal_compact)(const Temporal *);
 extern Temporal * (temporal_copy)(const Temporal *);
 extern Temporal * (temporal_delete_timestamptz)(const Temporal *, TimestampTz, bool);
 extern Temporal * (temporal_delete_tstzset)(const Temporal *, const Set *, bool);
@@ -3357,42 +3996,56 @@ extern Temporal * (temporal_douglas_peucker_simplify)(const Temporal *, double, 
 extern Interval * (temporal_duration)(const Temporal *, bool);
 extern double (temporal_dyn_time_warp_distance)(const Temporal *, const Temporal *, bool);
 extern Match * (temporal_dyn_time_warp_path)(const Temporal *, const Temporal *, bool, int *);
+extern const TInstant * (temporal_end_inst)(const Temporal *);
 extern TInstant * (temporal_end_instant)(const Temporal *);
 extern TSequence * (temporal_end_sequence)(const Temporal *);
 extern TimestampTz (temporal_end_timestamptz)(const Temporal *);
+extern Datum (temporal_end_value)(const Temporal *);
 extern bool (temporal_eq)(const Temporal *, const Temporal *);
 extern Temporal * (temporal_extended_kalman_filter)(const Temporal *, double, double, double, bool);
 extern Span * (temporal_extent_transfn)(Span *, const Temporal *);
 extern double (temporal_frechet_distance)(const Temporal *, const Temporal *, bool);
 extern Match * (temporal_frechet_distance_path)(const Temporal *, const Temporal *, bool, int *);
+extern Temporal * (temporal_from_base_temp)(Datum, MeosType, const Temporal *);
 extern Temporal * (temporal_from_hexwkb)(const char *);
+extern Temporal * (temporal_from_mfjson)(const char *, MeosType);
 extern Temporal * (temporal_from_wkb)(const uint8 *, size_t);
 extern bool (temporal_ge)(const Temporal *, const Temporal *);
 extern bool (temporal_gt)(const Temporal *, const Temporal *);
 extern uint32 (temporal_hash)(const Temporal *);
 extern uint64 (temporal_hash_extended)(const Temporal *, uint64);
 extern double (temporal_hausdorff_distance)(const Temporal *, const Temporal *, bool);
+extern Temporal * (temporal_in)(const char *, MeosType);
 extern Temporal * (temporal_insert)(const Temporal *, const Temporal *, bool);
+extern const TInstant * (temporal_inst_n)(const Temporal *, int);
 extern TInstant * (temporal_instant_n)(const Temporal *, int);
 extern TInstant ** (temporal_instants)(const Temporal *, int *);
+extern const TInstant ** (temporal_insts_p)(const Temporal *, int *);
 extern const char * (temporal_interp)(const Temporal *);
 extern double (temporal_lcss_distance)(const Temporal *, const Temporal *, double, bool);
 extern bool (temporal_le)(const Temporal *, const Temporal *);
 extern bool (temporal_lower_inc)(const Temporal *);
 extern bool (temporal_lt)(const Temporal *, const Temporal *);
 extern Temporal * (temporal_max_dist_simplify)(const Temporal *, double, bool);
+extern const TInstant * (temporal_max_inst_p)(const Temporal *);
 extern TInstant * (temporal_max_instant)(const Temporal *);
+extern Datum (temporal_max_value)(const Temporal *);
 extern int (temporal_mem_size)(const Temporal *);
 extern Temporal * (temporal_merge)(const Temporal *, const Temporal *);
 extern Temporal * (temporal_merge_array)(Temporal **, int);
 extern SkipList * (temporal_merge_combinefn)(SkipList *, SkipList *);
 extern Span * (temporal_merge_each_n_spans)(const Temporal *, int, int *);
+extern Span * (temporal_merge_each_n_spans_intl)(const Temporal *, int, int *);
 extern Span * (temporal_merge_n_spans)(const Temporal *, int, int *);
+extern Span * (temporal_merge_n_spans_intl)(const Temporal *, int, int *);
 extern Span * (temporal_merge_query_spans)(const Temporal *, const Span *, int *);
+extern Span * (temporal_merge_query_spans_intl)(const Temporal *, const Span *, int *);
 extern SkipList * (temporal_merge_transfn)(SkipList *, const Temporal *);
 extern Temporal * (temporal_min_dist_simplify)(const Temporal *, double);
+extern const TInstant * (temporal_min_inst_p)(const Temporal *);
 extern TInstant * (temporal_min_instant)(const Temporal *);
 extern Temporal * (temporal_min_time_delta_simplify)(const Temporal *, const Interval *);
+extern Datum (temporal_min_value)(const Temporal *);
 extern Temporal * (temporal_minus_max)(const Temporal *);
 extern Temporal * (temporal_minus_min)(const Temporal *);
 extern Temporal * (temporal_minus_timestamptz)(const Temporal *, TimestampTz);
@@ -3412,6 +4065,14 @@ extern char * (temporal_out)(const Temporal *, int, size_t *);
 extern Temporal * (temporal_reachability_filter)(const Temporal *, double);
 extern Temporal * (temporal_reachability_filter_finalfn)(ReachabilityState *);
 extern ReachabilityState * (temporal_reachability_filter_transfn)(ReachabilityState *, const TInstant *, double);
+extern void (temporal_restart)(Temporal *, int);
+extern Temporal * (temporal_restrict_minmax)(const Temporal *, bool, bool);
+extern Temporal * (temporal_restrict_timestamptz)(const Temporal *, TimestampTz, bool);
+extern Temporal * (temporal_restrict_tstzset)(const Temporal *, const Set *, bool);
+extern Temporal * (temporal_restrict_tstzspan)(const Temporal *, const Span *, bool);
+extern Temporal * (temporal_restrict_tstzspanset)(const Temporal *, const SpanSet *, bool);
+extern Temporal * (temporal_restrict_value)(const Temporal *, Datum, bool);
+extern Temporal * (temporal_restrict_values)(const Temporal *, const Set *, bool);
 extern Temporal * (temporal_round)(const Temporal *, int);
 extern Temporal * (temporal_scale_time)(const Temporal *, const Interval *);
 extern TSequenceSet * (temporal_segment_max_duration)(const Temporal *, const Interval *, bool);
@@ -3419,16 +4080,28 @@ extern TSequenceSet * (temporal_segment_min_duration)(const Temporal *, const In
 extern TSequence ** (temporal_segments)(const Temporal *, int *);
 extern TSequence * (temporal_sequence_n)(const Temporal *, int);
 extern TSequence ** (temporal_sequences)(const Temporal *, int *);
+extern const TSequence ** (temporal_sequences_p)(const Temporal *, int *);
+extern void (temporal_set_bbox)(const Temporal *, void *);
 extern Temporal * (temporal_set_interp)(const Temporal *, interpType);
+extern void (temporal_set_tstzspan)(const Temporal *, Span *);
 extern Temporal * (temporal_shift_scale_time)(const Temporal *, const Interval *, const Interval *);
+extern Temporal * (temporal_shift_scale_time_intl)(const Temporal *, const Interval *, const Interval *);
 extern Temporal * (temporal_shift_time)(const Temporal *, const Interval *);
+extern SkipList * (temporal_skiplist_make)(void);
+extern void (temporal_skiplist_splice)(SkipList *, void **, int, datum_func2, bool);
 extern uint8 * (temporal_sortkey)(const Temporal *, size_t *);
+extern uint8 * (temporal_sortkey_intl)(const Temporal *, size_t *);
 extern Span * (temporal_spans)(const Temporal *, int *);
+extern Span * (temporal_spans_intl)(const Temporal *, int *);
 extern Span * (temporal_split_each_n_spans)(const Temporal *, int, int *);
+extern Span * (temporal_split_each_n_spans_intl)(const Temporal *, int, int *);
 extern Span * (temporal_split_n_spans)(const Temporal *, int, int *);
+extern Span * (temporal_split_n_spans_intl)(const Temporal *, int, int *);
+extern const TInstant * (temporal_start_inst)(const Temporal *);
 extern TInstant * (temporal_start_instant)(const Temporal *);
 extern TSequence * (temporal_start_sequence)(const Temporal *);
 extern TimestampTz (temporal_start_timestamptz)(const Temporal *);
+extern Datum (temporal_start_value)(const Temporal *);
 extern TemporalStats * (temporal_stats_deserialize)(const uint8 *, size_t);
 extern TemporalStats * (temporal_stats_finalfn)(const StatsState *);
 extern void (temporal_stats_free)(TemporalStats *);
@@ -3446,6 +4119,7 @@ extern SkipList * (temporal_tcount_combinefn)(SkipList *, SkipList *);
 extern SkipList * (temporal_tcount_transfn)(SkipList *, const Temporal *);
 extern SpanSet * (temporal_time)(const Temporal *);
 extern Span * (temporal_time_bins)(const Temporal *, const Interval *, TimestampTz, bool, const text *, int *);
+extern Span * (temporal_time_bins_intl)(const Temporal *, const Interval *, TimestampTz, bool, const text *, int *);
 extern bool (temporal_time_overlaps)(const Temporal *, const Temporal *);
 extern Temporal ** (temporal_time_split)(const Temporal *, const Interval *, TimestampTz, bool, const text *, TimestampTz **, int *);
 extern TimestampTz * (temporal_timestamps)(const Temporal *, int *);
@@ -3456,12 +4130,26 @@ extern SkipList * (temporal_to_taggstate)(const Temporal *);
 extern Span * (temporal_to_tstzspan)(const Temporal *);
 extern Temporal * (temporal_tprecision)(const Temporal *, const Interval *, TimestampTz, const text *);
 extern Temporal * (temporal_tsample)(const Temporal *, const Interval *, TimestampTz, interpType, const text *);
+extern TSequence * (temporal_tsequence)(const Temporal *, interpType);
+extern TSequenceSet * (temporal_tsequenceset)(const Temporal *, interpType);
+extern bool (temporal_type)(MeosType);
+extern SpanSet ** (temporal_unnest)(const Temporal *, Datum **, int *);
 extern Temporal * (temporal_update)(const Temporal *, const Temporal *, bool);
 extern bool (temporal_upper_inc)(const Temporal *);
+extern bool (temporal_value_at_timestamptz)(const Temporal *, TimestampTz, bool, Datum *);
+extern bool (temporal_value_n)(const Temporal *, int, Datum *);
+extern Datum * (temporal_values)(const Temporal *, int *);
+extern Datum * (temporal_values_p)(const Temporal *, int *);
 extern Set * (temporal_valueset)(const Temporal *);
 extern SkipList * (temporal_wcount_transfn)(SkipList *, const Temporal *, const Interval *);
 extern tempSubtype (tempsubtype_from_string)(const char *);
 extern const char * (tempsubtype_name)(tempSubtype);
+extern bool (tempsubtype_parse)(const char *, int16 *);
+extern MeosType (temptype_basetype)(MeosType);
+extern bool (temptype_subtype)(tempSubtype);
+extern bool (temptype_subtype_all)(tempSubtype);
+extern bool (temptype_supports_linear)(MeosType);
+extern Temporal * (teq_base_temporal)(Datum, const Temporal *);
 extern Temporal * (teq_bigint_tbigint)(int64, const Temporal *);
 extern Temporal * (teq_bool_tbool)(bool, const Temporal *);
 extern Temporal * (teq_cbuffer_tcbuffer)(const Cbuffer *, const Temporal *);
@@ -3480,6 +4168,7 @@ extern Temporal * (teq_s2cell_ts2cell)(S2CellId, const Temporal *);
 extern Temporal * (teq_tbigint_bigint)(const Temporal *, int64);
 extern Temporal * (teq_tbool_bool)(const Temporal *, bool);
 extern Temporal * (teq_tcbuffer_cbuffer)(const Temporal *, const Cbuffer *);
+extern Temporal * (teq_temporal_base)(const Temporal *, Datum);
 extern Temporal * (teq_temporal_temporal)(const Temporal *, const Temporal *);
 extern Temporal * (teq_text_ttext)(const text *, const Temporal *);
 extern Temporal * (teq_tfloat_float)(const Temporal *, double);
@@ -3496,7 +4185,11 @@ extern Temporal * (teq_tquadbin_quadbin)(const Temporal *, Quadbin);
 extern Temporal * (teq_trgeometry_geo)(const Temporal *, const GSERIALIZED *);
 extern Temporal * (teq_ts2cell_s2cell)(const Temporal *, S2CellId);
 extern Temporal * (teq_ttext_text)(const Temporal *, const text *);
+extern text * (text_cat)(const text *, const text *);
 extern int (text_cmp)(const text *, const text *, Oid);
+extern text * (text_concat)(text **, int);
+extern text * (text_concat_ws)(text **, int, const text *);
+extern text * (text_copy)(const text *);
 extern bool (text_eq)(const text *, const text *);
 extern bool (text_ge)(const text *, const text *);
 extern bool (text_gt)(const text *, const text *);
@@ -3504,15 +4197,31 @@ extern uint32 (text_hash)(const text *, Oid);
 extern uint64 (text_hash_extended)(const text *, uint64, Oid);
 extern text * (text_in)(const char *);
 extern text * (text_initcap)(const text *);
+extern text * (text_larger)(const text *, const text *);
 extern bool (text_le)(const text *, const text *);
+extern text * (text_left)(const text *, int);
+extern int32 (text_len)(const text *);
 extern text * (text_lower)(const text *);
 extern bool (text_lt)(const text *, const text *);
 extern bool (text_ne)(const text *, const text *);
+extern int32 (text_octetlen)(const text *);
 extern char * (text_out)(const text *, size_t *);
+extern text * (text_overlay)(const text *, const text *, int, int);
+extern text * (text_overlay_no_len)(const text *, const text *, int);
 extern bool (text_pattern_ge)(const text *, const text *);
 extern bool (text_pattern_gt)(const text *, const text *);
 extern bool (text_pattern_le)(const text *, const text *);
 extern bool (text_pattern_lt)(const text *, const text *);
+extern int32 (text_pos)(const text *, const text *);
+extern text * (text_replace)(const text *, const text *, const text *);
+extern text * (text_reverse)(const text *);
+extern text * (text_right)(const text *, int);
+extern text * (text_smaller)(const text *, const text *);
+extern text * (text_split_part)(const text *, const text *, int);
+extern bool (text_starts_with)(const text *, const text *);
+extern text * (text_substr)(const text *, int32, int32);
+extern text * (text_substr_no_len)(const text *, int32);
+extern char * (text_to_cstring)(const text *);
 extern Set * (text_to_set)(const text *);
 extern Set * (text_union_transfn)(Set *, const text *);
 extern text * (text_upper)(const text *);
@@ -3520,6 +4229,7 @@ extern text * (textcat_text_text)(const text *, const text *);
 extern Set * (textcat_text_textset)(const text *, const Set *);
 extern Temporal * (textcat_text_ttext)(const text *, const Temporal *);
 extern Set * (textcat_textset_text)(const Set *, const text *);
+extern Set * (textcat_textset_text_common)(const Set *, const text *, bool);
 extern Temporal * (textcat_ttext_text)(const Temporal *, const text *);
 extern Temporal * (textcat_ttext_ttext)(const Temporal *, const Temporal *);
 extern text * (textset_end_value)(const Set *);
@@ -3581,14 +4291,22 @@ extern TBox * (tfloatbox_shift_value)(const TBox *, double);
 extern TBox * (tfloatbox_time_tiles)(const TBox *, const Interval *, TimestampTz, bool, const text *, int *);
 extern TBox * (tfloatbox_value_tiles)(const TBox *, double, double, bool, int *);
 extern TBox * (tfloatbox_value_time_tiles)(const TBox *, double, const Interval *, double, TimestampTz, bool, const text *, int *);
+extern TInstant * (tfloatinst_from_mfjson)(json_object *);
+extern TInstant * (tfloatinst_in)(const char *);
 extern TInstant * (tfloatinst_make)(double, TimestampTz);
 extern TSequence * (tfloatseq_from_base_tstzset)(double, const Set *);
 extern TSequence * (tfloatseq_from_base_tstzspan)(double, const Span *, interpType);
+extern TSequence * (tfloatseq_from_mfjson)(json_object *, interpType);
+extern TSequence * (tfloatseq_in)(const char *, interpType);
 extern TSequenceSet * (tfloatseqset_from_base_tstzspanset)(double, const SpanSet *, interpType);
+extern TSequenceSet * (tfloatseqset_from_mfjson)(json_object *, interpType);
+extern TSequenceSet * (tfloatseqset_in)(const char *);
+extern Temporal * (tge_base_temporal)(Datum, const Temporal *);
 extern Temporal * (tge_bigint_tbigint)(int64, const Temporal *);
 extern Temporal * (tge_float_tfloat)(double, const Temporal *);
 extern Temporal * (tge_int_tint)(int32, const Temporal *);
 extern Temporal * (tge_tbigint_bigint)(const Temporal *, int64);
+extern Temporal * (tge_temporal_base)(const Temporal *, Datum);
 extern Temporal * (tge_temporal_temporal)(const Temporal *, const Temporal *);
 extern Temporal * (tge_text_ttext)(const text *, const Temporal *);
 extern Temporal * (tge_tfloat_float)(const Temporal *, double);
@@ -3605,11 +4323,18 @@ extern Temporal * (tgeo_force2d)(const Temporal *);
 extern Temporal * (tgeo_force3d)(const Temporal *, double);
 extern Temporal * (tgeo_from_base_temp)(const GSERIALIZED *, const Temporal *);
 extern STBox * (tgeo_merge_each_n_stboxes)(const Temporal *, int, int *);
+extern STBox * (tgeo_merge_each_n_stboxes_intl)(const Temporal *, int, int *);
 extern STBox * (tgeo_merge_n_stboxes)(const Temporal *, int, int *);
+extern STBox * (tgeo_merge_n_stboxes_intl)(const Temporal *, int, int *);
 extern STBox * (tgeo_merge_query_stboxes)(const Temporal *, const STBox *, int *);
+extern STBox * (tgeo_merge_query_stboxes_intl)(const Temporal *, const STBox *, int *);
 extern Temporal * (tgeo_minus_geom)(const Temporal *, const GSERIALIZED *);
 extern Temporal * (tgeo_minus_stbox)(const Temporal *, const STBox *, bool);
 extern Temporal * (tgeo_minus_value)(const Temporal *, GSERIALIZED *);
+extern Temporal * (tgeo_restrict_elevation)(const Temporal *, const Span *, bool);
+extern Temporal * (tgeo_restrict_elevation_intl)(const Temporal *, const Span *, bool);
+extern Temporal * (tgeo_restrict_geom)(const Temporal *, const GSERIALIZED *, bool);
+extern Temporal * (tgeo_restrict_stbox)(const Temporal *, const STBox *, bool, bool);
 extern Temporal * (tgeo_rotate)(const Temporal *, double, double, double);
 extern Temporal * (tgeo_rotate_origin)(const Temporal *, double, const GSERIALIZED *);
 extern Temporal * (tgeo_rotate_x)(const Temporal *, double);
@@ -3617,6 +4342,7 @@ extern Temporal * (tgeo_rotate_y)(const Temporal *, double);
 extern Temporal * (tgeo_rotate_z)(const Temporal *, double);
 extern Temporal * (tgeo_scale)(const Temporal *, double, double, double);
 extern Temporal * (tgeo_scale_geo)(const Temporal *, const GSERIALIZED *);
+extern Temporal * (tgeo_scale_geo_intl)(const Temporal *, const GSERIALIZED *, const GSERIALIZED *);
 extern Temporal * (tgeo_scale_geo_origin)(const Temporal *, const GSERIALIZED *, const GSERIALIZED *);
 extern STBox * (tgeo_space_boxes)(const Temporal *, double, double, double, const GSERIALIZED *, bool, bool, int *);
 extern Temporal ** (tgeo_space_split)(const Temporal *, double, double, double, const GSERIALIZED *, bool, bool, GSERIALIZED ***, int *);
@@ -3624,19 +4350,26 @@ extern STBox * (tgeo_space_time_boxes)(const Temporal *, double, double, double,
 extern Temporal ** (tgeo_space_time_split)(const Temporal *, double, double, double, const Interval *, const GSERIALIZED *, TimestampTz, bool, bool, const text *, GSERIALIZED ***, TimestampTz **, int *);
 extern double (tgeo_space_time_volume)(const Temporal *, bool);
 extern STBox * (tgeo_split_each_n_stboxes)(const Temporal *, int, int *);
+extern STBox * (tgeo_split_each_n_stboxes_intl)(const Temporal *, int, int *);
 extern STBox * (tgeo_split_n_stboxes)(const Temporal *, int, int *);
+extern STBox * (tgeo_split_n_stboxes_intl)(const Temporal *, int, int *);
 extern GSERIALIZED * (tgeo_start_value)(const Temporal *);
 extern STBox * (tgeo_stboxes)(const Temporal *, int *);
+extern STBox * (tgeo_stboxes_intl)(const Temporal *, int *);
 extern STBox * (tgeo_time_boxes)(const Temporal *, const Interval *, TimestampTz, bool, bool, const text *, int *);
 extern GSERIALIZED * (tgeo_to_geomeas)(const Temporal *);
+extern Temporal * (tgeo_tpoint)(const Temporal *, bool);
 extern Temporal * (tgeo_translate)(const Temporal *, double, double, double);
 extern Temporal * (tgeo_transscale)(const Temporal *, double, double, double, double);
 extern GSERIALIZED * (tgeo_traversed_area)(const Temporal *, bool);
+extern bool (tgeo_type)(MeosType);
+extern bool (tgeo_type_all)(MeosType);
 extern SpanSet ** (tgeo_unnest)(const Temporal *, GSERIALIZED ***, int *);
 extern GSERIALIZED * (tgeo_value)(const Temporal *);
 extern bool (tgeo_value_at_timestamptz)(const Temporal *, TimestampTz, bool, GSERIALIZED **);
 extern bool (tgeo_value_n)(const Temporal *, int, GSERIALIZED **);
 extern GSERIALIZED ** (tgeo_values)(const Temporal *, int *);
+extern bool (tgeodetic_type)(MeosType);
 extern Temporal * (tgeogpoint_from_mfjson)(const char *);
 extern Temporal * (tgeogpoint_great_circle_distance)(const Temporal *, const Temporal *);
 extern Temporal ** (tgeogpoint_h3index_split)(const Temporal *, int32, bool, H3Index **, int *);
@@ -3648,16 +4381,41 @@ extern Temporal * (tgeogpoint_to_tgeompoint)(const Temporal *);
 extern Temporal * (tgeogpoint_to_th3index)(const Temporal *, int32, bool);
 extern Temporal * (tgeogpoint_to_tquadbin)(const Temporal *, int32, bool);
 extern Temporal * (tgeogpoint_to_ts2cell)(const Temporal *, int32, bool);
+extern TInstant * (tgeogpointinst_from_mfjson)(json_object *, int32);
+extern TInstant * (tgeogpointinst_in)(const char *);
+extern TSequence * (tgeogpointseq_from_mfjson)(json_object *, int32, interpType);
+extern TSequence * (tgeogpointseq_in)(const char *, interpType);
+extern TSequenceSet * (tgeogpointseqset_from_mfjson)(json_object *, int32, interpType);
+extern TSequenceSet * (tgeogpointseqset_in)(const char *);
 extern Temporal * (tgeography_from_mfjson)(const char *);
 extern Temporal * (tgeography_in)(const char *);
 extern Temporal * (tgeography_to_tgeogpoint)(const Temporal *);
 extern Temporal * (tgeography_to_tgeometry)(const Temporal *);
+extern TInstant * (tgeographyinst_from_mfjson)(json_object *, int32);
+extern TInstant * (tgeographyinst_in)(const char *);
+extern TSequence * (tgeographyseq_from_mfjson)(json_object *, int32, interpType);
+extern TSequence * (tgeographyseq_in)(const char *, interpType);
+extern TSequenceSet * (tgeographyseqset_from_mfjson)(json_object *, int32, interpType);
+extern TSequenceSet * (tgeographyseqset_in)(const char *);
 extern TInstant * (tgeoinst_make)(const GSERIALIZED *, TimestampTz);
+extern TInstant * (tgeoinst_restrict_geom)(const TInstant *, const GSERIALIZED *, bool);
+extern TInstant * (tgeoinst_restrict_stbox)(const TInstant *, const STBox *, bool, bool);
+extern void (tgeoinst_set_stbox)(const TInstant *, STBox *);
+extern STBox * (tgeoinst_stboxes)(const TInstant *);
+extern Temporal * (tgeom_tgeog)(const Temporal *, bool);
 extern Temporal * (tgeometry_from_mfjson)(const char *);
 extern Temporal * (tgeometry_in)(const char *);
 extern Temporal * (tgeometry_to_tcbuffer)(const Temporal *);
 extern Temporal * (tgeometry_to_tgeography)(const Temporal *);
 extern Temporal * (tgeometry_to_tgeompoint)(const Temporal *);
+extern bool (tgeometry_type)(MeosType);
+extern TInstant * (tgeometryinst_from_mfjson)(json_object *, int32);
+extern TInstant * (tgeometryinst_in)(const char *);
+extern TSequence * (tgeometryseq_from_mfjson)(json_object *, int32, interpType);
+extern TSequence * (tgeometryseq_in)(const char *, interpType);
+extern TSequenceSet * (tgeometryseqset_from_mfjson)(json_object *, int32, interpType);
+extern TSequenceSet * (tgeometryseqset_in)(const char *);
+extern TInstant * (tgeominst_tgeoginst)(const TInstant *, bool);
 extern Temporal * (tgeompoint_from_mfjson)(const char *);
 extern Temporal ** (tgeompoint_h3index_split)(const Temporal *, int32, bool, H3Index **, int *);
 extern Temporal * (tgeompoint_in)(const char *);
@@ -3669,13 +4427,33 @@ extern Temporal * (tgeompoint_to_th3index)(const Temporal *, int32, bool);
 extern Temporal * (tgeompoint_to_tnpoint)(const Temporal *);
 extern Temporal * (tgeompoint_to_tquadbin)(const Temporal *, int32, bool);
 extern Temporal * (tgeompoint_to_ts2cell)(const Temporal *, int32, bool);
+extern TInstant * (tgeompointinst_from_mfjson)(json_object *, int32);
+extern TInstant * (tgeompointinst_in)(const char *);
+extern TSequence * (tgeompointseq_from_mfjson)(json_object *, int32, interpType);
+extern TSequence * (tgeompointseq_in)(const char *, interpType);
+extern TSequenceSet * (tgeompointseqset_from_mfjson)(json_object *, int32, interpType);
+extern TSequenceSet * (tgeompointseqset_in)(const char *);
+extern TSequence * (tgeomseq_tgeogseq)(const TSequence *, bool);
+extern TSequenceSet * (tgeomseqset_tgeogseqset)(const TSequenceSet *, bool);
 extern TSequence * (tgeoseq_from_base_tstzset)(const GSERIALIZED *, const Set *);
 extern TSequence * (tgeoseq_from_base_tstzspan)(const GSERIALIZED *, const Span *, interpType);
+extern Temporal * (tgeoseq_restrict_geom)(const TSequence *, const GSERIALIZED *, bool);
+extern Temporal * (tgeoseq_restrict_stbox)(const TSequence *, const STBox *, bool, bool);
+extern STBox * (tgeoseq_split_each_n_stboxes)(const TSequence *, int, int *);
+extern STBox * (tgeoseq_split_n_stboxes)(const TSequence *, int, int *);
+extern STBox * (tgeoseq_stboxes)(const TSequence *, int *);
 extern TSequenceSet * (tgeoseqset_from_base_tstzspanset)(const GSERIALIZED *, const SpanSet *, interpType);
+extern TSequenceSet * (tgeoseqset_restrict_geom)(const TSequenceSet *, const GSERIALIZED *, bool);
+extern TSequenceSet * (tgeoseqset_restrict_stbox)(const TSequenceSet *, const STBox *, bool, bool);
+extern STBox * (tgeoseqset_split_each_n_stboxes)(const TSequenceSet *, int, int *);
+extern STBox * (tgeoseqset_split_n_stboxes)(const TSequenceSet *, int, int *);
+extern STBox * (tgeoseqset_stboxes)(const TSequenceSet *, int *);
+extern Temporal * (tgt_base_temporal)(Datum, const Temporal *);
 extern Temporal * (tgt_bigint_tbigint)(int64, const Temporal *);
 extern Temporal * (tgt_float_tfloat)(double, const Temporal *);
 extern Temporal * (tgt_int_tint)(int32, const Temporal *);
 extern Temporal * (tgt_tbigint_bigint)(const Temporal *, int64);
+extern Temporal * (tgt_temporal_base)(const Temporal *, Datum);
 extern Temporal * (tgt_temporal_temporal)(const Temporal *, const Temporal *);
 extern Temporal * (tgt_text_ttext)(const text *, const Temporal *);
 extern Temporal * (tgt_tfloat_float)(const Temporal *, double);
@@ -3718,14 +4496,18 @@ extern bool (th3index_value_at_timestamptz)(const Temporal *, TimestampTz, bool,
 extern bool (th3index_value_n)(const Temporal *, int, H3Index *);
 extern H3Index * (th3index_values)(const Temporal *, int *);
 extern Temporal * (th3index_vertex_to_latlng)(const Temporal *);
+extern TInstant * (th3indexinst_in)(const char *);
 extern TInstant * (th3indexinst_make)(H3Index, TimestampTz);
 extern TSequence * (th3indexseq_from_base_tstzset)(H3Index, const Set *);
 extern TSequence * (th3indexseq_from_base_tstzspan)(H3Index, const Span *);
+extern TSequence * (th3indexseq_in)(const char *, interpType);
 extern TSequence * (th3indexseq_make)(const H3Index *, const TimestampTz *, int, bool, bool);
 extern TSequenceSet * (th3indexseqset_from_base_tstzspanset)(H3Index, const SpanSet *);
+extern TSequenceSet * (th3indexseqset_in)(const char *);
 extern TSequenceSet * (th3indexseqset_make)(const TSequence **, int);
 extern int32 (time_cmp)(TimeADT, TimeADT);
 extern bool (time_eq)(TimeADT, TimeADT);
+extern Numeric (time_extract)(TimeADT, const text *);
 extern TimeADT (time_from_parts)(int64);
 extern bool (time_ge)(TimeADT, TimeADT);
 extern bool (time_gt)(TimeADT, TimeADT);
@@ -3746,9 +4528,15 @@ extern TimeADT (time_smaller)(TimeADT, TimeADT);
 extern Interval * (time_to_interval)(TimeADT);
 extern bool (time_to_parts)(TimeADT, int64 *);
 extern TimeTzADT * (time_to_timetz)(TimeADT);
+extern bool (time_type)(MeosType);
+extern bool (timeset_type)(MeosType);
+extern bool (timespan_basetype)(MeosType);
+extern bool (timespan_type)(MeosType);
+extern bool (timespanset_type)(MeosType);
 extern Interval * (timestamp_age)(Timestamp, Timestamp);
 extern TimestampTz (timestamp_at_local)(Timestamp);
 extern Timestamp (timestamp_bin)(Timestamp, const Interval *, Timestamp);
+extern Numeric (timestamp_extract)(Timestamp, const text *);
 extern uint32 (timestamp_hash)(Timestamp);
 extern uint64 (timestamp_hash_extended)(TimestampTz, uint64);
 extern Timestamp (timestamp_in)(const char *, int32);
@@ -3771,6 +4559,7 @@ extern Interval * (timestamptz_age)(TimestampTz, TimestampTz);
 extern TimestampTz (timestamptz_at_local)(TimestampTz);
 extern TimestampTz (timestamptz_bin)(TimestampTz, const Interval *, TimestampTz);
 extern Span * (timestamptz_extent_transfn)(Span *, TimestampTz);
+extern Numeric (timestamptz_extract)(TimestampTz, const text *);
 extern TimestampTz (timestamptz_get_bin)(TimestampTz, const Interval *, TimestampTz, const text *);
 extern uint32 (timestamptz_hash)(TimestampTz);
 extern uint64 (timestamptz_hash_extended)(TimestampTz, uint64);
@@ -3782,6 +4571,8 @@ extern char * (timestamptz_out)(TimestampTz, size_t *);
 extern bool (timestamptz_overlaps)(TimestampTz, TimestampTz, TimestampTz, TimestampTz);
 extern float8 (timestamptz_part)(TimestampTz, const text *);
 extern TimestampTz (timestamptz_scale)(TimestampTz, int32);
+extern void (timestamptz_set_stbox)(TimestampTz, STBox *);
+extern void (timestamptz_set_tbox)(TimestampTz, TBox *);
 extern TimestampTz (timestamptz_shift)(TimestampTz, const Interval *);
 extern SkipList * (timestamptz_tcount_transfn)(SkipList *, TimestampTz);
 extern DateADT (timestamptz_to_date)(TimestampTz);
@@ -3804,6 +4595,7 @@ extern TimeTzADT * (timetz_at_local)(const TimeTzADT *);
 extern int32 (timetz_cmp)(const TimeTzADT *, const TimeTzADT *);
 extern TimeTzADT * (timetz_copy)(const TimeTzADT *);
 extern bool (timetz_eq)(const TimeTzADT *, const TimeTzADT *);
+extern Numeric (timetz_extract)(const TimeTzADT *, const text *);
 extern TimeTzADT * (timetz_from_parts)(int64, int32);
 extern bool (timetz_ge)(const TimeTzADT *, const TimeTzADT *);
 extern bool (timetz_gt)(const TimeTzADT *, const TimeTzADT *);
@@ -3823,7 +4615,42 @@ extern TimeTzADT * (timetz_smaller)(const TimeTzADT *, const TimeTzADT *);
 extern bool (timetz_to_parts)(const TimeTzADT *, int64 *, int32 *);
 extern TimeADT (timetz_to_time)(const TimeTzADT *);
 extern TimeTzADT * (timetz_zone)(const TimeTzADT *, const text *);
+extern TInstant * (tinstant_after_timestamptz)(const TInstant *, TimestampTz, bool);
+extern TSequence * (tinstant_as_tsequence)(const TInstant *, interpType);
+extern TSequenceSet * (tinstant_as_tsequenceset)(const TInstant *, interpType);
+extern TInstant * (tinstant_before_timestamptz)(const TInstant *, TimestampTz, bool);
+extern int (tinstant_cmp)(const TInstant *, const TInstant *);
+extern TInstant * (tinstant_copy)(const TInstant *);
+extern bool (tinstant_eq)(const TInstant *, const TInstant *);
+extern TInstant * (tinstant_from_mfjson)(json_object *, bool, int32, MeosType);
+extern uint32 (tinstant_hash)(const TInstant *);
+extern uint64 (tinstant_hash_extended)(const TInstant *, uint64);
+extern TInstant * (tinstant_in)(const char *, MeosType);
+extern const TInstant ** (tinstant_insts)(const TInstant *, int *);
+extern TInstant * (tinstant_make)(Datum, MeosType, TimestampTz);
+extern TInstant * (tinstant_make_free)(Datum, MeosType, TimestampTz);
+extern TInstant * (tinstant_make_intl)(Datum, MeosType, TimestampTz);
+extern Temporal * (tinstant_merge)(const TInstant *, const TInstant *);
+extern Temporal * (tinstant_merge_array)(TInstant **, int);
+extern char * (tinstant_out)(const TInstant *, int, size_t *);
+extern TInstant * (tinstant_restrict_timestamptz)(const TInstant *, TimestampTz, bool);
+extern TInstant * (tinstant_restrict_tstzset)(const TInstant *, const Set *, bool);
+extern TInstant * (tinstant_restrict_tstzspan)(const TInstant *, const Span *, bool);
+extern TInstant * (tinstant_restrict_tstzspanset)(const TInstant *, const SpanSet *, bool);
+extern TInstant * (tinstant_restrict_value)(const TInstant *, Datum, bool);
+extern TInstant * (tinstant_restrict_values)(const TInstant *, const Set *, bool);
+extern void (tinstant_set_bbox)(const TInstant *, void *);
+extern void (tinstant_set_tstzspan)(const TInstant *, Span *);
+extern TInstant * (tinstant_shift_time)(const TInstant *, const Interval *);
+extern Span * (tinstant_spans)(const TInstant *);
+extern SpanSet * (tinstant_time)(const TInstant *);
+extern TimestampTz * (tinstant_timestamps)(const TInstant *, int *);
 extern TimestampTz (tinstant_timestamptz)(const TInstant *);
+extern TSequence * (tinstant_to_tsequence_free)(TInstant *, interpType);
+extern Datum (tinstant_value)(const TInstant *);
+extern bool (tinstant_value_at_timestamptz)(const TInstant *, TimestampTz, Datum *);
+extern Datum (tinstant_value_p)(const TInstant *);
+extern Datum * (tinstant_values_p)(const TInstant *, int *);
 extern Temporal * (tint_at_value)(const Temporal *, int32);
 extern int32 (tint_end_value)(const Temporal *);
 extern Temporal * (tint_from_base_temp)(int32, const Temporal *);
@@ -3874,16 +4701,24 @@ extern Temporal * (tintersects_tgeo_tgeo)(const Temporal *, const Temporal *);
 extern int * (tintersects_tgeoarr_tgeoarr)(const Temporal **, int, const Temporal **, int, int *, SpanSet ***);
 extern Temporal * (tintersects_trgeometry_geo)(const Temporal *, const GSERIALIZED *);
 extern Temporal * (tintersects_trgeometry_trgeometry)(const Temporal *, const Temporal *);
+extern TInstant * (tintinst_from_mfjson)(json_object *);
+extern TInstant * (tintinst_in)(const char *);
 extern TInstant * (tintinst_make)(int, TimestampTz);
 extern TSequence * (tintseq_from_base_tstzset)(int, const Set *);
 extern TSequence * (tintseq_from_base_tstzspan)(int, const Span *);
+extern TSequence * (tintseq_from_mfjson)(json_object *);
+extern TSequence * (tintseq_in)(const char *, interpType);
 extern TSequenceSet * (tintseqset_from_base_tstzspanset)(int, const SpanSet *);
+extern TSequenceSet * (tintseqset_from_mfjson)(json_object *);
+extern TSequenceSet * (tintseqset_in)(const char *);
 extern Temporal * (tjson_array_element)(const Temporal *, int, nullHandleType);
 extern Temporal * (tjson_array_length)(const Temporal *);
 extern Temporal * (tjson_extract_path)(const Temporal *, text **, int, nullHandleType);
 extern Temporal * (tjson_object_field)(const Temporal *, const text *, nullHandleType);
+extern Temporal * (tjson_object_field_common)(const Temporal *, const text *, bool, nullHandleType);
 extern Temporal * (tjson_strip_nulls)(const Temporal *, bool);
 extern Temporal * (tjsonb_array_element)(const Temporal *, int, nullHandleType);
+extern Temporal * (tjsonb_array_element_common)(const Temporal *, int, bool, nullHandleType);
 extern Temporal * (tjsonb_array_element_text)(const Temporal *, int, nullHandleType);
 extern Temporal * (tjsonb_array_length)(const Temporal *);
 extern Temporal * (tjsonb_at_value)(const Temporal *, const Jsonb *);
@@ -3897,6 +4732,7 @@ extern Temporal * (tjsonb_exists_all)(const Temporal *, text **, int);
 extern Temporal * (tjsonb_exists_any)(const Temporal *, text **, int);
 extern Temporal * (tjsonb_exists_array)(const Temporal *, text **, int, bool);
 extern Temporal * (tjsonb_extract_path)(const Temporal *, text **, int, nullHandleType);
+extern Temporal * (tjsonb_extract_path_common)(const Temporal *, text **, int, bool, nullHandleType);
 extern Temporal * (tjsonb_extract_path_text)(const Temporal *, text **, int, nullHandleType);
 extern Temporal * (tjsonb_from_base_temp)(const Jsonb *, const Temporal *);
 extern Temporal * (tjsonb_from_mfjson)(const char *);
@@ -3904,13 +4740,17 @@ extern Temporal * (tjsonb_in)(const char *);
 extern Temporal * (tjsonb_insert)(const Temporal *, text **, int, const Jsonb *, bool);
 extern Temporal * (tjsonb_minus_value)(const Temporal *, const Jsonb *);
 extern Temporal * (tjsonb_object_field)(const Temporal *, const text *, nullHandleType);
+extern Temporal * (tjsonb_object_field_common)(const Temporal *, const text *, bool, nullHandleType);
 extern Temporal * (tjsonb_object_field_text)(const Temporal *, const text *, nullHandleType);
 extern Temporal * (tjsonb_path_exists)(const Temporal *, const JsonPath *, const Jsonb *, bool, bool);
+extern Temporal * (tjsonb_path_exists_intl)(const Temporal *, const JsonPath *, const Jsonb *, bool, bool);
 extern Temporal * (tjsonb_path_match)(const Temporal *, const JsonPath *, const Jsonb *, bool, bool);
+extern Temporal * (tjsonb_path_match_intl)(const Temporal *, const JsonPath *, const Jsonb *, bool, bool);
 extern Temporal * (tjsonb_path_query_array)(const Temporal *, const JsonPath *, const Jsonb *, bool, bool);
 extern Temporal * (tjsonb_path_query_first)(const Temporal *, const JsonPath *, const Jsonb *, bool, bool);
 extern Temporal * (tjsonb_pretty)(const Temporal *);
 extern Temporal * (tjsonb_set)(const Temporal *, text **, int, const Jsonb *, bool);
+extern Temporal * (tjsonb_set_intl)(const Temporal *, text **, int, const Jsonb *, bool, const text *, bool);
 extern Temporal * (tjsonb_set_lax)(const Temporal *, text **, int, const Jsonb *, bool, const text *);
 extern Jsonb * (tjsonb_start_value)(const Temporal *);
 extern Temporal * (tjsonb_strip_nulls)(const Temporal *, bool);
@@ -3929,28 +4769,39 @@ extern Jsonb * (tjsonb_value)(const Temporal *);
 extern bool (tjsonb_value_at_timestamptz)(const Temporal *, TimestampTz, bool, Jsonb **);
 extern bool (tjsonb_value_n)(const Temporal *, int, Jsonb **);
 extern Jsonb ** (tjsonb_values)(const Temporal *, int *);
+extern TInstant * (tjsonbinst_from_mfjson)(json_object *);
+extern TInstant * (tjsonbinst_in)(const char *);
 extern TInstant * (tjsonbinst_make)(const Jsonb *, TimestampTz);
 extern TSequence * (tjsonbseq_from_base_tstzset)(const Jsonb *, const Set *);
 extern TSequence * (tjsonbseq_from_base_tstzspan)(const Jsonb *, const Span *);
+extern TSequence * (tjsonbseq_from_mfjson)(json_object *);
+extern TSequence * (tjsonbseq_in)(const char *, interpType);
 extern TSequenceSet * (tjsonbseqset_from_base_tstzspanset)(const Jsonb *, const SpanSet *);
+extern TSequenceSet * (tjsonbseqset_from_mfjson)(json_object *);
+extern TSequenceSet * (tjsonbseqset_in)(const char *);
+extern Temporal * (tle_base_temporal)(Datum, const Temporal *);
 extern Temporal * (tle_bigint_tbigint)(int64, const Temporal *);
 extern Temporal * (tle_float_tfloat)(double, const Temporal *);
 extern Temporal * (tle_int_tint)(int32, const Temporal *);
 extern Temporal * (tle_tbigint_bigint)(const Temporal *, int64);
+extern Temporal * (tle_temporal_base)(const Temporal *, Datum);
 extern Temporal * (tle_temporal_temporal)(const Temporal *, const Temporal *);
 extern Temporal * (tle_text_ttext)(const text *, const Temporal *);
 extern Temporal * (tle_tfloat_float)(const Temporal *, double);
 extern Temporal * (tle_tint_int)(const Temporal *, int32);
 extern Temporal * (tle_ttext_text)(const Temporal *, const text *);
+extern Temporal * (tlt_base_temporal)(Datum, const Temporal *);
 extern Temporal * (tlt_bigint_tbigint)(int64, const Temporal *);
 extern Temporal * (tlt_float_tfloat)(double, const Temporal *);
 extern Temporal * (tlt_int_tint)(int32, const Temporal *);
 extern Temporal * (tlt_tbigint_bigint)(const Temporal *, int64);
+extern Temporal * (tlt_temporal_base)(const Temporal *, Datum);
 extern Temporal * (tlt_temporal_temporal)(const Temporal *, const Temporal *);
 extern Temporal * (tlt_text_ttext)(const text *, const Temporal *);
 extern Temporal * (tlt_tfloat_float)(const Temporal *, double);
 extern Temporal * (tlt_tint_int)(const Temporal *, int32);
 extern Temporal * (tlt_ttext_text)(const Temporal *, const text *);
+extern Temporal * (tne_base_temporal)(Datum, const Temporal *);
 extern Temporal * (tne_bigint_tbigint)(int64, const Temporal *);
 extern Temporal * (tne_bool_tbool)(bool, const Temporal *);
 extern Temporal * (tne_cbuffer_tcbuffer)(const Cbuffer *, const Temporal *);
@@ -3969,6 +4820,7 @@ extern Temporal * (tne_s2cell_ts2cell)(S2CellId, const Temporal *);
 extern Temporal * (tne_tbigint_bigint)(const Temporal *, int64);
 extern Temporal * (tne_tbool_bool)(const Temporal *, bool);
 extern Temporal * (tne_tcbuffer_cbuffer)(const Temporal *, const Cbuffer *);
+extern Temporal * (tne_temporal_base)(const Temporal *, Datum);
 extern Temporal * (tne_temporal_temporal)(const Temporal *, const Temporal *);
 extern Temporal * (tne_text_ttext)(const text *, const Temporal *);
 extern Temporal * (tne_tfloat_float)(const Temporal *, double);
@@ -4025,31 +4877,84 @@ extern Temporal * (tnumber_at_span)(const Temporal *, const Span *);
 extern Temporal * (tnumber_at_spanset)(const Temporal *, const SpanSet *);
 extern Temporal * (tnumber_at_tbox)(const Temporal *, const TBox *);
 extern double (tnumber_avg_value)(const Temporal *);
+extern bool (tnumber_basetype)(MeosType);
 extern Temporal * (tnumber_delta_value)(const Temporal *);
 extern TBox * (tnumber_extent_transfn)(TBox *, const Temporal *);
 extern double (tnumber_integral)(const Temporal *);
 extern TBox * (tnumber_merge_each_n_tboxes)(const Temporal *, int, int *);
+extern TBox * (tnumber_merge_each_n_tboxes_intl)(const Temporal *, int, int *);
 extern TBox * (tnumber_merge_n_tboxes)(const Temporal *, int, int *);
+extern TBox * (tnumber_merge_n_tboxes_intl)(const Temporal *, int, int *);
 extern TBox * (tnumber_merge_query_tboxes)(const Temporal *, const TBox *, int *);
+extern TBox * (tnumber_merge_query_tboxes_intl)(const Temporal *, const TBox *, int *);
 extern Temporal * (tnumber_minus_span)(const Temporal *, const Span *);
 extern Temporal * (tnumber_minus_spanset)(const Temporal *, const SpanSet *);
 extern Temporal * (tnumber_minus_tbox)(const Temporal *, const TBox *);
+extern Temporal * (tnumber_restrict_span)(const Temporal *, const Span *, bool);
+extern Temporal * (tnumber_restrict_spanset)(const Temporal *, const SpanSet *, bool);
+extern void (tnumber_set_span)(const Temporal *, Span *);
+extern void (tnumber_set_tbox)(const Temporal *, TBox *);
+extern Temporal * (tnumber_shift_scale_value)(const Temporal *, Datum, Datum, bool, bool);
+extern bool (tnumber_spantype)(MeosType);
 extern TBox * (tnumber_split_each_n_tboxes)(const Temporal *, int, int *);
+extern TBox * (tnumber_split_each_n_tboxes_intl)(const Temporal *, int, int *);
 extern TBox * (tnumber_split_n_tboxes)(const Temporal *, int, int *);
+extern TBox * (tnumber_split_n_tboxes_intl)(const Temporal *, int, int *);
 extern SkipList * (tnumber_tavg_combinefn)(SkipList *, SkipList *);
 extern Temporal * (tnumber_tavg_finalfn)(SkipList *);
 extern SkipList * (tnumber_tavg_transfn)(SkipList *, const Temporal *);
 extern TBox * (tnumber_tboxes)(const Temporal *, int *);
+extern TBox * (tnumber_tboxes_intl)(const Temporal *, int *);
 extern Span * (tnumber_to_span)(const Temporal *);
 extern TBox * (tnumber_to_tbox)(const Temporal *);
 extern Temporal * (tnumber_trend)(const Temporal *);
 extern SkipList * (tnumber_tsum_combinefn)(SkipList *, SkipList *);
 extern double (tnumber_twavg)(const Temporal *);
+extern bool (tnumber_type)(MeosType);
+extern Span * (tnumber_value_bins)(const Temporal *, Datum, Datum, bool, int *);
+extern Temporal ** (tnumber_value_split)(const Temporal *, Datum, Datum, bool, Datum **, int *);
+extern TBox * (tnumber_value_time_boxes)(const Temporal *, Datum, const Interval *, Datum, TimestampTz, bool, const text *, int *);
+extern Temporal ** (tnumber_value_time_split)(const Temporal *, Datum, const Interval *, Datum, TimestampTz, bool, const text *, Datum **, TimestampTz **, int *);
 extern SpanSet * (tnumber_valuespans)(const Temporal *);
 extern SkipList * (tnumber_wavg_transfn)(SkipList *, const Temporal *, const Interval *);
+extern TInstant * (tnumberinst_abs)(const TInstant *);
+extern double (tnumberinst_distance)(const TInstant *, const TInstant *);
+extern TInstant * (tnumberinst_restrict_span)(const TInstant *, const Span *, bool);
+extern TInstant * (tnumberinst_restrict_spanset)(const TInstant *, const SpanSet *, bool);
+extern void (tnumberinst_set_tbox)(const TInstant *, TBox *);
+extern TInstant * (tnumberinst_shift_value)(const TInstant *, Datum);
+extern TBox * (tnumberinst_tboxes)(const TInstant *);
+extern SpanSet * (tnumberinst_valuespans)(const TInstant *);
+extern TSequence * (tnumberseq_abs)(const TSequence *);
+extern TSequence * (tnumberseq_angular_difference)(const TSequence *);
+extern double (tnumberseq_avg_val)(const TSequence *);
+extern TSequence * (tnumberseq_delta_value)(const TSequence *);
+extern double (tnumberseq_integral)(const TSequence *);
+extern void (tnumberseq_set_tbox)(const TSequence *, TBox *);
+extern TSequence * (tnumberseq_shift_scale_value)(const TSequence *, Datum, Datum, bool, bool);
+extern TBox * (tnumberseq_split_each_n_tboxes)(const TSequence *, int, int *);
+extern TBox * (tnumberseq_split_n_tboxes)(const TSequence *, int, int *);
+extern TBox * (tnumberseq_tboxes)(const TSequence *, int *);
+extern double (tnumberseq_twavg)(const TSequence *);
+extern SpanSet * (tnumberseq_valuespans)(const TSequence *);
+extern TSequenceSet * (tnumberseqset_abs)(const TSequenceSet *);
+extern TSequence * (tnumberseqset_angular_difference)(const TSequenceSet *);
+extern double (tnumberseqset_avg_val)(const TSequenceSet *);
+extern TSequenceSet * (tnumberseqset_delta_value)(const TSequenceSet *);
+extern double (tnumberseqset_integral)(const TSequenceSet *);
+extern TSequenceSet * (tnumberseqset_restrict_span)(const TSequenceSet *, const Span *, bool);
+extern TSequenceSet * (tnumberseqset_restrict_spanset)(const TSequenceSet *, const SpanSet *, bool);
+extern void (tnumberseqset_set_tbox)(const TSequenceSet *, TBox *);
+extern TSequenceSet * (tnumberseqset_shift_scale_value)(const TSequenceSet *, Datum, Datum, bool, bool);
+extern TBox * (tnumberseqset_split_each_n_tboxes)(const TSequenceSet *, int, int *);
+extern TBox * (tnumberseqset_split_n_tboxes)(const TSequenceSet *, int, int *);
+extern TBox * (tnumberseqset_tboxes)(const TSequenceSet *, int *);
+extern double (tnumberseqset_twavg)(const TSequenceSet *);
+extern SpanSet * (tnumberseqset_valuespans)(const TSequenceSet *);
 extern Temporal * (tor_bool_tbool)(bool, const Temporal *);
 extern Temporal * (tor_tbool_bool)(const Temporal *, bool);
 extern Temporal * (tor_tbool_tbool)(const Temporal *, const Temporal *);
+extern bool (torder_type)(MeosType);
 extern int (touches_cbuffer_cbuffer)(const Cbuffer *, const Cbuffer *);
 extern TPCBox * (tpc_extent_transfn)(TPCBox *, const Temporal *);
 extern uint8 * (tpcbox_as_ewkb)(const TPCBox *, uint8, size_t *);
@@ -4119,10 +5024,13 @@ extern Pcpatch * (tpcpatch_value)(const Temporal *);
 extern bool (tpcpatch_value_at_timestamptz)(const Temporal *, TimestampTz, bool, Pcpatch **);
 extern bool (tpcpatch_value_n)(const Temporal *, int, Pcpatch **);
 extern Pcpatch ** (tpcpatch_values)(const Temporal *, int *);
+extern TInstant * (tpcpatchinst_in)(const char *);
 extern TInstant * (tpcpatchinst_make)(const Pcpatch *, TimestampTz);
 extern TSequence * (tpcpatchseq_from_base_tstzset)(const Pcpatch *, const Set *);
 extern TSequence * (tpcpatchseq_from_base_tstzspan)(const Pcpatch *, const Span *);
+extern TSequence * (tpcpatchseq_in)(const char *, interpType);
 extern TSequenceSet * (tpcpatchseqset_from_base_tstzspanset)(const Pcpatch *, const SpanSet *);
+extern TSequenceSet * (tpcpatchseqset_in)(const char *);
 extern Temporal * (tpcpoint_at_tpcbox)(const Temporal *, const TPCBox *, bool);
 extern Temporal * (tpcpoint_at_value)(const Temporal *, const Pcpoint *);
 extern Pcpoint * (tpcpoint_end_value)(const Temporal *);
@@ -4144,10 +5052,13 @@ extern Pcpoint * (tpcpoint_value)(const Temporal *);
 extern bool (tpcpoint_value_at_timestamptz)(const Temporal *, TimestampTz, bool, Pcpoint **);
 extern bool (tpcpoint_value_n)(const Temporal *, int, Pcpoint **);
 extern Pcpoint ** (tpcpoint_values)(const Temporal *, int *);
+extern TInstant * (tpcpointinst_in)(const char *);
 extern TInstant * (tpcpointinst_make)(const Pcpoint *, TimestampTz);
 extern TSequence * (tpcpointseq_from_base_tstzset)(const Pcpoint *, const Set *);
 extern TSequence * (tpcpointseq_from_base_tstzspan)(const Pcpoint *, const Span *, interpType);
+extern TSequence * (tpcpointseq_in)(const char *, interpType);
 extern TSequenceSet * (tpcpointseqset_from_base_tstzspanset)(const Pcpoint *, const SpanSet *, interpType);
+extern TSequenceSet * (tpcpointseqset_in)(const char *);
 extern Temporal * (tpoint_angular_difference)(const Temporal *);
 extern GSERIALIZED * (tpoint_as_mvtgeom)(const Temporal *, const STBox *, int32, int32, bool, bool, int64 **, int *);
 extern Temporal * (tpoint_at_elevation)(const Temporal *, const Span *);
@@ -4156,11 +5067,19 @@ extern double * (tpoint_coords)(const Temporal *, double **, double **, Timestam
 extern Temporal * (tpoint_cumulative_length)(const Temporal *, bool);
 extern bool (tpoint_direction)(const Temporal *, double *);
 extern Temporal * (tpoint_from_base_temp)(const GSERIALIZED *, const Temporal *);
+extern Temporal * (tpoint_get_coord)(const Temporal *, int);
 extern Temporal * (tpoint_get_x)(const Temporal *);
 extern Temporal * (tpoint_get_y)(const Temporal *);
 extern Temporal * (tpoint_get_z)(const Temporal *);
 extern bool (tpoint_is_simple)(const Temporal *);
 extern double (tpoint_length)(const Temporal *, bool);
+extern Temporal * (tpoint_linear_distance_geom)(const Temporal *, const GSERIALIZED *);
+extern Temporal * (tpoint_linear_dwithin_geom)(const Temporal *, const GSERIALIZED *, double);
+extern Temporal * (tpoint_linear_dwithin_geom_ctx)(const Temporal *, const void *, double);
+extern Temporal * (tpoint_linear_inter_geom)(const Temporal *, const GSERIALIZED *, bool);
+extern Temporal * (tpoint_linear_inter_geom_ctx)(const Temporal *, const void *, bool);
+extern Temporal * (tpoint_linear_restrict_geom)(const Temporal *, const GSERIALIZED *, bool);
+extern Temporal * (tpoint_linear_union_boundary)(const Temporal *, const GSERIALIZED *, const GSERIALIZED *);
 extern Temporal ** (tpoint_make_simple)(const Temporal *, int *);
 extern Temporal * (tpoint_minus_elevation)(const Temporal *, const Span *);
 extern Temporal * (tpoint_speed)(const Temporal *, bool);
@@ -4168,22 +5087,38 @@ extern SkipList * (tpoint_tcentroid_combinefn)(SkipList *, SkipList *);
 extern Temporal * (tpoint_tcentroid_finalfn)(SkipList *);
 extern SkipList * (tpoint_tcentroid_transfn)(SkipList *, const Temporal *);
 extern bool (tpoint_tfloat_to_geomeas)(const Temporal *, const Temporal *, bool, GSERIALIZED **);
+extern bool (tpoint_tfloat_to_geomeas_intl)(const Temporal *, const Temporal *, bool, GSERIALIZED **);
 extern GSERIALIZED * (tpoint_to_geomeas)(const Temporal *, bool);
 extern GSERIALIZED * (tpoint_trajectory)(const Temporal *, bool);
 extern GSERIALIZED * (tpoint_twcentroid)(const Temporal *);
+extern bool (tpoint_type)(MeosType);
 extern TPCBox * (tpointcloud_merge_each_n_tpcboxes)(const Temporal *, int, int *);
 extern TPCBox * (tpointcloud_merge_n_tpcboxes)(const Temporal *, int, int *);
 extern TPCBox * (tpointcloud_merge_query_tpcboxes)(const Temporal *, const TPCBox *, int *);
 extern TPCBox * (tpointcloud_split_each_n_tpcboxes)(const Temporal *, int, int *);
 extern TPCBox * (tpointcloud_split_n_tpcboxes)(const Temporal *, int, int *);
+extern bool (tpointcloud_temptype)(MeosType);
 extern TPCBox * (tpointcloud_to_tpcbox)(const Temporal *);
 extern TPCBox * (tpointcloud_tpcboxes)(const Temporal *, int *);
 extern Temporal * (tpointcloud_transform)(const Temporal *, uint32);
 extern TInstant * (tpointinst_make)(const GSERIALIZED *, TimestampTz);
+extern TSequenceSet * (tpointseq_azimuth)(const TSequence *);
+extern TSequence * (tpointseq_cumulative_length)(const TSequence *, double, bool);
 extern TSequence * (tpointseq_from_base_tstzset)(const GSERIALIZED *, const Set *);
 extern TSequence * (tpointseq_from_base_tstzspan)(const GSERIALIZED *, const Span *, interpType);
+extern bool (tpointseq_is_simple)(const TSequence *);
+extern double (tpointseq_length)(const TSequence *, bool);
+extern GSERIALIZED * (tpointseq_linear_trajectory)(const TSequence *, bool);
 extern TSequence * (tpointseq_make_coords)(const double *, const double *, const double *, const TimestampTz *, int, int32, bool, bool, bool, interpType, bool);
+extern TSequence ** (tpointseq_make_simple)(const TSequence *, int *);
+extern GSERIALIZED * (tpointseq_twcentroid)(const TSequence *);
+extern TSequenceSet * (tpointseqset_azimuth)(const TSequenceSet *);
+extern TSequenceSet * (tpointseqset_cumulative_length)(const TSequenceSet *, bool);
 extern TSequenceSet * (tpointseqset_from_base_tstzspanset)(const GSERIALIZED *, const SpanSet *, interpType);
+extern bool (tpointseqset_is_simple)(const TSequenceSet *);
+extern double (tpointseqset_length)(const TSequenceSet *, bool);
+extern TSequence ** (tpointseqset_make_simple)(const TSequenceSet *, int *);
+extern GSERIALIZED * (tpointseqset_twcentroid)(const TSequenceSet *);
 extern Temporal * (tpose_angular_speed)(const Temporal *);
 extern Temporal * (tpose_apply_geo)(const Temporal *, const GSERIALIZED *);
 extern char * (tpose_as_geopose)(const Temporal *, int, int, size_t *);
@@ -4279,11 +5214,14 @@ extern Quadbin (tquadbin_value)(const Temporal *);
 extern bool (tquadbin_value_at_timestamptz)(const Temporal *, TimestampTz, bool, Quadbin *);
 extern bool (tquadbin_value_n)(const Temporal *, int, Quadbin *);
 extern Quadbin * (tquadbin_values)(const Temporal *, int *);
+extern TInstant * (tquadbininst_in)(const char *);
 extern TInstant * (tquadbininst_make)(Quadbin, TimestampTz);
 extern TSequence * (tquadbinseq_from_base_tstzset)(Quadbin, const Set *);
 extern TSequence * (tquadbinseq_from_base_tstzspan)(Quadbin, const Span *);
+extern TSequence * (tquadbinseq_in)(const char *, interpType);
 extern TSequence * (tquadbinseq_make)(const Quadbin *, const TimestampTz *, int, bool, bool);
 extern TSequenceSet * (tquadbinseqset_from_base_tstzspanset)(Quadbin, const SpanSet *);
+extern TSequenceSet * (tquadbinseqset_in)(const char *);
 extern TSequenceSet * (tquadbinseqset_make)(const TSequence **, int);
 extern Temporal * (trgeometry_angular_speed)(const Temporal *);
 extern char * (trgeometry_as_ewkt)(const Temporal *, int, size_t *);
@@ -4362,21 +5300,148 @@ extern S2CellId (ts2cell_value)(const Temporal *);
 extern bool (ts2cell_value_at_timestamptz)(const Temporal *, TimestampTz, bool, S2CellId *);
 extern bool (ts2cell_value_n)(const Temporal *, int, S2CellId *);
 extern S2CellId * (ts2cell_values)(const Temporal *, int *);
+extern TInstant * (ts2cellinst_in)(const char *);
 extern TInstant * (ts2cellinst_make)(S2CellId, TimestampTz);
 extern TSequence * (ts2cellseq_from_base_tstzset)(S2CellId, const Set *);
 extern TSequence * (ts2cellseq_from_base_tstzspan)(S2CellId, const Span *);
+extern TSequence * (ts2cellseq_in)(const char *, interpType);
 extern TSequence * (ts2cellseq_make)(const S2CellId *, const TimestampTz *, int, bool, bool);
 extern TSequenceSet * (ts2cellseqset_from_base_tstzspanset)(S2CellId, const SpanSet *);
+extern TSequenceSet * (ts2cellseqset_in)(const char *);
 extern TSequenceSet * (ts2cellseqset_make)(const TSequence **, int);
+extern TSequenceSet * (tseqsetarr_to_tseqset)(TSequenceSet **, int, int);
+extern Temporal * (tsequence_append_tinstant)(TSequence *, const TInstant *, double, const Interval *, bool);
+extern Temporal * (tsequence_append_tsequence)(const TSequence *, const TSequence *, bool);
+extern TInstant * (tsequence_as_tinstant)(const TSequence *);
+extern TSequenceSet * (tsequence_as_tsequenceset)(const TSequence *);
+extern TInstant * (tsequence_at_timestamptz)(const TSequence *, TimestampTz);
+extern int (tsequence_cmp)(const TSequence *, const TSequence *);
+extern TSequence * (tsequence_compact)(const TSequence *);
+extern TSequence * (tsequence_copy)(const TSequence *);
+extern Temporal * (tsequence_delete_timestamptz)(const TSequence *, TimestampTz, bool);
+extern Temporal * (tsequence_delete_tstzset)(const TSequence *, const Set *, bool);
+extern Temporal * (tsequence_delete_tstzspan)(const TSequence *, const Span *, bool);
+extern Temporal * (tsequence_delete_tstzspanset)(const TSequence *, const SpanSet *, bool);
+extern TSequence * (tsequence_derivative)(const TSequence *, bool);
+extern Interval * (tsequence_duration)(const TSequence *);
+extern TimestampTz (tsequence_end_timestamptz)(const TSequence *);
+extern bool (tsequence_eq)(const TSequence *, const TSequence *);
+extern void (tsequence_expand_bbox)(TSequence *, const TInstant *);
+extern TSequence * (tsequence_from_base_temp)(Datum, MeosType, const TSequence *);
+extern TSequence * (tsequence_from_base_tstzset)(Datum, MeosType, const Set *);
+extern TSequence * (tsequence_from_base_tstzspan)(Datum, MeosType, const Span *, interpType);
+extern TSequence * (tsequence_from_mfjson)(json_object *, bool, int32, MeosType, interpType);
+extern uint32 (tsequence_hash)(const TSequence *);
+extern uint64 (tsequence_hash_extended)(const TSequence *, uint64);
+extern TSequence * (tsequence_in)(const char *, MeosType, interpType);
+extern Temporal * (tsequence_insert)(const TSequence *, const TSequence *, bool);
+extern const TInstant ** (tsequence_insts_p)(const TSequence *, int *);
 extern TSequence * (tsequence_make)(TInstant **, int, bool, bool, interpType, bool);
+extern TSequence * (tsequence_make_exp)(TInstant **, int, int, bool, bool, interpType, bool);
+extern TSequence * (tsequence_make_free)(TInstant **, int, bool, bool, interpType, bool);
+extern const TInstant * (tsequence_max_inst_p)(const TSequence *);
+extern Datum (tsequence_max_val)(const TSequence *);
+extern Temporal * (tsequence_merge)(const TSequence *, const TSequence *);
+extern Temporal * (tsequence_merge_array)(TSequence **, int);
+extern const TInstant * (tsequence_min_inst_p)(const TSequence *);
+extern Datum (tsequence_min_val)(const TSequence *);
+extern char * (tsequence_out)(const TSequence *, int, size_t *);
+extern void (tsequence_restart)(TSequence *, int);
+extern Temporal * (tsequence_restrict_tstzspan)(const TSequence *, const Span *, bool);
+extern Temporal * (tsequence_restrict_tstzspanset)(const TSequence *, const SpanSet *, bool);
+extern TSequence ** (tsequence_segments)(const TSequence *, int *);
+extern const TSequence ** (tsequence_seqs)(const TSequence *, int *);
+extern void (tsequence_set_bbox)(const TSequence *, void *);
+extern Temporal * (tsequence_set_interp)(const TSequence *, interpType);
+extern void (tsequence_set_tstzspan)(const TSequence *, Span *);
+extern TSequence * (tsequence_shift_scale_time)(const TSequence *, const Interval *, const Interval *);
+extern Span * (tsequence_spans)(const TSequence *, int *);
+extern Span * (tsequence_split_each_n_spans)(const TSequence *, int, int *);
+extern Span * (tsequence_split_n_spans)(const TSequence *, int, int *);
+extern TimestampTz (tsequence_start_timestamptz)(const TSequence *);
+extern TSequence * (tsequence_subseq)(const TSequence *, int, int, bool, bool);
+extern SpanSet * (tsequence_time)(const TSequence *);
+extern TimestampTz * (tsequence_timestamps)(const TSequence *, int *);
+extern TSequenceSet * (tsequence_to_tsequenceset_free)(TSequence *);
+extern TSequenceSet * (tsequence_to_tsequenceset_interp)(const TSequence *, interpType);
+extern bool (tsequence_value_at_timestamptz)(const TSequence *, TimestampTz, bool, Datum *);
+extern Datum * (tsequence_values_p)(const TSequence *, int *);
+extern TSequenceSet * (tsequenceset_after_timestamptz)(const TSequenceSet *, TimestampTz, bool);
+extern TSequenceSet * (tsequenceset_append_tinstant)(TSequenceSet *, const TInstant *, double, const Interval *, bool);
+extern TSequenceSet * (tsequenceset_append_tsequence)(TSequenceSet *, const TSequence *, bool);
+extern TInstant * (tsequenceset_as_tinstant)(const TSequenceSet *);
+extern TSequence * (tsequenceset_as_tsequence)(const TSequenceSet *);
+extern TSequenceSet * (tsequenceset_before_timestamptz)(const TSequenceSet *, TimestampTz, bool);
+extern int (tsequenceset_cmp)(const TSequenceSet *, const TSequenceSet *);
+extern TSequenceSet * (tsequenceset_compact)(const TSequenceSet *);
+extern TSequenceSet * (tsequenceset_copy)(const TSequenceSet *);
+extern TSequenceSet * (tsequenceset_delete_timestamptz)(const TSequenceSet *, TimestampTz);
+extern TSequenceSet * (tsequenceset_delete_tstzset)(const TSequenceSet *, const Set *);
+extern TSequenceSet * (tsequenceset_delete_tstzspan)(const TSequenceSet *, const Span *);
+extern TSequenceSet * (tsequenceset_delete_tstzspanset)(const TSequenceSet *, const SpanSet *);
+extern TSequenceSet * (tsequenceset_derivative)(const TSequenceSet *, bool);
+extern Interval * (tsequenceset_duration)(const TSequenceSet *, bool);
+extern TimestampTz (tsequenceset_end_timestamptz)(const TSequenceSet *);
+extern bool (tsequenceset_eq)(const TSequenceSet *, const TSequenceSet *);
+extern void (tsequenceset_expand_bbox)(TSequenceSet *, const TSequence *);
+extern TSequenceSet * (tsequenceset_from_base_temp)(Datum, MeosType, const TSequenceSet *);
+extern TSequenceSet * (tsequenceset_from_base_tstzspanset)(Datum, MeosType, const SpanSet *, interpType);
+extern TSequenceSet * (tsequenceset_from_mfjson)(json_object *, bool, int32, MeosType, interpType);
+extern uint32 (tsequenceset_hash)(const TSequenceSet *);
+extern uint64 (tsequenceset_hash_extended)(const TSequenceSet *, uint64);
+extern TSequenceSet * (tsequenceset_in)(const char *, MeosType, interpType);
+extern TSequenceSet * (tsequenceset_insert)(const TSequenceSet *, const TSequenceSet *);
+extern const TInstant * (tsequenceset_inst_n)(const TSequenceSet *, int);
+extern const TInstant ** (tsequenceset_insts_p)(const TSequenceSet *, int *);
 extern TSequenceSet * (tsequenceset_make)(TSequence **, int, bool);
+extern TSequenceSet * (tsequenceset_make_exp)(TSequence **, int, int, bool);
+extern TSequenceSet * (tsequenceset_make_free)(TSequence **, int, bool);
 extern TSequenceSet * (tsequenceset_make_gaps)(TInstant **, int, interpType, const Interval *, double);
+extern const TInstant * (tsequenceset_max_inst_p)(const TSequenceSet *);
+extern Datum (tsequenceset_max_val)(const TSequenceSet *);
+extern TSequenceSet * (tsequenceset_merge)(const TSequenceSet *, const TSequenceSet *);
+extern TSequenceSet * (tsequenceset_merge_array)(TSequenceSet **, int);
+extern const TInstant * (tsequenceset_min_inst_p)(const TSequenceSet *);
+extern Datum (tsequenceset_min_val)(const TSequenceSet *);
+extern int (tsequenceset_num_instants)(const TSequenceSet *);
+extern int (tsequenceset_num_timestamps)(const TSequenceSet *);
+extern char * (tsequenceset_out)(const TSequenceSet *, int, size_t *);
+extern void (tsequenceset_restart)(TSequenceSet *, int);
+extern TSequenceSet * (tsequenceset_restrict_minmax)(const TSequenceSet *, bool, bool);
+extern Temporal * (tsequenceset_restrict_timestamptz)(const TSequenceSet *, TimestampTz, bool);
+extern Temporal * (tsequenceset_restrict_tstzset)(const TSequenceSet *, const Set *, bool);
+extern TSequenceSet * (tsequenceset_restrict_tstzspan)(const TSequenceSet *, const Span *, bool);
+extern TSequenceSet * (tsequenceset_restrict_tstzspanset)(const TSequenceSet *, const SpanSet *, bool);
+extern TSequenceSet * (tsequenceset_restrict_value)(const TSequenceSet *, Datum, bool);
+extern TSequenceSet * (tsequenceset_restrict_values)(const TSequenceSet *, const Set *, bool);
+extern TSequence ** (tsequenceset_segments)(const TSequenceSet *, int *);
+extern const TSequence ** (tsequenceset_sequences_p)(const TSequenceSet *);
+extern void (tsequenceset_set_bbox)(const TSequenceSet *, void *);
+extern Temporal * (tsequenceset_set_interp)(const TSequenceSet *, interpType);
+extern void (tsequenceset_set_tstzspan)(const TSequenceSet *, Span *);
+extern TSequenceSet * (tsequenceset_shift_scale_time)(const TSequenceSet *, const Interval *, const Interval *);
+extern Span * (tsequenceset_spans)(const TSequenceSet *, int *);
+extern Span * (tsequenceset_split_each_n_spans)(const TSequenceSet *, int, int *);
+extern Span * (tsequenceset_split_n_spans)(const TSequenceSet *, int, int *);
+extern TimestampTz (tsequenceset_start_timestamptz)(const TSequenceSet *);
+extern SpanSet * (tsequenceset_time)(const TSequenceSet *);
+extern TimestampTz * (tsequenceset_timestamps)(const TSequenceSet *, int *);
+extern bool (tsequenceset_timestamptz_n)(const TSequenceSet *, int, TimestampTz *);
+extern TSequence * (tsequenceset_to_discrete)(const TSequenceSet *);
+extern TSequenceSet * (tsequenceset_to_linear)(const TSequenceSet *);
+extern TSequenceSet * (tsequenceset_to_step)(const TSequenceSet *);
+extern bool (tsequenceset_value_at_timestamptz)(const TSequenceSet *, TimestampTz, bool, Datum *);
+extern bool (tsequenceset_value_n)(const TSequenceSet *, int, Datum *);
+extern bool (tsequenceset_value_n_p)(const TSequenceSet *, int, Datum *);
+extern Datum * (tsequenceset_values_p)(const TSequenceSet *, int *);
 extern uint8 * (tspatial_as_ewkb)(const Temporal *, uint8, size_t *);
 extern char * (tspatial_as_ewkt)(const Temporal *, int, size_t *);
 extern char * (tspatial_as_hexewkb)(const Temporal *, uint8, size_t *);
 extern char * (tspatial_as_text)(const Temporal *, int, size_t *);
+extern bool (tspatial_body_type)(MeosType);
 extern STBox * (tspatial_extent_transfn)(STBox *, const Temporal *);
 extern Temporal * (tspatial_set_srid)(const Temporal *, int32);
+extern void (tspatial_set_stbox)(const Temporal *, STBox *);
 extern int32 (tspatial_srid)(const Temporal *);
 extern NDStats * (tspatial_stats_deserialize)(const uint8 *, size_t);
 extern NDStats * (tspatial_stats_finalfn)(const StatsState *);
@@ -4387,17 +5452,28 @@ extern NDStats * (tspatial_stats_make)(Temporal **, int, int);
 extern double (tspatial_stats_sel)(const NDStats *, const TemporalStats *, MeosOper, const STBox *);
 extern uint8 * (tspatial_stats_serialize)(const NDStats *, size_t *);
 extern StatsState * (tspatial_stats_transfn)(StatsState *, const Temporal *, int);
+extern GSERIALIZED * (tspatial_to_geomeas_intl)(const Temporal *);
 extern STBox * (tspatial_to_stbox)(const Temporal *);
 extern Temporal * (tspatial_transform)(const Temporal *, int32);
 extern Temporal * (tspatial_transform_pipeline)(const Temporal *, const char *, int32, bool);
+extern bool (tspatial_type)(MeosType);
 extern char ** (tspatialarr_as_ewkt)(const Temporal **, int, int);
 extern char ** (tspatialarr_as_text)(const Temporal **, int, int);
+extern void (tspatialinst_set_srid)(TInstant *, int32);
+extern int (tspatialinst_srid)(const TInstant *);
+extern void (tspatialseq_set_srid)(TSequence *, int32);
+extern void (tspatialseq_set_stbox)(const TSequence *, STBox *);
+extern void (tspatialseqset_set_srid)(TSequenceSet *, int32);
+extern void (tspatialseqset_set_stbox)(const TSequenceSet *, STBox *);
 extern TimestampTz (tstzset_end_value)(const Set *);
 extern Set * (tstzset_in)(const char *);
 extern Set * (tstzset_make)(const TimestampTz *, int);
 extern Set * (tstzset_scale)(const Set *, const Interval *);
+extern void (tstzset_set_stbox)(const Set *, STBox *);
+extern void (tstzset_set_tbox)(const Set *, TBox *);
 extern Set * (tstzset_shift)(const Set *, const Interval *);
 extern Set * (tstzset_shift_scale)(const Set *, const Interval *, const Interval *);
+extern Set * (tstzset_shift_scale_intl)(const Set *, const Interval *, const Interval *);
 extern TimestampTz (tstzset_start_value)(const Set *);
 extern SkipList * (tstzset_tcount_transfn)(SkipList *, const Set *);
 extern Set * (tstzset_to_dateset)(const Set *);
@@ -4413,8 +5489,12 @@ extern Span * (tstzspan_in)(const char *);
 extern TimestampTz (tstzspan_lower)(const Span *);
 extern Span * (tstzspan_make)(TimestampTz, TimestampTz, bool, bool);
 extern Span * (tstzspan_scale)(const Span *, const Interval *);
+extern void (tstzspan_set_datespan)(const Span *, Span *);
+extern void (tstzspan_set_stbox)(const Span *, STBox *);
+extern void (tstzspan_set_tbox)(const Span *, TBox *);
 extern Span * (tstzspan_shift)(const Span *, const Interval *);
 extern Span * (tstzspan_shift_scale)(const Span *, const Interval *, const Interval *);
+extern Span * (tstzspan_shift_scale_intl)(const Span *, const Interval *, const Interval *);
 extern SkipList * (tstzspan_tcount_transfn)(SkipList *, const Span *);
 extern Span * (tstzspan_to_datespan)(const Span *);
 extern STBox * (tstzspan_to_stbox)(const Span *);
@@ -4427,8 +5507,11 @@ extern SpanSet * (tstzspanset_in)(const char *);
 extern TimestampTz (tstzspanset_lower)(const SpanSet *);
 extern int (tstzspanset_num_timestamps)(const SpanSet *);
 extern SpanSet * (tstzspanset_scale)(const SpanSet *, const Interval *);
+extern void (tstzspanset_set_stbox)(const SpanSet *, STBox *);
+extern void (tstzspanset_set_tbox)(const SpanSet *, TBox *);
 extern SpanSet * (tstzspanset_shift)(const SpanSet *, const Interval *);
 extern SpanSet * (tstzspanset_shift_scale)(const SpanSet *, const Interval *, const Interval *);
+extern SpanSet * (tstzspanset_shift_scale_intl)(const SpanSet *, const Interval *, const Interval *);
 extern TimestampTz (tstzspanset_start_timestamptz)(const SpanSet *);
 extern SkipList * (tstzspanset_tcount_transfn)(SkipList *, const SpanSet *);
 extern Set * (tstzspanset_timestamps)(const SpanSet *);
@@ -4457,10 +5540,16 @@ extern text * (ttext_value)(const Temporal *);
 extern bool (ttext_value_at_timestamptz)(const Temporal *, TimestampTz, bool, text **);
 extern bool (ttext_value_n)(const Temporal *, int, text **);
 extern text ** (ttext_values)(const Temporal *, int *);
+extern TInstant * (ttextinst_from_mfjson)(json_object *);
+extern TInstant * (ttextinst_in)(const char *);
 extern TInstant * (ttextinst_make)(const text *, TimestampTz);
 extern TSequence * (ttextseq_from_base_tstzset)(const text *, const Set *);
 extern TSequence * (ttextseq_from_base_tstzspan)(const text *, const Span *);
+extern TSequence * (ttextseq_from_mfjson)(json_object *);
+extern TSequence * (ttextseq_in)(const char *, interpType);
 extern TSequenceSet * (ttextseqset_from_base_tstzspanset)(const text *, const SpanSet *);
+extern TSequenceSet * (ttextseqset_from_mfjson)(json_object *);
+extern TSequenceSet * (ttextseqset_in)(const char *);
 extern Temporal * (ttouches_cbuffer_tcbuffer)(const Cbuffer *, const Temporal *);
 extern Temporal * (ttouches_geo_tcbuffer)(const GSERIALIZED *, const Temporal *);
 extern Temporal * (ttouches_geo_tgeo)(const GSERIALIZED *, const Temporal *);
@@ -4473,6 +5562,12 @@ extern Temporal * (ttouches_tgeo_tgeo)(const Temporal *, const Temporal *);
 extern int * (ttouches_tgeoarr_tgeoarr)(const Temporal **, int, const Temporal **, int, int *, SpanSet ***);
 extern Temporal * (ttouches_trgeometry_geo)(const Temporal *, const GSERIALIZED *);
 extern Temporal * (ttouches_trgeometry_trgeometry)(const Temporal *, const Temporal *);
+extern MeosType (type_bboxtype)(MeosType);
+extern bool (type_span_bbox)(MeosType);
+extern bool (unicode_assigned)(const text *);
+extern bool (unicode_is_normalized)(const text *, const text *);
+extern text * (unicode_normalize_func)(const text *, const text *);
+extern text * (unicode_version)(void);
 extern Set * (union_bigint_set)(int64, const Set *);
 extern SpanSet * (union_bigint_span)(int64, const Span *);
 extern SpanSet * (union_bigint_spanset)(int64, SpanSet *);
@@ -4516,6 +5611,7 @@ extern SpanSet * (union_set_span)(const Set *, const Span *);
 extern SpanSet * (union_set_spanset)(const Set *, const SpanSet *);
 extern Set * (union_set_text)(const Set *, const text *);
 extern Set * (union_set_timestamptz)(const Set *, TimestampTz);
+extern Set * (union_set_value)(const Set *, Datum);
 extern SpanSet * (union_span_bigint)(const Span *, int64);
 extern SpanSet * (union_span_date)(const Span *, DateADT);
 extern SpanSet * (union_span_float)(const Span *, double);
@@ -4524,6 +5620,7 @@ extern SpanSet * (union_span_set)(const Span *, const Set *);
 extern SpanSet * (union_span_span)(const Span *, const Span *);
 extern SpanSet * (union_span_spanset)(const Span *, const SpanSet *);
 extern SpanSet * (union_span_timestamptz)(const Span *, TimestampTz);
+extern SpanSet * (union_span_value)(const Span *, Datum);
 extern SpanSet * (union_spanset_bigint)(const SpanSet *, int64);
 extern SpanSet * (union_spanset_date)(const SpanSet *, DateADT);
 extern SpanSet * (union_spanset_float)(const SpanSet *, double);
@@ -4532,6 +5629,7 @@ extern SpanSet * (union_spanset_set)(const SpanSet *, const Set *);
 extern SpanSet * (union_spanset_span)(const SpanSet *, const Span *);
 extern SpanSet * (union_spanset_spanset)(const SpanSet *, const SpanSet *);
 extern SpanSet * (union_spanset_timestamptz)(const SpanSet *, TimestampTz);
+extern SpanSet * (union_spanset_value)(const SpanSet *, Datum);
 extern STBox * (union_stbox_stbox)(const STBox *, const STBox *, bool);
 extern TBox * (union_tbox_tbox)(const TBox *, const TBox *, bool);
 extern Set * (union_text_set)(const text *, const Set *);
@@ -4539,70 +5637,23 @@ extern Set * (union_timestamptz_set)(TimestampTz, const Set *);
 extern SpanSet * (union_timestamptz_span)(TimestampTz, const Span *);
 extern SpanSet * (union_timestamptz_spanset)(TimestampTz, SpanSet *);
 extern TPCBox * (union_tpcbox_tpcbox)(const TPCBox *, const TPCBox *, bool);
+extern Set * (union_value_set)(Datum, const Set *);
+extern SpanSet * (union_value_span)(Datum, const Span *);
+extern SpanSet * (union_value_spanset)(Datum, const SpanSet *);
+extern text * (unistr)(const text *);
 extern DateADT (unix_days_to_date)(int32);
 extern TimestampTz (unix_ms_to_timestamptz)(int64);
 extern Timestamp (unix_us_to_timestamp)(int64);
 extern TimestampTz (unix_us_to_timestamptz)(int64);
+extern Set * (value_set)(Datum, MeosType);
+extern void (value_set_span)(Datum, MeosType, Span *);
+extern Span * (value_span)(Datum, MeosType);
+extern SpanSet * (value_spanset)(Datum, MeosType);
+extern Set * (value_union_transfn)(Set *, Datum, MeosType);
+extern bool (wkb_header_states_type)(MeosType);
 extern uint8 (wkb_variant_from_endian)(const char *);
 
 #include <emscripten.h>
-
-/*
- * The Datum accessors PostgreSQL declares in postgres.h.
- *
- * Whether a 64-bit value rides inside a Datum or behind a pointer is decided by
- * the pointer width: PostgreSQL sets USE_FLOAT8_BYVAL when SIZEOF_VOID_P >= 8,
- * and Datum is uintptr_t. This module builds with -sMEMORY64=1, so pointers are
- * 8 bytes and a TimestampTz or an int64 span bound rides inside the Datum
- * itself. Reading such a Datum through a pointer returns whatever the value
- * happens to address, which is how a bigint span reports a neighbour it does
- * not touch as adjacent.
- *
- * The condition below reproduces PostgreSQL's, so both widths stay correct.
- */
-#include <stdint.h>
-
-typedef double float8;
-
-#if UINTPTR_MAX > 0xFFFFFFFFu
-#define USE_FLOAT8_BYVAL 1
-#endif
-
-#ifndef PointerGetDatum
-#define PointerGetDatum(X)  ((Datum) (X))
-#endif
-
-#ifdef USE_FLOAT8_BYVAL
-
-#define DatumGetInt64(X)  ((int64) (X))
-#define Int64GetDatum(X)  ((Datum) (X))
-
-static inline Datum Float8GetDatum(float8 X) {
-    union { float8 value; int64 retval; } myunion;
-    myunion.value = X;
-    return (Datum) myunion.retval;
-}
-
-#else
-
-#define DatumGetInt64(X)  (*((int64 *) DatumGetPointer(X)))
-
-static inline Datum Int64GetDatum(int64 X) {
-    int64 *ptr = (int64 *) malloc(sizeof(int64));
-    *ptr = X;
-    return PointerGetDatum(ptr);
-}
-
-static inline Datum Float8GetDatum(float8 X) {
-    float8 *ptr = (float8 *) malloc(sizeof(float8));
-    *ptr = X;
-    return PointerGetDatum(ptr);
-}
-
-#endif
-
-#define DatumGetTimestampTz(X)  ((TimestampTz) DatumGetInt64(X))
-#define TimestampTzGetDatum(X)  Int64GetDatum(X)
 
 /* --- Error handler --- */
 /*
@@ -4741,6 +5792,14 @@ char * cstring_to_text_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+char * text_to_cstring_w(const char * txt) {
+  text *_txt_txt = cstring_to_text(txt);
+  char * _r = text_to_cstring(_txt_txt);
+  free(_txt_txt);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
 char * text_in_w(const char * str) {
   text *_t = text_in(str);
   if (!_t) return NULL;
@@ -4766,6 +5825,18 @@ int text_cmp_w(const char * txt1, const char * txt2, Oid collid) {
   free(_txt_txt1);
   free(_txt_txt2);
   return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_copy_w(const char * txt) {
+  text *_txt_txt = cstring_to_text(txt);
+  text *_t = text_copy(_txt_txt);
+  free(_txt_txt);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -13656,6 +14727,444 @@ TBox * tintbox_value_time_tiles_w(const TBox * bbox, int vsize, const Interval *
 }
 
 
+/* === meos_catalog.h === */
+
+EMSCRIPTEN_KEEPALIVE
+int temptype_subtype_w(tempSubtype subtype) {
+  return (int) temptype_subtype(subtype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int temptype_subtype_all_w(tempSubtype subtype) {
+  return (int) temptype_subtype_all(subtype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tempsubtype_parse_w(const char * str, int16 * subtype) {
+  return (int) tempsubtype_parse(str, subtype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const char * meosoper_name_w(MeosOper oper) {
+  return meosoper_name(oper);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosOper meosoper_find_w(const char * str) {
+  return meosoper_find(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosOper meosoper_from_string_w(const char * str) {
+  return meosoper_from_string(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosType meos_typeof_hexwkb_w(const char * hexwkb) {
+  return meos_typeof_hexwkb(hexwkb);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const char * meostype_name_w(MeosType type) {
+  return meostype_name(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const char * meostype_camel_name_w(MeosType type) {
+  return meostype_camel_name(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosType meostype_from_string_w(const char * name) {
+  return meostype_from_string(name);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosType temptype_basetype_w(MeosType type) {
+  return temptype_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosType settype_basetype_w(MeosType type) {
+  return settype_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosType spantype_basetype_w(MeosType type) {
+  return spantype_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosType spantype_spansettype_w(MeosType type) {
+  return spantype_spansettype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosType spansettype_spantype_w(MeosType type) {
+  return spansettype_spantype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosType basetype_spantype_w(MeosType type) {
+  return basetype_spantype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosType basetype_settype_w(MeosType type) {
+  return basetype_settype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tnumber_basetype_w(MeosType type) {
+  return (int) tnumber_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geo_basetype_w(MeosType type) {
+  return (int) geo_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int meos_basetype_w(MeosType type) {
+  return (int) meos_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int alphanum_basetype_w(MeosType type) {
+  return (int) alphanum_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_alphanum_basetype_w(MeosType type) {
+  return (int) ensure_alphanum_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int alphanum_temptype_w(MeosType type) {
+  return (int) alphanum_temptype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int time_type_w(MeosType type) {
+  return (int) time_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int set_basetype_w(MeosType type) {
+  return (int) set_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int set_type_w(MeosType type) {
+  return (int) set_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int numset_type_w(MeosType type) {
+  return (int) numset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_numset_type_w(MeosType type) {
+  return (int) ensure_numset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int timeset_type_w(MeosType type) {
+  return (int) timeset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int set_spantype_w(MeosType type) {
+  return (int) set_spantype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_set_spantype_w(MeosType type) {
+  return (int) ensure_set_spantype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int alphanumset_type_w(MeosType settype) {
+  return (int) alphanumset_type(settype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geoset_type_w(MeosType type) {
+  return (int) geoset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_geoset_type_w(MeosType type) {
+  return (int) ensure_geoset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int spatialset_type_w(MeosType type) {
+  return (int) spatialset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_spatialset_type_w(MeosType type) {
+  return (int) ensure_spatialset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int pointcloud_basetype_w(MeosType type) {
+  return (int) pointcloud_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int pointcloudset_type_w(MeosType type) {
+  return (int) pointcloudset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tpointcloud_temptype_w(MeosType type) {
+  return (int) tpointcloud_temptype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_tpointcloud_temptype_w(MeosType type) {
+  return (int) ensure_tpointcloud_temptype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_basetype_w(MeosType type) {
+  return (int) span_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_canon_basetype_w(MeosType type) {
+  return (int) span_canon_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_type_w(MeosType type) {
+  return (int) span_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int type_span_bbox_w(MeosType type) {
+  return (int) type_span_bbox(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosType type_bboxtype_w(MeosType type) {
+  return type_bboxtype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_tbox_type_w(MeosType type) {
+  return (int) span_tbox_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_span_tbox_type_w(MeosType type) {
+  return (int) ensure_span_tbox_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int numspan_basetype_w(MeosType type) {
+  return (int) numspan_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int numspan_type_w(MeosType type) {
+  return (int) numspan_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_numspan_type_w(MeosType type) {
+  return (int) ensure_numspan_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int timespan_basetype_w(MeosType type) {
+  return (int) timespan_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int timespan_type_w(MeosType type) {
+  return (int) timespan_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int spanset_type_w(MeosType type) {
+  return (int) spanset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int numspanset_type_w(MeosType type) {
+  return (int) numspanset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_numspanset_type_w(MeosType type) {
+  return (int) ensure_numspanset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int timespanset_type_w(MeosType type) {
+  return (int) timespanset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_timespanset_type_w(MeosType type) {
+  return (int) ensure_timespanset_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int temporal_type_w(MeosType type) {
+  return (int) temporal_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int temporal_basetype_w(MeosType type) {
+  return (int) temporal_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int temptype_supports_linear_w(MeosType type) {
+  return (int) temptype_supports_linear(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int basetype_byvalue_w(MeosType type) {
+  return (int) basetype_byvalue(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int basetype_varlength_w(MeosType type) {
+  return (int) basetype_varlength(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 meostype_length_w(MeosType type) {
+  return meostype_length(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int wkb_header_states_type_w(MeosType type) {
+  return (int) wkb_header_states_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int talphanum_type_w(MeosType type) {
+  return (int) talphanum_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int talpha_type_w(MeosType type) {
+  return (int) talpha_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tnumber_type_w(MeosType type) {
+  return (int) tnumber_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_tnumber_type_w(MeosType type) {
+  return (int) ensure_tnumber_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int torder_type_w(MeosType type) {
+  return (int) torder_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_torder_type_w(MeosType type) {
+  return (int) ensure_torder_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_tnumber_basetype_w(MeosType type) {
+  return (int) ensure_tnumber_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tnumber_spantype_w(MeosType type) {
+  return (int) tnumber_spantype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int spatial_basetype_w(MeosType type) {
+  return (int) spatial_basetype(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tspatial_type_w(MeosType type) {
+  return (int) tspatial_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_tspatial_type_w(MeosType type) {
+  return (int) ensure_tspatial_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tpoint_type_w(MeosType type) {
+  return (int) tpoint_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_tpoint_type_w(MeosType type) {
+  return (int) ensure_tpoint_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tgeo_type_w(MeosType type) {
+  return (int) tgeo_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_tgeo_type_w(MeosType type) {
+  return (int) ensure_tgeo_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tspatial_body_type_w(MeosType type) {
+  return (int) tspatial_body_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tgeo_type_all_w(MeosType type) {
+  return (int) tgeo_type_all(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_tgeo_type_all_w(MeosType type) {
+  return (int) ensure_tgeo_type_all(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tgeometry_type_w(MeosType type) {
+  return (int) tgeometry_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_tgeometry_type_w(MeosType type) {
+  return (int) ensure_tgeometry_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tgeodetic_type_w(MeosType type) {
+  return (int) tgeodetic_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_tgeodetic_type_w(MeosType type) {
+  return (int) ensure_tgeodetic_type(type);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_tnumber_tpoint_type_w(MeosType type) {
+  return (int) ensure_tnumber_tpoint_type(type);
+}
+
+
 /* === meos_geo.h === */
 
 EMSCRIPTEN_KEEPALIVE
@@ -18019,6 +19528,21 @@ Temporal * th3index_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+TInstant * th3indexinst_in_w(const char * str) {
+  return th3indexinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * th3indexseq_in_w(const char * str, interpType interp) {
+  return th3indexseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * th3indexseqset_in_w(const char * str) {
+  return th3indexseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Temporal * th3index_from_mfjson_w(const char * mfjson) {
   return th3index_from_mfjson(mfjson);
 }
@@ -18488,6 +20012,3754 @@ Temporal * tgeogpoint_great_circle_distance_w(const Temporal * a, const Temporal
 }
 
 
+/* === meos_internal.h === */
+
+EMSCRIPTEN_KEEPALIVE
+void * meos_alloc_w(size_t size) {
+  return meos_alloc(size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void * meos_alloc0_w(size_t size) {
+  return meos_alloc0(size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void * meos_alloc_noexit_w(size_t size) {
+  return meos_alloc_noexit(size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void * meos_realloc_w(void * ptr, size_t size) {
+  return meos_realloc(ptr, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void meos_initialize_memory_w(meos_memory_create_fn create_fn, meos_memory_aggregate_fn aggregate_fn, meos_memory_switch_fn switch_fn) {
+  meos_initialize_memory(create_fn, aggregate_fn, switch_fn);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosMemory * meos_memory_create_w(const char * name) {
+  return meos_memory_create(name);
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosMemory * meos_memory_aggregate_w() {
+  return meos_memory_aggregate();
+}
+
+EMSCRIPTEN_KEEPALIVE
+MeosMemory * meos_memory_switch_w(MeosMemory * memory) {
+  return meos_memory_switch(memory);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void meos_array_add_intl_w(MeosArray * array, void * value) {
+  meos_array_add_intl(array, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void * meos_array_get_intl_w(const MeosArray * array, int n) {
+  return meos_array_get_intl(array, n);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int meos_array_count_intl_w(const MeosArray * array) {
+  return meos_array_count_intl(array);
+}
+
+EMSCRIPTEN_KEEPALIVE
+pg_prng_state * prng_get_generation_rng_w() {
+  return prng_get_generation_rng();
+}
+
+EMSCRIPTEN_KEEPALIVE
+pg_prng_state * prng_get_aggregation_rng_w() {
+  return prng_get_aggregation_rng();
+}
+
+EMSCRIPTEN_KEEPALIVE
+double meos_random_double_w(pg_prng_state * rng) {
+  return meos_random_double(rng);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double meos_random_exponential_w(pg_prng_state * rng, double mean) {
+  return meos_random_exponential(rng, mean);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint32 meos_random_binomial20_half_w(pg_prng_state * rng) {
+  return meos_random_binomial20_half(rng);
+}
+
+EMSCRIPTEN_KEEPALIVE
+long long basetype_in_w(const char * str, MeosType basetype, int end) {
+  Datum r;
+  if (!basetype_in(str, basetype, (bool) end, &r)) return 0;
+  return (long long) r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum datum_ceil_w(Datum d) {
+  return datum_ceil(d);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum datum_degrees_w(Datum d, Datum normalize) {
+  return datum_degrees(d, normalize);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum datum_float_round_w(Datum value, Datum size) {
+  return datum_float_round(value, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum datum_floor_w(Datum d) {
+  return datum_floor(d);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint32 datum_hash_w(Datum d, MeosType basetype) {
+  return datum_hash(d, basetype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint64 datum_hash_extended_w(Datum d, MeosType basetype, uint64 seed) {
+  return datum_hash_extended(d, basetype, seed);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum datum_radians_w(Datum d) {
+  return datum_radians(d);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void floatspan_round_set_w(const Span * s, int maxdd, Span * result) {
+  floatspan_round_set(s, maxdd, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * set_in_w(const char * str, MeosType settype) {
+  return set_in(str, settype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * span_in_w(const char * str, MeosType spantype) {
+  return span_in(str, spantype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * spanset_in_w(const char * str, MeosType spantype) {
+  return spanset_in(str, spantype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * set_make_w(const Datum * values, int count, MeosType basetype, int order) {
+  return set_make(values, count, basetype, (bool) order);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * set_make_exp_w(const Datum * values, int count, int maxcount, MeosType basetype, int order) {
+  return set_make_exp(values, count, maxcount, basetype, (bool) order);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * set_make_free_w(Datum * values, int count, MeosType basetype, int order) {
+  return set_make_free(values, count, basetype, (bool) order);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * span_make_w(Datum lower, Datum upper, int lower_inc, int upper_inc, MeosType basetype) {
+  return span_make(lower, upper, (bool) lower_inc, (bool) upper_inc, basetype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void span_set_w(Datum lower, Datum upper, int lower_inc, int upper_inc, MeosType basetype, MeosType spantype, Span * s) {
+  span_set(lower, upper, (bool) lower_inc, (bool) upper_inc, basetype, spantype, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * spanset_make_exp_w(Span * spans, int count, int maxcount, int normalize, int order) {
+  return spanset_make_exp(spans, count, maxcount, (bool) normalize, (bool) order);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * spanset_make_free_w(Span * spans, int count, int normalize, int order) {
+  return spanset_make_free(spans, count, (bool) normalize, (bool) order);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint8 * set_sortkey_intl_w(const Set * s, size_t * size) {
+  return set_sortkey_intl(s, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint8 * span_sortkey_intl_w(const Span * s, size_t * size) {
+  return span_sortkey_intl(s, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint8 * spanset_sortkey_intl_w(const SpanSet * ss, size_t * size) {
+  return spanset_sortkey_intl(ss, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * set_span_w(const Set * s) {
+  return set_span(s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * set_spanset_w(const Set * s) {
+  return set_spanset(s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void value_set_span_w(Datum value, MeosType basetype, Span * s) {
+  value_set_span(value, basetype, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * value_set_w(Datum d, MeosType basetype) {
+  return value_set(d, basetype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * value_span_w(Datum d, MeosType basetype) {
+  return value_span(d, basetype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * value_spanset_w(Datum d, MeosType basetype) {
+  return value_spanset(d, basetype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum numspan_width_w(const Span * s) {
+  return numspan_width(s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum numspanset_width_w(const SpanSet * ss, int boundspan) {
+  return numspanset_width(ss, (bool) boundspan);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum set_end_value_w(const Set * s) {
+  return set_end_value(s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void set_set_subspan_w(const Set * s, int minidx, int maxidx, Span * result) {
+  set_set_subspan(s, minidx, maxidx, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void set_set_span_w(const Set * s, Span * result) {
+  set_set_span(s, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum set_start_value_w(const Set * s) {
+  return set_start_value(s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+long long set_value_n_w(const Set * s, int n) {
+  Datum r;
+  if (!set_value_n(s, n, &r)) return 0;
+  return (long long) r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum * set_vals_w(const Set * s) {
+  return set_vals(s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum * set_values_w(const Set * s, int * count) {
+  return set_values(s, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum spanset_lower_w(const SpanSet * ss) {
+  return spanset_lower(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const Span ** spanset_sps_w(const SpanSet * ss, int * count) {
+  return spanset_sps(ss, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum spanset_upper_w(const SpanSet * ss) {
+  return spanset_upper(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void datespan_set_tstzspan_w(const Span * s1, Span * s2) {
+  datespan_set_tstzspan(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void bigintspan_set_floatspan_w(const Span * s1, Span * s2) {
+  bigintspan_set_floatspan(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void bigintspan_set_intspan_w(const Span * s1, Span * s2) {
+  bigintspan_set_intspan(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void floatspan_set_bigintspan_w(const Span * s1, Span * s2) {
+  floatspan_set_bigintspan(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void floatspan_set_intspan_w(const Span * s1, Span * s2) {
+  floatspan_set_intspan(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void intspan_set_bigintspan_w(const Span * s1, Span * s2) {
+  intspan_set_bigintspan(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void intspan_set_floatspan_w(const Span * s1, Span * s2) {
+  intspan_set_floatspan(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * numset_shift_scale_w(const Set * s, Datum shift, Datum width, int hasshift, int haswidth) {
+  return numset_shift_scale(s, shift, width, (bool) hasshift, (bool) haswidth);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * tstzset_shift_scale_intl_w(const Set * s, const Interval * shift, const Interval * duration) {
+  return tstzset_shift_scale_intl(s, shift, duration);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * numspan_expand_w(const Span * s, Datum value) {
+  return numspan_expand(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * numspan_shift_scale_w(const Span * s, Datum shift, Datum width, int hasshift, int haswidth) {
+  return numspan_shift_scale(s, shift, width, (bool) hasshift, (bool) haswidth);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * tstzspan_shift_scale_intl_w(const Span * s, const Interval * shift, const Interval * duration) {
+  return tstzspan_shift_scale_intl(s, shift, duration);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * numspanset_shift_scale_w(const SpanSet * ss, Datum shift, Datum width, int hasshift, int haswidth) {
+  return numspanset_shift_scale(ss, shift, width, (bool) hasshift, (bool) haswidth);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * tstzspanset_shift_scale_intl_w(const SpanSet * ss, const Interval * shift, const Interval * duration) {
+  return tstzspanset_shift_scale_intl(ss, shift, duration);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * set_compact_w(const Set * s) {
+  return set_compact(s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void span_expand_w(const Span * s1, Span * s2) {
+  span_expand(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * super_union_span_span_w(const Span * s1, const Span * s2) {
+  return super_union_span_span(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * spanset_compact_w(const SpanSet * ss) {
+  return spanset_compact(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tbox_expand_value_w(const TBox * bbox, Datum value, MeosType basetyp) {
+  return tbox_expand_value(bbox, value, basetyp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * textcat_textset_text_common_w(const Set * s, const char * txt, int invert) {
+  text *_txt_txt = cstring_to_text(txt);
+  Set * _r = textcat_textset_text_common(s, _txt_txt, (bool) invert);
+  free(_txt_txt);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tstzspan_set_datespan_w(const Span * s1, Span * s2) {
+  tstzspan_set_datespan(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int adjacent_span_value_w(const Span * s, Datum value) {
+  return (int) adjacent_span_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int adjacent_spanset_value_w(const SpanSet * ss, Datum value) {
+  return (int) adjacent_spanset_value(ss, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int adjacent_value_spanset_w(Datum value, const SpanSet * ss) {
+  return (int) adjacent_value_spanset(value, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contained_value_set_w(Datum value, const Set * s) {
+  return (int) contained_value_set(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contained_value_span_w(Datum value, const Span * s) {
+  return (int) contained_value_span(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contained_value_spanset_w(Datum value, const SpanSet * ss) {
+  return (int) contained_value_spanset(value, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contains_set_value_w(const Set * s, Datum value) {
+  return (int) contains_set_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contains_span_value_w(const Span * s, Datum value) {
+  return (int) contains_span_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int contains_spanset_value_w(const SpanSet * ss, Datum value) {
+  return (int) contains_spanset_value(ss, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int left_set_value_w(const Set * s, Datum value) {
+  return (int) left_set_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int left_span_value_w(const Span * s, Datum value) {
+  return (int) left_span_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int left_spanset_value_w(const SpanSet * ss, Datum value) {
+  return (int) left_spanset_value(ss, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int left_value_set_w(Datum value, const Set * s) {
+  return (int) left_value_set(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int left_value_span_w(Datum value, const Span * s) {
+  return (int) left_value_span(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int left_value_spanset_w(Datum value, const SpanSet * ss) {
+  return (int) left_value_spanset(value, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overleft_set_value_w(const Set * s, Datum value) {
+  return (int) overleft_set_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overleft_span_value_w(const Span * s, Datum value) {
+  return (int) overleft_span_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overleft_spanset_value_w(const SpanSet * ss, Datum value) {
+  return (int) overleft_spanset_value(ss, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overleft_value_set_w(Datum value, const Set * s) {
+  return (int) overleft_value_set(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overleft_value_span_w(Datum value, const Span * s) {
+  return (int) overleft_value_span(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overleft_value_spanset_w(Datum value, const SpanSet * ss) {
+  return (int) overleft_value_spanset(value, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overright_set_value_w(const Set * s, Datum value) {
+  return (int) overright_set_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overright_span_value_w(const Span * s, Datum value) {
+  return (int) overright_span_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overright_spanset_value_w(const SpanSet * ss, Datum value) {
+  return (int) overright_spanset_value(ss, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overright_value_set_w(Datum value, const Set * s) {
+  return (int) overright_value_set(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overright_value_span_w(Datum value, const Span * s) {
+  return (int) overright_value_span(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int overright_value_spanset_w(Datum value, const SpanSet * ss) {
+  return (int) overright_value_spanset(value, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int right_value_set_w(Datum value, const Set * s) {
+  return (int) right_value_set(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int right_set_value_w(const Set * s, Datum value) {
+  return (int) right_set_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int right_value_span_w(Datum value, const Span * s) {
+  return (int) right_value_span(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int right_value_spanset_w(Datum value, const SpanSet * ss) {
+  return (int) right_value_spanset(value, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int right_span_value_w(const Span * s, Datum value) {
+  return (int) right_span_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int right_spanset_value_w(const SpanSet * ss, Datum value) {
+  return (int) right_spanset_value(ss, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int bbox_type_w(MeosType bboxtype) {
+  return (int) bbox_type(bboxtype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+size_t bbox_get_size_w(MeosType bboxtype) {
+  return bbox_get_size(bboxtype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int bbox_max_dims_w(MeosType bboxtype) {
+  return bbox_max_dims(bboxtype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int temporal_bbox_eq_w(const void * box1, const void * box2, MeosType temptype) {
+  return (int) temporal_bbox_eq(box1, box2, temptype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int temporal_bbox_cmp_w(const void * box1, const void * box2, MeosType temptype) {
+  return temporal_bbox_cmp(box1, box2, temptype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_bbox_temporal_compatible_w(MeosType bboxtype, const Temporal * temp) {
+  return (int) ensure_bbox_temporal_compatible(bboxtype, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_same_index_bboxtype_w(MeosType bboxtype1, MeosType bboxtype2) {
+  return (int) ensure_same_index_bboxtype(bboxtype1, bboxtype2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_index_spans_type_w(MeosType bboxtype, const Span * spans, int count) {
+  return (int) ensure_index_spans_type(bboxtype, spans, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_index_join_op_w(IndexSearchOp op) {
+  return (int) ensure_index_join_op(op);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int bbox_same_structure_w(MeosType bboxtype, const void * box1, const void * box2) {
+  return (int) bbox_same_structure(bboxtype, box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_index_op_w(MeosType bboxtype, IndexSearchOp op) {
+  return (int) ensure_index_op(bboxtype, op);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int index_op_is_valid_w(MeosType bboxtype, IndexSearchOp op, const void * bbox, const void * query) {
+  return (int) index_op_is_valid(bboxtype, op, bbox, query);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int index_op_apply_w(MeosType bboxtype, IndexSearchOp op, const void * bbox, const void * query) {
+  return (int) index_op_apply(bboxtype, op, bbox, query);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void index_query_project_w(MeosType bboxtype, const void * query, const void * bbox, void * result) {
+  index_query_project(bboxtype, query, bbox, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int index_distance_is_valid_w(MeosType bboxtype, const void * bbox, const void * query) {
+  return (int) index_distance_is_valid(bboxtype, bbox, query);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double index_distance_apply_w(MeosType bboxtype, const void * bbox, const void * query) {
+  return index_distance_apply(bboxtype, bbox, query);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ensure_index_result_w(const MeosArray * result) {
+  return (int) ensure_index_result(result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+RTree * rtree_create_w(MeosType bboxtype) {
+  return rtree_create(bboxtype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SPTree * sptree_create_w(MeosType bboxtype, SPTreeKind kind) {
+  return sptree_create(bboxtype, kind);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_search_intl_w(const RTree * rtree, IndexSearchOp op, const void * query, MeosArray * result) {
+  return rtree_search_intl(rtree, op, query, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_search_intl_w(const SPTree * sptree, IndexSearchOp op, const void * query, MeosArray * result) {
+  return sptree_search_intl(sptree, op, query, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_insert_w(RTree * rtree, void * bbox, int64 id) {
+  return (int) rtree_insert(rtree, bbox, id);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_load_w(RTree * rtree, const void * boxes, const int64 * ids, int count) {
+  return (int) rtree_load(rtree, boxes, ids, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int rtree_search_w(const RTree * rtree, IndexSearchOp op, const void * query, MeosArray * result) {
+  return rtree_search(rtree, op, query, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+RTreeNNCursor * rtree_nn_cursor_open_w(const RTree * rtree, const void * query) {
+  return rtree_nn_cursor_open(rtree, query);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_insert_w(SPTree * sptree, void * bbox, int64 id) {
+  return (int) sptree_insert(sptree, bbox, id);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_load_w(SPTree * sptree, const void * boxes, const int64 * ids, int count) {
+  return (int) sptree_load(sptree, boxes, ids, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int sptree_search_w(const SPTree * sptree, IndexSearchOp op, const void * query, MeosArray * result) {
+  return sptree_search(sptree, op, query, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SPNNCursor * sptree_nn_cursor_open_w(const SPTree * sptree, const void * query) {
+  return sptree_nn_cursor_open(sptree, query);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void * bbox_temporal_split_boxes_w(MeosType bboxtype, size_t boxsize, const Temporal * temp, int maxboxes, int * count) {
+  return bbox_temporal_split_boxes(bboxtype, boxsize, temp, maxboxes, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_contains_w(const Span * s1, const Span * s2) {
+  return (int) span_contains(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_contained_w(const Span * s1, const Span * s2) {
+  return (int) span_contained(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_overlaps_w(const Span * s1, const Span * s2) {
+  return (int) span_overlaps(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_same_w(const Span * s1, const Span * s2) {
+  return (int) span_same(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_adjacent_w(const Span * s1, const Span * s2) {
+  return (int) span_adjacent(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_contiguous_w(const Span * s1, const Span * s2) {
+  return (int) span_contiguous(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_left_w(const Span * s1, const Span * s2) {
+  return (int) span_left(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_left_gap_w(const Span * s1, const Span * s2) {
+  return (int) span_left_gap(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_right_w(const Span * s1, const Span * s2) {
+  return (int) span_right(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_overleft_w(const Span * s1, const Span * s2) {
+  return (int) span_overleft(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int span_overright_w(const Span * s1, const Span * s2) {
+  return (int) span_overright(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void bbox_union_span_span_w(const Span * s1, const Span * s2, Span * result) {
+  bbox_union_span_span(s1, s2, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int inter_span_span_w(const Span * s1, const Span * s2, Span * result) {
+  return (int) inter_span_span(s1, s2, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * intersection_set_value_w(const Set * s, Datum value) {
+  return intersection_set_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * intersection_span_value_w(const Span * s, Datum value) {
+  return intersection_span_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * intersection_spanset_value_w(const SpanSet * ss, Datum value) {
+  return intersection_spanset_value(ss, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * intersection_value_set_w(Datum value, const Set * s) {
+  return intersection_value_set(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * intersection_value_span_w(Datum value, const Span * s) {
+  return intersection_value_span(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * intersection_value_spanset_w(Datum value, const SpanSet * ss) {
+  return intersection_value_spanset(value, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int mi_span_span_w(const Span * s1, const Span * s2, Span * result) {
+  return mi_span_span(s1, s2, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * minus_set_value_w(const Set * s, Datum value) {
+  return minus_set_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * minus_span_value_w(const Span * s, Datum value) {
+  return minus_span_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * minus_spanset_value_w(const SpanSet * ss, Datum value) {
+  return minus_spanset_value(ss, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * minus_value_set_w(Datum value, const Set * s) {
+  return minus_value_set(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * minus_value_span_w(Datum value, const Span * s) {
+  return minus_value_span(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * minus_value_spanset_w(Datum value, const SpanSet * ss) {
+  return minus_value_spanset(value, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * union_set_value_w(const Set * s, Datum value) {
+  return union_set_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * union_span_value_w(const Span * s, Datum value) {
+  return union_span_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * union_spanset_value_w(const SpanSet * ss, Datum value) {
+  return union_spanset_value(ss, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * union_value_set_w(Datum value, const Set * s) {
+  return union_value_set(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * union_value_span_w(Datum value, const Span * s) {
+  return union_value_span(value, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * union_value_spanset_w(Datum value, const SpanSet * ss) {
+  return union_value_spanset(value, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum distance_set_set_w(const Set * s1, const Set * s2) {
+  return distance_set_set(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum distance_set_span_w(const Set * set, const Span * s) {
+  return distance_set_span(set, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum distance_set_spanset_w(const Set * set, const SpanSet * ss) {
+  return distance_set_spanset(set, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum distance_set_value_w(const Set * s, Datum value) {
+  return distance_set_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum distance_span_span_w(const Span * s1, const Span * s2) {
+  return distance_span_span(s1, s2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum distance_span_value_w(const Span * s, Datum value) {
+  return distance_span_value(s, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum distance_spanset_span_w(const SpanSet * ss, const Span * s) {
+  return distance_spanset_span(ss, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum distance_spanset_spanset_w(const SpanSet * ss1, const SpanSet * ss2) {
+  return distance_spanset_spanset(ss1, ss2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum distance_spanset_value_w(const SpanSet * ss, Datum value) {
+  return distance_spanset_value(ss, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum distance_value_value_w(Datum l, Datum r, MeosType basetype) {
+  return distance_value_value(l, r, basetype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * spanbase_extent_transfn_w(Span * state, Datum value, MeosType basetype) {
+  return spanbase_extent_transfn(state, value, basetype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * value_union_transfn_w(Set * state, Datum value, MeosType basetype) {
+  return value_union_transfn(state, value, basetype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * number_tstzspan_to_tbox_w(Datum d, MeosType basetype, const Span * s) {
+  return number_tstzspan_to_tbox(d, basetype, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * number_timestamptz_to_tbox_w(Datum d, MeosType basetype, long long t) {
+  return number_timestamptz_to_tbox(d, basetype, (TimestampTz) t);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tbox_set_w(const Span * s, const Span * p, TBox * bbox) {
+  tbox_set(s, p, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void float_set_tbox_w(double d, TBox * bbox) {
+  float_set_tbox(d, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void int_set_tbox_w(int i, TBox * bbox) {
+  int_set_tbox(i, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void number_set_tbox_w(Datum d, MeosType basetype, TBox * bbox) {
+  number_set_tbox(d, basetype, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * number_tbox_w(Datum value, MeosType basetype) {
+  return number_tbox(value, basetype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void numset_set_tbox_w(const Set * s, TBox * bbox) {
+  numset_set_tbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void numspan_set_tbox_w(const Span * span, TBox * bbox) {
+  numspan_set_tbox(span, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void timestamptz_set_tbox_w(long long t, TBox * bbox) {
+  timestamptz_set_tbox((TimestampTz) t, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tstzset_set_tbox_w(const Set * s, TBox * bbox) {
+  tstzset_set_tbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tstzspan_set_tbox_w(const Span * s, TBox * bbox) {
+  tstzspan_set_tbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tstzspanset_set_tbox_w(const SpanSet * ss, TBox * bbox) {
+  tstzspanset_set_tbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tbox_shift_scale_time_intl_w(const TBox * bbox, const Interval * shift, const Interval * duration) {
+  return tbox_shift_scale_time_intl(bbox, shift, duration);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tbox_shift_scale_value_w(const TBox * bbox, Datum shift, Datum width, int hasshift, int haswidth) {
+  return tbox_shift_scale_value(bbox, shift, width, (bool) hasshift, (bool) haswidth);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tbox_expand_w(const TBox * box1, TBox * box2) {
+  tbox_expand(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_contains_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_contains(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_contained_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_contained(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_overlaps_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_overlaps(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_same_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_same(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_adjacent_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_adjacent(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_contiguous_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_contiguous(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_left_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_left(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_right_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_right(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_overleft_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_overleft(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_overright_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_overright(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_before_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_before(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_after_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_after(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_overbefore_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_overbefore(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tbox_overafter_w(const TBox * box1, const TBox * box2) {
+  return (int) tbox_overafter(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int inter_tbox_tbox_w(const TBox * box1, const TBox * box2, TBox * result) {
+  return (int) inter_tbox_tbox(box1, box2, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint8 * tbox_sortkey_intl_w(const TBox * bbox, size_t * size) {
+  return tbox_sortkey_intl(bbox, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tboolinst_from_mfjson_w(json_object * mfjson) {
+  return tboolinst_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tboolinst_in_w(const char * str) {
+  return tboolinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tboolseq_from_mfjson_w(json_object * mfjson) {
+  return tboolseq_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tboolseq_in_w(const char * str, interpType interp) {
+  return tboolseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tboolseqset_from_mfjson_w(json_object * mfjson) {
+  return tboolseqset_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tboolseqset_in_w(const char * str) {
+  return tboolseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * temporal_in_w(const char * str, MeosType temptype) {
+  return temporal_in(str, temptype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tfloatinst_from_mfjson_w(json_object * mfjson) {
+  return tfloatinst_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tfloatinst_in_w(const char * str) {
+  return tfloatinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tfloatseq_from_mfjson_w(json_object * mfjson, interpType interp) {
+  return tfloatseq_from_mfjson(mfjson, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tfloatseq_in_w(const char * str, interpType interp) {
+  return tfloatseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tfloatseqset_from_mfjson_w(json_object * mfjson, interpType interp) {
+  return tfloatseqset_from_mfjson(mfjson, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tfloatseqset_in_w(const char * str) {
+  return tfloatseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_from_mfjson_w(json_object * mfjson, int spatial, int32 srid, MeosType temptype) {
+  return tinstant_from_mfjson(mfjson, (bool) spatial, srid, temptype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_in_w(const char * str, MeosType temptype) {
+  return tinstant_in(str, temptype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * tinstant_out_w(const TInstant * inst, int maxdd, size_t * size_out) {
+  return tinstant_out(inst, maxdd, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tbigintinst_from_mfjson_w(json_object * mfjson) {
+  return tbigintinst_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tbigintinst_in_w(const char * str) {
+  return tbigintinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tbigintseq_from_mfjson_w(json_object * mfjson) {
+  return tbigintseq_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tbigintseq_in_w(const char * str, interpType interp) {
+  return tbigintseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tbigintseqset_from_mfjson_w(json_object * mfjson) {
+  return tbigintseqset_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tbigintseqset_in_w(const char * str) {
+  return tbigintseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tintinst_from_mfjson_w(json_object * mfjson) {
+  return tintinst_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tintinst_in_w(const char * str) {
+  return tintinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tintseq_from_mfjson_w(json_object * mfjson) {
+  return tintseq_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tintseq_in_w(const char * str, interpType interp) {
+  return tintseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tintseqset_from_mfjson_w(json_object * mfjson) {
+  return tintseqset_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tintseqset_in_w(const char * str) {
+  return tintseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequence_from_mfjson_w(json_object * mfjson, int spatial, int32 srid, MeosType temptype, interpType interp) {
+  return tsequence_from_mfjson(mfjson, (bool) spatial, srid, temptype, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequence_in_w(const char * str, MeosType temptype, interpType interp) {
+  return tsequence_in(str, temptype, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * tsequence_out_w(const TSequence * seq, int maxdd, size_t * size_out) {
+  return tsequence_out(seq, maxdd, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_from_mfjson_w(json_object * mfjson, int spatial, int32 srid, MeosType temptype, interpType interp) {
+  return tsequenceset_from_mfjson(mfjson, (bool) spatial, srid, temptype, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_in_w(const char * str, MeosType temptype, interpType interp) {
+  return tsequenceset_in(str, temptype, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * tsequenceset_out_w(const TSequenceSet * ss, int maxdd, size_t * size_out) {
+  return tsequenceset_out(ss, maxdd, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * ttextinst_from_mfjson_w(json_object * mfjson) {
+  return ttextinst_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * ttextinst_in_w(const char * str) {
+  return ttextinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * ttextseq_from_mfjson_w(json_object * mfjson) {
+  return ttextseq_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * ttextseq_in_w(const char * str, interpType interp) {
+  return ttextseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * ttextseqset_from_mfjson_w(json_object * mfjson) {
+  return ttextseqset_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * ttextseqset_in_w(const char * str) {
+  return ttextseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tjsonbinst_from_mfjson_w(json_object * mfjson) {
+  return tjsonbinst_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tjsonbseq_from_mfjson_w(json_object * mfjson) {
+  return tjsonbseq_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tjsonbseqset_from_mfjson_w(json_object * mfjson) {
+  return tjsonbseqset_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * temporal_from_mfjson_w(const char * mfjson, MeosType temptype) {
+  return temporal_from_mfjson(mfjson, temptype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * temporal_from_base_temp_w(Datum value, MeosType temptype, const Temporal * temp) {
+  return temporal_from_base_temp(value, temptype, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_copy_w(const TInstant * inst) {
+  return tinstant_copy(inst);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_make_w(Datum value, MeosType temptype, long long t) {
+  return tinstant_make(value, temptype, (TimestampTz) t);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_make_intl_w(Datum value, MeosType temptype, long long t) {
+  return tinstant_make_intl(value, temptype, (TimestampTz) t);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_make_free_w(Datum value, MeosType temptype, long long t) {
+  return tinstant_make_free(value, temptype, (TimestampTz) t);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequence_copy_w(const TSequence * seq) {
+  return tsequence_copy(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequence_derivative_w(const TSequence * seq, int spheroid) {
+  return tsequence_derivative(seq, (bool) spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequence_from_base_temp_w(Datum value, MeosType temptype, const TSequence * seq) {
+  return tsequence_from_base_temp(value, temptype, seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequence_from_base_tstzset_w(Datum value, MeosType temptype, const Set * s) {
+  return tsequence_from_base_tstzset(value, temptype, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequence_from_base_tstzspan_w(Datum value, MeosType temptype, const Span * s, interpType interp) {
+  return tsequence_from_base_tstzspan(value, temptype, s, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequence_make_exp_w(TInstant ** instants, int count, int maxcount, int lower_inc, int upper_inc, interpType interp, int normalize) {
+  return tsequence_make_exp(instants, count, maxcount, (bool) lower_inc, (bool) upper_inc, interp, (bool) normalize);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequence_make_free_w(TInstant ** instants, int count, int lower_inc, int upper_inc, interpType interp, int normalize) {
+  return tsequence_make_free(instants, count, (bool) lower_inc, (bool) upper_inc, interp, (bool) normalize);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_copy_w(const TSequenceSet * ss) {
+  return tsequenceset_copy(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_derivative_w(const TSequenceSet * ss, int spheroid) {
+  return tsequenceset_derivative(ss, (bool) spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tseqsetarr_to_tseqset_w(TSequenceSet ** seqsets, int count, int totalseqs) {
+  return tseqsetarr_to_tseqset(seqsets, count, totalseqs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_from_base_temp_w(Datum value, MeosType temptype, const TSequenceSet * ss) {
+  return tsequenceset_from_base_temp(value, temptype, ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_from_base_tstzspanset_w(Datum value, MeosType temptype, const SpanSet * ss, interpType interp) {
+  return tsequenceset_from_base_tstzspanset(value, temptype, ss, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_make_exp_w(TSequence ** sequences, int count, int maxcount, int normalize) {
+  return tsequenceset_make_exp(sequences, count, maxcount, (bool) normalize);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_make_free_w(TSequence ** sequences, int count, int normalize) {
+  return tsequenceset_make_free(sequences, count, (bool) normalize);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void temporal_set_tstzspan_w(const Temporal * temp, Span * s) {
+  temporal_set_tstzspan(temp, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tinstant_set_tstzspan_w(const TInstant * inst, Span * s) {
+  tinstant_set_tstzspan(inst, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tnumber_set_tbox_w(const Temporal * temp, TBox * bbox) {
+  tnumber_set_tbox(temp, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tnumberinst_set_tbox_w(const TInstant * inst, TBox * bbox) {
+  tnumberinst_set_tbox(inst, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tnumberseq_set_tbox_w(const TSequence * seq, TBox * bbox) {
+  tnumberseq_set_tbox(seq, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tnumberseqset_set_tbox_w(const TSequenceSet * ss, TBox * bbox) {
+  tnumberseqset_set_tbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tsequence_set_tstzspan_w(const TSequence * seq, Span * s) {
+  tsequence_set_tstzspan(seq, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tsequenceset_set_tstzspan_w(const TSequenceSet * ss, Span * s) {
+  tsequenceset_set_tstzspan(ss, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * tinstant_spans_w(const TInstant * inst) {
+  return tinstant_spans(inst);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * tsequence_spans_w(const TSequence * seq, int * count) {
+  return tsequence_spans(seq, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * tsequenceset_spans_w(const TSequenceSet * ss, int * count) {
+  return tsequenceset_spans(ss, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * tsequence_split_n_spans_w(const TSequence * seq, int span_count, int * count) {
+  return tsequence_split_n_spans(seq, span_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * tsequenceset_split_n_spans_w(const TSequenceSet * ss, int span_count, int * count) {
+  return tsequenceset_split_n_spans(ss, span_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * tsequence_split_each_n_spans_w(const TSequence * seq, int elem_count, int * count) {
+  return tsequence_split_each_n_spans(seq, elem_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * tsequenceset_split_each_n_spans_w(const TSequenceSet * ss, int elem_count, int * count) {
+  return tsequenceset_split_each_n_spans(ss, elem_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumberinst_tboxes_w(const TInstant * inst) {
+  return tnumberinst_tboxes(inst);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumberseq_tboxes_w(const TSequence * seq, int * count) {
+  return tnumberseq_tboxes(seq, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumberseqset_tboxes_w(const TSequenceSet * ss, int * count) {
+  return tnumberseqset_tboxes(ss, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumberseq_split_n_tboxes_w(const TSequence * seq, int box_count, int * count) {
+  return tnumberseq_split_n_tboxes(seq, box_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumberseqset_split_n_tboxes_w(const TSequenceSet * ss, int box_count, int * count) {
+  return tnumberseqset_split_n_tboxes(ss, box_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumberseq_split_each_n_tboxes_w(const TSequence * seq, int elem_count, int * count) {
+  return tnumberseq_split_each_n_tboxes(seq, elem_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumberseqset_split_each_n_tboxes_w(const TSequenceSet * ss, int elem_count, int * count) {
+  return tnumberseqset_split_each_n_tboxes(ss, elem_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * temporal_spans_intl_w(const Temporal * temp, int * count) {
+  return temporal_spans_intl(temp, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * temporal_split_n_spans_intl_w(const Temporal * temp, int span_count, int * count) {
+  return temporal_split_n_spans_intl(temp, span_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * temporal_split_each_n_spans_intl_w(const Temporal * temp, int elem_count, int * count) {
+  return temporal_split_each_n_spans_intl(temp, elem_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * temporal_merge_n_spans_intl_w(const Temporal * temp, int span_count, int * count) {
+  return temporal_merge_n_spans_intl(temp, span_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * temporal_merge_each_n_spans_intl_w(const Temporal * temp, int elem_count, int * count) {
+  return temporal_merge_each_n_spans_intl(temp, elem_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * temporal_merge_query_spans_intl_w(const Temporal * temp, const Span * query, int * count) {
+  return temporal_merge_query_spans_intl(temp, query, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumber_tboxes_intl_w(const Temporal * temp, int * count) {
+  return tnumber_tboxes_intl(temp, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumber_split_n_tboxes_intl_w(const Temporal * temp, int box_count, int * count) {
+  return tnumber_split_n_tboxes_intl(temp, box_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumber_split_each_n_tboxes_intl_w(const Temporal * temp, int elem_count, int * count) {
+  return tnumber_split_each_n_tboxes_intl(temp, elem_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumber_merge_n_tboxes_intl_w(const Temporal * temp, int box_count, int * count) {
+  return tnumber_merge_n_tboxes_intl(temp, box_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumber_merge_each_n_tboxes_intl_w(const Temporal * temp, int elem_count, int * count) {
+  return tnumber_merge_each_n_tboxes_intl(temp, elem_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumber_merge_query_tboxes_intl_w(const Temporal * temp, const TBox * query, int * count) {
+  return tnumber_merge_query_tboxes_intl(temp, query, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant * temporal_end_inst_w(const Temporal * temp) {
+  return temporal_end_inst(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum temporal_end_value_w(const Temporal * temp) {
+  return temporal_end_value(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant * temporal_inst_n_w(const Temporal * temp, int n) {
+  return temporal_inst_n(temp, n);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant ** temporal_insts_p_w(const Temporal * temp, int * count) {
+  return temporal_insts_p(temp, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant * temporal_max_inst_p_w(const Temporal * temp) {
+  return temporal_max_inst_p(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum temporal_max_value_w(const Temporal * temp) {
+  return temporal_max_value(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant * temporal_min_inst_p_w(const Temporal * temp) {
+  return temporal_min_inst_p(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum temporal_min_value_w(const Temporal * temp) {
+  return temporal_min_value(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TSequence ** temporal_sequences_p_w(const Temporal * temp, int * count) {
+  return temporal_sequences_p(temp, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void temporal_set_bbox_w(const Temporal * temp, void * bbox) {
+  temporal_set_bbox(temp, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant * temporal_start_inst_w(const Temporal * temp) {
+  return temporal_start_inst(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum temporal_start_value_w(const Temporal * temp) {
+  return temporal_start_value(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum * temporal_values_p_w(const Temporal * temp, int * count) {
+  return temporal_values_p(temp, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+long long temporal_value_n_w(const Temporal * temp, int n) {
+  Datum r;
+  if (!temporal_value_n(temp, n, &r)) return 0;
+  return (long long) r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum * temporal_values_w(const Temporal * temp, int * count) {
+  return temporal_values(temp, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint32 tinstant_hash_w(const TInstant * inst) {
+  return tinstant_hash(inst);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint64 tinstant_hash_extended_w(const TInstant * inst, uint64 seed) {
+  return tinstant_hash_extended(inst, seed);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant ** tinstant_insts_w(const TInstant * inst, int * count) {
+  return tinstant_insts(inst, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tinstant_set_bbox_w(const TInstant * inst, void * bbox) {
+  tinstant_set_bbox(inst, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * tinstant_time_w(const TInstant * inst) {
+  return tinstant_time(inst);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TimestampTz * tinstant_timestamps_w(const TInstant * inst, int * count) {
+  return tinstant_timestamps(inst, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum tinstant_value_p_w(const TInstant * inst) {
+  return tinstant_value_p(inst);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum tinstant_value_w(const TInstant * inst) {
+  return tinstant_value(inst);
+}
+
+EMSCRIPTEN_KEEPALIVE
+long long tinstant_value_at_timestamptz_w(const TInstant * inst, long long t) {
+  Datum r;
+  if (!tinstant_value_at_timestamptz(inst, (TimestampTz) t, &r)) return 0;
+  return (long long) r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum * tinstant_values_p_w(const TInstant * inst, int * count) {
+  return tinstant_values_p(inst, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tnumber_set_span_w(const Temporal * temp, Span * s) {
+  tnumber_set_span(temp, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * tnumberinst_valuespans_w(const TInstant * inst) {
+  return tnumberinst_valuespans(inst);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double tnumberseq_avg_val_w(const TSequence * seq) {
+  return tnumberseq_avg_val(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * tnumberseq_valuespans_w(const TSequence * seq) {
+  return tnumberseq_valuespans(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double tnumberseqset_avg_val_w(const TSequenceSet * ss) {
+  return tnumberseqset_avg_val(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * tnumberseqset_valuespans_w(const TSequenceSet * ss) {
+  return tnumberseqset_valuespans(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Interval * tsequence_duration_w(const TSequence * seq) {
+  return tsequence_duration(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+long long tsequence_end_timestamptz_w(const TSequence * seq) {
+  return tsequence_end_timestamptz(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint32 tsequence_hash_w(const TSequence * seq) {
+  return tsequence_hash(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint64 tsequence_hash_extended_w(const TSequence * seq, uint64 seed) {
+  return tsequence_hash_extended(seq, seed);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant ** tsequence_insts_p_w(const TSequence * seq, int * count) {
+  return tsequence_insts_p(seq, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant * tsequence_max_inst_p_w(const TSequence * seq) {
+  return tsequence_max_inst_p(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum tsequence_max_val_w(const TSequence * seq) {
+  return tsequence_max_val(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant * tsequence_min_inst_p_w(const TSequence * seq) {
+  return tsequence_min_inst_p(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum tsequence_min_val_w(const TSequence * seq) {
+  return tsequence_min_val(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence ** tsequence_segments_w(const TSequence * seq, int * count) {
+  return tsequence_segments(seq, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TSequence ** tsequence_seqs_w(const TSequence * seq, int * count) {
+  return tsequence_seqs(seq, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+long long tsequence_start_timestamptz_w(const TSequence * seq) {
+  return tsequence_start_timestamptz(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * tsequence_time_w(const TSequence * seq) {
+  return tsequence_time(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TimestampTz * tsequence_timestamps_w(const TSequence * seq, int * count) {
+  return tsequence_timestamps(seq, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+long long tsequence_value_at_timestamptz_w(const TSequence * seq, long long t, int strict) {
+  Datum r;
+  if (!tsequence_value_at_timestamptz(seq, (TimestampTz) t, (bool) strict, &r)) return 0;
+  return (long long) r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum * tsequence_values_p_w(const TSequence * seq, int * count) {
+  return tsequence_values_p(seq, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Interval * tsequenceset_duration_w(const TSequenceSet * ss, int boundspan) {
+  return tsequenceset_duration(ss, (bool) boundspan);
+}
+
+EMSCRIPTEN_KEEPALIVE
+long long tsequenceset_end_timestamptz_w(const TSequenceSet * ss) {
+  return tsequenceset_end_timestamptz(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint32 tsequenceset_hash_w(const TSequenceSet * ss) {
+  return tsequenceset_hash(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint64 tsequenceset_hash_extended_w(const TSequenceSet * ss, uint64 seed) {
+  return tsequenceset_hash_extended(ss, seed);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant * tsequenceset_inst_n_w(const TSequenceSet * ss, int n) {
+  return tsequenceset_inst_n(ss, n);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant ** tsequenceset_insts_p_w(const TSequenceSet * ss, int * count) {
+  return tsequenceset_insts_p(ss, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant * tsequenceset_max_inst_p_w(const TSequenceSet * ss) {
+  return tsequenceset_max_inst_p(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum tsequenceset_max_val_w(const TSequenceSet * ss) {
+  return tsequenceset_max_val(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TInstant * tsequenceset_min_inst_p_w(const TSequenceSet * ss) {
+  return tsequenceset_min_inst_p(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum tsequenceset_min_val_w(const TSequenceSet * ss) {
+  return tsequenceset_min_val(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tsequenceset_num_instants_w(const TSequenceSet * ss) {
+  return tsequenceset_num_instants(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tsequenceset_num_timestamps_w(const TSequenceSet * ss) {
+  return tsequenceset_num_timestamps(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence ** tsequenceset_segments_w(const TSequenceSet * ss, int * count) {
+  return tsequenceset_segments(ss, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+const TSequence ** tsequenceset_sequences_p_w(const TSequenceSet * ss) {
+  return tsequenceset_sequences_p(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+long long tsequenceset_start_timestamptz_w(const TSequenceSet * ss) {
+  return tsequenceset_start_timestamptz(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet * tsequenceset_time_w(const TSequenceSet * ss) {
+  return tsequenceset_time(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tsequenceset_timestamptz_n_w(const TSequenceSet * ss, int n, long long *_out) {
+  TimestampTz r;
+  if (!tsequenceset_timestamptz_n(ss, n, &r)) return 0;
+  *_out = (long long) r;
+  return 1;
+}
+
+EMSCRIPTEN_KEEPALIVE
+TimestampTz * tsequenceset_timestamps_w(const TSequenceSet * ss, int * count) {
+  return tsequenceset_timestamps(ss, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+long long tsequenceset_value_at_timestamptz_w(const TSequenceSet * ss, long long t, int strict) {
+  Datum r;
+  if (!tsequenceset_value_at_timestamptz(ss, (TimestampTz) t, (bool) strict, &r)) return 0;
+  return (long long) r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+long long tsequenceset_value_n_w(const TSequenceSet * ss, int n) {
+  Datum r;
+  if (!tsequenceset_value_n(ss, n, &r)) return 0;
+  return (long long) r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+long long tsequenceset_value_n_p_w(const TSequenceSet * ss, int n) {
+  Datum r;
+  if (!tsequenceset_value_n_p(ss, n, &r)) return 0;
+  return (long long) r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum * tsequenceset_values_p_w(const TSequenceSet * ss, int * count) {
+  return tsequenceset_values_p(ss, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void temporal_restart_w(Temporal * temp, int count) {
+  temporal_restart(temp, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * temporal_tsequence_w(const Temporal * temp, interpType interp) {
+  return temporal_tsequence(temp, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * temporal_tsequenceset_w(const Temporal * temp, interpType interp) {
+  return temporal_tsequenceset(temp, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SpanSet ** temporal_unnest_w(const Temporal * temp, Datum ** values, int * count) {
+  return temporal_unnest(temp, values, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_shift_time_w(const TInstant * inst, const Interval * interv) {
+  return tinstant_shift_time(inst, interv);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tinstant_as_tsequence_w(const TInstant * inst, interpType interp) {
+  return tinstant_as_tsequence(inst, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tinstant_to_tsequence_free_w(TInstant * inst, interpType interp) {
+  return tinstant_to_tsequence_free(inst, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tinstant_as_tsequenceset_w(const TInstant * inst, interpType interp) {
+  return tinstant_as_tsequenceset(inst, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * temporal_shift_scale_time_intl_w(const Temporal * temp, const Interval * shift, const Interval * duration) {
+  return temporal_shift_scale_time_intl(temp, shift, duration);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tnumber_shift_scale_value_w(const Temporal * temp, Datum shift, Datum width, int hasshift, int haswidth) {
+  return tnumber_shift_scale_value(temp, shift, width, (bool) hasshift, (bool) haswidth);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tnumberinst_shift_value_w(const TInstant * inst, Datum shift) {
+  return tnumberinst_shift_value(inst, shift);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tnumberseq_shift_scale_value_w(const TSequence * seq, Datum shift, Datum width, int hasshift, int haswidth) {
+  return tnumberseq_shift_scale_value(seq, shift, width, (bool) hasshift, (bool) haswidth);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tnumberseqset_shift_scale_value_w(const TSequenceSet * ss, Datum start, Datum width, int hasshift, int haswidth) {
+  return tnumberseqset_shift_scale_value(ss, start, width, (bool) hasshift, (bool) haswidth);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tsequence_restart_w(TSequence * seq, int count) {
+  tsequence_restart(seq, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequence_set_interp_w(const TSequence * seq, interpType interp) {
+  return tsequence_set_interp(seq, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequence_shift_scale_time_w(const TSequence * seq, const Interval * shift, const Interval * duration) {
+  return tsequence_shift_scale_time(seq, shift, duration);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequence_subseq_w(const TSequence * seq, int origin, int to, int lower_inc, int upper_inc) {
+  return tsequence_subseq(seq, origin, to, (bool) lower_inc, (bool) upper_inc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tsequence_as_tinstant_w(const TSequence * seq) {
+  return tsequence_as_tinstant(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequence_as_tsequenceset_w(const TSequence * seq) {
+  return tsequence_as_tsequenceset(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequence_to_tsequenceset_free_w(TSequence * seq) {
+  return tsequence_to_tsequenceset_free(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequence_to_tsequenceset_interp_w(const TSequence * seq, interpType interp) {
+  return tsequence_to_tsequenceset_interp(seq, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tsequenceset_restart_w(TSequenceSet * ss, int count) {
+  tsequenceset_restart(ss, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequenceset_set_interp_w(const TSequenceSet * ss, interpType interp) {
+  return tsequenceset_set_interp(ss, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_shift_scale_time_w(const TSequenceSet * ss, const Interval * start, const Interval * duration) {
+  return tsequenceset_shift_scale_time(ss, start, duration);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequenceset_to_discrete_w(const TSequenceSet * ss) {
+  return tsequenceset_to_discrete(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_to_linear_w(const TSequenceSet * ss) {
+  return tsequenceset_to_linear(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_to_step_w(const TSequenceSet * ss) {
+  return tsequenceset_to_step(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tsequenceset_as_tinstant_w(const TSequenceSet * ss) {
+  return tsequenceset_as_tinstant(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequenceset_as_tsequence_w(const TSequenceSet * ss) {
+  return tsequenceset_as_tsequence(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tinstant_merge_w(const TInstant * inst1, const TInstant * inst2) {
+  return tinstant_merge(inst1, inst2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tinstant_merge_array_w(TInstant ** instants, int count) {
+  return tinstant_merge_array(instants, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequence_append_tinstant_w(TSequence * seq, const TInstant * inst, double maxdist, const Interval * maxt, int expand) {
+  return tsequence_append_tinstant(seq, inst, maxdist, maxt, (bool) expand);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequence_append_tsequence_w(const TSequence * seq1, const TSequence * seq2, int expand) {
+  return tsequence_append_tsequence(seq1, seq2, (bool) expand);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequence_delete_timestamptz_w(const TSequence * seq, long long t, int connect) {
+  return tsequence_delete_timestamptz(seq, (TimestampTz) t, (bool) connect);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequence_delete_tstzset_w(const TSequence * seq, const Set * s, int connect) {
+  return tsequence_delete_tstzset(seq, s, (bool) connect);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequence_delete_tstzspan_w(const TSequence * seq, const Span * s, int connect) {
+  return tsequence_delete_tstzspan(seq, s, (bool) connect);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequence_delete_tstzspanset_w(const TSequence * seq, const SpanSet * ss, int connect) {
+  return tsequence_delete_tstzspanset(seq, ss, (bool) connect);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequence_insert_w(const TSequence * seq1, const TSequence * seq2, int connect) {
+  return tsequence_insert(seq1, seq2, (bool) connect);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequence_merge_w(const TSequence * seq1, const TSequence * seq2) {
+  return tsequence_merge(seq1, seq2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequence_merge_array_w(TSequence ** sequences, int count) {
+  return tsequence_merge_array(sequences, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_append_tinstant_w(TSequenceSet * ss, const TInstant * inst, double maxdist, const Interval * maxt, int expand) {
+  return tsequenceset_append_tinstant(ss, inst, maxdist, maxt, (bool) expand);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_append_tsequence_w(TSequenceSet * ss, const TSequence * seq, int expand) {
+  return tsequenceset_append_tsequence(ss, seq, (bool) expand);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_delete_timestamptz_w(const TSequenceSet * ss, long long t) {
+  return tsequenceset_delete_timestamptz(ss, (TimestampTz) t);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_delete_tstzset_w(const TSequenceSet * ss, const Set * s) {
+  return tsequenceset_delete_tstzset(ss, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_delete_tstzspan_w(const TSequenceSet * ss, const Span * s) {
+  return tsequenceset_delete_tstzspan(ss, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_delete_tstzspanset_w(const TSequenceSet * ss, const SpanSet * ps) {
+  return tsequenceset_delete_tstzspanset(ss, ps);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_insert_w(const TSequenceSet * ss1, const TSequenceSet * ss2) {
+  return tsequenceset_insert(ss1, ss2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_merge_w(const TSequenceSet * ss1, const TSequenceSet * ss2) {
+  return tsequenceset_merge(ss1, ss2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_merge_array_w(TSequenceSet ** seqsets, int count) {
+  return tsequenceset_merge_array(seqsets, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tsequence_expand_bbox_w(TSequence * seq, const TInstant * inst) {
+  tsequence_expand_bbox(seq, inst);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tsequence_set_bbox_w(const TSequence * seq, void * bbox) {
+  tsequence_set_bbox(seq, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tsequenceset_expand_bbox_w(TSequenceSet * ss, const TSequence * seq) {
+  tsequenceset_expand_bbox(ss, seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tsequenceset_set_bbox_w(const TSequenceSet * ss, void * bbox) {
+  tsequenceset_set_bbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tcontseq_after_timestamptz_w(const TSequence * seq, long long t, int strict) {
+  return tcontseq_after_timestamptz(seq, (TimestampTz) t, (bool) strict);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tcontseq_before_timestamptz_w(const TSequence * seq, long long t, int strict) {
+  return tcontseq_before_timestamptz(seq, (TimestampTz) t, (bool) strict);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tcontseq_restrict_minmax_w(const TSequence * seq, int min, int atfunc) {
+  return tcontseq_restrict_minmax(seq, (bool) min, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tdiscseq_after_timestamptz_w(const TSequence * seq, long long t, int strict) {
+  return tdiscseq_after_timestamptz(seq, (TimestampTz) t, (bool) strict);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tdiscseq_before_timestamptz_w(const TSequence * seq, long long t, int strict) {
+  return tdiscseq_before_timestamptz(seq, (TimestampTz) t, (bool) strict);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tdiscseq_restrict_minmax_w(const TSequence * seq, int min, int atfunc) {
+  return tdiscseq_restrict_minmax(seq, (bool) min, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int temporal_bbox_restrict_set_w(const Temporal * temp, const Set * set) {
+  return (int) temporal_bbox_restrict_set(temp, set);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * temporal_restrict_minmax_w(const Temporal * temp, int min, int atfunc) {
+  return temporal_restrict_minmax(temp, (bool) min, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * temporal_restrict_timestamptz_w(const Temporal * temp, long long t, int atfunc) {
+  return temporal_restrict_timestamptz(temp, (TimestampTz) t, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * temporal_restrict_tstzset_w(const Temporal * temp, const Set * s, int atfunc) {
+  return temporal_restrict_tstzset(temp, s, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * temporal_restrict_tstzspan_w(const Temporal * temp, const Span * s, int atfunc) {
+  return temporal_restrict_tstzspan(temp, s, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * temporal_restrict_tstzspanset_w(const Temporal * temp, const SpanSet * ss, int atfunc) {
+  return temporal_restrict_tstzspanset(temp, ss, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * temporal_restrict_value_w(const Temporal * temp, Datum value, int atfunc) {
+  return temporal_restrict_value(temp, value, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * temporal_restrict_values_w(const Temporal * temp, const Set * set, int atfunc) {
+  return temporal_restrict_values(temp, set, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int temporal_value_at_timestamptz_w(const Temporal * temp, long long t, int strict, unsigned long long *_out) {
+  Datum r;
+  if (!temporal_value_at_timestamptz(temp, (TimestampTz) t, (bool) strict, &r)) return 0;
+  *_out = (unsigned long long) r;
+  return 1;
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_after_timestamptz_w(const TInstant * inst, long long t, int strict) {
+  return tinstant_after_timestamptz(inst, (TimestampTz) t, (bool) strict);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_before_timestamptz_w(const TInstant * inst, long long t, int strict) {
+  return tinstant_before_timestamptz(inst, (TimestampTz) t, (bool) strict);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_restrict_tstzspan_w(const TInstant * inst, const Span * period, int atfunc) {
+  return tinstant_restrict_tstzspan(inst, period, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_restrict_tstzspanset_w(const TInstant * inst, const SpanSet * ss, int atfunc) {
+  return tinstant_restrict_tstzspanset(inst, ss, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_restrict_timestamptz_w(const TInstant * inst, long long t, int atfunc) {
+  return tinstant_restrict_timestamptz(inst, (TimestampTz) t, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_restrict_tstzset_w(const TInstant * inst, const Set * s, int atfunc) {
+  return tinstant_restrict_tstzset(inst, s, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_restrict_value_w(const TInstant * inst, Datum value, int atfunc) {
+  return tinstant_restrict_value(inst, value, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tinstant_restrict_values_w(const TInstant * inst, const Set * set, int atfunc) {
+  return tinstant_restrict_values(inst, set, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tnumber_restrict_span_w(const Temporal * temp, const Span * span, int atfunc) {
+  return tnumber_restrict_span(temp, span, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tnumber_restrict_spanset_w(const Temporal * temp, const SpanSet * ss, int atfunc) {
+  return tnumber_restrict_spanset(temp, ss, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tnumberinst_restrict_span_w(const TInstant * inst, const Span * span, int atfunc) {
+  return tnumberinst_restrict_span(inst, span, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tnumberinst_restrict_spanset_w(const TInstant * inst, const SpanSet * ss, int atfunc) {
+  return tnumberinst_restrict_spanset(inst, ss, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tnumberseqset_restrict_span_w(const TSequenceSet * ss, const Span * span, int atfunc) {
+  return tnumberseqset_restrict_span(ss, span, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tnumberseqset_restrict_spanset_w(const TSequenceSet * ss, const SpanSet * spanset, int atfunc) {
+  return tnumberseqset_restrict_spanset(ss, spanset, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tsequence_at_timestamptz_w(const TSequence * seq, long long t) {
+  return tsequence_at_timestamptz(seq, (TimestampTz) t);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequence_restrict_tstzspan_w(const TSequence * seq, const Span * s, int atfunc) {
+  return tsequence_restrict_tstzspan(seq, s, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequence_restrict_tstzspanset_w(const TSequence * seq, const SpanSet * ss, int atfunc) {
+  return tsequence_restrict_tstzspanset(seq, ss, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_after_timestamptz_w(const TSequenceSet * ss, long long t, int strict) {
+  return tsequenceset_after_timestamptz(ss, (TimestampTz) t, (bool) strict);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_before_timestamptz_w(const TSequenceSet * ss, long long t, int strict) {
+  return tsequenceset_before_timestamptz(ss, (TimestampTz) t, (bool) strict);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_restrict_minmax_w(const TSequenceSet * ss, int min, int atfunc) {
+  return tsequenceset_restrict_minmax(ss, (bool) min, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_restrict_tstzspan_w(const TSequenceSet * ss, const Span * s, int atfunc) {
+  return tsequenceset_restrict_tstzspan(ss, s, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_restrict_tstzspanset_w(const TSequenceSet * ss, const SpanSet * ps, int atfunc) {
+  return tsequenceset_restrict_tstzspanset(ss, ps, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequenceset_restrict_timestamptz_w(const TSequenceSet * ss, long long t, int atfunc) {
+  return tsequenceset_restrict_timestamptz(ss, (TimestampTz) t, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tsequenceset_restrict_tstzset_w(const TSequenceSet * ss, const Set * s, int atfunc) {
+  return tsequenceset_restrict_tstzset(ss, s, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_restrict_value_w(const TSequenceSet * ss, Datum value, int atfunc) {
+  return tsequenceset_restrict_value(ss, value, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_restrict_values_w(const TSequenceSet * ss, const Set * s, int atfunc) {
+  return tsequenceset_restrict_values(ss, s, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tinstant_cmp_w(const TInstant * inst1, const TInstant * inst2) {
+  return tinstant_cmp(inst1, inst2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint8 * temporal_sortkey_intl_w(const Temporal * temp, size_t * size) {
+  return temporal_sortkey_intl(temp, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tinstant_eq_w(const TInstant * inst1, const TInstant * inst2) {
+  return (int) tinstant_eq(inst1, inst2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tsequence_cmp_w(const TSequence * seq1, const TSequence * seq2) {
+  return tsequence_cmp(seq1, seq2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tsequence_eq_w(const TSequence * seq1, const TSequence * seq2) {
+  return (int) tsequence_eq(seq1, seq2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tsequenceset_cmp_w(const TSequenceSet * ss1, const TSequenceSet * ss2) {
+  return tsequenceset_cmp(ss1, ss2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tsequenceset_eq_w(const TSequenceSet * ss1, const TSequenceSet * ss2) {
+  return (int) tsequenceset_eq(ss1, ss2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_eq_base_temporal_w(Datum value, const Temporal * temp) {
+  return always_eq_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_eq_temporal_base_w(const Temporal * temp, Datum value) {
+  return always_eq_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_ne_base_temporal_w(Datum value, const Temporal * temp) {
+  return always_ne_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_ne_temporal_base_w(const Temporal * temp, Datum value) {
+  return always_ne_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_ge_base_temporal_w(Datum value, const Temporal * temp) {
+  return always_ge_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_ge_temporal_base_w(const Temporal * temp, Datum value) {
+  return always_ge_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_gt_base_temporal_w(Datum value, const Temporal * temp) {
+  return always_gt_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_gt_temporal_base_w(const Temporal * temp, Datum value) {
+  return always_gt_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_le_base_temporal_w(Datum value, const Temporal * temp) {
+  return always_le_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_le_temporal_base_w(const Temporal * temp, Datum value) {
+  return always_le_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_lt_base_temporal_w(Datum value, const Temporal * temp) {
+  return always_lt_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int always_lt_temporal_base_w(const Temporal * temp, Datum value) {
+  return always_lt_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_eq_base_temporal_w(Datum value, const Temporal * temp) {
+  return ever_eq_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_eq_temporal_base_w(const Temporal * temp, Datum value) {
+  return ever_eq_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_ne_base_temporal_w(Datum value, const Temporal * temp) {
+  return ever_ne_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_ne_temporal_base_w(const Temporal * temp, Datum value) {
+  return ever_ne_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_ge_base_temporal_w(Datum value, const Temporal * temp) {
+  return ever_ge_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_ge_temporal_base_w(const Temporal * temp, Datum value) {
+  return ever_ge_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_gt_base_temporal_w(Datum value, const Temporal * temp) {
+  return ever_gt_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_gt_temporal_base_w(const Temporal * temp, Datum value) {
+  return ever_gt_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_le_base_temporal_w(Datum value, const Temporal * temp) {
+  return ever_le_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_le_temporal_base_w(const Temporal * temp, Datum value) {
+  return ever_le_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_lt_base_temporal_w(Datum value, const Temporal * temp) {
+  return ever_lt_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ever_lt_temporal_base_w(const Temporal * temp, Datum value) {
+  return ever_lt_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * teq_base_temporal_w(Datum value, const Temporal * temp) {
+  return teq_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * teq_temporal_base_w(const Temporal * temp, Datum value) {
+  return teq_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tne_base_temporal_w(Datum value, const Temporal * temp) {
+  return tne_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tne_temporal_base_w(const Temporal * temp, Datum value) {
+  return tne_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tlt_base_temporal_w(Datum value, const Temporal * temp) {
+  return tlt_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tlt_temporal_base_w(const Temporal * temp, Datum value) {
+  return tlt_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tle_base_temporal_w(Datum value, const Temporal * temp) {
+  return tle_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tle_temporal_base_w(const Temporal * temp, Datum value) {
+  return tle_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tgt_base_temporal_w(Datum value, const Temporal * temp) {
+  return tgt_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tgt_temporal_base_w(const Temporal * temp, Datum value) {
+  return tgt_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tge_base_temporal_w(Datum value, const Temporal * temp) {
+  return tge_base_temporal(value, temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tge_temporal_base_w(const Temporal * temp, Datum value) {
+  return tge_temporal_base(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tnumberinst_abs_w(const TInstant * inst) {
+  return tnumberinst_abs(inst);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double tnumberinst_distance_w(const TInstant * inst1, const TInstant * inst2) {
+  return tnumberinst_distance(inst1, inst2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tnumberseq_abs_w(const TSequence * seq) {
+  return tnumberseq_abs(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tnumberseq_angular_difference_w(const TSequence * seq) {
+  return tnumberseq_angular_difference(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tnumberseq_delta_value_w(const TSequence * seq) {
+  return tnumberseq_delta_value(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tnumberseqset_abs_w(const TSequenceSet * ss) {
+  return tnumberseqset_abs(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tnumberseqset_angular_difference_w(const TSequenceSet * ss) {
+  return tnumberseqset_angular_difference(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tnumberseqset_delta_value_w(const TSequenceSet * ss) {
+  return tnumberseqset_delta_value(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tdistance_tnumber_number_w(const Temporal * temp, Datum value) {
+  return tdistance_tnumber_number(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum nad_tbox_tbox_intl_w(const TBox * box1, const TBox * box2) {
+  return nad_tbox_tbox_intl(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum nad_tnumber_number_w(const Temporal * temp, Datum value) {
+  return nad_tnumber_number(temp, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum nad_tnumber_tbox_w(const Temporal * temp, const TBox * bbox) {
+  return nad_tnumber_tbox(temp, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum nad_numspan_tbox_w(const Span * s, const TBox * bbox) {
+  return nad_numspan_tbox(s, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum nad_tnumber_numspan_w(const Temporal * temp, const Span * s) {
+  return nad_tnumber_numspan(temp, s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum nad_tnumber_tnumber_w(const Temporal * temp1, const Temporal * temp2) {
+  return nad_tnumber_tnumber(temp1, temp2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double tnumberseq_integral_w(const TSequence * seq) {
+  return tnumberseq_integral(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double tnumberseq_twavg_w(const TSequence * seq) {
+  return tnumberseq_twavg(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double tnumberseqset_integral_w(const TSequenceSet * ss) {
+  return tnumberseqset_integral(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double tnumberseqset_twavg_w(const TSequenceSet * ss) {
+  return tnumberseqset_twavg(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * temporal_compact_w(const Temporal * temp) {
+  return temporal_compact(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tsequence_compact_w(const TSequence * seq) {
+  return tsequence_compact(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tsequenceset_compact_w(const TSequenceSet * ss) {
+  return tsequenceset_compact(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SkipList * temporal_skiplist_make_w() {
+  return temporal_skiplist_make();
+}
+
+EMSCRIPTEN_KEEPALIVE
+SkipList * skiplist_make_w(size_t key_size, size_t value_size, int (*comp_fn)(void *, void *), void *(*merge_fn)(void *, void *)) {
+  return skiplist_make(key_size, value_size, comp_fn, merge_fn);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int skiplist_search_w(SkipList * list, void * key, void * value) {
+  return skiplist_search(list, key, value);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void skiplist_splice_w(SkipList * list, void ** keys, void ** values, int count, datum_func2 aggfunc, int crossings, SkipListType sktype) {
+  skiplist_splice(list, keys, values, count, aggfunc, (bool) crossings, sktype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void temporal_skiplist_splice_w(SkipList * list, void ** values, int count, datum_func2 aggfunc, int crossings) {
+  temporal_skiplist_splice(list, values, count, aggfunc, (bool) crossings);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void ** skiplist_values_w(SkipList * list) {
+  return skiplist_values(list);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void ** skiplist_keys_values_w(SkipList * list, void ** values) {
+  return skiplist_keys_values(list, values);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SkipList * skiplist_copy_w(const SkipList * list) {
+  return skiplist_copy(list);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * span_bins_w(const Span * s, Datum vsize, Datum vorigin, int border_inc, int * count) {
+  return span_bins(s, vsize, vorigin, (bool) border_inc, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * spanset_bins_w(const SpanSet * ss, Datum vsize, Datum vorigin, int border_inc, int * count) {
+  return spanset_bins(ss, vsize, vorigin, (bool) border_inc, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * temporal_time_bins_intl_w(const Temporal * temp, const Interval * duration, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  Span * _r = temporal_time_bins_intl(temp, duration, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+Span * tnumber_value_bins_w(const Temporal * temp, Datum vsize, Datum vorigin, int border_inc, int * count) {
+  return tnumber_value_bins(temp, vsize, vorigin, (bool) border_inc, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tnumber_value_time_boxes_w(const Temporal * temp, Datum vsize, const Interval * duration, Datum vorigin, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tnumber_value_time_boxes(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal ** tnumber_value_split_w(const Temporal * temp, Datum vsize, Datum vorigin, int border_inc, Datum ** bins, int * count) {
+  return tnumber_value_split(temp, vsize, vorigin, (bool) border_inc, bins, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tbox_value_time_tile_w(Datum value, long long t, Datum vsize, const Interval * duration, Datum vorigin, long long torigin, MeosType basetype, MeosType spantype, const char * zone) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tbox_value_time_tile(value, (TimestampTz) t, vsize, duration, vorigin, (TimestampTz) torigin, basetype, spantype, _txt_zone);
+  free(_txt_zone);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+TBox * tbox_value_time_tiles_w(const TBox * bbox, Datum vsize, const Interval * duration, Datum vorigin, long long torigin, int border_inc, const char * zone, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  TBox * _r = tbox_value_time_tiles(bbox, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, count);
+  free(_txt_zone);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal ** tnumber_value_time_split_w(const Temporal * temp, Datum vsize, const Interval * duration, Datum vorigin, long long torigin, int border_inc, const char * zone, Datum ** value_bins, TimestampTz ** time_bins, int * count) {
+  text *_txt_zone = cstring_to_text(zone);
+  Temporal ** _r = tnumber_value_time_split(temp, vsize, duration, vorigin, (TimestampTz) torigin, (bool) border_inc, _txt_zone, value_bins, time_bins, count);
+  free(_txt_zone);
+  return _r;
+}
+
+
+/* === meos_internal_geo.h === */
+
+EMSCRIPTEN_KEEPALIVE
+PJ_CONTEXT * meos_proj_get_context_w() {
+  return meos_proj_get_context();
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum datum_geo_round_w(Datum value, Datum size) {
+  return datum_geo_round(value, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * point_round_w(const GSERIALIZED * gs, int maxdd) {
+  return point_round(gs, maxdd);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * geog_centroid_w(const GSERIALIZED * gs, int use_spheroid) {
+  return geog_centroid(gs, (bool) use_spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * geog_shortestline_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, int use_spheroid) {
+  return geog_shortestline(gs1, gs2, (bool) use_spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * geom_centroid_w(const GSERIALIZED * gs) {
+  return geom_centroid(gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * geom_shortestline_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return geom_shortestline(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * geom_shortestline2d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return geom_shortestline2d(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * geom_shortestline3d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return geom_shortestline3d(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geog_contains_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geog_contains(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geog_covers_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geog_covers(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geog_disjoint_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, int use_spheroid) {
+  return (int) geog_disjoint(gs1, gs2, (bool) use_spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geog_dwithin_w(const GSERIALIZED * g1, const GSERIALIZED * g2, double tolerance, int use_spheroid) {
+  return (int) geog_dwithin(g1, g2, tolerance, (bool) use_spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geog_intersects_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, int use_spheroid) {
+  return (int) geog_intersects(gs1, gs2, (bool) use_spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geog_touches_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geog_touches(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_contains_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geom_contains(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_covers_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geom_covers(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_disjoint_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geom_disjoint(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_disjoint2d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geom_disjoint2d(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_dwithin_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, double dist) {
+  return (int) geom_dwithin(gs1, gs2, dist);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_dwithin2d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, double dist) {
+  return (int) geom_dwithin2d(gs1, gs2, dist);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_dwithin3d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, double dist) {
+  return (int) geom_dwithin3d(gs1, gs2, dist);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_intersects_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geom_intersects(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_intersects2d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geom_intersects2d(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_intersects3d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geom_intersects3d(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * geom_relate_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, size_t * size_out) {
+  return geom_relate(gs1, gs2, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_relate_pattern_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2, const char * patt) {
+  return (int) geom_relate_pattern(gs1, gs2, patt);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_touches_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return (int) geom_touches(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geog_area_w(const GSERIALIZED * gs, int use_spheroid) {
+  return geog_area(gs, (bool) use_spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geog_distance_w(const GSERIALIZED * g1, const GSERIALIZED * g2, int use_spheroid) {
+  return geog_distance(g1, g2, (bool) use_spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geog_length_w(const GSERIALIZED * gs, int use_spheroid) {
+  return geog_length(gs, (bool) use_spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geog_perimeter_w(const GSERIALIZED * gs, int use_spheroid) {
+  return geog_perimeter(gs, (bool) use_spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geom_area_w(const GSERIALIZED * gs) {
+  return geom_area(gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geom_distance_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return geom_distance(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geom_distance2d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return geom_distance2d(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geom_distance3d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return geom_distance3d(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geom_length_w(const GSERIALIZED * gs) {
+  return geom_length(gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geom_max_distance_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return geom_max_distance(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geom_max_distance2d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return geom_max_distance2d(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geom_max_distance3d_w(const GSERIALIZED * gs1, const GSERIALIZED * gs2) {
+  return geom_max_distance3d(gs1, gs2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double geom_perimeter_w(const GSERIALIZED * gs) {
+  return geom_perimeter(gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * geo_scale_geo_intl_w(const GSERIALIZED * gs, const GSERIALIZED * scale, const GSERIALIZED * sorigin) {
+  return geo_scale_geo_intl(gs, scale, sorigin);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void stbox_set_w(int hasx, int hasz, int geodetic, int32 srid, double xmin, double xmax, double ymin, double ymax, double zmin, double zmax, const Span * s, STBox * result) {
+  stbox_set((bool) hasx, (bool) hasz, (bool) geodetic, srid, xmin, xmax, ymin, ymax, zmin, zmax, s, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void gbox_set_stbox_w(const GBOX * bbox, int32 srid, STBox * result) {
+  gbox_set_stbox(bbox, srid, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geo_set_stbox_w(const GSERIALIZED * gs, STBox * result) {
+  return (int) geo_set_stbox(gs, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void geoarr_set_stbox_w(const Datum * values, int count, STBox * result) {
+  geoarr_set_stbox(values, count, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int spatial_set_stbox_w(Datum d, MeosType basetype, STBox * result) {
+  return (int) spatial_set_stbox(d, basetype, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void spatialset_set_stbox_w(const Set * set, STBox * result) {
+  spatialset_set_stbox(set, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum distance_spatialset_value_w(const Set * s, Datum value, int spheroid) {
+  return distance_spatialset_value(s, value, (bool) spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Datum distance_spatialset_spatialset_w(const Set * s1, const Set * s2, int spheroid) {
+  return distance_spatialset_spatialset(s1, s2, (bool) spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void stbox_set_box3d_w(const STBox * bbox, BOX3D * result) {
+  stbox_set_box3d(bbox, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void stbox_set_gbox_w(const STBox * bbox, GBOX * result) {
+  stbox_set_gbox(bbox, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tstzset_set_stbox_w(const Set * s, STBox * result) {
+  tstzset_set_stbox(s, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void timestamptz_set_stbox_w(long long t, STBox * result) {
+  timestamptz_set_stbox((TimestampTz) t, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tstzspan_set_stbox_w(const Span * s, STBox * result) {
+  tstzspan_set_stbox(s, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tstzspanset_set_stbox_w(const SpanSet * s, STBox * result) {
+  tstzspanset_set_stbox(s, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void stbox_expand_w(const STBox * box1, STBox * box2) {
+  stbox_expand(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_expand_space_set_w(const STBox * bbox, double d, STBox * result) {
+  return (int) stbox_expand_space_set(bbox, d, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * stbox_shift_scale_time_intl_w(const STBox * bbox, const Interval * shift, const Interval * duration) {
+  return stbox_shift_scale_time_intl(bbox, shift, duration);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_contains_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_contains(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_contained_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_contained(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_overlaps_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_overlaps(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_same_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_same(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_adjacent_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_adjacent(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_contiguous_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_contiguous(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_left_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_left(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_right_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_right(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_overleft_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_overleft(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_overright_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_overright(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_below_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_below(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_above_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_above(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_overbelow_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_overbelow(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_overabove_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_overabove(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_front_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_front(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_back_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_back(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_overfront_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_overfront(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_overback_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_overback(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_before_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_before(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_after_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_after(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_overbefore_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_overbefore(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int stbox_overafter_w(const STBox * box1, const STBox * box2) {
+  return (int) stbox_overafter(box1, box2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int inter_stbox_stbox_w(const STBox * box1, const STBox * box2, STBox * result) {
+  return (int) inter_stbox_stbox(box1, box2, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * stbox_geo_w(const STBox * bbox) {
+  return stbox_geo(bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint8 * stbox_sortkey_intl_w(const STBox * bbox, size_t * size) {
+  return stbox_sortkey_intl(bbox, size);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tgeogpointinst_from_mfjson_w(json_object * mfjson, int32 srid) {
+  return tgeogpointinst_from_mfjson(mfjson, srid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tgeogpointinst_in_w(const char * str) {
+  return tgeogpointinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tgeogpointseq_from_mfjson_w(json_object * mfjson, int32 srid, interpType interp) {
+  return tgeogpointseq_from_mfjson(mfjson, srid, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tgeogpointseq_in_w(const char * str, interpType interp) {
+  return tgeogpointseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tgeogpointseqset_from_mfjson_w(json_object * mfjson, int32 srid, interpType interp) {
+  return tgeogpointseqset_from_mfjson(mfjson, srid, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tgeogpointseqset_in_w(const char * str) {
+  return tgeogpointseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tgeompointinst_from_mfjson_w(json_object * mfjson, int32 srid) {
+  return tgeompointinst_from_mfjson(mfjson, srid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tgeompointinst_in_w(const char * str) {
+  return tgeompointinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tgeompointseq_from_mfjson_w(json_object * mfjson, int32 srid, interpType interp) {
+  return tgeompointseq_from_mfjson(mfjson, srid, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tgeompointseq_in_w(const char * str, interpType interp) {
+  return tgeompointseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tgeompointseqset_from_mfjson_w(json_object * mfjson, int32 srid, interpType interp) {
+  return tgeompointseqset_from_mfjson(mfjson, srid, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tgeompointseqset_in_w(const char * str) {
+  return tgeompointseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tgeographyinst_from_mfjson_w(json_object * mfjson, int32 srid) {
+  return tgeographyinst_from_mfjson(mfjson, srid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tgeographyinst_in_w(const char * str) {
+  return tgeographyinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tgeographyseq_from_mfjson_w(json_object * mfjson, int32 srid, interpType interp) {
+  return tgeographyseq_from_mfjson(mfjson, srid, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tgeographyseq_in_w(const char * str, interpType interp) {
+  return tgeographyseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tgeographyseqset_from_mfjson_w(json_object * mfjson, int32 srid, interpType interp) {
+  return tgeographyseqset_from_mfjson(mfjson, srid, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tgeographyseqset_in_w(const char * str) {
+  return tgeographyseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tgeometryinst_from_mfjson_w(json_object * mfjson, int32 srid) {
+  return tgeometryinst_from_mfjson(mfjson, srid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tgeometryinst_in_w(const char * str) {
+  return tgeometryinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tgeometryseq_from_mfjson_w(json_object * mfjson, int32 srid, interpType interp) {
+  return tgeometryseq_from_mfjson(mfjson, srid, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tgeometryseq_in_w(const char * str, interpType interp) {
+  return tgeometryseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tgeometryseqset_from_mfjson_w(json_object * mfjson, int32 srid, interpType interp) {
+  return tgeometryseqset_from_mfjson(mfjson, srid, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tgeometryseqset_in_w(const char * str) {
+  return tgeometryseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * tspatial_to_geomeas_intl_w(const Temporal * temp) {
+  return tspatial_to_geomeas_intl(temp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * tpoint_tfloat_to_geomeas_intl_w(const Temporal * tpoint, const Temporal * meas, int segmentize) {
+  GSERIALIZED * r;
+  if (!tpoint_tfloat_to_geomeas_intl(tpoint, meas, (bool) segmentize, &r)) return NULL;
+  return r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tgeo_scale_geo_intl_w(const Temporal * temp, const GSERIALIZED * scale, const GSERIALIZED * sorigin) {
+  return tgeo_scale_geo_intl(temp, scale, sorigin);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tspatial_set_stbox_w(const Temporal * temp, STBox * result) {
+  tspatial_set_stbox(temp, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tgeoinst_set_stbox_w(const TInstant * inst, STBox * bbox) {
+  tgeoinst_set_stbox(inst, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tspatialseq_set_stbox_w(const TSequence * seq, STBox * bbox) {
+  tspatialseq_set_stbox(seq, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tspatialseqset_set_stbox_w(const TSequenceSet * ss, STBox * bbox) {
+  tspatialseqset_set_stbox(ss, bbox);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tgeo_restrict_elevation_w(const Temporal * temp, const Span * s, int atfunc) {
+  return tgeo_restrict_elevation(temp, s, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tgeo_restrict_elevation_intl_w(const Temporal * temp, const Span * s, int atfunc) {
+  return tgeo_restrict_elevation_intl(temp, s, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tgeo_restrict_geom_w(const Temporal * temp, const GSERIALIZED * gs, int atfunc) {
+  return tgeo_restrict_geom(temp, gs, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tgeo_restrict_stbox_w(const Temporal * temp, const STBox * bbox, int border_inc, int atfunc) {
+  return tgeo_restrict_stbox(temp, bbox, (bool) border_inc, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tgeoinst_restrict_geom_w(const TInstant * inst, const GSERIALIZED * gs, int atfunc) {
+  return tgeoinst_restrict_geom(inst, gs, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tgeoinst_restrict_stbox_w(const TInstant * inst, const STBox * bbox, int border_inc, int atfunc) {
+  return tgeoinst_restrict_stbox(inst, bbox, (bool) border_inc, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tgeoseq_restrict_geom_w(const TSequence * seq, const GSERIALIZED * gs, int atfunc) {
+  return tgeoseq_restrict_geom(seq, gs, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tgeoseq_restrict_stbox_w(const TSequence * seq, const STBox * bbox, int border_inc, int atfunc) {
+  return tgeoseq_restrict_stbox(seq, bbox, (bool) border_inc, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tgeoseqset_restrict_geom_w(const TSequenceSet * ss, const GSERIALIZED * gs, int atfunc) {
+  return tgeoseqset_restrict_geom(ss, gs, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tgeoseqset_restrict_stbox_w(const TSequenceSet * ss, const STBox * bbox, int border_inc, int atfunc) {
+  return tgeoseqset_restrict_stbox(ss, bbox, (bool) border_inc, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void * geo_edge_ctx_make_w(const GSERIALIZED * gs) {
+  return geo_edge_ctx_make(gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geo_is_planar_linear_w(const GSERIALIZED * gs) {
+  return (int) geo_is_planar_linear(gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geo_clip_subject_w(const GSERIALIZED * gs) {
+  return (int) geo_clip_subject(gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geo_is_planar_areal_w(const GSERIALIZED * gs) {
+  return (int) geo_is_planar_areal(gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geo_every_part_bounds_area_w(const GSERIALIZED * gs) {
+  return (int) geo_every_part_bounds_area(gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geo_is_point_set_w(const GSERIALIZED * gs) {
+  return (int) geo_is_point_set(gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geo_meos_coverage_w(const GSERIALIZED * gs) {
+  return geo_meos_coverage(gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * geo_points_covered_w(const GSERIALIZED * pts, const GSERIALIZED * gs, int covered) {
+  return geo_points_covered(pts, gs, (bool) covered);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * geo_clip_linear_geom_w(const GSERIALIZED * line, const GSERIALIZED * gs, int inside) {
+  return geo_clip_linear_geom(line, gs, (bool) inside);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void geo_edge_ctx_free_w(void * ctx) {
+  geo_edge_ctx_free(ctx);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tpoint_linear_inter_geom_w(const Temporal * temp, const GSERIALIZED * gs, int clip) {
+  return tpoint_linear_inter_geom(temp, gs, (bool) clip);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tpoint_linear_union_boundary_w(const Temporal * temp, const GSERIALIZED * gs, const GSERIALIZED * flat) {
+  return tpoint_linear_union_boundary(temp, gs, flat);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tpoint_linear_inter_geom_ctx_w(const Temporal * temp, const void * ctx, int clip) {
+  return tpoint_linear_inter_geom_ctx(temp, ctx, (bool) clip);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tpoint_linear_dwithin_geom_w(const Temporal * temp, const GSERIALIZED * gs, double dist) {
+  return tpoint_linear_dwithin_geom(temp, gs, dist);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tpoint_linear_dwithin_geom_ctx_w(const Temporal * temp, const void * ctx, double dist) {
+  return tpoint_linear_dwithin_geom_ctx(temp, ctx, dist);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tpoint_linear_distance_geom_w(const Temporal * temp, const GSERIALIZED * gs) {
+  return tpoint_linear_distance_geom(temp, gs);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tpoint_linear_restrict_geom_w(const Temporal * temp, const GSERIALIZED * gs, int atfunc) {
+  return tpoint_linear_restrict_geom(temp, gs, (bool) atfunc);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int geom_meos_coverage_w(const LWGEOM * geom) {
+  return geom_meos_coverage(geom);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double stbox_nad_w(const STBox * box1, const STBox * box2, int spheroid) {
+  return stbox_nad(box1, box2, (bool) spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 spatial_srid_w(Datum d, MeosType basetype) {
+  return spatial_srid(d, basetype);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int spatial_set_srid_w(Datum d, MeosType basetype, int32 srid) {
+  return (int) spatial_set_srid(d, basetype, srid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tspatialinst_srid_w(const TInstant * inst) {
+  return tspatialinst_srid(inst);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tpointseq_azimuth_w(const TSequence * seq) {
+  return tpointseq_azimuth(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tpointseq_cumulative_length_w(const TSequence * seq, double prevlength, int spheroid) {
+  return tpointseq_cumulative_length(seq, prevlength, (bool) spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tpointseq_is_simple_w(const TSequence * seq) {
+  return (int) tpointseq_is_simple(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double tpointseq_length_w(const TSequence * seq, int spheroid) {
+  return tpointseq_length(seq, (bool) spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * tpointseq_linear_trajectory_w(const TSequence * seq, int unary_union) {
+  return tpointseq_linear_trajectory(seq, (bool) unary_union);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeoinst_stboxes_w(const TInstant * inst) {
+  return tgeoinst_stboxes(inst);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeoseq_stboxes_w(const TSequence * seq, int * count) {
+  return tgeoseq_stboxes(seq, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeoseq_split_n_stboxes_w(const TSequence * seq, int max_count, int * count) {
+  return tgeoseq_split_n_stboxes(seq, max_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeoseq_split_each_n_stboxes_w(const TSequence * seq, int elem_count, int * count) {
+  return tgeoseq_split_each_n_stboxes(seq, elem_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tpointseqset_azimuth_w(const TSequenceSet * ss) {
+  return tpointseqset_azimuth(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tpointseqset_cumulative_length_w(const TSequenceSet * ss, int spheroid) {
+  return tpointseqset_cumulative_length(ss, (bool) spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int tpointseqset_is_simple_w(const TSequenceSet * ss) {
+  return (int) tpointseqset_is_simple(ss);
+}
+
+EMSCRIPTEN_KEEPALIVE
+double tpointseqset_length_w(const TSequenceSet * ss, int spheroid) {
+  return tpointseqset_length(ss, (bool) spheroid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeoseqset_stboxes_w(const TSequenceSet * ss, int * count) {
+  return tgeoseqset_stboxes(ss, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeoseqset_split_n_stboxes_w(const TSequenceSet * ss, int max_count, int * count) {
+  return tgeoseqset_split_n_stboxes(ss, max_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeoseqset_split_each_n_stboxes_w(const TSequenceSet * ss, int elem_count, int * count) {
+  return tgeoseqset_split_each_n_stboxes(ss, elem_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeo_stboxes_intl_w(const Temporal * temp, int * count) {
+  return tgeo_stboxes_intl(temp, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeo_split_n_stboxes_intl_w(const Temporal * temp, int box_count, int * count) {
+  return tgeo_split_n_stboxes_intl(temp, box_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeo_split_each_n_stboxes_intl_w(const Temporal * temp, int elem_count, int * count) {
+  return tgeo_split_each_n_stboxes_intl(temp, elem_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeo_merge_n_stboxes_intl_w(const Temporal * temp, int box_count, int * count) {
+  return tgeo_merge_n_stboxes_intl(temp, box_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeo_merge_each_n_stboxes_intl_w(const Temporal * temp, int elem_count, int * count) {
+  return tgeo_merge_each_n_stboxes_intl(temp, elem_count, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+STBox * tgeo_merge_query_stboxes_intl_w(const Temporal * temp, const STBox * query, int * count) {
+  return tgeo_merge_query_stboxes_intl(temp, query, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tpoint_get_coord_w(const Temporal * temp, int coord) {
+  return tpoint_get_coord(temp, coord);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tgeominst_tgeoginst_w(const TInstant * inst, int oper) {
+  return tgeominst_tgeoginst(inst, (bool) oper);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tgeomseq_tgeogseq_w(const TSequence * seq, int oper) {
+  return tgeomseq_tgeogseq(seq, (bool) oper);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tgeomseqset_tgeogseqset_w(const TSequenceSet * ss, int oper) {
+  return tgeomseqset_tgeogseqset(ss, (bool) oper);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tgeom_tgeog_w(const Temporal * temp, int oper) {
+  return tgeom_tgeog(temp, (bool) oper);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tgeo_tpoint_w(const Temporal * temp, int oper) {
+  return tgeo_tpoint(temp, (bool) oper);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tspatialinst_set_srid_w(TInstant * inst, int32 srid) {
+  tspatialinst_set_srid(inst, srid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence ** tpointseq_make_simple_w(const TSequence * seq, int * count) {
+  return tpointseq_make_simple(seq, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tspatialseq_set_srid_w(TSequence * seq, int32 srid) {
+  tspatialseq_set_srid(seq, srid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence ** tpointseqset_make_simple_w(const TSequenceSet * ss, int * count) {
+  return tpointseqset_make_simple(ss, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void tspatialseqset_set_srid_w(TSequenceSet * ss, int32 srid) {
+  tspatialseqset_set_srid(ss, srid);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * tpointseq_twcentroid_w(const TSequence * seq) {
+  return tpointseq_twcentroid(seq);
+}
+
+EMSCRIPTEN_KEEPALIVE
+GSERIALIZED * tpointseqset_twcentroid_w(const TSequenceSet * ss) {
+  return tpointseqset_twcentroid(ss);
+}
+
+
 /* === meos_json.h === */
 
 EMSCRIPTEN_KEEPALIVE
@@ -18594,6 +23866,11 @@ int32 jsonb_to_int32_w(const Jsonb * jb) {
 EMSCRIPTEN_KEEPALIVE
 int64 jsonb_to_int64_w(const Jsonb * jb) {
   return jsonb_to_int64(jb);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Numeric jsonb_to_numeric_w(const Jsonb * jb) {
+  return jsonb_to_numeric(jb);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -19222,6 +24499,42 @@ Set * jsonbset_path_query_first_w(const Set * set, const JsonPath * jp, const Js
 }
 
 EMSCRIPTEN_KEEPALIVE
+Set * jsonbset_array_element_common_w(const Set * set, int idx, int astext, nullHandleType null_handle) {
+  return jsonbset_array_element_common(set, idx, (bool) astext, null_handle);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * jsonbset_extract_path_common_w(const Set * set, text ** path_elems, int path_len, int astext, nullHandleType null_handle) {
+  return jsonbset_extract_path_common(set, path_elems, path_len, (bool) astext, null_handle);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * jsonbset_object_field_common_w(const Set * set, const char * key, int astext, nullHandleType null_handle) {
+  text *_txt_key = cstring_to_text(key);
+  Set * _r = jsonbset_object_field_common(set, _txt_key, (bool) astext, null_handle);
+  free(_txt_key);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+bool * jsonbset_path_exists_intl_w(const Set * set, const JsonPath * jp, const Jsonb * vars, int silent, int tz, int * count) {
+  return jsonbset_path_exists_intl(set, jp, vars, (bool) silent, (bool) tz, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+bool * jsonbset_path_match_intl_w(const Set * set, const JsonPath * jp, const Jsonb * vars, int silent, int tz, int * count) {
+  return jsonbset_path_match_intl(set, jp, vars, (bool) silent, (bool) tz, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Set * jsonbset_set_intl_w(const Set * set, text ** keys, int count, const Jsonb * newjb, int create, const char * null_handle, int lax) {
+  text *_txt_null_handle = cstring_to_text(null_handle);
+  Set * _r = jsonbset_set_intl(set, keys, count, newjb, (bool) create, _txt_null_handle, (bool) lax);
+  free(_txt_null_handle);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
 int contained_jsonb_set_w(const Jsonb * jb, const Set * s) {
   return (int) contained_jsonb_set(jb, s);
 }
@@ -19274,6 +24587,21 @@ Temporal * tjsonb_from_mfjson_w(const char * str) {
 EMSCRIPTEN_KEEPALIVE
 Temporal * tjsonb_in_w(const char * str) {
   return tjsonb_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tjsonbinst_in_w(const char * str) {
+  return tjsonbinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tjsonbseq_in_w(const char * str, interpType interp) {
+  return tjsonbseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tjsonbseqset_in_w(const char * str) {
+  return tjsonbseqset_in(str);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -19613,6 +24941,50 @@ Temporal * tjsonb_to_tint_w(const Temporal * temp, const char * key, nullHandleT
 EMSCRIPTEN_KEEPALIVE
 Temporal * tjsonb_to_ttext_key_w(const Temporal * temp, const char * key, nullHandleType null_handle) {
   return tjsonb_to_ttext_key(temp, key, null_handle);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tjson_object_field_common_w(const Temporal * temp, const char * key, int astext, nullHandleType null_handle) {
+  text *_txt_key = cstring_to_text(key);
+  Temporal * _r = tjson_object_field_common(temp, _txt_key, (bool) astext, null_handle);
+  free(_txt_key);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tjsonb_array_element_common_w(const Temporal * temp, int idx, int astext, nullHandleType null_handle) {
+  return tjsonb_array_element_common(temp, idx, (bool) astext, null_handle);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tjsonb_extract_path_common_w(const Temporal * temp, text ** path_elems, int path_len, int astext, nullHandleType null_handle) {
+  return tjsonb_extract_path_common(temp, path_elems, path_len, (bool) astext, null_handle);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tjsonb_object_field_common_w(const Temporal * temp, const char * key, int astext, nullHandleType null_handle) {
+  text *_txt_key = cstring_to_text(key);
+  Temporal * _r = tjsonb_object_field_common(temp, _txt_key, (bool) astext, null_handle);
+  free(_txt_key);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tjsonb_path_exists_intl_w(const Temporal * temp, const JsonPath * jp, const Jsonb * vars, int silent, int tz) {
+  return tjsonb_path_exists_intl(temp, jp, vars, (bool) silent, (bool) tz);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tjsonb_path_match_intl_w(const Temporal * temp, const JsonPath * jp, const Jsonb * vars, int silent, int tz) {
+  return tjsonb_path_match_intl(temp, jp, vars, (bool) silent, (bool) tz);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Temporal * tjsonb_set_intl_w(const Temporal * temp, text ** keys, int count, const Jsonb * newjb, int create, const char * null_handle, int lax) {
+  text *_txt_null_handle = cstring_to_text(null_handle);
+  Temporal * _r = tjsonb_set_intl(temp, keys, count, newjb, (bool) create, _txt_null_handle, (bool) lax);
+  free(_txt_null_handle);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -21383,6 +26755,11 @@ TPCBox * union_tpcbox_tpcbox_w(const TPCBox * box1, const TPCBox * box2, int str
 }
 
 EMSCRIPTEN_KEEPALIVE
+int inter_tpcbox_tpcbox_w(const TPCBox * box1, const TPCBox * box2, TPCBox * result) {
+  return (int) inter_tpcbox_tpcbox(box1, box2, result);
+}
+
+EMSCRIPTEN_KEEPALIVE
 TPCBox * intersection_tpcbox_tpcbox_w(const TPCBox * box1, const TPCBox * box2) {
   return intersection_tpcbox_tpcbox(box1, box2);
 }
@@ -21550,6 +26927,36 @@ Temporal * tpcpatch_in_w(const char * str) {
 EMSCRIPTEN_KEEPALIVE
 Temporal * tpcpatch_from_mfjson_w(const char * mfjson) {
   return tpcpatch_from_mfjson(mfjson);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tpcpointinst_in_w(const char * str) {
+  return tpcpointinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tpcpointseq_in_w(const char * str, interpType interp) {
+  return tpcpointseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tpcpointseqset_in_w(const char * str) {
+  return tpcpointseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TInstant * tpcpatchinst_in_w(const char * str) {
+  return tpcpatchinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tpcpatchseq_in_w(const char * str, interpType interp) {
+  return tpcpatchseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tpcpatchseqset_in_w(const char * str) {
+  return tpcpatchseqset_in(str);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -24182,6 +29589,21 @@ Temporal * tquadbin_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+TInstant * tquadbininst_in_w(const char * str) {
+  return tquadbininst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * tquadbinseq_in_w(const char * str, interpType interp) {
+  return tquadbinseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * tquadbinseqset_in_w(const char * str) {
+  return tquadbinseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Temporal * tquadbin_from_mfjson_w(const char * mfjson) {
   return tquadbin_from_mfjson(mfjson);
 }
@@ -26278,6 +31700,21 @@ Temporal * ts2cell_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+TInstant * ts2cellinst_in_w(const char * str) {
+  return ts2cellinst_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequence * ts2cellseq_in_w(const char * str, interpType interp) {
+  return ts2cellseq_in(str, interp);
+}
+
+EMSCRIPTEN_KEEPALIVE
+TSequenceSet * ts2cellseqset_in_w(const char * str) {
+  return ts2cellseqset_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
 Temporal * ts2cell_from_mfjson_w(const char * mfjson) {
   return ts2cell_from_mfjson(mfjson);
 }
@@ -26595,6 +32032,14 @@ int32 cmp_timestamptz_date_w(long long tstz, DateADT date) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+Numeric date_extract_w(DateADT date, const char * units) {
+  text *_txt_units = cstring_to_text(units);
+  Numeric _r = date_extract(date, _txt_units);
+  free(_txt_units);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
 uint32 date_hash_w(DateADT date) {
   return date_hash(date);
 }
@@ -26818,8 +32263,38 @@ DateADT timestamptz_to_date_w(long long tstz) {
 /* === pg_float.h === */
 
 EMSCRIPTEN_KEEPALIVE
+float4 add_float4_float4_w(float4 num1, float4 num2) {
+  return add_float4_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 add_float4_float8_w(float4 num1, float8 num2) {
+  return add_float4_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 add_float8_float4_w(float8 num1, float4 num2) {
+  return add_float8_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 float8 add_float8_float8_w(float8 num1, float8 num2) {
   return add_float8_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float4 div_float4_float4_w(float4 num1, float4 num2) {
+  return div_float4_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 div_float4_float8_w(float4 num1, float8 num2) {
+  return div_float4_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 div_float8_float4_w(float8 num1, float4 num2) {
+  return div_float8_float4(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -26828,13 +32303,153 @@ float8 div_float8_float8_w(float8 num1, float8 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int eq_float4_float4_w(float4 num1, float4 num2) {
+  return (int) eq_float4_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int eq_float4_float8_w(float4 num1, float8 num2) {
+  return (int) eq_float4_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int eq_float8_float4_w(float8 num1, float4 num2) {
+  return (int) eq_float8_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int eq_float8_float8_w(float8 num1, float8 num2) {
   return (int) eq_float8_float8(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
+float4 float4_abs_w(float4 num) {
+  return float4_abs(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int float4_cmp_w(float4 num1, float4 num2) {
+  return float4_cmp(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint32 float4_hash_w(float4 num) {
+  return float4_hash(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint64 float4_hash_extended_w(float4 num, uint64 seed) {
+  return float4_hash_extended(num, seed);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float4 float4_in_w(const char * num) {
+  return float4_in(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float4 float4_larger_w(float4 num1, float4 num2) {
+  return float4_larger(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * float4_out_w(float4 num) {
+  return float4_out(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float4 float4_smaller_w(float4 num1, float4 num2) {
+  return float4_smaller(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float4_to_float8_w(float4 num) {
+  return float4_to_float8(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 float4_to_int16_w(float4 num) {
+  return float4_to_int16(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 float4_to_int32_w(float4 num) {
+  return float4_to_int32(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float4 float4_um_w(float4 num) {
+  return float4_um(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float4 float4_up_w(float4 num) {
+  return float4_up(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
 float8 float8_abs_w(float8 num) {
   return float8_abs(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_acos_w(float8 num) {
+  return float8_acos(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_acosd_w(float8 num) {
+  return float8_acosd(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_acosh_w(float8 num) {
+  return float8_acosh(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_asin_w(float8 num) {
+  return float8_asin(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_asind_w(float8 num) {
+  return float8_asind(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_asinh_w(float8 num) {
+  return float8_asinh(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_atan_w(float8 num) {
+  return float8_atan(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_atan2_w(float8 num1, float8 num2) {
+  return float8_atan2(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_atan2d_w(float8 num1, float8 num2) {
+  return float8_atan2d(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_atand_w(float8 num) {
+  return float8_atand(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_atanh_w(float8 num) {
+  return float8_atanh(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_cbrt_w(float8 num) {
+  return float8_cbrt(num);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -26853,6 +32468,26 @@ float8 float8_cos_w(float8 num) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+float8 float8_cosd_w(float8 num) {
+  return float8_cosd(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_cosh_w(float8 num) {
+  return float8_cosh(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_cot_w(float8 num) {
+  return float8_cot(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_cotd_w(float8 num) {
+  return float8_cotd(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
 float8 float8_degrees_w(float8 num) {
   return float8_degrees(num);
 }
@@ -26865,6 +32500,11 @@ float8 float8_exp_w(float8 num) {
 EMSCRIPTEN_KEEPALIVE
 float8 float8_floor_w(float8 num) {
   return float8_floor(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_gamma_w(float8 num) {
+  return float8_gamma(num);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -26883,6 +32523,16 @@ float8 float8_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+float8 float8_larger_w(float8 num1, float8 num2) {
+  return float8_larger(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_lgamma_w(float8 num) {
+  return float8_lgamma(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
 float8 float8_ln_w(float8 num) {
   return float8_ln(num);
 }
@@ -26893,8 +32543,33 @@ float8 float8_log10_w(float8 num) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+float8 float8_pi_w() {
+  return float8_pi();
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_pow_w(float8 num1, float8 num2) {
+  return float8_pow(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 float8 float8_radians_w(float8 num) {
   return float8_radians(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_rint_w(float8 num) {
+  return float8_rint(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_round_w(float8 num, int maxdd) {
+  return float8_round(num, maxdd);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_sign_w(float8 num) {
+  return float8_sign(num);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -26903,8 +32578,88 @@ float8 float8_sin_w(float8 num) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+float8 float8_sind_w(float8 num) {
+  return float8_sind(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_sinh_w(float8 num) {
+  return float8_sinh(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_smaller_w(float8 num1, float8 num2) {
+  return float8_smaller(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_sqrt_w(float8 num) {
+  return float8_sqrt(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
 float8 float8_tan_w(float8 num) {
   return float8_tan(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_tand_w(float8 num) {
+  return float8_tand(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_tanh_w(float8 num) {
+  return float8_tanh(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float4 float8_to_float4_w(float8 num) {
+  return float8_to_float4(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 float8_to_int16_w(float8 num) {
+  return float8_to_int16(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 float8_to_int32_w(float8 num) {
+  return float8_to_int32(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_trunc_w(float8 num) {
+  return float8_trunc(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_um_w(float8 num) {
+  return float8_um(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 float8_up_w(float8 num) {
+  return float8_up(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 float8_width_bucket_w(float8 num, float8 bound1, float8 bound2, int32 count) {
+  return float8_width_bucket(num, bound1, bound2, count);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ge_float4_float4_w(float4 num1, float4 num2) {
+  return (int) ge_float4_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ge_float4_float8_w(float4 num1, float8 num2) {
+  return (int) ge_float4_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ge_float8_float4_w(float8 num1, float4 num2) {
+  return (int) ge_float8_float4(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -26913,8 +32668,58 @@ int ge_float8_float8_w(float8 num1, float8 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int gt_float4_float4_w(float4 num1, float4 num2) {
+  return (int) gt_float4_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int gt_float4_float8_w(float4 num1, float8 num2) {
+  return (int) gt_float4_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int gt_float8_float4_w(float8 num1, float4 num2) {
+  return (int) gt_float8_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int gt_float8_float8_w(float8 num1, float8 num2) {
   return (int) gt_float8_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float4 int16_to_float4_w(int16 num) {
+  return int16_to_float4(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 int16_to_float8_w(int16 num) {
+  return int16_to_float8(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float4 int32_to_float4_w(int32 num) {
+  return int32_to_float4(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 int32_to_float8_w(int32 num) {
+  return int32_to_float8(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int le_float4_float4_w(float4 num1, float4 num2) {
+  return (int) le_float4_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int le_float4_float8_w(float4 num1, float8 num2) {
+  return (int) le_float4_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int le_float8_float4_w(float8 num1, float4 num2) {
+  return (int) le_float8_float4(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -26923,8 +32728,38 @@ int le_float8_float8_w(float8 num1, float8 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int lt_float4_float4_w(float4 num1, float4 num2) {
+  return (int) lt_float4_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int lt_float4_float8_w(float4 num1, float8 num2) {
+  return (int) lt_float4_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int lt_float8_float4_w(float8 num1, float4 num2) {
+  return (int) lt_float8_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int lt_float8_float8_w(float8 num1, float8 num2) {
   return (int) lt_float8_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float4 minus_float4_float4_w(float4 num1, float4 num2) {
+  return minus_float4_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 minus_float4_float8_w(float4 num1, float8 num2) {
+  return minus_float4_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 minus_float8_float4_w(float8 num1, float4 num2) {
+  return minus_float8_float4(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -26933,8 +32768,38 @@ float8 minus_float8_float8_w(float8 num1, float8 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+float4 mul_float4_float4_w(float4 num1, float4 num2) {
+  return mul_float4_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 mul_float4_float8_w(float4 num1, float8 num2) {
+  return mul_float4_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 mul_float8_float4_w(float8 num1, float4 num2) {
+  return mul_float8_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 float8 mul_float8_float8_w(float8 num1, float8 num2) {
   return mul_float8_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ne_float4_float4_w(float4 num1, float4 num2) {
+  return (int) ne_float4_float4(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ne_float4_float8_w(float4 num1, float8 num2) {
+  return (int) ne_float4_float8(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ne_float8_float4_w(float8 num1, float4 num2) {
+  return (int) ne_float8_float4(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -26946,8 +32811,43 @@ int ne_float8_float8_w(float8 num1, float8 num2) {
 /* === pg_int.h === */
 
 EMSCRIPTEN_KEEPALIVE
+int16 add_int16_int16_w(int16 num1, int16 num2) {
+  return add_int16_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 add_int16_int32_w(int16 num1, int32 num2) {
+  return add_int16_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 add_int16_int64_w(int16 num1, int64 num2) {
+  return add_int16_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 add_int32_int16_w(int32 num1, int16 num2) {
+  return add_int32_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int32 add_int32_int32_w(int32 num1, int32 num2) {
   return add_int32_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 add_int32_int64_w(int32 num1, int64 num2) {
+  return add_int32_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 add_int64_int16_w(int64 num1, int16 num2) {
+  return add_int64_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 add_int64_int32_w(int64 num1, int32 num2) {
+  return add_int64_int32(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -26956,13 +32856,73 @@ int64 add_int64_int64_w(int64 num1, int64 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int32 bool_to_int32_w(int b) {
+  return bool_to_int32((bool) b);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 div_int16_int16_w(int16 num1, int16 num2) {
+  return div_int16_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 div_int16_int32_w(int16 num1, int32 num2) {
+  return div_int16_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 div_int16_int64_w(int16 num1, int64 num2) {
+  return div_int16_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 div_int32_int16_w(int32 num1, int16 num2) {
+  return div_int32_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int32 div_int32_int32_w(int32 num1, int32 num2) {
   return div_int32_int32(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
+int64 div_int32_int64_w(int32 num1, int64 num2) {
+  return div_int32_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 div_int64_int16_w(int64 num1, int16 num2) {
+  return div_int64_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 div_int64_int32_w(int64 num1, int32 num2) {
+  return div_int64_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int64 div_int64_int64_w(int64 num1, int64 num2) {
   return div_int64_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int eq_int16_int16_w(int16 num1, int16 num2) {
+  return (int) eq_int16_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int eq_int16_int32_w(int16 num1, int32 num2) {
+  return (int) eq_int16_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int eq_int16_int64_w(int16 num1, int64 num2) {
+  return (int) eq_int16_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int eq_int32_int16_w(int32 num1, int16 num2) {
+  return (int) eq_int32_int16(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -26976,6 +32936,11 @@ int eq_int32_int64_w(int32 num1, int64 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int eq_int64_int16_w(int64 num1, int16 num2) {
+  return (int) eq_int64_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int eq_int64_int32_w(int64 num1, int32 num2) {
   return (int) eq_int64_int32(num1, num2);
 }
@@ -26983,6 +32948,36 @@ int eq_int64_int32_w(int64 num1, int32 num2) {
 EMSCRIPTEN_KEEPALIVE
 int eq_int64_int64_w(int64 num1, int64 num2) {
   return (int) eq_int64_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 float4_to_int64_w(float4 num) {
+  return float4_to_int64(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 float8_to_int64_w(float8 num) {
+  return float8_to_int64(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ge_int16_int16_w(int16 num1, int16 num2) {
+  return (int) ge_int16_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ge_int16_int32_w(int16 num1, int32 num2) {
+  return (int) ge_int16_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ge_int16_int64_w(int16 num1, int64 num2) {
+  return (int) ge_int16_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ge_int32_int16_w(int32 num1, int16 num2) {
+  return (int) ge_int32_int16(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -26996,6 +32991,11 @@ int ge_int32_int64_w(int32 num1, int64 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int ge_int64_int16_w(int64 num1, int16 num2) {
+  return (int) ge_int64_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int ge_int64_int32_w(int64 num1, int32 num2) {
   return (int) ge_int64_int32(num1, num2);
 }
@@ -27003,6 +33003,26 @@ int ge_int64_int32_w(int64 num1, int32 num2) {
 EMSCRIPTEN_KEEPALIVE
 int ge_int64_int64_w(int64 num1, int64 num2) {
   return (int) ge_int64_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int gt_int16_int16_w(int16 num1, int16 num2) {
+  return (int) gt_int16_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int gt_int16_int32_w(int16 num1, int32 num2) {
+  return (int) gt_int16_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int gt_int16_int64_w(int16 num1, int64 num2) {
+  return (int) gt_int16_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int gt_int32_int16_w(int32 num1, int16 num2) {
+  return (int) gt_int32_int16(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27016,6 +33036,11 @@ int gt_int32_int64_w(int32 num1, int64 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int gt_int64_int16_w(int64 num1, int16 num2) {
+  return (int) gt_int64_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int gt_int64_int32_w(int64 num1, int32 num2) {
   return (int) gt_int64_int32(num1, num2);
 }
@@ -27026,13 +33051,113 @@ int gt_int64_int64_w(int64 num1, int64 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int16 int16_abs_w(int16 num) {
+  return int16_abs(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int16_and_w(int16 num1, int16 num2) {
+  return int16_and(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint32 int16_hash_w(int16 val) {
+  return int16_hash(val);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint64 int16_hash_extended_w(int16 val, uint64 seed) {
+  return int16_hash_extended(val, seed);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int16_in_w(const char * str) {
+  return int16_in(str);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int16_larger_w(int16 num1, int16 num2) {
+  return int16_larger(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int16_mod_w(int16 num1, int16 num2) {
+  return int16_mod(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int16_not_w(int16 num) {
+  return int16_not(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int16_or_w(int16 num1, int16 num2) {
+  return int16_or(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * int16_out_w(int16 num) {
+  return int16_out(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int16_shl_w(int16 num1, int32 num2) {
+  return int16_shl(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int16_shr_w(int16 num1, int32 num2) {
+  return int16_shr(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int16_smaller_w(int16 num1, int16 num2) {
+  return int16_smaller(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int16_to_int32_w(int16 num) {
+  return int16_to_int32(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int16_to_int64_w(int16 num) {
+  return int16_to_int64(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int16_uminus_w(int16 num) {
+  return int16_uminus(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int16_uplus_w(int16 num) {
+  return int16_uplus(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int16_xor_w(int16 num1, int16 num2) {
+  return int16_xor(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int32 int32_abs_w(int32 num) {
   return int32_abs(num);
 }
 
 EMSCRIPTEN_KEEPALIVE
+int32 int32_and_w(int32 num1, int32 num2) {
+  return int32_and(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int int32_cmp_w(int32 l, int32 r) {
   return int32_cmp(l, r);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int32_gcd_w(int32 num1, int32 num2) {
+  return int32_gcd(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27051,8 +33176,83 @@ int32 int32_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int32 int32_inc_w(int32 num) {
+  return int32_inc(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int32_larger_w(int32 num1, int32 num2) {
+  return int32_larger(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int32_lcm_w(int32 num1, int32 num2) {
+  return int32_lcm(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int32_mod_w(int32 num1, int32 num2) {
+  return int32_mod(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int32_not_w(int32 num) {
+  return int32_not(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int32_or_w(int32 num1, int32 num2) {
+  return int32_or(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 char * int32_out_w(int32 num, size_t * size_out) {
   return int32_out(num, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int32_shl_w(int32 num1, int32 num2) {
+  return int32_shl(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int32_shr_w(int32 num1, int32 num2) {
+  return int32_shr(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int32_smaller_w(int32 num1, int32 num2) {
+  return int32_smaller(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int int32_to_bool_w(int32 num) {
+  return (int) int32_to_bool(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int32_to_int16_w(int32 num) {
+  return int32_to_int16(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int32_to_int64_w(int32 num) {
+  return int32_to_int64(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int32_uminus_w(int32 num) {
+  return int32_uminus(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int32_uplus_w(int32 num) {
+  return int32_uplus(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int32_xor_w(int32 num1, int32 num2) {
+  return int32_xor(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27061,8 +33261,23 @@ int64 int64_abs_w(int64 num) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int64 int64_and_w(int64 num1, int64 num2) {
+  return int64_and(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int int64_cmp_w(int64 l, int64 r) {
   return int64_cmp(l, r);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_dec_w(int64 num) {
+  return int64_dec(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_gcd_w(int64 num1, int64 num2) {
+  return int64_gcd(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27081,8 +33296,108 @@ int64 int64_in_w(const char * str) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int64 int64_inc_w(int64 num) {
+  return int64_inc(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_larger_w(int64 num1, int64 num2) {
+  return int64_larger(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_lcm_w(int64 num1, int64 num2) {
+  return int64_lcm(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_mod_w(int64 num1, int64 num2) {
+  return int64_mod(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_not_w(int64 num) {
+  return int64_not(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_or_w(int64 num1, int64 num2) {
+  return int64_or(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 char * int64_out_w(int64 num, size_t * size_out) {
   return int64_out(num, size_out);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_shl_w(int64 num1, int32 num2) {
+  return int64_shl(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_shr_w(int64 num1, int32 num2) {
+  return int64_shr(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_smaller_w(int64 num1, int64 num2) {
+  return int64_smaller(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float4 int64_to_float4_w(int64 num) {
+  return int64_to_float4(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+float8 int64_to_float8_w(int64 num) {
+  return int64_to_float8(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int16 int64_to_int16_w(int64 num) {
+  return int64_to_int16(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 int64_to_int32_w(int64 num) {
+  return int64_to_int32(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_uminus_w(int64 num) {
+  return int64_uminus(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_uplus_w(int64 num) {
+  return int64_uplus(num);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 int64_xor_w(int64 num1, int64 num2) {
+  return int64_xor(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int le_int16_int16_w(int16 num1, int16 num2) {
+  return (int) le_int16_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int le_int16_int32_w(int16 num1, int32 num2) {
+  return (int) le_int16_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int le_int16_int64_w(int16 num1, int64 num2) {
+  return (int) le_int16_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int le_int32_int16_w(int32 num1, int16 num2) {
+  return (int) le_int32_int16(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27096,6 +33411,11 @@ int le_int32_int64_w(int32 num1, int64 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int le_int64_int16_w(int64 num1, int16 num2) {
+  return (int) le_int64_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int le_int64_int32_w(int64 num1, int32 num2) {
   return (int) le_int64_int32(num1, num2);
 }
@@ -27103,6 +33423,26 @@ int le_int64_int32_w(int64 num1, int32 num2) {
 EMSCRIPTEN_KEEPALIVE
 int le_int64_int64_w(int64 num1, int64 num2) {
   return (int) le_int64_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int lt_int16_int16_w(int16 num1, int16 num2) {
+  return (int) lt_int16_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int lt_int16_int32_w(int16 num1, int32 num2) {
+  return (int) lt_int16_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int lt_int16_int64_w(int16 num1, int64 num2) {
+  return (int) lt_int16_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int lt_int32_int16_w(int32 num1, int16 num2) {
+  return (int) lt_int32_int16(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27116,6 +33456,11 @@ int lt_int32_int64_w(int32 num1, int64 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int lt_int64_int16_w(int64 num1, int16 num2) {
+  return (int) lt_int64_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int lt_int64_int32_w(int64 num1, int32 num2) {
   return (int) lt_int64_int32(num1, num2);
 }
@@ -27126,8 +33471,43 @@ int lt_int64_int64_w(int64 num1, int64 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int16 minus_int16_int16_w(int16 num1, int16 num2) {
+  return minus_int16_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 minus_int16_int32_w(int16 num1, int32 num2) {
+  return minus_int16_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 minus_int16_int64_w(int16 num1, int64 num2) {
+  return minus_int16_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 minus_int32_int16_w(int32 num1, int16 num2) {
+  return minus_int32_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int32 minus_int32_int32_w(int32 num1, int32 num2) {
   return minus_int32_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 minus_int32_int64_w(int32 num1, int64 num2) {
+  return minus_int32_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 minus_int64_int16_w(int64 num1, int16 num2) {
+  return minus_int64_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 minus_int64_int32_w(int64 num1, int32 num2) {
+  return minus_int64_int32(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27136,13 +33516,68 @@ int64 minus_int64_int64_w(int64 num1, int64 num2) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+int16 mul_int16_int16_w(int16 num1, int16 num2) {
+  return mul_int16_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 mul_int16_int32_w(int16 num1, int32 num2) {
+  return mul_int16_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 mul_int16_int64_w(int16 num1, int64 num2) {
+  return mul_int16_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 mul_int32_int16_w(int32 num1, int16 num2) {
+  return mul_int32_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int32 mul_int32_int32_w(int32 num1, int32 num2) {
   return mul_int32_int32(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
+int64 mul_int32_int64_w(int32 num1, int64 num2) {
+  return mul_int32_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 mul_int64_int16_w(int64 num1, int16 num2) {
+  return mul_int64_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int64 mul_int64_int32_w(int64 num1, int32 num2) {
+  return mul_int64_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
 int64 mul_int64_int64_w(int64 num1, int64 num2) {
   return mul_int64_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ne_int16_int16_w(int16 num1, int16 num2) {
+  return (int) ne_int16_int16(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ne_int16_int32_w(int16 num1, int32 num2) {
+  return (int) ne_int16_int32(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ne_int16_int64_w(int16 num1, int64 num2) {
+  return (int) ne_int16_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ne_int32_int16_w(int32 num1, int16 num2) {
+  return (int) ne_int32_int16(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27153,6 +33588,11 @@ int ne_int32_int32_w(int32 num1, int32 num2) {
 EMSCRIPTEN_KEEPALIVE
 int ne_int32_int64_w(int32 num1, int64 num2) {
   return (int) ne_int32_int64(num1, num2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int ne_int64_int16_w(int64 num1, int16 num2) {
+  return (int) ne_int64_int16(num1, num2);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27186,6 +33626,14 @@ Interval * interval_copy_w(const Interval * interv) {
 EMSCRIPTEN_KEEPALIVE
 int interval_eq_w(const Interval * interv1, const Interval * interv2) {
   return (int) interval_eq(interv1, interv2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Numeric interval_extract_w(const Interval * interv, const char * units) {
+  text *_txt_units = cstring_to_text(units);
+  Numeric _r = interval_extract(interv, _txt_units);
+  free(_txt_units);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27303,6 +33751,122 @@ Interval * mul_interval_float8_w(const Interval * interv, float8 factor) {
 /* === pg_text.h === */
 
 EMSCRIPTEN_KEEPALIVE
+uint32 char_hash_w(char c) {
+  return char_hash(c);
+}
+
+EMSCRIPTEN_KEEPALIVE
+uint64 char_hash_extended_w(char c, uint64 seed) {
+  return char_hash_extended(c, seed);
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * icu_unicode_version_w() {
+  text *_t = icu_unicode_version();
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * int32_to_bin_w(int32 num) {
+  text *_t = int32_to_bin(num);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * int32_to_hex_w(int32 num) {
+  text *_t = int32_to_hex(num);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * int32_to_oct_w(int32 num) {
+  text *_t = int32_to_oct(num);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * int64_to_bin_w(int64 num) {
+  text *_t = int64_to_bin(num);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * int64_to_hex_w(int64 num) {
+  text *_t = int64_to_hex(num);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * int64_to_oct_w(int64 num) {
+  text *_t = int64_to_oct(num);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_cat_w(const char * txt1, const char * txt2) {
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  text *_t = text_cat(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_concat_w(text ** textarr, int count) {
+  text *_t = text_concat(textarr, count);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_concat_ws_w(text ** textarr, int count, const char * sep) {
+  text *_txt_sep = cstring_to_text(sep);
+  text *_t = text_concat_ws(textarr, count, _txt_sep);
+  free(_txt_sep);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
 int text_eq_w(const char * txt1, const char * txt2) {
   text *_txt_txt1 = cstring_to_text(txt1);
   text *_txt_txt2 = cstring_to_text(txt2);
@@ -27349,12 +33913,46 @@ uint64 text_hash_extended_w(const char * txt, uint64 seed, Oid collid) {
 }
 
 EMSCRIPTEN_KEEPALIVE
+char * text_larger_w(const char * txt1, const char * txt2) {
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  text *_t = text_larger(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
 int text_le_w(const char * txt1, const char * txt2) {
   text *_txt_txt1 = cstring_to_text(txt1);
   text *_txt_txt2 = cstring_to_text(txt2);
   int _r = (int) text_le(_txt_txt1, _txt_txt2);
   free(_txt_txt1);
   free(_txt_txt2);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_left_w(const char * txt, int n) {
+  text *_txt_txt = cstring_to_text(txt);
+  text *_t = text_left(_txt_txt, n);
+  free(_txt_txt);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 text_len_w(const char * txt) {
+  text *_txt_txt = cstring_to_text(txt);
+  int32 _r = text_len(_txt_txt);
+  free(_txt_txt);
   return _r;
 }
 
@@ -27376,6 +33974,42 @@ int text_ne_w(const char * txt1, const char * txt2) {
   free(_txt_txt1);
   free(_txt_txt2);
   return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 text_octetlen_w(const char * txt) {
+  text *_txt_txt = cstring_to_text(txt);
+  int32 _r = text_octetlen(_txt_txt);
+  free(_txt_txt);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_overlay_w(const char * txt1, const char * txt2, int from, int count) {
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  text *_t = text_overlay(_txt_txt1, _txt_txt2, from, count);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_overlay_no_len_w(const char * txt1, const char * txt2, int from) {
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  text *_t = text_overlay_no_len(_txt_txt1, _txt_txt2, from);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27416,6 +34050,172 @@ int text_pattern_lt_w(const char * txt1, const char * txt2) {
   free(_txt_txt1);
   free(_txt_txt2);
   return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int32 text_pos_w(const char * txt, const char * search) {
+  text *_txt_txt = cstring_to_text(txt);
+  text *_txt_search = cstring_to_text(search);
+  int32 _r = text_pos(_txt_txt, _txt_search);
+  free(_txt_txt);
+  free(_txt_search);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_replace_w(const char * txt, const char * from, const char * to) {
+  text *_txt_txt = cstring_to_text(txt);
+  text *_txt_from = cstring_to_text(from);
+  text *_txt_to = cstring_to_text(to);
+  text *_t = text_replace(_txt_txt, _txt_from, _txt_to);
+  free(_txt_txt);
+  free(_txt_from);
+  free(_txt_to);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_reverse_w(const char * txt) {
+  text *_txt_txt = cstring_to_text(txt);
+  text *_t = text_reverse(_txt_txt);
+  free(_txt_txt);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_right_w(const char * txt, int n) {
+  text *_txt_txt = cstring_to_text(txt);
+  text *_t = text_right(_txt_txt, n);
+  free(_txt_txt);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_smaller_w(const char * txt1, const char * txt2) {
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  text *_t = text_smaller(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_split_part_w(const char * txt, const char * sep, int fldnum) {
+  text *_txt_txt = cstring_to_text(txt);
+  text *_txt_sep = cstring_to_text(sep);
+  text *_t = text_split_part(_txt_txt, _txt_sep, fldnum);
+  free(_txt_txt);
+  free(_txt_sep);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int text_starts_with_w(const char * txt1, const char * txt2) {
+  text *_txt_txt1 = cstring_to_text(txt1);
+  text *_txt_txt2 = cstring_to_text(txt2);
+  int _r = (int) text_starts_with(_txt_txt1, _txt_txt2);
+  free(_txt_txt1);
+  free(_txt_txt2);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_substr_w(const char * txt, int32 start, int32 length) {
+  text *_txt_txt = cstring_to_text(txt);
+  text *_t = text_substr(_txt_txt, start, length);
+  free(_txt_txt);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * text_substr_no_len_w(const char * txt, int32 start) {
+  text *_txt_txt = cstring_to_text(txt);
+  text *_t = text_substr_no_len(_txt_txt, start);
+  free(_txt_txt);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int unicode_assigned_w(const char * txt) {
+  text *_txt_txt = cstring_to_text(txt);
+  int _r = (int) unicode_assigned(_txt_txt);
+  free(_txt_txt);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int unicode_is_normalized_w(const char * txt, const char * fmt) {
+  text *_txt_txt = cstring_to_text(txt);
+  text *_txt_fmt = cstring_to_text(fmt);
+  int _r = (int) unicode_is_normalized(_txt_txt, _txt_fmt);
+  free(_txt_txt);
+  free(_txt_fmt);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * unicode_normalize_func_w(const char * txt, const char * fmt) {
+  text *_txt_txt = cstring_to_text(txt);
+  text *_txt_fmt = cstring_to_text(fmt);
+  text *_t = unicode_normalize_func(_txt_txt, _txt_fmt);
+  free(_txt_txt);
+  free(_txt_fmt);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * unicode_version_w() {
+  text *_t = unicode_version();
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+char * unistr_w(const char * txt) {
+  text *_txt_txt = cstring_to_text(txt);
+  text *_t = unistr(_txt_txt);
+  free(_txt_txt);
+  if (!_t) return NULL;
+  char *_s;
+  _s = text_to_cstring(_t);
+  free(_t);
+  return _s;
 }
 
 
@@ -27464,6 +34264,14 @@ int32 time_cmp_w(TimeADT time1, TimeADT time2) {
 EMSCRIPTEN_KEEPALIVE
 int time_eq_w(TimeADT time1, TimeADT time2) {
   return (int) time_eq(time1, time2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Numeric time_extract_w(TimeADT time, const char * units) {
+  text *_txt_units = cstring_to_text(units);
+  Numeric _r = time_extract(time, _txt_units);
+  free(_txt_units);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27582,6 +34390,14 @@ int32 timetz_cmp_w(const TimeTzADT * timetz1, const TimeTzADT * timetz2) {
 EMSCRIPTEN_KEEPALIVE
 int timetz_eq_w(const TimeTzADT * timetz1, const TimeTzADT * timetz2) {
   return (int) timetz_eq(timetz1, timetz2);
+}
+
+EMSCRIPTEN_KEEPALIVE
+Numeric timetz_extract_w(const TimeTzADT * timetz, const char * units) {
+  text *_txt_units = cstring_to_text(units);
+  Numeric _r = timetz_extract(timetz, _txt_units);
+  free(_txt_units);
+  return _r;
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27870,6 +34686,14 @@ long long timestamp_bin_w(long long ts, const Interval * stride, long long origi
 }
 
 EMSCRIPTEN_KEEPALIVE
+Numeric timestamp_extract_w(long long ts, const char * units) {
+  text *_txt_units = cstring_to_text(units);
+  Numeric _r = timestamp_extract((Timestamp) ts, _txt_units);
+  free(_txt_units);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
 uint32 timestamp_hash_w(long long ts) {
   return timestamp_hash((Timestamp) ts);
 }
@@ -27969,6 +34793,14 @@ long long timestamptz_bin_w(long long tstz, const Interval * stride, long long o
 }
 
 EMSCRIPTEN_KEEPALIVE
+Numeric timestamptz_extract_w(long long tstz, const char * units) {
+  text *_txt_units = cstring_to_text(units);
+  Numeric _r = timestamptz_extract((TimestampTz) tstz, _txt_units);
+  free(_txt_units);
+  return _r;
+}
+
+EMSCRIPTEN_KEEPALIVE
 uint32 timestamptz_hash_w(long long tstz) {
   return timestamptz_hash((TimestampTz) tstz);
 }
@@ -28048,5 +34880,43 @@ long long timestamptz_zone_w(long long tstz, const char * zone) {
   long long _r = timestamptz_zone((TimestampTz) tstz, _txt_zone);
   free(_txt_zone);
   return _r;
+}
+
+
+/* === pgsql_compat.h === */
+
+EMSCRIPTEN_KEEPALIVE
+int meos_pc_point_ensure_finite_w(const PCPOINT * pcpt) {
+  return (int) meos_pc_point_ensure_finite(pcpt);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SERIALIZED_POINT * meos_pc_point_serialize_w(const PCPOINT * pcpt) {
+  return meos_pc_point_serialize(pcpt);
+}
+
+EMSCRIPTEN_KEEPALIVE
+PCPOINT * meos_pc_point_deserialize_w(const SERIALIZED_POINT * serpt, const PCSCHEMA * schema) {
+  return meos_pc_point_deserialize(serpt, schema);
+}
+
+EMSCRIPTEN_KEEPALIVE
+size_t meos_pc_patch_serialized_size_w(const PCPATCH * patch) {
+  return meos_pc_patch_serialized_size(patch);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SERIALIZED_PATCH * meos_pc_patch_serialize_w(const PCPATCH * patch_in, void * userdata) {
+  return meos_pc_patch_serialize(patch_in, userdata);
+}
+
+EMSCRIPTEN_KEEPALIVE
+SERIALIZED_PATCH * meos_pc_patch_serialize_to_uncompressed_w(const PCPATCH * patch_in) {
+  return meos_pc_patch_serialize_to_uncompressed(patch_in);
+}
+
+EMSCRIPTEN_KEEPALIVE
+PCPATCH * meos_pc_patch_deserialize_w(const SERIALIZED_PATCH * serpatch, const PCSCHEMA * schema) {
+  return meos_pc_patch_deserialize(serpatch, schema);
 }
 
