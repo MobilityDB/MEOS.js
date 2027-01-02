@@ -11172,8 +11172,8 @@ export function geogpoint_make2d(srid: number, x: number, y: number): Ptr {
 	return _r;
 }
 
-export function geogpoint_make3dz(srid: number, x: number, y: number, z: number): Ptr {
-	const _r = callPtr('geogpoint_make3dz_w', ['number', 'number', 'number', 'number'], [srid, x, y, z]);
+export function geogpoint_make3d(srid: number, x: number, y: number, z: number): Ptr {
+	const _r = callPtr('geogpoint_make3d_w', ['number', 'number', 'number', 'number'], [srid, x, y, z]);
 	checkMeosError();
 	return _r;
 }
@@ -11184,8 +11184,8 @@ export function geompoint_make2d(srid: number, x: number, y: number): Ptr {
 	return _r;
 }
 
-export function geompoint_make3dz(srid: number, x: number, y: number, z: number): Ptr {
-	const _r = callPtr('geompoint_make3dz_w', ['number', 'number', 'number', 'number'], [srid, x, y, z]);
+export function geompoint_make3d(srid: number, x: number, y: number, z: number): Ptr {
+	const _r = callPtr('geompoint_make3d_w', ['number', 'number', 'number', 'number'], [srid, x, y, z]);
 	checkMeosError();
 	return _r;
 }
@@ -25630,14 +25630,14 @@ export function pose_copy(pose: Ptr): Ptr {
 	return _r;
 }
 
-export function pose_make_2d(x: number, y: number, theta: number, geodetic: boolean, srid: number): Ptr {
-	const _r = callPtr('pose_make_2d_w', ['number', 'number', 'number', 'number', 'number'], [x, y, theta, geodetic ? 1 : 0, srid]);
+export function pose_make2d(x: number, y: number, theta: number, geodetic: boolean, srid: number): Ptr {
+	const _r = callPtr('pose_make2d_w', ['number', 'number', 'number', 'number', 'number'], [x, y, theta, geodetic ? 1 : 0, srid]);
 	checkMeosError();
 	return _r;
 }
 
-export function pose_make_3d(x: number, y: number, z: number, W: number, X: number, Y: number, Z: number, geodetic: boolean, srid: number): Ptr {
-	const _r = callPtr('pose_make_3d_w', ['number', 'number', 'number', 'number', 'number', 'number', 'number', 'number', 'number'], [x, y, z, W, X, Y, Z, geodetic ? 1 : 0, srid]);
+export function pose_make3d(x: number, y: number, z: number, W: number, X: number, Y: number, Z: number, geodetic: boolean, srid: number): Ptr {
+	const _r = callPtr('pose_make3d_w', ['number', 'number', 'number', 'number', 'number', 'number', 'number', 'number', 'number'], [x, y, z, W, X, Y, Z, geodetic ? 1 : 0, srid]);
 	checkMeosError();
 	return _r;
 }

@@ -1569,7 +1569,7 @@ extern GSERIALIZED * (geog_shortestline)(const GSERIALIZED *, const GSERIALIZED 
 extern GSERIALIZED * (geog_to_geom)(const GSERIALIZED *);
 extern bool (geog_touches)(const GSERIALIZED *, const GSERIALIZED *);
 extern GSERIALIZED * (geogpoint_make2d)(int32, double, double);
-extern GSERIALIZED * (geogpoint_make3dz)(int32, double, double, double);
+extern GSERIALIZED * (geogpoint_make3d)(int32, double, double, double);
 extern Set * (geogset_in)(const char *);
 extern Set * (geogset_to_geomset)(const Set *);
 extern double (geom_area)(const GSERIALIZED *);
@@ -1622,7 +1622,7 @@ extern GSERIALIZED * (geom_union2d)(const GSERIALIZED *, const GSERIALIZED *);
 extern Temporal * (geomeas_to_tpoint)(const GSERIALIZED *);
 extern Temporal * (geometry_tpose_to_trgeometry)(const GSERIALIZED *, const Temporal *);
 extern GSERIALIZED * (geompoint_make2d)(int32, double, double);
-extern GSERIALIZED * (geompoint_make3dz)(int32, double, double, double);
+extern GSERIALIZED * (geompoint_make3d)(int32, double, double, double);
 extern Npoint * (geompoint_to_npoint)(const GSERIALIZED *);
 extern Npoint * (geompoint_to_npoint_tolerance)(const GSERIALIZED *, double);
 extern Set * (geomset_in)(const char *);
@@ -2881,8 +2881,8 @@ extern Pose * (pose_in)(const char *);
 extern Pose * (pose_inverse)(const Pose *);
 extern bool (pose_le)(const Pose *, const Pose *);
 extern bool (pose_lt)(const Pose *, const Pose *);
-extern Pose * (pose_make_2d)(double, double, double, bool, int32);
-extern Pose * (pose_make_3d)(double, double, double, double, double, double, double, bool, int32);
+extern Pose * (pose_make2d)(double, double, double, bool, int32);
+extern Pose * (pose_make3d)(double, double, double, double, double, double, double, bool, int32);
 extern Pose * (pose_make_point2d)(const GSERIALIZED *, double);
 extern Pose * (pose_make_point3d)(const GSERIALIZED *, double, double, double, double);
 extern Pose * (pose_make_point3d_ypr)(const GSERIALIZED *, double, double, double);
@@ -15319,8 +15319,8 @@ GSERIALIZED * geogpoint_make2d_w(int32 srid, double x, double y) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geogpoint_make3dz_w(int32 srid, double x, double y, double z) {
-  return geogpoint_make3dz(srid, x, y, z);
+GSERIALIZED * geogpoint_make3d_w(int32 srid, double x, double y, double z) {
+  return geogpoint_make3d(srid, x, y, z);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -15329,8 +15329,8 @@ GSERIALIZED * geompoint_make2d_w(int32 srid, double x, double y) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-GSERIALIZED * geompoint_make3dz_w(int32 srid, double x, double y, double z) {
-  return geompoint_make3dz(srid, x, y, z);
+GSERIALIZED * geompoint_make3d_w(int32 srid, double x, double y, double z) {
+  return geompoint_make3d(srid, x, y, z);
 }
 
 EMSCRIPTEN_KEEPALIVE
@@ -27991,13 +27991,13 @@ Pose * pose_copy_w(const Pose * pose) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pose * pose_make_2d_w(double x, double y, double theta, int geodetic, int32 srid) {
-  return pose_make_2d(x, y, theta, (bool) geodetic, srid);
+Pose * pose_make2d_w(double x, double y, double theta, int geodetic, int32 srid) {
+  return pose_make2d(x, y, theta, (bool) geodetic, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE
-Pose * pose_make_3d_w(double x, double y, double z, double W, double X, double Y, double Z, int geodetic, int32 srid) {
-  return pose_make_3d(x, y, z, W, X, Y, Z, (bool) geodetic, srid);
+Pose * pose_make3d_w(double x, double y, double z, double W, double X, double Y, double Z, int geodetic, int32 srid) {
+  return pose_make3d(x, y, z, W, X, Y, Z, (bool) geodetic, srid);
 }
 
 EMSCRIPTEN_KEEPALIVE

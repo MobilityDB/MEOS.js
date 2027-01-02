@@ -12622,14 +12622,14 @@ export class Pose extends Value {
 		return wrapPose(F.pose_from_text(str)) as Pose;
 	}
 
-	/** MEOS: pose_make_2d */
+	/** MEOS: pose_make2d */
 	static make2d(x: number, y: number, theta: number, geodetic: boolean, srid: number): Pose {
-		return wrapPose(F.pose_make_2d(x, y, theta, geodetic, srid)) as Pose;
+		return wrapPose(F.pose_make2d(x, y, theta, geodetic, srid)) as Pose;
 	}
 
-	/** MEOS: pose_make_3d */
+	/** MEOS: pose_make3d */
 	static make3d(x: number, y: number, z: number, W: number, X: number, Y: number, Z: number, geodetic: boolean, srid: number): Pose {
-		return wrapPose(F.pose_make_3d(x, y, z, W, X, Y, Z, geodetic, srid)) as Pose;
+		return wrapPose(F.pose_make3d(x, y, z, W, X, Y, Z, geodetic, srid)) as Pose;
 	}
 
 	/** MEOS: pose_make_point2d */
