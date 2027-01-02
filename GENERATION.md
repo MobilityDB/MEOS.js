@@ -24,9 +24,9 @@ This document states the rule every MobilityDB binding follows, as MobilityDB's
 1. **A binding binds every catalog function of an enabled family.** The flat layer keeps no list of
    headers or families: its headers are those of the functions it binds, read from the catalog, so a
    new family reaches it with the next catalog. No build option drops a family.
-2. **A binding has two layers.** MEOS.js departs from this part: its flat layer binds the functions
-   the catalog states `public` (`api`) and leaves the internal ones out, where the rule binds them in
-   the low-level layer and leaves the `meos_internal` group out of the user-facing one only.
+2. **A binding has two layers.** The flat layer binds every function rule 1 selects, the internal
+   ones included, a `Datum` crossing as the 64 bits it holds. The object layer calls the functions
+   the catalog states `public` (`api`) alone (`emittedSignatures`).
 3. **A function is declared from its catalog signature.** `bindings.c` declares each function of
    MEOS its wrappers call from the signature the catalog states (`declaration` of
    `codegen/FunctionsGenerator.ts`), after the headers those functions come from, which are included
@@ -115,7 +115,6 @@ binding's name, `MEOS.js`, and its version read from `package.json`, as Mobility
 
 ## What is open
 
-- Rule 2: the flat layer binds the internal functions too.
 - Rule 4: the catalog is derived from the MEOS the module links, one commit.
 - Rule 5: the object model assigns `tpointinst_make` no class, so a temporal point instant of a
   geometry is built through the flat layer.

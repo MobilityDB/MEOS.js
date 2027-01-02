@@ -100,6 +100,8 @@ interface IdlFunction {
 	include: string;
 	variadic?: boolean;
 	api: string;
+	/** Whether MobilityDB carries the function's code from another project */
+	vendored?: boolean;
 	family: string;
 	returnType: ReturnType;
 	params: Param[];
@@ -231,13 +233,12 @@ const clean = (t: string) => t.replace(/\bconst\b/g, '').replace(/\s+/g, ' ').tr
  *   number    a signed integer of at most 32 bits, an enum, or a floating point
  *   uint32    an unsigned 32-bit integer
  *   ptr       any pointer, a BigInt at the boundary and a Ptr in TypeScript
- *   datum     a PostgreSQL Datum, whose meaning depends on the base type
  *   callback  a C function pointer
  *   byvalue   a structure passed by value
  */
 type Kind =
 	| 'void' | 'bool' | 'string' | 'text' | 'int64' | 'uint64' | 'number' | 'uint32'
-	| 'ptr' | 'datum' | 'callback' | 'byvalue';
+	| 'ptr' | 'callback' | 'byvalue';
 
 interface Mapped {
 	kind: Kind;
@@ -325,7 +326,6 @@ class TypeMap {
 			return this.fail(`type '${base}' of '${canon}' is neither a C type nor a catalog entry`, where);
 
 		if (stars > 0) {
-			if (base === 'Datum') return { kind: 'datum', name: base, ts: 'Ptr' };
 			if (stars === 1 && base === 'char') return { kind: 'string', name: base, ts: 'string' };
 			if (stars === 1 && base === 'text') return { kind: 'text', name: base, ts: 'string' };
 			return { kind: 'ptr', name: base, ts: 'Ptr' };
@@ -333,7 +333,6 @@ class TypeMap {
 
 		if (base === 'void') return { kind: 'void', name: base, ts: 'void' };
 		if (base === 'bool') return { kind: 'bool', name: base, ts: 'boolean' };
-		if (base === 'Datum') return { kind: 'datum', name: base, ts: 'number' };
 		if (this.callbacks.has(base)) return { kind: 'callback', name: base, ts: 'Ptr' };
 		if (this.enums.has(base) || /^enum\s/.test(spelled))
 			return { kind: 'number', name: base, ts: 'number' };
@@ -556,7 +555,10 @@ function detectBoolResult(fn: IdlFunction): BoolResultInfo | null {
 	// Single-pointer case: bool fn(..., T *result) -> wrapper returns T
 	const base = clean(rp.cType).replace(/\*$/, '').trim();
 	const m = types.mapPointee(rp, where);
-	if (m.kind === 'byvalue' || m.kind === 'datum' || m.kind === 'callback' || m.kind === 'void')
+	// A structure MEOS writes is no value a call answers: the caller passes the Ptr it
+	// is written at, and the wrapper answers the bool, inter_stbox_stbox writing an STBox.
+	if (m.kind === 'byvalue') return null;
+	if (m.kind === 'callback' || m.kind === 'void')
 		types.unresolved.push(`${where}: *result of type '${m.name}' has no ccall value`);
 
 	// The C wrapper's return type for the dereferenced value.
@@ -596,23 +598,13 @@ function detectBoolResult(fn: IdlFunction): BoolResultInfo | null {
  * the address Module.addFunction() returns for a JavaScript function, which
  * the C wrapper passes on under the callback's own C type.
  *
- * The only cases that remain un-generatable are:
- *
- *   - Datum return or param: Datum is an opaque, internal-only tagged value
- *     that cannot be marshalled to a JS scalar.  It appears only on internal
- *     functions; the user-facing API is the typed *_meos.c wrapper.
- *
- *   - A structure by value (Interval, no pointer): passing a C struct by value
- *     through Emscripten ccall is not supported.  A pointer to one is handled
- *     normally as Ptr.
+ * The one case that remains un-generatable is a structure by value (Interval,
+ * no pointer): passing a C struct by value through Emscripten ccall is not
+ * supported.  A pointer to one is handled normally as Ptr.
  */
 function shouldSkip(fn: IdlFunction): string | null {
-	if (retOf(fn).kind === 'datum')
-		return 'internal Datum return — use the typed *_meos.c wrapper';
 	for (const p of fn.params) {
 		const m = argOf(fn, p);
-		if (m.kind === 'datum')
-			return `internal Datum param '${p.name}' — use the typed *_meos.c wrapper`;
 		if (m.kind === 'byvalue') return `${m.name} by-value param '${p.name}'`;
 	}
 	return null;
@@ -638,6 +630,10 @@ function cWrapParamType(cType: string, m: Mapped): string {
 	if (m.kind === 'text') return 'const char *';
 	return cType;
 }
+
+/** A parameter declared by its type: the name of a function pointer stands beside its star. */
+const declared = (type: string, name: string) =>
+	/\(\s*\*\s*\)/.test(type) ? type.replace(/\(\s*\*\s*\)/, () => `(*${name})`) : `${type} ${name}`;
 
 /**
  * Returns the C return type used in the _w function signature.
@@ -746,7 +742,7 @@ function generateCWrapper(fn: IdlFunction): string {
 			p => p !== resultParam && !OUTPUT_SIZE_PARAMS.has(p.name)
 		);
 		const hasSzOut = fn.params.some(p => OUTPUT_SIZE_PARAMS.has(p.name));
-		const sigParts = visible.map(p => `${cWrapParamType(p.cType, argOf(fn, p))} ${p.name}`);
+		const sigParts = visible.map(p => declared(cWrapParamType(p.cType, argOf(fn, p)), p.name));
 		// A false `bool` that answers nothing keeps the flag as the return and
 		// writes the value through the slot the TypeScript wrapper passes.
 		if (cOut !== undefined) sigParts.push(`${cOut} *_out`);
@@ -803,7 +799,7 @@ function generateCWrapper(fn: IdlFunction): string {
 	const visible = fn.params.filter(p => !OUTPUT_SIZE_PARAMS.has(p.name));
 	const hasSzOut = fn.params.some(p => OUTPUT_SIZE_PARAMS.has(p.name));
 
-	const sig = visible.map(p => `${cWrapParamType(p.cType, argOf(fn, p))} ${p.name}`).join(', ');
+	const sig = visible.map(p => declared(cWrapParamType(p.cType, argOf(fn, p)), p.name)).join(', ');
 	const args = fn.params
 		.map(p => (OUTPUT_SIZE_PARAMS.has(p.name) ? '&sz' : cCastExpr(p.name, argOf(fn, p))))
 		.join(', ');
@@ -1254,8 +1250,10 @@ export interface WrapperSignature {
 }
 
 /**
- * The signature of every wrapper the flat surface emits, keyed by C function
- * name, computed by the same classification and type map main() uses.
+ * The signature of the wrapper of every public function, keyed by C function
+ * name, computed by the same classification and type map main() uses. The object
+ * layer reads it, so it calls no internal function of MEOS: `api` is derived from
+ * the @ingroup doxygen tag in MEOS's own sources.
  */
 export function emittedSignatures(idl: Idl): Map<string, WrapperSignature> {
 	types = new TypeMap(idl);
@@ -1315,10 +1313,10 @@ function main(): void {
 	const idl: Idl = JSON.parse(fs.readFileSync(idlPath, 'utf-8'));
 	types = new TypeMap(idl);
 
-	// The emitted surface is every function the catalog calls public. `api` is
-	// derived from the @ingroup doxygen tag in MEOS's own sources, so the binding
-	// asks MEOS what it publishes rather than deciding from the header a symbol
-	// happens to be declared in.
+	// The flat layer binds every function of the catalog, the internal ones of MEOS
+	// included, less those of the code MobilityDB carries from another project. The
+	// object layer, the user-facing one, calls the public functions alone
+	// (#emittedSignatures).
 	//
 	// Each of them is declared from its catalog signature, as MobilityDuck's
 	// gen_meos_declarations declares its own, after the headers they come from, which
@@ -1328,7 +1326,7 @@ function main(): void {
 	// from the copy, so its whole surface is dropped with nothing reporting it.
 	// MEOS installs a family's umbrella only when the family is built, and the
 	// image builds them all, so every header named here is present.
-	const fns: IdlFunction[] = (idl.functions ?? []).filter(f => f.api === 'public');
+	const fns: IdlFunction[] = (idl.functions ?? []).filter(f => !f.vendored);
 
 	const includes = [...new Set(fns.map(f => f.include))]
 		.sort((a, b) => Number(a !== 'meos.h') - Number(b !== 'meos.h') || (a < b ? -1 : 1))
